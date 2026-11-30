@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- build: 2026-11-30 20:07:40 JST -->
+<!-- build: 2026-11-30 20:36:10 JST -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{
---tb:29%;
+--tb:35%;
 --ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
 --win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
 }
@@ -72,7 +72,7 @@ background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:7
 letter-spacing:.06em;text-shadow:2px 2px 0 #000}
 .textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
 background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
-padding:12px 16px;font-size:18px;line-height:1.8;letter-spacing:.06em;
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
 text-shadow:2px 2px 0 #000;
 cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
 scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
@@ -112,9 +112,9 @@ kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-b
 border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 @media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
 @media (orientation:portrait) and (max-width:760px){
-:root{--tb:46%}
+:root{--tb:52%}
 .screen{aspect-ratio:auto;height:80vh;height:80dvh}
-.textbox{font-size:16px;line-height:1.75}
+.textbox{font-size:16px;line-height:1.45}
 .char svg{width:100px;height:127px}
 .choice{font-size:16px;padding:10px 14px}
 .choices{overflow-y:auto}
@@ -413,7 +413,7 @@ const LEVELS = [
     "retry": "貯金が減るかどうかは、毎月の「収入 − 支出 ＝ 差分」で決まる。まず差分を見える化するのが計画の出発点。",
     "teach": [
      "ようこそ。わしは帳簿仙人、家計の帳簿と計画の立て方を教えておる者じゃ。まず大事なことを言うぞ。「貯金が減っていく」のは、意志が弱いからではない。毎月いくら減っているか、その「差分」が見えていないだけじゃ。",
-     "収入から支出を引いた残りが差分。差分がマイナスなら、その分だけ貯金が減る。当たり前の話じゃが、この数字を実際に表にして眺めたことがあるか？ この道場では、家計の計画を Org のファイル1本（keikaku.org）に集め、表で見て、TODO で回す方法を身につける。"
+     "収入から支出を引いた残りが差分。差分がマイナスなら、その分だけ貯金が減る。当たり前の話じゃが、この数字を実際に表にして眺めたことがあるか？ この道場では、家計の計画を Org のファイル1本（keikaku.org）に集め、表で見て、TODO で回す方法を身につける。操作は、: で出来るものは : を主に、無いものはノーマル状態から押せる SPC、それも無ければ C-c という順で紹介するぞ。"
     ],
     "title": "現在地 ― 差分が見えていないだけ"
    },
@@ -578,9 +578,9 @@ const LEVELS = [
      ],
      "q": "毎月繰り返す予定の指定はどれか？"
     },
-    "retry": "月次レビューは TODO ＋ SCHEDULED の +1m 繰り返し。C-c C-s で予定、C-c C-t で状態を回す。",
+    "retry": "月次レビューは TODO ＋ SCHEDULED の +1m 繰り返し。予定は C-c C-s、状態は見出しの上で S-→（C-c C-t でも可）。",
     "teach": [
-     "計画の心臓部は「毎月見る」ことじゃ。keikaku.org の頭に、こう書く。\n* TODO 月次レビュー\nSCHEDULED: <2026-12-01 Tue +1m>\n末尾の +1m が「毎月繰り返し」の指定。TODO の状態を回すキーは C-c C-t。完了にしても、翌月の分がまた現れる。",
+     "計画の心臓部は「毎月見る」ことじゃ。keikaku.org の頭に、こう書く。\n* TODO 月次レビュー\nSCHEDULED: <2026-12-01 Tue +1m>\n末尾の +1m が「毎月繰り返し」の指定。TODO の状態は、見出しの上で S-→ / S-← で回す（C-c C-t でも可）。完了にしても、翌月の分がまた現れる。",
      "予定日の入れ方は C-c C-s（スケジュール）。「いつかやる」は永遠に来ないが、「毎月1日に現れるレビュー」は逃げ場がない。計画とは、意志ではなく、この繰り返しの仕組みのことじゃ。"
     ],
     "title": "月次レビューを TODO にする ― +1m"
@@ -606,8 +606,8 @@ const LEVELS = [
     },
     "retry": "SPC o a でアジェンダ。org-agenda-files に計画ファイルを登録すれば、TODO と予定が今日の画面に集まる。",
     "teach": [
-     "ファイルが増えても、毎朝見る画面は1つでよい。それがアジェンダじゃ。Doom では SPC o a で開く。最初に1回だけ、org-agenda-files に keikaku.org を登録しておけば、そのファイルの TODO と予定がアジェンダに集まってくる。",
-     "アジェンダは「今日やること」だけを抜き出して見せる。計画ファイル全体を開いて眺める必要はない。月次レビューの日には、アジェンダに「月次レビュー」と出る。それが合図じゃ。"
+     "ファイルが増えても、毎朝見る画面は1つでよい。それがアジェンダじゃ。Doom では SPC o a で開く（SPC はノーマル状態からそのまま押せる）。最初に1回だけ、org-agenda-files に keikaku.org を登録しておけば、そのファイルの TODO と予定がアジェンダに集まってくる。",
+     "アジェンダは「今日やること」だけを抜き出して見せる。計画ファイル全体を開いて眺める必要はない。月次レビューの日には、アジェンダに「月次レビュー」と出る。それが合図じゃ。ついでに、ファイル自体は :e ~/org/keikaku.org で開き、:w で保存する。トップ画面で迷ったら SPC f f でも開ける。"
     ],
     "title": "アジェンダ ― 今日の画面は1つ"
    },
@@ -632,7 +632,7 @@ const LEVELS = [
     },
     "retry": "記録はその場で1行。SPC X の org-capture で、テンプレから決まった場所へ追記する。",
     "teach": [
-     "記録が止まると、計画は死ぬ。記録を続けるコツはただ1つ、「その場で1行、決まった場所へ」。そのための仕組みが org-capture じゃ。Doom では SPC X で呼び出す。",
+     "記録が止まると、計画は死ぬ。記録を続けるコツはただ1つ、「その場で1行、決まった場所へ」。そのための仕組みが org-capture じゃ。Doom では SPC X で呼び出す（これもノーマル状態から押せる）。",
      "テンプレは最初は1種類でよい。日付・項目・金額を、月次記録の表や見出しに自動で追記する形にしておく。完璧な分類は後回し。月末に思い出して書く記録は、だいたい嘘になる。その場の1行が本物じゃ。"
     ],
     "title": "キャプチャ ― 記録はその場で1行"
