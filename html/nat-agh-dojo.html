@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-11-30 12:13:11 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>NATとAdGuard道場 ― なぜ効くのか、NATなしではどうなるか</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:29%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/10;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+.bg-term::before{content:"MINI-NET ❚ 夜間バッチ ❚ 購読リスト ❚ 段階判定 ❚ キーワード ❚ 顔面積 ❚ OCR ❚ 意味判定 ❚ 深さ ❚ お断りリスト ❚ 突破ログ ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.8;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:46%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.75}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">NATとAdGuard道場<small>― 玄関の受付と住所の案内係 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 20 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>NATとAdGuard道場</h1>
+<p>おすすめ欄に捌かれる側から、自分のサーバに貯めて捌く側へ。<br>
+夜間バッチで集めて仕分け、朝に開く「自分だけの小さなネット」の設計図。<br>
+深さの制御と、お断りリストと、突破を数える物差しまで。本編16課に、補講「例外リスト編」4課を加えた全20課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 自分の商店街を建てにいく</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、君の ac16（OpenWrt＋AdGuard Home）で起きた実話——「広告は消えるのに、クエリログのクライアントが全部 127.0.0.1」——を入口に、NAT と DNS の役割の違いを家の見立てで解きほぐす教材です。NAT は玄関の受付（宛名の書き換えと対応表）、AGH は住所の案内係。AGH が効くかどうかは NAT の有無ではなく、問い合わせがどの窓口を通るかで決まること、ポート入れ替えで名札が取り戻せること、NAT のない世界（橋・素通し中継・IPv6）で何が変わること、そしてどんな構成でも絵が描ける「3点チェック」を扱います。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+{ name:'第1章 今の家の姿 ― 玄関の受付（NAT）', desc:'君の ac16 は今どうなっておるか。NAT という「玄関の受付」の働きを、小包の旅で追う。', lessons:[
+{ id:'a1', title:'NAT は玄関の受付じゃ', teach:[
+'ようこそ。わしは門番仙人、家の玄関と門の仕組みを教えておる者じゃ。まず君の ac16 の姿から。ac16 の内側（192.168.230 のテストLAN）の部屋には、外の世界で通用する住所がない。外とやり取りするときは、全部、玄関を通る。',
+'玄関には受付がおる。受付は家の代表住所（外側から見える 192.168.1.6）を持ち、「どの部屋が・誰と話しておるか」の対応表を付けておる。小包が外へ出るとき、受付は送り主の欄を代表住所に書き換えて送り出す。この書き換えと対応表の仕組みが、NAT じゃ。'],
+retry:'NAT＝玄関の受付。代表住所への宛名書き換えと、対応表による振り分けが仕事。',
+quiz:{ q:'NAT の仕事はどれか？', choices:[
+{ t:'小包の中身を読むこと', ok:false }, { t:'送り主を代表住所に書き換え、対応表で振り分けること', ok:true }, { t:'広告を止めること', ok:false } ] } },
+{ id:'a2', title:'小包の旅 ― 行きと帰り', teach:[
+'スマホ（192.168.230.130）が外のサーバに小包を送る場面で追ってみよう。行きの小包は玄関で「送り主：192.168.1.6」に書き換えられ、受付は対応表に「230.130 がこの相手と話し中」と書き込む。',
+'帰りの小包は代表住所宛てに届く。受付は対応表を見て「これは 230.130 宛てじゃな」と部屋へ戻す。外のサーバからは、部屋の存在も番号も見えん。見えるのは玄関の代表住所だけじゃ。これが NAT の「内側を隠す」性質の正体じゃ。'],
+retry:'行きは書き換え＋対応表に記録、帰りは対応表を見て部屋へ。外からは玄関の代表住所しか見えない。',
+quiz:{ q:'外のサーバから見える送り主はどれか？', choices:[
+{ t:'部屋の住所（192.168.230.130）', ok:false }, { t:'玄関の代表住所（192.168.1.6）', ok:true }, { t:'スマホの電話番号', ok:false } ] } },
+{ id:'a3', title:'DNS は別の窓口 ― 住所の案内係', teach:[
+'ここで大事な区別じゃ。小包の配達と、住所の問い合わせは、別の仕事じゃ。「yahoo.co.jp の住所（IPアドレス）は何番か」と聞くのが DNS の問い合わせで、答える係を住所の案内係と呼ぼう。AdGuard Home は、この案内係の役じゃ。',
+'NAT は小包の宛名の書き換え、AGH は住所の案内。窓口が違う。ところが世間では「NAT の後ろに AGH を置いた」と一括りにされがちで、ここが混乱の元じゃ。AGH が効くかどうかは、NAT ではなく「問い合わせがどの窓口を通るか」で決まる。次章でその分かれ目を見る。'],
+retry:'NAT＝宛名の書き換え、AGH＝住所の案内係。窓口が違う。効くかどうかは「問い合わせの通り道」で決まる。',
+quiz:{ q:'AdGuard Home の役目はどれか？', choices:[
+{ t:'小包の宛名を書き換えること', ok:false }, { t:'玄関に鍵をかけること', ok:false }, { t:'住所（IPアドレス）の案内係', ok:true } ] } },
+]},
+{ name:'第2章 効く・効かないの分かれ目', desc:'AGH が効く条件はたった1つ。君が ac16 で踏んだ「127.0.0.1 の謎」も、ここで解ける。', lessons:[
+{ id:'b1', title:'効く条件は1つだけ', teach:[
+'AGH が広告を止められるのは、端末の問い合わせが AGH の窓口を通るときだけじゃ。広告の住所を聞かれたら「0.0.0.0 じゃ」と答えて、端末が広告を取りに行けなくする。それが DNS で広告が消える仕組みの芯じゃ。',
+'普通は、DHCP が部屋を配るときに「住所の問い合わせはこの窓口へ」と案内先も一緒に配る。だから端末は自動で AGH に聞きに行く。条件は本当にこれだけ——NAT の有無は関係ない。NAT があってもなくても、問い合わせが AGH を通れば効くのじゃ。'],
+retry:'効く条件は1つ：端末の DNS 問い合わせが AGH の窓口を通ること。NAT の有無は無関係。',
+quiz:{ q:'AGH が効く条件はどれか？', choices:[
+{ t:'NAT が有効なこと', ok:false }, { t:'端末の問い合わせが AGH の窓口を通ること', ok:true }, { t:'玄関が2つあること', ok:false } ] } },
+{ id:'b2', title:'実例 ― 名札が 127.0.0.1 に化けた夜', teach:[
+'君の ac16 の実例じゃ。今の ac16 では、問い合わせはまず dnsmasq という別の係が受けて、AGH に転送しておる。だから AGH から見ると、問い合わせを持ってきたのは全部「ルータ自身（127.0.0.1）」に見える。クエリログのクライアントが全部 localhost じゃったのは、これが理由じゃ。',
+'つまり今の状態は「AGH は効いておる（広告は消える）が、誰の問い合わせかは分からん」。案内係は働いていても、来客の名札が全部「受付の者」に化けておるので、部屋ごとに数えられない。ダッシュボードの部屋別が 0 じゃったのも、これで説明が付く。'],
+retry:'dnsmasq が先に受けて転送→AGH には全部ルータ自身の問い合わせに見える。効くが、誰かは分からない。',
+quiz:{ q:'クエリログが全部 127.0.0.1 だった理由は？', choices:[
+{ t:'dnsmasq が先に受けて転送し、AGH にはルータ自身の問い合わせに見えたから', ok:true }, { t:'スマホが壊れていたから', ok:false }, { t:'AGH が止まっていたから', ok:false } ] } },
+{ id:'b3', title:'まったく効かない場合 ― 玄関の素通り', teach:[
+'逆に、AGH がまったく効かないのは、端末が AGH の窓口を素通りするときじゃ。端末やブラウザが「住所は外の案内所に直接聞く」設定——8.8.8.8 の手動指定、ブラウザの DoH、Android のプライベートDNS——になっておると、問い合わせは玄関の案内係を一切通らん。',
+'このとき NAT があろうがなかろうが、AGH には何もできん。広告も普通に表示される。「NAT だと AGH が使えないことがある」の正体の大半はこれじゃ。問題は NAT ではなく、問い合わせの通り道。道が AGH を通っておるか、それだけを見るのじゃ。'],
+retry:'端末が外の案内所に直接聞くと、問い合わせは AGH を素通りする。NAT の有無によらず AGH は無力。',
+quiz:{ q:'AGH が無力になるのはどんなときか？', choices:[
+{ t:'NAT が有効なとき', ok:false }, { t:'部屋の数が多いとき', ok:false }, { t:'端末が外の案内所に直接聞き、問い合わせが AGH を通らないとき', ok:true } ] } },
+]},
+{ name:'第3章 直し方と、NAT のない世界', desc:'名札を取り戻すポート入れ替えと、NAT を使わない2つの構成（橋・素通し中継）を見る。', lessons:[
+{ id:'c1', title:'ポート入れ替え ― 最初の窓口を AGH に', teach:[
+'名札を取り戻す直し方が、ポート入れ替えじゃ。窓口の番号を入れ替えて、AGH を 53 番（DNS の正規の窓口）に座らせ、dnsmasq を 5353 番へ移す。すると端末の問い合わせの最初の宛先が AGH になり、名札（端末の IP）がそのまま AGH に届く。',
+'これで部屋ごとに「問い合わせ何件・チラシ何枚止めた」が数えられるようになる。注意点は2つ。NAT には一切触らんこと。そしてこれは 192.168.230 のテストLAN だけの話で、本線には触らないこと。変えるのは「案内係の座る窓口」だけじゃ。'],
+retry:'AGH を 53 番へ、dnsmasq を 5353 番へ。最初の宛先が AGH になり名札が残る。NAT はそのまま、対象は 230 だけ。',
+quiz:{ q:'ポート入れ替えで変わるのはどれか？', choices:[
+{ t:'問い合わせの最初の宛先が AGH になり、端末の IP がそのまま分かる', ok:true }, { t:'NAT が無効になる', ok:false }, { t:'外の住所が増える', ok:false } ] } },
+{ id:'c2', title:'NAT なし① ― ただの橋（ブリッジ）', teach:[
+'では NAT を使わない構成を見よう。1つ目は OpenWrt を「ただの橋」にする形じゃ。橋の役は小包をそのまま渡すだけで、書き換えも対応表もない。住所を配る DHCP も、玄関の受付も、大もとのルータが全部やる。',
+'この形で AGH を橋の上に置いても、小包は素通りするだけじゃから、配達には口を出せん。効かせられるのは DNS だけ——大もと側の DHCP が「案内は AGH へ」と配れば、その問い合わせだけ AGH を通る。つまり橋の世界では、AGH の効きは「誰が DHCP で案内先を配るか」に懸かる。'],
+retry:'橋は素通り。NAT も DHCP も大もとの仕事。AGH の効きは「DHCP が案内先に AGH を配るか」で決まる。',
+quiz:{ q:'橋の構成で AGH を効かせる鍵は？', choices:[
+{ t:'橋に NAT を足すこと', ok:false }, { t:'DHCP が案内先として AGH を配ること', ok:true }, { t:'小包を全部止めること', ok:false } ] } },
+{ id:'c3', title:'NAT なし② ― 素通し中継と IPv6', teach:[
+'2つ目は、書き換えなしの中継（ルーテッド）じゃ。内側の部屋にも外から届く住所が付き、上位のルータが「この住所帯はあの奥じゃ」と経路を知っておれば、受付の書き換えなしにそのまま配達できる。対応表も要らん。',
+'ただし、外から部屋が直接見える。守りは NAT の「見えなさ」ではなく、門番（ファイアウォール）が本体になる。実は IPv6 は最初からこの世界じゃ。各部屋に本物の住所が付き、NAT なしが普通。「NAT があるから安全」は錯覚で、実際に守っておるのは門番の方じゃと、ここで覚えておくとよい。'],
+retry:'素通し中継では部屋に外から届く住所が付く。守りの本体は門番（FW）。IPv6 は最初から NAT なしの世界。',
+quiz:{ q:'NAT なし中継で、守りの本体はどれか？', choices:[
+{ t:'NAT の見えなさ', ok:false }, { t:'部屋の数', ok:false }, { t:'門番（ファイアウォール）', ok:true } ] } },
+]},
+{ name:'第4章 頭の中の地図 ― 3点チェック', desc:'どんな構成でも、3点を見れば絵が描ける。卒業の課では、君の ac16 をその物差しで読み直す。', lessons:[
+{ id:'d1', title:'小包の旅で考える ― 3つの問い', teach:[
+'構成が変わっても、見る場所は3つだけじゃ。①住所の問い合わせは、誰の窓口に行くか。②玄関で宛名の書き換えが起きるか（NAT があるか）。③帰りの小包を振り分ける対応表を、誰が持っておるか。',
+'この3点を押さえれば、初めて見る構成でも「AGH は効くか・誰の通信か分かるか・外から見えるか」が先に読める。逆に、どれか1つでも曖昧なまま構成を変えると、「効いているのに数えられない」が起きる。地図はこの3点で描くのじゃ。'],
+retry:'3点チェック：①DNS の窓口は誰か ②書き換えはあるか ③対応表は誰が持つか。',
+quiz:{ q:'3点チェックに含まれないものはどれか？', choices:[
+{ t:'DNS の問い合わせ先', ok:false }, { t:'小包の中身（広告の内容）', ok:true }, { t:'宛名の書き換えの有無', ok:false } ] } },
+{ id:'d2', title:'ac16 を3点で読む', teach:[
+'君の ac16 を診断してみよう。①問い合わせの窓口は dnsmasq が受けて AGH へ転送。②書き換えはあり（NAT 有効）。③対応表は ac16 の玄関が保持。この3行で、今の症状が全部説明できる。',
+'広告が消えるのは①で AGH を通るから。部屋別に数えられないのは①の転送で名札が化けるから。外から部屋が見えないのは②と③の働きじゃ。症状ごとに別々の故障を探すのではなく、地図の上で「どの点の話か」を言えるのが、理解したということじゃ。'],
+retry:'ac16 の診断：①窓口は dnsmasq→AGH 転送 ②書き換えあり ③対応表は玄関が保持。症状は全部この3行で説明できる。',
+quiz:{ q:'「部屋別に数えられない」は、3点のどれの話か？', choices:[
+{ t:'① 問い合わせの窓口（転送で名札が化ける）', ok:true }, { t:'② 宛名の書き換え', ok:false }, { t:'③ 対応表', ok:false } ] } },
+{ id:'d3', title:'卒業の課 ― 変える前に、絵を描く', teach:[
+'卒業の課じゃ。構成を変えたくなったら、変える前に3点で「変更後の絵」を描く。NAT を消すなら、3つの役の新しい担当を決めるのじゃ。住所は誰が配る（DHCP）。住所の案内は誰が答える（DNS）。門番は誰がやる（ファイアウォール）。',
+'この担当決めが済んでおれば、NAT ありでもなしでも、AGH の効き方は先に言える。締めの一文を置く。「NAT は宛名の書き換え、AGH は住所の案内係。効くかどうかは、問い合わせがどの窓口を通るかで決まる」。この一文が頭に残れば、もう玄関で迷うことはない。'],
+retry:'変える前に3点で絵を描き、DHCP／DNS／門番の担当を決める。締めの一文：「NAT は宛名の書き換え、AGH は住所の案内係。効きは問い合わせの通り道で決まる」。',
+quiz:{ q:'この道場の締めの一文として正しいのは？', choices:[
+{ t:'NAT があれば AGH は必ず効く', ok:false }, { t:'AGH は NAT の一種である', ok:false }, { t:'NAT は宛名の書き換え、AGH は住所の案内係。効きは問い合わせの通り道で決まる', ok:true } ] } },
+]},
+];
+
+/* ============ エンジン ============ */
+const SAVE_KEY = 'natAghDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+a1: _svg(_tx(180,16,'NAT＝玄関の受付',DM,12)
+ + _bx(8,44,92,38,'外の世界','#123528') + _ar(100,63,118,63)
+ + _bx(118,44,104,38,'玄関 192.168.1.6','#14503a')
+ + _bx(240,28,112,26,'部屋 230.130','#123528')
+ + _bx(240,66,112,26,'部屋 230.176','#123528')
+ + _tx(180,112,'受付が対応表を持ち、宛名を書き換える',YL,12)),
+a2: _svg(_tx(180,16,'小包の旅（行きと帰り）',DM,12)
+ + _bx(8,44,100,38,'部屋 230.130','#123528')
+ + _bx(132,44,96,38,'玄関・対応表','#14503a')
+ + _bx(252,44,100,38,'外のサーバ','#123528')
+ + _ar(108,56,132,56) + _ar(228,56,252,56)
+ + _ar(252,76,228,76) + _ar(132,76,108,76)
+ + _tx(180,110,'外から見えるのは玄関だけ',YL,12)),
+a3: _svg(_tx(180,16,'仕事が違う2つの窓口',DM,12)
+ + _bx(8,40,168,44,'小包の配達（NAT）','#123528')
+ + _bx(184,40,168,44,'住所の案内（AGH）','#14503a')
+ + _tx(180,108,'混同すると「効く・効かない」が読めない',YL,12)),
+b1: _svg(_tx(180,16,'効く条件は1つだけ',DM,12)
+ + _bx(8,40,90,38,'端末','#123528') + _ar(98,59,120,59)
+ + _bx(120,40,104,38,'AGH の窓口','#14503a') + _ar(224,59,246,59)
+ + _bx(246,40,106,38,'広告は 0.0.0.0','#5a2320')
+ + _tag(52,94,'問い合わせが AGH を通れば効く',GN)),
+b2: _svg(_tx(180,16,'名札が化ける（今の ac16）',DM,12)
+ + _bx(8,40,80,38,'端末','#123528') + _ar(88,59,106,59)
+ + _bx(106,40,108,38,'dnsmasq が受付','#123528') + _ar(214,59,232,59)
+ + _bx(232,40,120,38,'AGH','#14503a')
+ + _tx(180,106,'AGH からは全部 127.0.0.1 に見える',RD,12)),
+b3: _svg(_tx(180,16,'素通りすると AGH は無力',DM,12)
+ + _bx(8,28,90,34,'端末','#123528') + _ar(98,45,186,45)
+ + _bx(186,28,166,34,'外の案内所（8.8.8.8等）','#14503a')
+ + _bx(8,76,150,34,'AGH の窓口','#123528')
+ + _tx(256,98,'通らない＝止められない',RD,12)),
+c1: _svg(_tx(180,16,'ポート入れ替え（対象は 230 だけ）',DM,12)
+ + _tag(16,26,'前：dnsmasq(53)→AGH 名札が化ける',YL)
+ + _tag(16,58,'後：AGH(53)が直接受ける＝名札そのまま',GN)
+ + _tag(16,90,'NAT はそのまま・本線には触らない',TL)),
+c2: _svg(_tx(180,16,'ただの橋（ブリッジ）',DM,12)
+ + _bx(8,40,112,38,'大もと（DHCP・玄関）','#14503a') + _ar(120,59,138,59)
+ + _bx(138,40,88,38,'橋＝素通り','#123528') + _ar(226,59,244,59)
+ + _bx(244,40,108,38,'部屋','#123528')
+ + _tx(180,106,'AGH の効きは「DHCP が誰を案内するか」次第',YL,11)),
+c3: _svg(_tx(180,16,'NAT なし中継と IPv6',DM,12)
+ + _tag(16,26,'部屋にも外から届く住所が付く',YL)
+ + _tag(16,58,'守りの本体は門番（ファイアウォール）',GN)
+ + _tag(16,90,'IPv6 は最初からこの世界（NATなし）',TL)),
+d1: _svg(_tx(180,16,'頭の中の地図 ― 3点チェック',DM,12)
+ + _tag(16,26,'① DNS の問い合わせは誰の窓口へ',YL)
+ + _tag(16,58,'② 玄関で宛名の書き換えはあるか',GN)
+ + _tag(16,90,'③ 帰りの対応表は誰が持つか',TL)),
+d2: _svg(_tx(180,16,'ac16 の診断結果',DM,12)
+ + _tag(16,26,'① 窓口：dnsmasq → AGH へ転送',YL)
+ + _tag(16,58,'② 書き換え：あり（NAT 有効）',GN)
+ + _tag(16,90,'③ 対応表：ac16 の玄関が保持',TL)),
+d3: _svg(_tx(180,16,'卒業の一文',DM,12)
+ + _tx(180,50,'NAT は宛名の書き換え',YL,15)
+ + _tx(180,76,'AGH は住所の案内係',YL,15)
+ + _tx(180,108,'効きは、問い合わせの通り道で決まる',GN,12)),
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが門番仙人じゃ」\nテーマは「NAT と AdGuard」——君の ac16 で広告が消える理由と、名札が 127.0.0.1 に化けた理由を、玄関の仕組みから解き明かす。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','門番仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','門番仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','門番仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','門番仙人');
+msg += '\n\n――全課、修了じゃ！\n流れてくるものを受ける暮らしから、自分の商店街を持つ暮らしへ。店は自分で選び、深さは自分で決め、お断りは明示し、突破は数える。そして例外は、ルールの上に自分の判断の席として残す。覚えておれ——「世界がどう見えるかは、どの窓から見るかで決まる」。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+</body>
+</html>
