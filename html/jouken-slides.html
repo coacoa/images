@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-01 18:28:43 JST -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>条件で考えるスライド ― 最近の事件を、犯人ではなく条件で読む</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="subtitle-label">読み上げ</span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "条件で考える", "body": "最近の重い事件を、犯人ではなく「条件」だけで読み直す。\n憎悪は次の事件を1件も減らさない。だが条件は、触れる。\n排水口道場の実践編。", "narration": "じょうけんで かんがえる。さいきんの おもい じけんを、はんにんではなく、じょうけんだけで よみなおす。ぞうおは つぎの じけんを いっけんも へらさない。だが じょうけんは、さわれる。はいすいこう どうじょうの じっせんへん です。"}, {"title": "道具 ― 条件の3点セット", "body": "できる（機会がある）。見つからない（検知が弱い）。割に合う（得が大きい）。\nこの3つが揃った場所に、事件は湧く。コバエが排水口に湧くように。\n対策とは、この3つのどれかを崩すこと。", "narration": "どうぐ。じょうけんの さんてんセット。できる。みつからない。わりに あう。この みっつが そろった ばしょに、じけんは わく。こばえが はいすいこうに わくように。たいさくとは、この みっつの どれかを くずすこと です。"}, {"title": "事件1 ― 生活保護と無料の薬", "body": "医療扶助は自己負担ゼロ。本人にはタダでも、市場では高い値段のつく薬がある。\n「タダでもらえて、高く売れる」。この価格差が排水口。\n無料の薬を転売してホストに貢ぐ事件は、この差の上に成立していた。", "narration": "じけん いち。せいかつほごと、むりょうの くすり。いりょうふじょは じこふたん ゼロ。ほんにんには タダでも、しじょうでは たかい ねだんの つく くすりが ある。タダで もらえて、たかく うれる。この かかくさが はいすいこう。むりょうの くすりを てんばいして ホストに みつぐ じけんは、この さの うえに せいりつしていました。"}, {"title": "出口と受け皿", "body": "騙し取っても、現金に換えられなければ不正は続かない。\nフリマやSNSには出品の場があり、検知が追いついていない。\n受け皿には、際限なくお金を使える構造（売掛）がある。出口が開けば「割に合う」は崩れない。", "narration": "でぐちと うけざら。だましとっても、げんきんに かえられなければ ふせいは つづかない。フリマや エスエヌエスには しゅっぴんの ばが あり、けんちが おいついていない。うけざらには、さいげんなく おかねを つかえる こうぞうが ある。でぐちが ひらけば、わりに あうは くずれません。"}, {"title": "事件2 ― マンジャロ転売", "body": "マンジャロは本来、糖尿病の治療薬。美容・ダイエット目的の自由診療で広がり、転売まで出た。\n条件は、緩い入口（オンライン診療）、二重価格（保険と自由診療）、転売の出口（品薄のプレミア）。\n「痩せたい」という動機は消せない。締めるべきは通り道。", "narration": "じけん に。マンジャロ てんばい。マンジャロは ほんらい、とうにょうびょうの ちりょうやく。びようや ダイエット もくてきの じゆうしんりょうで ひろがり、てんばいまで でた。じょうけんは、ゆるい いりぐち、にじゅうかかく、てんばいの でぐち。やせたいという どうきは けせない。しめるべきは とおりみち です。"}, {"title": "薬の事件の対策", "body": "重複処方を自動で照合する。出品を検知する。処方量を管理する。\n罰を重くするより、「見つかる確率」を上げる方が効く。\nそして締め付けの副作用（必要な人への取りこぼし、正規の患者の不便）まで含めて評価する。", "narration": "くすりの じけんの たいさく。じゅうふく しょほうを じどうで しょうごうする。しゅっぴんを けんちする。しょほうりょうを かんりする。ばつを おもくするより、みつかる かくりつを あげる ほうが きく。そして しめつけの ふくさようまで ふくめて ひょうかします。"}, {"title": "事件3 ― トラック事故", "body": "条件は3つ。死角（大型車の構造上、見えない場所がある）。動線（交差点で歩行者と左折車が交差する）。労働（長時間労働と、荷主の時間指定）。\n運転手を叩いても、3つとも直らない。\n対策は死角カメラ、歩車分離の信号、取引条件の見直し。", "narration": "じけん さん。トラック じこ。じょうけんは みっつ。しかく。どうせん。ろうどう。うんてんしゅを たたいても、みっつとも なおらない。たいさくは しかくカメラ、ほしゃぶんりの しんごう、とりひき じょうけんの みなおし です。"}, {"title": "事件4 ― 突き落とし", "body": "後ろから押して、線路に突き落とす。条件で見ると際立つのは、実行のハードルの低さ。\n道具は要らない。一瞬で済む。混雑に紛れられる。\nホームの端は「落ちれば命に関わる」構造のまま、開かれている。", "narration": "じけん よん。つきおとし。うしろから おして、せんろに つきおとす。じょうけんで みると きわだつのは、じっこうの ハードルの ひくさ。どうぐは いらない。いっしゅんで すむ。こんざつに まぎれられる。ホームの はしは、おちれば いのちに かかわる こうぞうのまま、ひらかれています。"}, {"title": "ホームドアという答え", "body": "ホームドアは、動機も属性も一切問わず、「できる」という機会だけを物理的に消す。\nしかも、突き落としよりはるかに多い、酔客の転落にも効く。\n条件対策の、最も純粋な形。", "narration": "ホームドアという こたえ。ホームドアは、どうきも ぞくせいも いっさい とわず、できるという きかいだけを ぶつりてきに けす。しかも、つきおとしより はるかに おおい、すいきゃくの てんらくにも きく。じょうけん たいさくの、もっとも じゅんすいな かたち です。"}, {"title": "統計で冷ます", "body": "不正受給は、金額で見れば給付全体のごく一部。突き落としは、ホーム転落全体の中では稀な部類。\n印象が膨らむのは、発生が増えたからではなく、届く量が増えたから。\n対策の順番は、件数の多い条件から。", "narration": "とうけいで ひやす。ふせいじゅきゅうは、きんがくで みれば きゅうふ ぜんたいの ごく いちぶ。つきおとしは、ホーム てんらく ぜんたいの なかでは まれな ぶるい。いんしょうが ふくらむのは、はっせいが ふえたからではなく、とどく りょうが ふえたから。たいさくの じゅんばんは、けんすうの おおい じょうけんから です。"}, {"title": "ネットの憎悪について", "body": "人は見える。条件は見えない。だから怒りは人に向かい、出口なく渦巻く。\nだが条件に翻訳すれば、怒りは「直すことのリスト」に変わる。\n排水口は、叩くものではなく、洗うもの。", "narration": "ネットの ぞうおについて。ひとは みえる。じょうけんは みえない。だから いかりは ひとに むかい、でぐちなく うずまく。だが じょうけんに ほんやくすれば、いかりは なおすことの リストに かわる。はいすいこうは、たたくものではなく、あらうもの です。"}, {"title": "自分の生活の排水口", "body": "自宅の鍵、明かり、見通し。情報の窓（フィルターと深度）。\n事件の読み方と、自分の窓の作り方は、同じ技術の表と裏。\n全部は直せない。触れる範囲の排水口を1つ洗って、終わりにする。", "narration": "じぶんの せいかつの はいすいこう。じたくの かぎ、あかり、みとおし。じょうほうの まど。じけんの よみかたと、じぶんの まどづくりは、おなじ ぎじゅつの おもてと うら。ぜんぶは なおせない。さわれる はんいの はいすいこうを ひとつ あらって、おわりにします。"}, {"title": "まとめ ― 犯人を知らなくても、対策は書ける", "body": "薬は価格差と出口。マンジャロは入口と二重価格。トラックは死角と動線と労働。突き落としは機会の低さ。\n4件とも、犯人の顔も名前も知らずに、対策まで書けた。\n目的は世の中を裁くことではない。自分の心の平穏が第一。仕組みが分かれば、接し方が分かる。", "narration": "まとめ。はんにんを しらなくても、たいさくは かける。くすりは かかくさと でぐち。マンジャロは いりぐちと にじゅうかかく。トラックは しかくと どうせんと ろうどう。つきおとしは きかいの ひくさ。よんけんとも、はんにんの かおも なまえも しらずに、たいさくまで かけた。もくてきは よのなかを さばくことでは ない。じぶんの こころの へいおんが だいいち。しくみが わかれば、せっしかたが わかります。"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var v = pickVoice();
+          if (v) u.voice = v;
+          u.rate = 1.0;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        elBody.textContent = s.body;
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
