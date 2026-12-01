@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-01 16:04:19 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>たとえ道場 ― ChromeOSのがっかり感を現実の言葉で</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+.bg-term::before{content:"賃貸 ❚ 大家 ❚ 合鍵 ❚ 社宅 ❚ 門限 ❚ カーシェア ❚ ネットカフェ ❚ 自販機 ❚ 食べ放題 ❚ 実家 ❚ 窓 ❚ たとえ ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">たとえ道場<small>― 買ったつもりが、借りていた ― 現実のたとえ全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>たとえ道場</h1>
+<p>「自分のパソコン」を買ったつもりが、届いたのは「サービスへの窓」だった。<br>
+このがっかり感を、賃貸・社宅・ネットカフェ・実家といった現実のたとえに置き換えて、落差の正体を見ていく全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、Chromebook C1 を使って感じた「がっかり感」を、現実世界のたとえで言い表すための教材です。賃貸・社宅・ネットカフェ・自動販売機・実家 ―― 身近なたとえに置き換えることで、「買ったつもりが借りていた」「自分の家のつもりが窓だった」という落差の正体が見えてきます。流れは「住まいのたとえ → 借り物のサービスのたとえ → 店の中の自由のたとえ → がっかりの正体と、たとえの使い方」。たとえは、自分の気持ちを整理し、人に説明するための道具としてまとめました。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 買ったつもりが、借りていた",
+  "desc": "住まいのたとえ ―― 賃貸・社宅・マンスリー",
+  "lessons": [
+   {
+    "id": "t1",
+    "title": "賃貸マンション",
+    "teach": [
+     "ようこそ。わしはたとえ仙人、物事を身近な物に置き換えるのが仕事じゃ。まず住まいからいこう。ChromeOS は賃貸マンションじゃ。住むことはできる。だが壁に穴は開けられず、リフォームは禁止。大家が合鍵を持っていて、規約は大家の都合で変わる。",
+     "お主のがっかりは「買ったつもりが、借りていた」ことじゃな。パソコンは買えば自分の物になる、と思っていた。ところがこの機械は、買っても鍵の実権は Google にある。root が無く、システムは触れず、更新は向こうの都合で来る。",
+     "賃貸が悪いのではない。駅近で管理も任せられる、良い賃貸は多い。問題は「分譲を買ったつもり」で契約書を読んだときだけじゃ。"
+    ],
+    "retry": "ChromeOS＝賃貸。住めるが改装不可、合鍵は大家（Google）。がっかりの正体は「買ったつもりが借りていた」。",
+    "quiz": {
+     "q": "賃貸マンションのたとえで、大家（Google）が合鍵を持つことは、ChromeOS の何に当たるか？",
+     "choices": [
+      "バッテリーの持ち",
+      "root が無く、システムの実権が Google にあること",
+      "画面の明るさ"
+     ],
+     "answer": 1,
+     "why": "合鍵＝管理権限。住人（利用者）は使えるが、家の構造には手出しできない。"
+    }
+   },
+   {
+    "id": "t2",
+    "title": "社宅と寮",
+    "teach": [
+     "学校や企業で配られる ChromeOS は、社宅や寮じゃ。家賃は安い（端末も安い）。管理人さんがいて、設備は会社が用意する。その代わり、規則は会社が決め、門限もある。",
+     "30分ごとの「続けますか」は、まさに寮の見回りじゃな。「まだ起きているか、勝手なことをしていないか」を管理側が確かめる仕組み。個人の家ならあり得ないが、寮なら当然の規則じゃ。",
+     "そして決定的なのは、卒業・退職したら部屋を返すこと。アカウントと一体の世界は、所属が無くなれば終わる。社宅は「自分の家」には永遠にならん。"
+    ],
+    "retry": "学校・企業の ChromeOS＝社宅と寮。安くて管理つき、でも規則と見回りがあり、所属が終われば返却。",
+    "quiz": {
+     "q": "30分ごとの確認ダイアログを、寮のたとえで言うと何に当たるか？",
+     "choices": [
+      "朝ごはんのメニュー",
+      "管理人さんの見回り（門限の確認）",
+      "部屋の掃除当番"
+     ],
+     "answer": 1,
+     "why": "見回りは管理側の都合。寮という設計の中では、確認は当然の規則になる。"
+    }
+   },
+   {
+    "id": "t3",
+    "title": "マンスリーマンション",
+    "teach": [
+     "家具も家電もネットも全部入り、今日から住める。マンスリーマンションの楽さは本物じゃ。ChromeOS の「開けてすぐ使える」「壊れない」も同じ種類の楽さなのじゃ。",
+     "だが、その楽さは「何も変えられない」と表裏じゃ。壁に画鋲一つ刺せない。家具の配置も決まっている。長く住んで自分仕様に育てる、という発想が部屋の側に無い。",
+     "出張や仮住まいには最高。だが「ここを自分の城にする」つもりで入ると、3日でがっかりする。用途と部屋が合っているかが全てじゃ。"
+    ],
+    "retry": "マンスリー＝全部入りで楽、でも何も変えられない。仮住まいには最適、城にはならない。",
+    "quiz": {
+     "q": "マンスリーマンションのたとえが表す ChromeOS の性質はどれか？",
+     "choices": [
+      "開けてすぐ使える楽さと、何も変えられない不自由が表裏なこと",
+      "家賃が高いこと",
+      "駅から遠いこと"
+     ],
+     "answer": 0,
+     "why": "楽さの正体は「用意された範囲で完結すること」。範囲を広げる自由とは引き換えじゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 借り物のサービス",
+  "desc": "カーシェア・ネットカフェ・ジム ―― 使えるが、自分の物ではない",
+  "lessons": [
+   {
+    "id": "t4",
+    "title": "カーシェア",
+    "teach": [
+     "車に移ろう。カーシェアは「自分の車」ではない。アプリで予約して、時間を借りる。返すときは元通りにするのがルールじゃ。",
+     "ChromeOS のゲストモードや、きれいに初期化される設計は、この感覚に近い。誰が使っても毎回同じ状態。個人の痕跡を残さないことが、むしろ美徳として設計されておる。",
+     "カーシェアは便利じゃ。だが車好きが「自分の車庫」を思い描いて契約したら、がっかりするのは当然。借り物に愛着の置き場は無い。"
+    ],
+    "retry": "カーシェア＝時間を借りるだけ、カスタム不可、返却は元通り。痕跡を残さない設計の感覚。",
+    "quiz": {
+     "q": "カーシェアのたとえで「返却時は元通りにする」は、ChromeOS の何に当たるか？",
+     "choices": [
+      "自動更新",
+      "初期化され、誰が使っても同じ状態に戻る設計",
+      "バッテリー交換"
+     ],
+     "answer": 1,
+     "why": "共有される前提の道具は、個人の痕跡を残さない。そこが「自分の物」との決定的な差じゃ。"
+    }
+   },
+   {
+    "id": "t5",
+    "title": "ネットカフェ",
+    "teach": [
+     "ネットカフェの席は、座っている間はお主の席じゃ。だが PC は店のもの。再起動すれば初期化され、入れたものは残らない。翌日行けば、またまっさらな席が待っておる。",
+     "ChromeOS の「データはクラウドに、本体は軽く」という設計はこれじゃ。本体を失くしても、別の端末でログインすれば続きができる。便利だが、本体側に「自分の環境が育つ」余地は薄い。",
+     "ネカフェで一晩明かすのは快適でも、そこに引っ越す人はいない。そういう種類の場所なのじゃ。"
+    ],
+    "retry": "ネットカフェ＝席は借り物、初期化前提、環境は育たない。本体を替えても同じ、の裏側。",
+    "quiz": {
+     "q": "ネットカフェのたとえで表される ChromeOS の特徴はどれか？",
+     "choices": [
+      "本体が初期化前提で、環境はクラウド側にあり、本体では育たないこと",
+      "料金が時間制なこと",
+      "飲み物が飲み放題なこと"
+     ],
+     "answer": 0,
+     "why": "「どの端末でも同じ」は、「どの端末も自分の物ではない」と同じ意味じゃ。"
+    }
+   },
+   {
+    "id": "t6",
+    "title": "ジムの会員",
+    "teach": [
+     "ジムの器具は、会員なら使い放題じゃ。だが持ち帰ることはできない。置いてある器具の種類は運営が決め、ある日ルールや料金が変われば、会員は従うしかない。",
+     "アプリの世界も似ておる。Play ストアにある物は使える。だが「ある物」の範囲は Google と開発者が決める。会員（利用者）に、品揃えを決める権利は無い。",
+     "会費の代わりに払っているのは、注意とデータじゃ。タダに見えるサービスほど、この支払いが見えにくい。"
+    ],
+    "retry": "ジム＝器具は使えるが持ち帰れない、品揃えとルールは運営のもの。対価は注意とデータ。",
+    "quiz": {
+     "q": "ジムのたとえで「器具の品揃えは運営が決める」は、ChromeOS の何に当たるか？",
+     "choices": [
+      "画面の解像度",
+      "使えるアプリの範囲は、ストアと Google 側が決めること",
+      "キーボードの配列"
+     ],
+     "answer": 1,
+     "why": "会員は選ぶ側に見えて、選べる範囲は運営が先に決めている。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 店の中の自由",
+  "desc": "タブレット注文・自販機・食べ放題 ―― ルールの中の自由",
+  "lessons": [
+   {
+    "id": "t7",
+    "title": "ファミレスのタブレット",
+    "teach": [
+     "ファミレスの注文タブレットを思い出してみよ。メニューの中からなら何でも頼める。だが厨房には入れない。「メニューにない物を作ってくれ」と言っても、タブレットにボタンが無ければ注文は通らん。",
+     "ChromeOS の設定画面やストアは、このタブレットじゃ。できることは、用意されたボタンの範囲だけ。本体の調理場（システム）には、客は立入禁止なのじゃ。",
+     "Linux のターミナルは、自分の家の台所じゃ。材料さえあれば何でも作れる。失敗すれば自分の責任で、火事も自己責任。差はそこじゃな。"
+    ],
+    "retry": "タブレット注文＝メニューの範囲だけ。厨房（本体）には入れない。Linux の台所との対比。",
+    "quiz": {
+     "q": "ファミレスのタブレットのたとえで「厨房に入れない」は、ChromeOS の何に当たるか？",
+     "choices": [
+      "root が無く、本体のシステム領域に触れないこと",
+      "注文が多いこと",
+      "店員を呼べること"
+     ],
+     "answer": 0,
+     "why": "客に許されるのは注文まで。調理場の実権は店（Google）にある。"
+    }
+   },
+   {
+    "id": "t8",
+    "title": "自動販売機",
+    "teach": [
+     "自動販売機は正直な機械じゃ。ボタンに並んだ物しか買えない。中身を入れ替えるのは業者だけで、客が扉を開けることはない。故障すれば業者が直しに来る。",
+     "ChromeOS のシステム領域はこの中身じゃ。14.8GB の中身は Google が詰め、更新で入れ替え、持ち主は扉を開けられない。アプリの棚（Play ストア）も、並べるのは業者側。",
+     "自販機は便利で、裏切らない。だが「自分好みに仕入れたい」と思った瞬間、客ではなく業者になるしかない機械じゃ。"
+    ],
+    "retry": "自販機＝並んだ物だけ、中身の実権は業者。システム領域とストアのたとえ。",
+    "quiz": {
+     "q": "自動販売機のたとえで「中身を入れ替えるのは業者だけ」は、ChromeOS の何に当たるか？",
+     "choices": [
+      "充電の速さ",
+      "システム領域は Google が管理し、持ち主は中を触れないこと",
+      "画面の大きさ"
+     ],
+     "answer": 1,
+     "why": "扉の鍵は業者（Google）のもの。客はボタン（用意された操作）だけが許される。"
+    }
+   },
+   {
+    "id": "t9",
+    "title": "食べ放題の店",
+    "teach": [
+     "「食べ放題」と看板にあっても、制限時間はある。残せば追加料金、長居すれば店員さんが様子を見に来る。自由と書いてあっても、店のルールの中での自由じゃ。",
+     "「Linux も Android も動く」という看板へのがっかりは、この構造じゃ。嘘ではない。だが自由の範囲と条件を決めるのは店側で、客はその中で楽しむしかない。",
+     "30分ごとの確認は、まさに店員さんの見回りじゃな。「まだ食べていますか（共有を続けますか）」と聞かれ、答えなければ席を片付けられる。"
+    ],
+    "retry": "食べ放題＝自由は店のルールの中だけ。見回り＝30分確認。看板と実態の差の構造。",
+    "quiz": {
+     "q": "食べ放題のたとえで「店員さんの見回り」に当たるのは、ChromeOS の何か？",
+     "choices": [
+      "自動更新",
+      "30分ごとの「共有を続けますか」という確認",
+      "画面の明るさ調整"
+     ],
+     "answer": 1,
+     "why": "自由の提供と、定期的な確認はセット。ルールを決めるのは店（Google）側じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 がっかりの正体",
+  "desc": "実家という安心、落差の正体、たとえの使い方",
+  "lessons": [
+   {
+    "id": "t10",
+    "title": "実家",
+    "teach": [
+     "最後に一番身近なたとえを。実家暮らしじゃ。ご飯は出るし、家賃も安い。だが門限はあるし、自分の部屋でも壁に穴は開けられない。管理は親の目が届く範囲じゃ。",
+     "ChromeOS の安心感は、実家の安心感じゃ。面倒は見てもらえる。その代わり、自立した大人の自由はない。親（Google）のルールで暮らすのが条件なのじゃ。",
+     "実家が悪いわけではない。出るか出ないかは、その人の時期と事情じゃ。ただ「一人暮らしのつもりで実家にいた」ら、毎日がっかりする。それだけの話じゃな。"
+    ],
+    "retry": "実家＝面倒は見てもらえるが、ルールは親のもの。自立（Linux）との対比。",
+    "quiz": {
+     "q": "実家のたとえで「ご飯は出るが門限がある」は、ChromeOS の何を表すか？",
+     "choices": [
+      "更新や安全の面倒は見てもらえる代わりに、確認や制約といったルールに従うこと",
+      "バッテリーが持つこと",
+      "画面が見やすいこと"
+     ],
+     "answer": 0,
+     "why": "安心と引き換えのルール。実家も ChromeOS も、構造は同じじゃ。"
+    }
+   },
+   {
+    "id": "t11",
+    "title": "がっかりの正体",
+    "teach": [
+     "ここまでたとえを並べて分かったろう。がっかりの正体は、機械の出来の悪さではない。「自分のコンピュータ」という期待と、「サービスへの窓」という実物の落差じゃ。",
+     "現実の買い物で置き換えれば、分譲マンションを買ったつもりが定期借家だった、自分の車のつもりがカーシェアだった、という話。物自体が同じでも、権利の形が違えば怒りになる。",
+     "逆に言えば、最初から「窓」として買えば、同じ機械にがっかりはしない。C1 を ¥1,000 で拾ったお主が、結局は上手く付き合えているのが証拠じゃな。"
+    ],
+    "retry": "がっかり＝期待（自分の物）と実物（窓）の落差。物の出来ではなく、権利の形の違い。",
+    "quiz": {
+     "q": "がっかり感の正体として正しいのはどれか？",
+     "choices": [
+      "機械の性能が低いこと",
+      "「自分のコンピュータ」という期待と「窓」という実物の落差",
+      "値段が高いこと"
+     ],
+     "answer": 1,
+     "why": "落差が怒りを作る。だから値段と期待の置き方で、同じ機械への評価が変わるのじゃ。"
+    }
+   },
+   {
+    "id": "t12",
+    "title": "たとえは武器になる",
+    "teach": [
+     "たとえは、自分の気持ちを整理するだけのものではない。人に説明するときの武器にもなる。「ChromeOS は社宅のようなもので」と言えば、長い説明なしに、自由のなさと安心感が一度に伝わる。",
+     "親御さんに機械を選ぶときも同じじゃ。「これは実家のような機械で、面倒は見てもらえるけれど、ルールは向こう」と言えれば、相手も自分に合うか判断できる。ネットタウンでやった「家に例える」も、この技術の応用じゃな。",
+     "卒業じゃ。がっかりを言葉にできれば、次に買う物も、誰に勧める物も、間違えなくなる。――看板に怒るな、たとえで掴め。"
+    ],
+    "retry": "たとえは整理と説明の道具。「社宅」「実家」「窓」の一言が、長い説明の代わりになる。",
+    "quiz": {
+     "q": "たとえを持つことの効用として正しいのはどれか？",
+     "choices": [
+      "文句が上手くなる",
+      "自分の気持ちを整理でき、人にも一言で説明できる",
+      "機械が速くなる"
+     ],
+     "answer": 1,
+     "why": "言葉にできた不満は、判断の材料になる。それがたとえの実用性じゃ。"
+    }
+   }
+  ]
+ }
+];
+
+/* ============ エンジン ============ */
+const SAVE_KEY = 'tatoeDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+t1: _svg(_tx(180,16,'賃貸マンション',DM,12) + _bx(14,38,150,42,'大家＝Google（合鍵）','#173a5a') + _bx(196,38,150,42,'住人＝利用者（改装✕）','#5a3a12') + _tx(180,104,'買ったつもりが、借りていた',YL,11)),
+t2: _svg(_tx(180,16,'社宅と寮',DM,12) + _bx(14,38,150,42,'会社・学校＝管理人','#173a5a') + _bx(196,38,150,42,'門限＝30分確認','#5a3a12') + _tx(180,104,'卒業・退職したら、部屋は返却',YL,11)),
+t3: _svg(_tx(180,16,'マンスリーマンション',DM,12) + _tx(180,42,'家具もネットも全部入りで楽',YL,11) + _tx(180,62,'でも壁に画鋲一つ刺せない',YL,11) + _tx(180,82,'育てる発想が部屋に無い',YL,11) + _tx(180,106,'仮住まいには最適、城にはならない',GN,11)),
+t4: _svg(_tx(180,16,'カーシェア',DM,12) + _bx(14,38,150,42,'自分の車 ✕','#5a1d1d') + _bx(196,38,150,42,'時間を借りるだけ ○','#14503a') + _tx(180,104,'返却は元通り ― 痕跡を残さない設計',GN,11)),
+t5: _svg(_tx(180,16,'ネットカフェ',DM,12) + _tx(180,42,'自分の席だが、自分のPCではない',YL,11) + _tx(180,62,'再起動で初期化 ／ データは残らない',YL,11) + _tx(180,82,'環境はクラウド側、本体では育たない',YL,11) + _tx(180,106,'快適でも、引っ越す場所ではない',GN,11)),
+t6: _svg(_tx(180,16,'ジムの会員',DM,12) + _tx(180,42,'器具は使える、持ち帰れない',YL,11) + _tx(180,62,'品揃えとルールは運営のもの',YL,11) + _tx(180,82,'会費の代わりは注意とデータ',YL,11) + _tx(180,106,'会員は「選べる範囲」を選ぶだけ',GN,11)),
+t7: _svg(_tx(180,16,'ファミレスのタブレット',DM,12) + _bx(14,38,150,42,'メニューから選ぶだけ','#173a5a') + _bx(196,38,150,42,'厨房には入れない','#5a1d1d') + _tx(180,104,'注文（操作）はできる、調理場（本体）は立入禁止',GN,11)),
+t8: _svg(_tx(180,16,'自動販売機',DM,12) + _bx(14,38,150,42,'ボタンの商品だけ','#173a5a') + _bx(196,38,150,42,'中身を替えるのは業者','#5a3a12') + _tx(180,104,'システム領域とストアのたとえ',GN,11)),
+t9: _svg(_tx(180,16,'食べ放題の店',DM,12) + _tx(180,42,'「自由」と言われても制限時間つき',YL,11) + _tx(180,62,'店員さんの見回り ＝ 30分確認',YL,11) + _tx(180,82,'ルールを決めるのは店側',YL,11) + _tx(180,106,'看板と実態の差の構造',GN,11)),
+t10: _svg(_tx(180,16,'実家',DM,12) + _tx(180,42,'ご飯は出る、でも門限がある',YL,11) + _tx(180,62,'自分の部屋でも壁に穴は開けられない',YL,11) + _tx(180,82,'面倒は見てもらえる、ルールは親のもの',YL,11) + _tx(180,106,'自立 ＝ 自分の家（Linux）',GN,11)),
+t11: _svg(_tx(180,16,'がっかりの正体',DM,12) + _bx(14,38,150,42,'期待：自分のコンピュータ','#173a5a') + _bx(196,38,150,42,'実物：サービスへの窓','#5a1d1d') + _tx(180,104,'落差が怒りの正体',YL,11)),
+t12: _svg(_tx(180,16,'たとえは武器になる',DM,12) + _tx(180,44,'窓・社宅・実家・賃貸 ― 一言で伝わる',YL,11) + _tx(180,66,'気持ちの整理と、人への説明に',YL,11) + _tx(180,100,'看板に怒るな、たとえで掴め',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしがたとえ仙人じゃ」\nテーマは「たとえ」——ChromeOS へのがっかり感を、賃貸・社宅・自販機・実家といった現実の言葉に置き換えて、その落差の正体を見ていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','たとえ仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','たとえ仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','たとえ仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','たとえ仙人');
+msg += '\n\n――全課、修了じゃ！\nがっかりは、言葉にできた時点で半分ほどける。「買ったつもりが借りていた」「家のつもりが窓だった」――たとえが決まれば、怒りの宛先も、次に選ぶ物も決まる。覚えておれ――「たとえは、気持ちを整理する道具」。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+</body>
+</html>
