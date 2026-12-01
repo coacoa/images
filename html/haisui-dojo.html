@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-01 16:25:21 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>排水口道場 ― 事件報道との接し方と、心の余裕の取り戻し方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+.bg-term::before{content:"事件報道 ❚ 犯人 ❚ 属性 ❚ 仕組み ❚ 条件 ❚ 排水口 ❚ ハイター ❚ コバエ ❚ 統計 ❚ 深度 ❚ フィルター ❚ 心の余裕 ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">排水口道場<small>― 怒りを仕組みに翻訳して、心の余裕を取り戻す 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>排水口道場</h1>
+<p>受け止めきれない事件が多すぎて、距離を取っている。犯人に怒っても虚しい。属性を言っても、対策にはならない。<br>
+ならば「仕組みでどう防ぐか」と「自分の心をどう守るか」に絞る。コバエを叩かず、排水口を洗う考え方で整理する全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、テレビやネットの事件報道との接し方を整理した教材です。犯人への怒りは虚しく、個人の属性（民族・世代・性別）を言っても差別と言われる以前に対策に変換できません。だから「仕組みでどう防ぐか」と「自分はどう距離を取って、心の不快・不安を減らすか」に絞りました。流れは「怒りの向け先 → 仕組みで防ぐ（排水口のたとえ）→ 報道との距離（フィルターの実践）→ 心の余裕の取り戻し方」。元になった考え方は、コバエ退治のたとえ（1匹ずつ叩かず、排水口のヌメリをハイターで流す）と、ネットのフィルター作りの実践です。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 怒りの向け先",
+  "desc": "犯人を叩く虚しさと、属性の行き止まり",
+  "lessons": [
+   {
+    "id": "h1",
+    "title": "犯人を叩いても、虚しい",
+    "teach": [
+     "ようこそ。わしは排水仙人、湧いてくる物を止める仕事ばかり見てきた者じゃ。まず、お主の言う「虚しさ」から始めよう。事件の犯人に怒りを向けても、次の事件は1件も減らない。怒りは相手に届かず、自分の心だけを削って終わる。",
+     "しかも報道で届く事件は、全国の、毎日膨大な数じゃ。全部に正面から怒っていたら、心の方が先に参ってしまう。「まともに受け止められないから距離を取る」というお主の判断は、逃げではなく正しい自己防衛じゃ。",
+     "怒りそのものが悪いのではない。怒りは「何かおかしい」という信号じゃ。問題は、その信号の出力先が「犯人個人」で止まってしまうこと。信号は、別の場所へつなぎ直せる。"
+    ],
+    "retry": "犯人への怒りは、次の事件を減らさず、自分の心を削るだけ。怒りは信号 ―― 出力先をつなぎ直すのが主題じゃ。",
+    "quiz": {
+     "q": "犯人に怒りを向けることが虚しい、一番の理由はどれか？",
+     "choices": [
+      "怒りの言葉が相手に届かないから",
+      "次の事件が減らず、自分の心が削られるだけで終わるから",
+      "怒ると損をするから"
+     ],
+     "answer": 1,
+     "why": "怒りは信号としては正しい。だが「個人」で止めると何も変わらない。信号の行き先を変えるのがこの道場の仕事じゃ。"
+    }
+   },
+   {
+    "id": "h2",
+    "title": "事件は「条件」から湧く",
+    "teach": [
+     "コバエの話を思い出してみよ。台所にコバエが湧いたとき、1匹ずつ叩いても終わらない。排水口のヌメリ ―― 栄養と湿気という「条件」がある限り、次々と湧いてくる。去年、お主がハイターで排水口を洗ったら、ほぼ消えたのじゃったな。",
+     "事件も同じ構造じゃ。特定の「悪人」が湧かせるのではなく、機会がある、見られていない、割に合う ―― そういう条件が揃った場所で起きる。条件が残れば、人は入れ替わっても事件は続く。",
+     "だから問いは「誰が悪いか」から「どの条件が揃ったか」に替える。犯人は捕まれば終わりだが、条件は残る。残った条件こそ、次の事件の湧き口じゃ。"
+    ],
+    "retry": "コバエも事件も、発生源は「条件」。人を入れ替えても条件が残れば湧き続ける。問いは「誰が」から「どの条件が」へ。",
+    "quiz": {
+     "q": "コバエのたとえで、事件の「排水口のヌメリ」に当たるのはどれか？",
+     "choices": [
+      "犯人の性格",
+      "機会がある・見られていない・割に合う、といった条件",
+      "事件の報道量"
+     ],
+     "answer": 1,
+     "why": "ヌメリ＝発生の条件。叩く対象ではなく、流す（消す）対象はこっちじゃ。"
+    }
+   },
+   {
+    "id": "h3",
+    "title": "属性で語る行き止まり",
+    "teach": [
+     "事件が起きると、犯人の属性 ―― 民族、世代、性別 ―― で語りたくなる。だがこの道は行き止まりじゃ。まず、属性を問題点として口にすれば「差別だ」と言われて、話はそこで終わる。",
+     "もっと根本的な問題は、属性は対策に変換できないことじゃ。属性は変えられないし、その属性の全員を取り締まることもできない。「○○な人が危ない」と言えたところで、自分や社会が明日できる行動が何も生まれん。",
+     "逆に条件は触れる。鍵は掛けられる、明かりは付けられる、仕組みは変えられる。だから属性の話を禁じられたことは、実は損ではない。元々、実りのない道だったのじゃ。"
+    ],
+    "retry": "属性は、言えば差別と言われて終わり、そもそも変えられず対策に変換できない。触れるのは条件だけ。",
+    "quiz": {
+     "q": "属性で事件を語ることが行き止まりである、根本的な理由はどれか？",
+     "choices": [
+      "言論が規制されているから",
+      "属性は変えられず、具体的な対策に変換できないから",
+      "データが足りないから"
+     ],
+     "answer": 1,
+     "why": "規制の話以前に、実りの問題。変えられないものを数えても、明日できる行動は生まれない。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 仕組みで防ぐ",
+  "desc": "排水口を洗う、という防犯の考え方",
+  "lessons": [
+   {
+    "id": "h4",
+    "title": "排水口を洗うとは",
+    "teach": [
+     "ハイターでヌメリを流すとは、発生の条件を消すことじゃ。防犯の世界にも同じ考え方がある。「この場所では、できない・見つかる・割に合わない」と思わせる条件を作ることじゃな。",
+     "具体例は身の回りに多い。明るい街灯、見通しの良い植栽、壊れたまま放置しない管理、レジ前の防犯カメラの「見られている感」。どれも「悪人を改心させる」道具ではなく、「機会を消す」道具じゃ。",
+     "大事なのは、これは行政だけの仕事ではないこと。自分の家の鍵、置き配の受け取り方、近所の見守り ―― 排水口は身近な場所にもある。"
+    ],
+    "retry": "排水口を洗う＝機会を消す条件づくり。鍵・明かり・見通し・管理。身近な場所にも排水口はある。",
+    "quiz": {
+     "q": "「排水口を洗う」防犯の考え方として正しいのはどれか？",
+     "choices": [
+      "悪人を教育して改心させる",
+      "できない・見つかる・割に合わない、という条件を作って機会を消す",
+      "事件が起きたら厳しく罰する"
+     ],
+     "answer": 1,
+     "why": "罰も教育も「人」への働きかけ。排水口の発想は「条件」への働きかけで、起きる前に効く。"
+    }
+   },
+   {
+    "id": "h5",
+    "title": "悪人探しから、条件探しへ",
+    "teach": [
+     "ニュースを見るときの目の使い方を替えてみよう。「この人は何者か」ではなく「この事件は、どの条件が揃って起きたか」と見る。置き忘れ、無施錠、人気のない場所、放置された空き家 ―― 条件の側には、必ず名前が付く。",
+     "再発防止の答えはいつも条件の側にある。「二度と起こすな」と犯人に言う代わりに、「次はこの条件を消そう」と仕組みに言う。ニュースの解説や続報も、その目で見れば読み分けられる。",
+     "この見方は、自分の不安にも効く。条件が見えれば、自分の生活で消せる条件も見える。不安は「得体の知れないもの」に対して一番大きくなるものじゃ。"
+    ],
+    "retry": "事件は「誰が」ではなく「どの条件が揃ったか」で見る。再発防止も、自分の不安対策も、答えは条件側にある。",
+    "quiz": {
+     "q": "事件のニュースを見るとき、条件探しの目として正しいのはどれか？",
+     "choices": [
+      "犯人の生い立ちを詳しく追う",
+      "どの条件が揃って起きたかを見て、消せる条件を探す",
+      "同じ属性の人を警戒する"
+     ],
+     "answer": 1,
+     "why": "条件には名前が付き、手が届く。属性や生い立ちには、手が届かない。"
+    }
+   },
+   {
+    "id": "h6",
+    "title": "統計と印象を分ける",
+    "teach": [
+     "「治安が悪くなった気がする」 ―― その感覚自体は本物じゃ。だが感覚と統計は分けて持とう。日本の刑法犯の認知件数は2002年をピークに、長期では大きく減ってきた（近年は少し戻し気味）。にもかかわらず体感が悪化するのは、別の理由がある。",
+     "理由は単純で、お主のポケットに全国の事件が届く時代になったからじゃ。昔は地元の事件しか知らなかった。今は47都道府県の「ひどい事件」だけが選ばれて、毎日届く。発生が増えたのではなく、接する量が増えた。",
+     "印象を否定する必要はない。ただ「印象は印象、統計は統計」と棚を分けるだけで、不安の膨らみ方は変わる。分母を知ることは、心の防衛でもあるのじゃ。"
+    ],
+    "retry": "認知件数は長期減少、でも届く事件の量は増えた。印象と統計は棚を分けて持つ。それが不安への防衛になる。",
+    "quiz": {
+     "q": "体感治安が悪化する一方で、統計が長期減少を示すとき、正しい理解はどれか？",
+     "choices": [
+      "統計は嘘である",
+      "発生が増えたのではなく、全国の事件に接する量が増えた",
+      "印象の方が正確である"
+     ],
+     "answer": 1,
+     "why": "印象は「届いた事件の量」を測っている。発生量は統計の担当。混ぜると不安だけが膨らむ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 報道との距離",
+  "desc": "自分の窓を持つ ―― フィルターという実践",
+  "lessons": [
+   {
+    "id": "h7",
+    "title": "報道は「選んで」運ぶ",
+    "teach": [
+     "ニュースは「起きたこと」そのものではない。「起きたことの中から、選ばれたもの」じゃ。珍しい、ひどい、怒れる ―― そういう事件ほど選ばれ、運ばれてくる。何も起きなかった大多数の日常は、報道されない。",
+     "つまり報道の世界は、実世界の縮図ではなく「事件だけを集めた標本箱」じゃ。標本箱を眺めて「世の中は事件だらけだ」と感じるのは、箱の作りからすれば当然の錯覚なのじゃ。",
+     "送り手の事情もある。怒れる話は見られ、見られる話は運ばれる。お主の作った「煽りパターン図鑑」は、その選ばれ方の癖を暴いたものだったな。"
+    ],
+    "retry": "報道は実世界の縮図ではなく、事件だけの標本箱。錯覚は箱の構造から生まれる。",
+    "quiz": {
+     "q": "報道を見て「世の中は事件だらけ」と感じる錯覚の原因はどれか？",
+     "choices": [
+      "実際に事件だらけだから",
+      "報道は事件だけを選んで運び、何もない日常は運ばないから",
+      "自分の感受性の問題"
+     ],
+     "answer": 1,
+     "why": "標本の偏り。箱の作りを知れば、感想の作られ方も見えてくる。"
+    }
+   },
+   {
+    "id": "h8",
+    "title": "距離は逃げではなく、配分",
+    "teach": [
+     "全部の事件を正面から受け止める義務は、誰にもない。受け止める量は自分で配分してよい。お主のフィルターの「深度」は、まさにその配分の仕組みじゃ。大事なものは深く（深度2）、世の中の大きな流れは見出しだけ（深度1）、ノイズは捨てる（深度0）。",
+     "距離を取ることは、無関心とは違う。深度1で見出しだけ追うのは「存在は知っているが、心は貸さない」という状態じゃ。知らないのではなく、貸し方を決めている。",
+     "受け止めきれない量が届く時代には、この配分こそが普通の技術になる。昔は届かなかったから、必要なかっただけじゃ。"
+    ],
+    "retry": "深度＝受け止め方の配分。見出しだけは「知っているが心は貸さない」。距離は逃げではなく技術。",
+    "quiz": {
+     "q": "「深度1（見出しだけ）」という接し方の意味として正しいのはどれか？",
+     "choices": [
+      "何も知らない状態",
+      "存在は知っているが、心は貸さないという配分",
+      "後で必ず全部読む約束"
+     ],
+     "answer": 1,
+     "why": "配分は関心の放棄ではない。限られた心の資源の、使い方の設計じゃ。"
+    }
+   },
+   {
+    "id": "h9",
+    "title": "自分のフィルターという実践",
+    "teach": [
+     "俯瞰して見れば、お主のネットのフィルター作りは、この問題への対策そのものじゃ。送ってくる側（報道・プラットフォーム）は変えられない。だが取り入れ口 ―― 自分の窓 ―― は自分の物じゃ。そこで仕組みを作れば、届く量と質は自分で決められる。",
+     "ホワイトリストもミニインターネットも、「誰が悪いか」の話を一切していない。例外とお断りと深度という、条件と仕組みだけで回っている。あれが「排水口を洗う」の、情報版の実践なのじゃ。",
+     "犯人を叩く代わりにフィルターを育てる。怒りのエネルギーを仕組み作りに回すと、虚しさではなく「静けさ」が残る。それがこの道のご褒美じゃな。"
+    ],
+    "retry": "フィルター＝自分の側の排水口掃除。送り手は変えられなくても、取り入れ口の仕組みは自分で作れる。",
+    "quiz": {
+     "q": "ネットのフィルター作りが、この問題への対策になる理由はどれか？",
+     "choices": [
+      "悪い発信者を排除できるから",
+      "送り手は変えられなくても、取り入れ口の仕組みは自分で作れるから",
+      "ニュースを全部消せるから"
+     ],
+     "answer": 1,
+     "why": "変えられる場所に働きかける。フィルターは「条件と仕組み」だけで回る実践じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 心の余裕を取り戻す",
+  "desc": "センサーと付き合い、目的を見失わない",
+  "lessons": [
+   {
+    "id": "h10",
+    "title": "人が消えると、内容が入る",
+    "teach": [
+     "お主自身が気づいた話を入れよう。誰かの動画だと、その個人 ―― 顔、声、人格、属性 ―― が目立って障壁になり、内容が入ってこない。だが TTS の読み上げと単純な図だと、人がいない分、内容と仕組みだけが素直に入ってくる。",
+     "これは受け取り方の仕組み化じゃ。「誰が言ったか」ではなく「何が言われているか」だけを通す窓を作る。属性で判断してしまう自分の癖を、素材の形の選び方で回避している。",
+     "事件報道への態度と、まったく同じ型じゃな。人（犯人・発信者）を見れば怒りと判断が先に立つ。仕組みと条件を見る形に受け取り口を作れば、心は静かに、頭は働く。"
+    ],
+    "retry": "個人が目立つと障壁になる。TTSと図は「人を通さず内容を通す窓」。受け取り口も仕組みで選べる。",
+    "quiz": {
+     "q": "TTS と図がお主に合う理由として、正しいのはどれか？",
+     "choices": [
+      "音質が良いから",
+      "個人（顔・声・属性）が消えて、内容と仕組みだけが入ってくるから",
+      "再生速度が速いから"
+     ],
+     "answer": 1,
+     "why": "「誰が」が消えると「何が」だけが残る。受け取りのフィルターとして、素材の形が効いている。"
+    }
+   },
+   {
+    "id": "h11",
+    "title": "モヤモヤはセンサー",
+    "teach": [
+     "不快感やモヤモヤを、ゼロにすべきだと思っていないか。それは違う。モヤモヤは、世界の異常を知らせるセンサーじゃ。センサーが鳴ること自体は、正しい反応なのじゃ。",
+     "問題は、鳴りっぱなしのセンサーに振り回されることと、センサーの先に何もつながっていないことじゃ。鳴ったら「どの条件がおかしいか」に翻訳して、触れる範囲の仕組みを1つ直す。それでセンサーは役目を終える。",
+     "ゼロにするのではなく、使い切る。お主が前に出した結論 ―― モヤモヤは生まれつきのセンサーで、ゼロを目指すものではない ―― は、ここでもそのまま正しい。"
+    ],
+    "retry": "モヤモヤは消すものではなく、使い切るもの。鳴ったら条件に翻訳し、触れる範囲を1つ直す。",
+    "quiz": {
+     "q": "モヤモヤ（不快感）との付き合い方として正しいのはどれか？",
+     "choices": [
+      "感じないようにゼロを目指す",
+      "センサーとして受け取り、「どの条件がおかしいか」に翻訳して使う",
+      "犯人への怒りに変換する"
+     ],
+     "answer": 1,
+     "why": "センサーは異常の知らせ。翻訳して仕組みに接続すれば、不安は仕事に変わる。"
+    }
+   },
+   {
+    "id": "h12",
+    "title": "怒りを、仕組みに翻訳する",
+    "teach": [
+     "まとめじゃ。事件が届いたら、順番はこうじゃ。まず距離を取る（深度を決める）。次に条件を見る（誰が、ではなく何が揃ったか）。触れる範囲に排水口があれば、1つ洗う（自分のフィルター、自分の家の備え）。それで終わりにする。",
+     "この道場の目的は、世の中を良くする大義ではない。お主自身の心の平穏が第一じゃ。世の中の改善は、その副産物としてついてくる。順番を間違えると、大義に心がすり減って本末転倒になる。",
+     "ChromeOS の件と同じじゃな。仕組みが分かれば、接し方が分かる。怒りの宛先を間違えず、自分の窓を自分で持つ。――これで卒業じゃ。"
+    ],
+    "retry": "順番：距離（深度）→ 条件を見る → 触れる範囲を1つ直す → 終わりにする。目的は心の平穏が第一。",
+    "quiz": {
+     "q": "この道場の結論として正しいのはどれか？",
+     "choices": [
+      "事件報道は一切見ない",
+      "怒りを仕組みと条件に翻訳し、自分の心の平穏を第一に接する",
+      "犯人をもっと厳しく罰する世の中を目指す"
+     ],
+     "answer": 1,
+     "why": "世の中の改善は副産物。第一の目的は、自分の心の余裕を取り戻すことじゃ。"
+    }
+   }
+  ]
+ }
+];
+
+/* ============ エンジン ============ */
+const SAVE_KEY = 'haisuiDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+h1: _svg(_tx(180,16,'犯人を叩いても、虚しい',DM,12) + _bx(14,38,150,42,'犯人を叩く','#5a1d1d') + _ar(164,59,196,59) + _bx(196,38,150,42,'何も変わらない','#5a1d1d') + _tx(180,104,'削れるのは自分の心だけ ― 怒りは信号、出力先を変える',YL,11)),
+h2: _svg(_tx(180,16,'事件は「条件」から湧く',DM,12) + _bx(14,38,150,42,'コバエを叩く（対症）','#5a3a12') + _bx(196,38,150,42,'排水口のヌメリ（発生源）','#14503a') + _tx(180,104,'条件が残れば、人は替わっても湧き続ける',GN,11)),
+h3: _svg(_tx(180,16,'属性で語る行き止まり',DM,12) + _tx(180,42,'民族・世代・性別で括る',YL,11) + _tx(180,62,'差別と言われて終わる以前に',YL,11) + _tx(180,82,'属性は変えられない ＝ 対策に変換できない',RD,11) + _tx(180,106,'触れるのは「条件」だけ',GN,11)),
+h4: _svg(_tx(180,16,'排水口を洗うとは',DM,12) + _bx(8,38,108,42,'鍵','#14503a') + _bx(126,38,108,42,'明かり','#14503a') + _bx(244,38,108,42,'見通し','#14503a') + _tx(180,104,'できない・見つかる・割に合わない ＝ 機会を消す',GN,11)),
+h5: _svg(_tx(180,16,'悪人探しから、条件探しへ',DM,12) + _tx(180,44,'「誰が悪いか」ではなく',YL,11) + _tx(180,66,'「どの条件が揃ったか」を見る',YL,11) + _tx(180,100,'再発防止の答えは、いつも条件の側',GN,11)),
+h6: _svg(_tx(180,16,'統計と印象を分ける',DM,12) + _tx(180,42,'刑法犯は2002年がピーク、長期では減少',YL,11) + _tx(180,62,'でも「届く事件の量」は増えた',YL,11) + _tx(180,82,'全国の事件がポケットに届く時代',YL,11) + _tx(180,106,'印象と統計は、棚を分けて持つ',GN,11)),
+h7: _svg(_tx(180,16,'報道は「選んで」運ぶ',DM,12) + _bx(14,38,150,42,'起きたこと全部 ✕','#5a1d1d') + _bx(196,38,150,42,'選ばれた事件だけ ○','#173a5a') + _tx(180,104,'分母（何もない日常）は報道されない',GN,11)),
+h8: _svg(_tx(180,16,'距離は逃げではなく、配分',DM,12) + _bx(8,38,108,42,'深度2：しっかり','#14503a') + _bx(126,38,108,42,'深度1：見出しだけ','#173a5a') + _bx(244,38,108,42,'深度0：捨てる','#5a3a12') + _tx(180,104,'深度1 ＝ 知っているが、心は貸さない',GN,11)),
+h9: _svg(_tx(180,16,'自分のフィルターという実践',DM,12) + _bx(14,38,150,42,'ホワイトリスト','#14503a') + _bx(196,38,150,42,'ミニインターネット','#14503a') + _tx(180,104,'送り手は変えられない ― 取り入れ口は自分の物',GN,11)),
+h10: _svg(_tx(180,16,'人が消えると、内容が入る',DM,12) + _bx(14,38,150,42,'誰かの動画：個人が障壁','#5a1d1d') + _bx(196,38,150,42,'TTS＋図：内容だけ','#14503a') + _tx(180,104,'素材の形も「仕組み」で選べる',GN,11)),
+h11: _svg(_tx(180,16,'モヤモヤはセンサー',DM,12) + _tx(180,42,'ゼロにするものではない',YL,11) + _tx(180,62,'世界の異常を知らせる感覚',YL,11) + _tx(180,82,'鳴ったら「どの条件がおかしいか」に翻訳',YL,11) + _tx(180,106,'使い切るもので、振り回されるものではない',GN,11)),
+h12: _svg(_tx(180,16,'怒りを、仕組みに翻訳する',DM,12) + _bx(8,38,80,42,'事件','#5a3a12') + _ar(88,59,116,59) + _bx(116,38,80,42,'条件','#173a5a') + _ar(196,59,224,59) + _bx(224,38,80,42,'対策','#14503a') + _ar(304,59,332,59) + _bx(304,38,52,42,'平穏','#14503a') + _tx(180,104,'目的は、自分の心の平穏が第一',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが排水仙人じゃ」\nテーマは「排水口」——事件報道への怒りと不安を、犯人ではなく仕組みと条件に向け直し、自分の心の余裕を取り戻す考え方を整理していく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','排水仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','排水仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','排水仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','排水仙人');
+msg += '\n\n――全課、修了じゃ！\n事件は無くならない。だが、受け取り方と、見る場所は変えられる。犯人ではなく条件を見て、怒りを対策に翻訳し、届く情報は自分の窓で仕分ける。覚えておれ――「心の平穏が、第一の目的」。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+</body>
+</html>
