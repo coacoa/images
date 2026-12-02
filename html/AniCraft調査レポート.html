@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>AniCraft調査レポート</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea, a.btn { min-height: 2.25rem; }
+
+      :root {
+        --bg: #f4f6f5;
+        --surface: #ffffff;
+        --surface-2: #ecefee;
+        --ink: #191d1b;
+        --ink-2: #454f4a;
+        --muted: #68736d;
+        --line: #d3d9d5;
+        --accent: #b4441c;
+        --accent-ink: #8f3313;
+        --accent-soft: #fbeee7;
+        --teal: #0d6e63;
+        --teal-soft: #e2f2ef;
+        --amber: #8a5b00;
+        --amber-soft: #fdf3d7;
+        --red: #b3261e;
+        --red-soft: #fbeae9;
+        --code-bg: #171b19;
+        --code-ink: #e6ebe8;
+        --code-dim: #9fb0a6;
+        --radius: 10px;
+        --font: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+        --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Noto Sans Mono", monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101312;
+          --surface: #181c1a;
+          --surface-2: #212624;
+          --ink: #e9edea;
+          --ink-2: #b9c2bc;
+          --muted: #8d9991;
+          --line: #313835;
+          --accent: #e07a4e;
+          --accent-ink: #f09a72;
+          --accent-soft: #33231b;
+          --teal: #4cc2b2;
+          --teal-soft: #173330;
+          --amber: #e3b34c;
+          --amber-soft: #332a12;
+          --red: #f08a84;
+          --red-soft: #381e1c;
+          --code-bg: #0b0e0c;
+          --code-ink: #e6ebe8;
+          --code-dim: #8fa398;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 16px;
+        line-height: 1.75;
+        -webkit-text-size-adjust: 100%;
+      }
+      a { color: var(--accent-ink); text-underline-offset: 3px; }
+      a:hover { text-decoration-thickness: 2px; }
+      :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
+
+      /* ---------- header ---------- */
+      header.top { padding: 40px 0 8px; }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 10px;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.3;
+        margin: 0 0 14px;
+        letter-spacing: 0.01em;
+      }
+      .lead { font-size: 17px; color: var(--ink-2); margin: 0 0 20px; max-width: 46em; }
+      .lead strong { color: var(--ink); }
+      .meta-row {
+        display: flex; flex-wrap: wrap; gap: 8px 22px;
+        font-size: 13.5px; color: var(--muted);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+        margin-bottom: 28px;
+      }
+      .meta-row b { color: var(--ink-2); font-weight: 600; }
+
+      /* ---------- verdict ---------- */
+      .verdict {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px 24px 18px;
+        margin-bottom: 14px;
+      }
+      .verdict h2 { font-size: 19px; margin: 0 0 10px; line-height: 1.45; }
+      .verdict p { margin: 0 0 10px; color: var(--ink-2); }
+      .verdict p strong { color: var(--ink); }
+      .verdict .caveat {
+        background: var(--amber-soft);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14.5px;
+        color: var(--ink);
+        margin: 14px 0 4px;
+      }
+      .verdict .caveat b { color: var(--amber); }
+
+      /* ---------- TOC ---------- */
+      nav.toc {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 20px 12px;
+        margin: 22px 0 8px;
+      }
+      nav.toc p { margin: 0 0 8px; font-weight: 700; font-size: 14px; color: var(--ink-2); }
+      nav.toc ol { margin: 0; padding-left: 1.4em; }
+      nav.toc li { margin: 2px 0; }
+      nav.toc a { display: inline-block; padding: 4px 2px; color: var(--ink); text-decoration: none; }
+      nav.toc a:hover { color: var(--accent-ink); text-decoration: underline; }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 52px; }
+      section > h2 {
+        font-size: 24px;
+        line-height: 1.4;
+        margin: 0 0 6px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--ink);
+      }
+      section > h2 .no {
+        font-family: var(--mono);
+        font-size: 15px;
+        color: var(--accent);
+        margin-right: 10px;
+        vertical-align: 3px;
+      }
+      h3 { font-size: 18px; margin: 30px 0 8px; line-height: 1.5; }
+      h4 { font-size: 16px; margin: 22px 0 6px; }
+      p { margin: 0 0 12px; }
+      ul, ol { margin: 0 0 14px; padding-left: 1.5em; }
+      li { margin: 4px 0; }
+      li::marker { color: var(--muted); }
+      .src { font-size: 13px; color: var(--muted); }
+      .src a { color: var(--muted); }
+      .badge {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 1px 8px;
+        border-radius: 999px;
+        vertical-align: 2px;
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .badge.live { background: var(--teal-soft); color: var(--teal); }
+      .badge.idx { background: var(--surface-2); color: var(--ink-2); }
+      .badge.open-q { background: var(--amber-soft); color: var(--amber); }
+
+      /* fact table */
+      .facts { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 15px; }
+      .facts th, .facts td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+      .facts th { width: 9.5em; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+      @media (max-width: 560px) {
+        .facts th, .facts td { display: block; width: auto; border-bottom: none; padding: 2px 0; }
+        .facts tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
+      }
+
+      /* community cards (stacked table) */
+      .channels { display: grid; gap: 10px; margin: 16px 0; }
+      .channel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        display: grid;
+        grid-template-columns: 11em 1fr;
+        gap: 4px 18px;
+        align-items: baseline;
+      }
+      .channel .name { font-weight: 700; }
+      .channel .url { font-family: var(--mono); font-size: 13.5px; word-break: break-all; }
+      .channel .note { grid-column: 2; color: var(--ink-2); font-size: 14.5px; margin: 0; }
+      @media (max-width: 560px) {
+        .channel { grid-template-columns: 1fr; }
+        .channel .note { grid-column: 1; }
+      }
+
+      /* code */
+      pre, .codebox {
+        background: var(--code-bg);
+        color: var(--code-ink);
+        border-radius: 8px;
+        padding: 14px 16px;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 10px 0 16px;
+      }
+      pre .dim { color: var(--code-dim); }
+      code.inline {
+        font-family: var(--mono);
+        font-size: 0.88em;
+        background: var(--surface-2);
+        border-radius: 5px;
+        padding: 1px 6px;
+        overflow-wrap: anywhere;
+      }
+      blockquote {
+        margin: 12px 0 16px;
+        padding: 12px 18px;
+        background: var(--surface-2);
+        border-radius: 8px;
+        color: var(--ink-2);
+        font-size: 15px;
+      }
+      blockquote p { margin: 0 0 6px; }
+      blockquote p:last-child { margin-bottom: 0; }
+
+      /* evidence chain */
+      .chain { display: grid; gap: 0; margin: 18px 0 8px; }
+      .chain .step {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+      }
+      .chain .step .t { font-weight: 700; margin: 0 0 4px; }
+      .chain .step p { margin: 0; color: var(--ink-2); font-size: 15px; }
+      .chain .arrow { text-align: center; color: var(--accent); font-size: 18px; line-height: 1.4; padding: 2px 0; }
+      @media (min-width: 720px) {
+        .chain { grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; }
+        .chain .arrow { align-self: center; padding: 0 8px; }
+      }
+
+      /* issues list */
+      .issue {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 14px 18px;
+        margin: 10px 0;
+      }
+      .issue .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+      .issue .num { font-family: var(--mono); font-weight: 700; }
+      .issue .state { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+      .state.open { background: var(--red-soft); color: var(--red); }
+      .state.closed { background: var(--teal-soft); color: var(--teal); }
+      .issue p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
+
+      /* two-col supported/missing */
+      .cols { display: grid; gap: 14px; margin: 14px 0; }
+      @media (min-width: 720px) { .cols { grid-template-columns: 1fr 1fr; } }
+      .col {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 16px 20px 8px;
+      }
+      .col h4 { margin-top: 0; }
+      .col.ok h4 { color: var(--teal); }
+      .col.ng h4 { color: var(--red); }
+      .col ul { font-size: 14.5px; padding-left: 1.3em; }
+
+      /* route cards */
+      .route {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 18px 20px 10px;
+        margin: 14px 0;
+      }
+      .route .rank {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--accent);
+        margin: 0 0 2px;
+      }
+      .route h4 { margin: 0 0 8px; font-size: 17px; }
+
+      /* tools */
+      .tool {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 20px;
+        margin: 20px 0;
+      }
+      .tool h3 { margin-top: 0; }
+      .tool label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 5px; }
+      .tool input[type="text"], .tool textarea {
+        width: 100%;
+        font-family: var(--mono);
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      .tool textarea { min-height: 120px; resize: vertical; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: var(--font);
+        font-size: 15px; font-weight: 700;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 20px;
+        cursor: pointer;
+        margin-top: 14px;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #17110d; background: var(--accent); } }
+      .btn.secondary { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+      .btn:active { transform: translateY(1px); }
+      .check-result { margin-top: 14px; }
+      .check-result .ok-line { color: var(--teal); font-weight: 700; }
+      .check-result ul { font-size: 14.5px; }
+      .copy-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .copied { font-size: 13.5px; color: var(--teal); font-weight: 700; }
+
+      .warn {
+        background: var(--accent-soft);
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 15px;
+        margin: 14px 0;
+      }
+      .note-box {
+        background: var(--surface-2);
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 15px;
+        margin: 14px 0;
+        color: var(--ink-2);
+      }
+      .note-box strong { color: var(--ink); }
+
+      /* open questions */
+      .openq li { margin: 8px 0; }
+
+      /* sources */
+      .sources { font-size: 14px; }
+      .sources li { margin: 7px 0; overflow-wrap: anywhere; }
+      .sources .u { font-family: var(--mono); font-size: 12.5px; color: var(--muted); display: block; }
+
+      footer { margin-top: 60px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 13.5px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="top">
+        <p class="kicker">調査レポート ／ 2026年12月2日実施</p>
+        <h1>AniCraft調査レポート</h1>
+        <p class="lead">
+          Adobe Animate風のオープンソース制作ツール <strong>AniCraft</strong> について、開発元とコミュニティ、AS3の実装方式、そして Linux で<strong>クリップボードが双方向に死んでいる問題</strong>の原因と、貼り付けに頼らないコード投入方法を、出典付きで調べた結果です。結論を先に言うと、クリップボード問題には<strong>ビルド設定レベルで症状と一致する有力な原因</strong>が見つかり、コード投入には <strong>CLI の <code class="inline">script.set</code></strong> という正式な迂回路があります。
+        </p>
+        <div class="meta-row">
+          <span>対象バージョン <b>v0.3.0（early alpha）</b></span>
+          <span>上流リポジトリ <b>storytold/anicraft</b></span>
+          <span>調査時点の規模 <b>583 stars / 239 forks / 未解決Issue 162件</b></span>
+        </div>
+      </header>
+
+      <div class="verdict">
+        <h2>核心の結論：クリップボードは「アプリ内だけの模擬クリップボード」になっている可能性が高い</h2>
+        <p>
+          AniCraft 本体の <code class="inline">Cargo.toml</code>（<code class="inline">main</code> ブランチ、調査日に実物を確認）では、UIフレームワーク <strong>eframe 0.37</strong> を <code class="inline">default-features = false</code> で読み込み、有効化する機能が <code class="inline">accesskit, default_fonts, wgpu, glow, wayland, x11</code> で、<strong><code class="inline">clipboard</code> 機能が入っていません</strong>（デスクトップ向けに追加されるのは <code class="inline">links</code> のみ）。
+        </p>
+        <p>
+          同じ技術構成の姉妹アプリ（DeckCraft / TextureCraft）では、この欠落がまさに「<strong>egui がアプリ内部でクリップボードを模擬する。内部のコピペは動くが、Ctrl+V は他アプリのテキストを決して読まず、コピーしたテキストは OS のクリップボードに決して届かない</strong>」という症状になると文書化され、修正されています。あなたの症状（外→内も内→外も駄目、アプリ内だけ生きている）と両方向とも一致します。
+        </p>
+        <p class="caveat">
+          <b>留保：</b>これは「現在の <code class="inline">main</code> の設定＋姉妹アプリで文書化された eframe の挙動」からの推論です。AniCraft 自身の Issue やコミットがこの診断を述べた例は見つかっておらず、あなたのインストール版・導入方法（AppImage / .deb / Flatpak / Snap 等）も未特定です。Flatpak / Snap のサンドボックスが追加要因になる可能性は、AniCraft のソース範囲では未調査です。
+        </p>
+      </div>
+
+      <nav class="toc" aria-label="目次">
+        <p>目次</p>
+        <ol>
+          <li><a href="#about">AniCraftとは何か</a></li>
+          <li><a href="#community">開発・ユーザーコミュニティ</a></li>
+          <li><a href="#as3">AS3サポートの仕組み</a></li>
+          <li><a href="#clipboard">クリップボード問題の調査</a></li>
+          <li><a href="#import">貼り付けなしでコードを入れる方法</a></li>
+          <li><a href="#actions">Actionsパネル／Script機能の注意点</a></li>
+          <li><a href="#open">未確認事項</a></li>
+          <li><a href="#sources">出典一覧</a></li>
+        </ol>
+      </nav>
+
+      <!-- ============ 1 ============ -->
+      <section id="about">
+        <h2><span class="no">01</span>AniCraftとは何か</h2>
+        <p>
+          AniCraft は <strong>ArtCraft チーム</strong>による、Adobe Animate の<strong>クリーンルーム再実装</strong>をうたうオープンソースの2Dベクターアニメーション制作ツールです。全体が <strong>Rust のみ</strong>で書かれており、「Electron も webview も使わない」ことが明記されています。公式サイトの表現は「native 2D vector animation studio written in pure Rust. Early alpha, open source.」です。
+        </p>
+        <table class="facts">
+          <tr><th>開発</th><td>ArtCraft チーム（著作権表記：© 2026 ArtCraft Team and the AniCraft contributors）。二次報道では ArtCraft スイート全体を Brandon Thomas（GitHub ユーザー名 <code class="inline">storytold</code> / <code class="inline">echelon</code>）に帰属させていますが、一次資料で個人名の主開発者は確認できませんでした<span class="badge idx">二次情報</span></td></tr>
+          <tr><th>公式サイト</th><td><a href="https://getartcraft.com/apps/anicraft">getartcraft.com/apps/anicraft</a> ― ダウンロードは ArtCraft Launcher 経由または単体インストーラー</td></tr>
+          <tr><th>ソースコード</th><td><a href="https://github.com/storytold/anicraft">github.com/storytold/anicraft</a>（公開、2026年10月14日作成）</td></tr>
+          <tr><th>ライセンス</th><td><strong>MIT OR Apache-2.0</strong> のデュアルライセンス（GitHub の自動判定表示は Apache-2.0）</td></tr>
+          <tr><th>バージョン</th><td><strong>v0.3.0</strong>。<code class="inline">Cargo.toml</code> のワークスペースバージョンも 0.3.0。Snap Store の latest/stable も 0.3.0（2026年11月30日公開）。過去版は 0.1.0（2026年11月11日）、0.2.0、0.2.1（同11月12日）で、releases には 0.3.0 系の nightly プレリリースもあります</td></tr>
+          <tr><th>開発段階</th><td><strong>Early alpha</strong> ― README は「not yet for production animation work（本番のアニメーション制作にはまだ使えない）」と明記</td></tr>
+          <tr><th>技術構成</th><td>Rust 2024 edition（MSRV 1.95）、UI は <strong>egui / eframe 0.37</strong>。クレートは geom → doc → render → engine → cli → shell の層構造で、独自 CPU レンダラー（wgpu による GPU ステージ＋OpenGL フォールバック）、<code class="inline">anicraft-cli</code>、JSON-lines 制御チャネル、MCP サーバーを備えます。動作環境は macOS / Windows / Linux / FreeBSD と、WebAssembly 経由のブラウザ</td></tr>
+        </table>
+        <div class="warn">
+          <strong>フォークに注意：</strong>GitHub には約239件のフォークがあり、一部（例：<code class="inline">soof-golan/anicraft</code>）は README を書き換えて「SWF 書き出し（DoABC コンパイル）対応」「BSD ライセンス」などと主張しています。これらは<strong>フォーク側の記述で、上流ではありません</strong>。上流の公式ガイドは「<strong>SWF 書き出しはない</strong>」と明言しています。このレポートの内容は、断りがない限りすべて上流 <code class="inline">storytold/anicraft</code> の情報です。
+        </div>
+        <p class="src">出典：<a href="https://github.com/storytold/anicraft">AniCraft README / リポジトリ</a><span class="badge live">実物確認</span> ／ <a href="https://getartcraft.com/apps/anicraft">公式製品ページ</a><span class="badge idx">インデックス経由</span></p>
+      </section>
+
+      <!-- ============ 2 ============ -->
+      <section id="community">
+        <h2><span class="no">02</span>開発・ユーザーコミュニティ</h2>
+        <p>コミュニティの中心は <strong>Discord（ArtCraft 共通サーバー）</strong>と <strong>GitHub Issues</strong> の2つです。AniCraft 専用のフォーラムやメーリングリストは見つかりませんでした。</p>
+        <div class="channels">
+          <div class="channel">
+            <span class="name">Discord（主コミュニティ）</span>
+            <a class="url" href="https://discord.gg/artcraft">discord.gg/artcraft</a>
+            <p class="note">README に繰り返し掲載（「Come say hi on Discord」）。製品ページには「バグ報告・機能要望・早期ビルドは ArtCraft Discord で」とあります。ArtCraft スイート共通のサーバーです。<strong>Discord のチケット連携から GitHub Issue が自動作成される</strong>運用も確認されています（Issue #263 は Discord 経由で起票）。</p>
+          </div>
+          <div class="channel">
+            <span class="name">GitHub Issues</span>
+            <a class="url" href="https://github.com/storytold/anicraft/issues">github.com/storytold/anicraft/issues</a>
+            <p class="note">調査時点で未解決162件／解決済187件。バグ報告の正式な窓口はこちら、または上記 Discord のチケット連携です。</p>
+          </div>
+          <div class="channel">
+            <span class="name">GitHub リポジトリ / PR</span>
+            <a class="url" href="https://github.com/storytold/anicraft">github.com/storytold/anicraft</a>
+            <p class="note">調査時点で未解決 PR 76件。リポジトリのナビゲーションに <strong>Discussions タブは表示されませんでした</strong>（無効化か未使用かは未確認）。</p>
+          </div>
+          <div class="channel">
+            <span class="name">公式サイト</span>
+            <a class="url" href="https://getartcraft.com/apps/anicraft">getartcraft.com/apps/anicraft</a>
+            <p class="note">ダウンロードとランチャーの入手先。</p>
+          </div>
+          <div class="channel">
+            <span class="name">Reddit r/ArtCraftAI</span>
+            <span class="url">（リンクは張りません）</span>
+            <p class="note">第三者の wiki（artcraft.wiki）が ArtCraft 全般について言及しているのみで、<strong>AniCraft の公式ページからの裏付けは取れていません</strong>。公式チャンネルとは扱わないでください。</p>
+          </div>
+        </div>
+        <p class="src">出典：<a href="https://github.com/storytold/anicraft">README</a><span class="badge live">実物確認</span> ／ <a href="https://github.com/storytold/anicraft/issues/263">Issue #263</a>（Discord チケット連携の実例）<span class="badge idx">インデックス経由</span></p>
+      </section>
+
+      <!-- ============ 3 ============ -->
+      <section id="as3">
+        <h2><span class="no">03</span>AS3サポートの仕組み</h2>
+        <p>
+          最初に誤解を解いておくと、AniCraft の AS3 は <strong>Flash の仮想マシンでも、mxmlc 等の Adobe コンパイラでも、AS3→JavaScript のソース変換でもありません</strong>。ドキュメントやソースのどこにも Adobe 製コンパイラの同梱・言及はなく、あなたが <code class="inline">find</code> で mxmlc が見つからなかったのはこの通りです。
+        </p>
+        <h3>実装方式：独自インタプリタ＋内部IR</h3>
+        <ul>
+          <li>ロードマップ（ADR 0013）の設計は段階制です。<strong>Tier 1</strong>：XFL のフレームスクリプトとクラス名を<strong>そのまま保持</strong>。<strong>Tier 2</strong>：AS3 の<strong>タイムライン用サブセット</strong>を、WebAssembly フレームスクリプトと共通の「アクションIR」を介して Test Movie と HTML canvas 書き出しで実行。<strong>Tier 2.5</strong>：型付き変数・式・<code class="inline">if</code> とループ・プロパティ読み取り・フレームをまたぐ関数・enter-frame とキーボードのリスナー・シード付き乱数などの「小さなロジック」。</li>
+          <li>そして明言されています：<strong>「完全な言語、<code class="inline">flash.*</code> API、SWF バイトコードは計画にない」</strong>。</li>
+          <li>Test Movie では AniCraft 独自の <strong>Rust 製プレイヤーが解釈実行</strong>します（内部のスクリプトIR／ステップ列へのパース・コンパイルを経由。<code class="inline">script.check</code> コマンドは「何にコンパイルされるか（<code class="inline">steps</code>, <code class="inline">program</code>）」を報告します）。</li>
+          <li><strong>HTML canvas 書き出しは AS3→JS のソース変換ではありません</strong>。書き出し側のソースコメントによれば、サブセット内のスクリプトは「Rust プレイヤーが実行するのと同じスクリプトIR（JSON形式）」として渡され、<code class="inline">player.js</code>（<code class="inline">anicraft-doc</code> の Rust プレイヤーの JavaScript 移植）がそれを評価します。成果物はムービーデータを JSON で内包した自己完結の単一 HTML ファイルです。</li>
+          <li>上流には <strong>SWF 書き出し自体が存在しない</strong>ため、SWF バイトコードの経路もありません。Web 向けの出口は HTML Canvas 書き出しです。</li>
+        </ul>
+        <p class="src">出典：<a href="https://github.com/storytold/anicraft/blob/main/docs/roadmap.md">ロードマップ（ADR 0013）</a><span class="badge idx">インデックス経由</span> ／ <a href="https://git.marcospaulo.dev.br/storytold/AniCraft/src/branch/main/docs/guide/coming-from-animate.md">Coming from Animate ガイド</a><span class="badge idx">インデックス経由</span> ／ <a href="https://git.marcospaulo.dev.br/storytold/AniCraft/src/commit/79360af9b1b52fc2a752f6448e510a65e7730a03/crates/render/src/html.rs">HTML書き出しソースのヘッダーコメント</a><span class="badge idx">インデックス経由</span></p>
+
+        <h3>使えるもの／使えないもの</h3>
+        <p>公式ガイド「Interactivity」に列挙された対応範囲です。一般的な <code class="inline">flash.display</code> API は存在せず、あるのは下記のタイムライン／インスタンス操作面だけです。</p>
+        <div class="cols">
+          <div class="col ok">
+            <h4>対応している</h4>
+            <ul>
+              <li>タイムライン制御：<code class="inline">stop()</code>、<code class="inline">play()</code>、<code class="inline">gotoAndPlay</code>／<code class="inline">gotoAndStop</code>（フレーム／ラベル／シーン）、<code class="inline">nextFrame()</code>、<code class="inline">prevFrame()</code>、<code class="inline">nextScene()</code>、<code class="inline">prevScene()</code>。名前付きインスタンスへの操作（<code class="inline">hero_mc.gotoAndStop("run")</code>、<code class="inline">MovieClip(parent).play()</code>）も可</li>
+              <li>変数：<code class="inline">Number</code>、<code class="inline">int</code>、<code class="inline">uint</code>、<code class="inline">Boolean</code>、<code class="inline">String</code> 型、または型なし。所属タイムライン内共有のスコープ</li>
+              <li>式：算術・比較・論理、文字列連結、<code class="inline">Math.min/max/abs/floor/ceil/round/random</code>、<code class="inline">Math.PI</code>、<code class="inline">int(…)</code>・<code class="inline">String(…)</code> キャスト</li>
+              <li><code class="inline">if</code>／<code class="inline">else</code>、<code class="inline">for</code>、<code class="inline">while</code>、<code class="inline">do…while</code>、<code class="inline">break</code>、<code class="inline">continue</code>。引数と戻り値を持つ関数（同一タイムラインのどのフレームからでも呼び出し可）</li>
+              <li>プロパティ：読み書き <code class="inline">x</code>、<code class="inline">y</code>、<code class="inline">alpha</code>、<code class="inline">visible</code>、<code class="inline">rotation</code>、<code class="inline">scaleX</code>、<code class="inline">scaleY</code>。読み取り <code class="inline">name</code>、<code class="inline">mouseX</code>、<code class="inline">mouseY</code>、<code class="inline">currentFrame</code>、<code class="inline">totalFrames</code>、<code class="inline">currentLabel</code></li>
+              <li>リスナー：ボタン／ムービークリップ上のマウスイベント（<code class="inline">MouseEvent.CLICK</code>、<code class="inline">MOUSE_DOWN</code>、<code class="inline">MOUSE_UP</code>、<code class="inline">ROLL_OVER</code>、<code class="inline">ROLL_OUT</code>）、<code class="inline">Event.ENTER_FRAME</code>、ステージ上の <code class="inline">KeyboardEvent.KEY_DOWN</code>／<code class="inline">KEY_UP</code>（<code class="inline">e.keyCode</code> と <code class="inline">Keyboard</code> 定数）、<code class="inline">removeEventListener</code>、<code class="inline">e.target</code>／<code class="inline">e.currentTarget</code></li>
+              <li>テキストフィールド：<code class="inline">.text</code>、<code class="inline">.htmlText</code>、<code class="inline">appendText(…)</code>、<code class="inline">.length</code>、<code class="inline">.maxChars</code>、<code class="inline">.restrict</code>、入力フィールドの <code class="inline">Event.CHANGE</code></li>
+              <li><code class="inline">trace(…)</code> → Test Movie の Output へ出力</li>
+            </ul>
+          </div>
+          <div class="col ng">
+            <h4>対応していない（既知）</h4>
+            <ul>
+              <li><code class="inline">switch</code>、<code class="inline">for in</code>／<code class="inline">for each</code></li>
+              <li><strong>配列、オブジェクト、<code class="inline">new</code></strong></li>
+              <li>文字列メソッド、ビット演算子</li>
+              <li><code class="inline">try</code>／<code class="inline">throw</code>、クロージャ、ネストした関数</li>
+              <li>イベントのバブリング、ステージ上のマウスリスナー、<code class="inline">stageX</code>／<code class="inline">charCode</code></li>
+              <li><code class="inline">getChildByName</code>、ステージのプロパティ</li>
+              <li>スクリプトからのサウンドとタイマー</li>
+              <li>テキストフィールド：<code class="inline">Event.CHANGE</code> 以外のイベント、<code class="inline">htmlText</code> 以外の書式設定</li>
+              <li><strong>ActionScript 1.0/2.0、インスタンスに付けたスクリプト</strong></li>
+              <li><code class="inline">navigateToURL</code> などムービー外への呼び出しは無視され、Output に記録される</li>
+            </ul>
+          </div>
+        </div>
+        <div class="note-box">
+          <strong>失敗の仕方が重要です：</strong>スクリプトは「全体が動くか、全く動かないか」のどちらかです。一部でもサブセットの外側があれば<strong>一切実行されません</strong>。問題は Actions パネルと Test Movie の Output に行・列付きで表示され、動かないスクリプトも書いた通りの文面のまま保持されます。つまり「貼れたのに動かない」場合は、まず未対応構文（特に配列・<code class="inline">new</code>・<code class="inline">switch</code>）を疑うのが公式仕様に沿った切り分けです。
+        </div>
+
+        <div class="tool" id="checker">
+          <h3>簡易チェック：あなたのAS3はサブセット内か</h3>
+          <p style="color:var(--ink-2); font-size:15px;">
+            公式ガイドの「対応していない」一覧だけを機械的に照合する、このページ内だけの簡易チェッカーです（AniCraft 本体の <code class="inline">script.check</code> の代替ではありません）。貼り付けの代わりに、まず手元のコードが投入後に動く見込みがあるか当たりを付ける用途にどうぞ。
+          </p>
+          <label for="as3input">AS3コード</label>
+          <textarea id="as3input" spellcheck="false">var count:int = 0;
+count = count + 1;
+trace(count);
+gotoAndStop(2);</textarea>
+          <button class="btn" id="checkBtn" type="button">チェックする</button>
+          <div class="check-result" id="checkResult" aria-live="polite"></div>
+        </div>
+
+        <p class="src">出典：<a href="https://github.com/storytold/anicraft/blob/main/docs/guide/interactivity.md">ガイド「Interactivity」</a><span class="badge idx">インデックス経由（2026-12-02取得）</span></p>
+      </section>
+
+      <!-- ============ 4 ============ -->
+      <section id="clipboard">
+        <h2><span class="no">04</span>クリップボード問題の調査</h2>
+        <p>あなたの環境で起きていること：Linux（X11）で、AniCraft と OS のクリップボードの間でコピー＆ペーストが<strong>双方向とも</strong>成立しない（Ctrl+V、Shift+Insert、中クリックすべて不可。AniCraft 内でコピーした文字も OS 側に出てこない）。ただし<strong>アプリ内部のコピペは生きている</strong>。この症状について、既知の報告と原因候補を調べました。</p>
+
+        <h3>UIツールキットと、テキスト用クリップボードの依存先</h3>
+        <ul>
+          <li>UI は <strong>egui（eframe 0.37 経由、winit 使用、<code class="inline">wayland</code> と <code class="inline">x11</code> 機能オン）</strong>。Actions のスクリプトエディタも egui のテキスト編集です。</li>
+          <li>他アプリから貼られた<strong>画像</strong>用には <strong>arboard 3.6</strong> が使われていますが、テキストは別です。<code class="inline">Cargo.toml</code> のコメント（調査日に実物確認）には、arboard は「eframe が<strong>テキスト用に既に使っている</strong>クリップボードライブラリ」と書かれており、通常のテキストコピペは <strong>eframe 側のクリップボード統合に依存</strong>する構造です。</li>
+        </ul>
+
+        <h3>有力な原因：eframe の <code class="inline">clipboard</code> 機能が有効化されていない</h3>
+        <div class="chain">
+          <div class="step">
+            <p class="t">① 本体の設定</p>
+            <p><code class="inline">Cargo.toml</code>（main）：<code class="inline">eframe = { version = "0.37", default-features = false, features = ["accesskit", "default_fonts", "wgpu", "glow", "wayland", "x11"] }</code> ― <code class="inline">clipboard</code> が<strong>含まれていない</strong>。</p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <p class="t">② 文書化された帰結</p>
+            <p>姉妹アプリの記録では、この欠落により「<strong>egui-winit がアプリ内部でクリップボードを模擬する</strong>」状態になる。</p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <p class="t">③ 症状と一致</p>
+            <p>外からの貼り付け不可／外へのコピー不可／<strong>内部だけ正常</strong> ― あなたの症状と両方向とも一致する。</p>
+          </div>
+        </div>
+        <p>姉妹アプリ側の一次記録は次の2件です。</p>
+        <blockquote>
+          <p>DeckCraft の修正コミット（2026年11月1日）：「デスクトップビルドは eframe の機能一覧に <code class="inline">clipboard</code> を欠いていたため、<strong>egui-winit がアプリ内部でクリップボードを模擬していた。Ctrl+V は他アプリのテキストも画像も決して読まず</strong>、テキストの Ctrl+C は egui のクリップボードに決して届かなかった……<strong>機能を再び有効化する</strong>。」</p>
+          <p class="src">出典：<a href="https://git.kneesox.moe/kneesox/deckcraft/src/commit/cbb0c484459af252620ef0ad9c928cde586290a0/docs/gaps.md">DeckCraft gaps ドキュメント</a><span class="badge idx">インデックス経由</span></p>
+        </blockquote>
+        <blockquote>
+          <p>TextureCraft PR #548：「ワークスペースは eframe のデフォルト機能を無効化しており、デスクトップアプリは <code class="inline">clipboard</code> 機能を明示的に有効化していなかった。<strong>それがないと eframe はアプリ内部でクリップボードを模擬する</strong>。注入された Paste イベントのテストは通ったが、実機の Windows テストではメモ帳からコピーしたテキストを貼れなかった……」有効化すると Linux/Wayland 向けに <code class="inline">smithay-clipboard</code>、Windows 向けに arboard が引き込まれる、とのことです。</p>
+          <p class="src">出典：<a href="https://github.com/storytold/texturecraft/pull/548">TextureCraft PR #548</a><span class="badge idx">インデックス経由</span></p>
+        </blockquote>
+        <p>
+          この仕組みから予測される通り、Shift+Insert や中クリックに egui 内で別系統の OS 連携経路はなく、あなたの3つの試行がすべて失敗したこととも整合します。ただし、<strong>X11 の PRIMARY セレクション／中クリック貼り付けや Shift+Insert の扱い自体は、どの出典でも裏付けが取れていません</strong>。
+        </p>
+        <div class="note-box">
+          <strong>繰り返しになりますが留保です：</strong>この診断は「現在の <code class="inline">main</code>（v0.3.0 系）の設定＋姉妹アプリで文書化された挙動」からの<strong>推論</strong>であり、AniCraft 自身の Issue・コミットが AniCraft についてこの原因を述べた例は見つかりませんでした。あなたの導入方法によっては Flatpak / Snap のサンドボックス等、別の要因が重なっている可能性も未調査です。確定させるには、開発側への報告（GitHub Issues、または Discord のチケット連携 ― Issue #263 が生まれた経路）が公式の道筋です。
+        </div>
+
+        <h3>AniCraft 自身のクリップボード関連 Issue（検索で見つかった全4件）</h3>
+        <div class="issue">
+          <div class="head"><a class="num" href="https://github.com/storytold/anicraft/issues/735">#735</a><span>「[Bug] Copy doesn't work」</span><span class="state open">未解決</span></div>
+          <p>2026年11月29日起票。ステージ上のアートワークのコピーが効かず、Paste すると以前の外部スクリーンショット（Windows Snipping Tool）が挿入されてしまうという報告（Windows の事例）。貢献者が「対応中」と返信しています。テキストではなくアートワーク側の問題です。</p>
+        </div>
+        <div class="issue">
+          <div class="head"><a class="num" href="https://github.com/storytold/anicraft/issues/263">#263</a><span>「Can't paste images or vector images into AniCraft?」</span><span class="state closed">解決済</span></div>
+          <p>Aseprite / Paint.NET でコピーした画像を Windows 10 で貼ろうとすると「クリップボードに何もない」と言われる報告。Discord チケット連携経由で起票され、PR #433（arboard による画像貼り付け経路）で修正されました。画像側の経路はこのように別途手当てされています。</p>
+        </div>
+        <div class="issue">
+          <div class="head"><a class="num" href="https://github.com/storytold/anicraft/issues/796">#796</a><span>クリップボード／選択範囲の JSON シリアライズ RFC</span><span class="state open">未解決</span></div>
+          <p>2026年12月1日起票。#735 の後続として、「AniCraft の中核的なコピー＆ペースト（#735）が安定して動くようになったら」という前提で書かれた RFC です。</p>
+        </div>
+        <div class="issue">
+          <div class="head"><span class="num">#62</span><span>VectorCraft のクリップボード形式サポート要望</span><span class="state open">未解決</span></div>
+          <p>機能要望です。</p>
+        </div>
+        <p>
+          <strong>見つからなかったもの：</strong>「Linux / X11 で<strong>テキスト</strong>の貼り付けができない」という AniCraft 固有のバグ報告・フォーラムスレッド・文書は、GitHub Issues と Web の検索では<strong>1件も見つかりませんでした</strong>。AniCraft 固有の回避策の文書もありません。姉妹アプリにある Linux 向け回避策は Wayland 固有のもの（arboard の <code class="inline">wayland-data-control</code>、smithay-clipboard へのフォールバック）で、この X11 テキスト問題には対処していません。
+        </p>
+        <p>
+          汎用（AniCraft 固有ではなく、AniCraft で効くか未検証）の Linux 手段としては、<code class="inline">xclip</code> の内容を <code class="inline">xdotool type</code> で「タイピングとして送り込む」方法を紹介する gist があります。ただし本命は次章の、クリップボードを経由しない投入方法です。
+        </p>
+        <p class="src">出典：<a href="https://github.com/storytold/anicraft/blob/main/Cargo.toml">AniCraft Cargo.toml</a><span class="badge live">実物確認</span> ／ <a href="https://github.com/storytold/anicraft/issues/735">Issue #735</a>・<a href="https://github.com/storytold/anicraft/issues/263">#263</a>・<a href="https://github.com/storytold/anicraft/issues/796">#796</a><span class="badge idx">インデックス経由</span> ／ <a href="https://gist.github.com/ethack/110f7f46272447828352768e6cd1c4cb">xdotool / xclip の gist</a>（汎用手法）<span class="badge idx">インデックス経由</span></p>
+      </section>
+
+      <!-- ============ 5 ============ -->
+      <section id="import">
+        <h2><span class="no">05</span>貼り付けなしでコードを入れる方法</h2>
+        <p>
+          先に結論の一部です：単体の <strong><code class="inline">.as</code> ファイルのインポート機能、「外部スクリプトファイルを開く」機能、外部エディタ連携は、ガイドとコマンドリファレンスのどこにも見つかりませんでした</strong>。あなたが File メニュー等で見つけられなかったのは、探し方ではなく仕様です。その代わり、文書化された投入経路が3つあります。
+        </p>
+
+        <div class="route">
+          <p class="rank">ROUTE 1 ― 本命・文書化済み</p>
+          <h4><code class="inline">script.set</code> コマンドを CLI から叩く</h4>
+          <p>
+            コマンドリファレンスに正式に載っている「Set Frame Script」コマンド <code class="inline">script.set</code> で、ファイルに書いた AS3 をそのままフレームスクリプトとして設定できます。パラメータは <code class="inline">text</code>（スクリプト原文そのまま、空文字で消去、最大1MiB）、<code class="inline">language</code>（<code class="inline">actionscript3</code>｜<code class="inline">actionscript1or2</code>｜<code class="inline">other</code>）、<code class="inline">symbol</code>、<code class="inline">layer</code>、<code class="inline">frame</code> です。関連コマンドに <code class="inline">script.list</code>（全スクリプトの本文と実行可否を返す）、<code class="inline">script.check</code>（変更せずにサブセット適合だけ検証）、<code class="inline">script.clear</code>、<code class="inline">script.set_class</code> があります。
+          </p>
+          <p>実行方法はすべてヘッドレス（GUI不要）です：</p>
+          <pre><span class="dim"># 1コマンド実行して別名で保存</span>
+anicraft-cli exec &lt;file&gt; &lt;command.id&gt; ['&lt;json-params&gt;'] [--save out.anicraft]
+
+<span class="dim"># JSONのコマンド列をまとめて実行</span>
+anicraft-cli run &lt;file&gt; &lt;script.json&gt;
+
+<span class="dim"># JSON-linesサーバーとして常駐 / MCPサーバーとしても利用可</span>
+anicraft-cli serve</pre>
+          <p>つまり、AS3 をファイルに持っておき、シェルスクリプトから投入する運用が公式に想定された範囲で可能です。クリップボードは一切通りません。</p>
+        </div>
+
+        <div class="tool">
+          <h3>コマンド組み立てツール：<code class="inline">script.set</code></h3>
+          <p style="color:var(--ink-2); font-size:15px;">対象ファイルとスクリプト本文を入れると、<code class="inline">anicraft-cli exec</code> 用のコマンド文字列（JSONエスケープ済み）を組み立てます。このページ内だけで動作し、どこにも送信しません。</p>
+          <label for="projFile">対象のプロジェクトファイル</label>
+          <input type="text" id="projFile" value="movie.anicraft" />
+          <label for="frameNo">フレーム番号（frame）</label>
+          <input type="text" id="frameNo" value="1" />
+          <label for="scriptText">スクリプト本文（AS3）</label>
+          <textarea id="scriptText" spellcheck="false">var hoge:int = 1;
+trace(hoge);</textarea>
+          <label for="outFile">保存先（--save）</label>
+          <input type="text" id="outFile" value="movie_out.anicraft" />
+          <button class="btn" id="buildCmdBtn" type="button">コマンドを組み立てる</button>
+          <pre id="cmdOut" style="margin-top:14px;">（ここにコマンドが表示されます）</pre>
+          <div class="copy-row">
+            <button class="btn secondary" id="copyCmdBtn" type="button">コマンドをコピー</button>
+            <span class="copied" id="copiedMsg" hidden>コピーしました</span>
+          </div>
+          <p style="font-size:13.5px; color:var(--muted); margin-top:10px;">※ シェルの引用符の扱いは環境により調整が必要な場合があります。投入前に <code class="inline">script.check</code> で検証し、投入後に <code class="inline">script.list</code> で反映を確認するのが安全です（どちらも上記の公式コマンドです）。</p>
+        </div>
+
+        <div class="route">
+          <p class="rank">ROUTE 2 ― 文書化済み</p>
+          <h4>スクリプト入りの文書ごと取り込む（.fla / XFL）</h4>
+          <p>
+            <code class="inline">.fla</code> / XFL を開くと、「すべてのフレームスクリプトが<strong>書かれた通りに</strong>」取り込まれ、Actions パネルの Script ビュー（F9）で編集できます。保存時は <code class="inline">.anicraft</code> 文書として書かれ、<strong>元のファイルは決して上書きされません</strong>。既存の Animate / Flash 資産がある場合の経路です。
+          </p>
+        </div>
+
+        <div class="route">
+          <p class="rank">ROUTE 3 ― 形式は文書化済み／詳細は未確認</p>
+          <h4>プロジェクトファイル <code class="inline">.anicraft</code> を直接編集する</h4>
+          <p>
+            ネイティブ形式 <code class="inline">.anicraft</code> は<strong>文書化された JSON 形式</strong>です（ビットマップは base64 で内包）。形式の ADR 0003 によれば、小さいファイル（1MB未満）は「人間と diff のために」整形（pretty-print）して保存されるため、JSON 内のフレームスクリプト文字列をテキストエディタで書き換えることは原理的には可能です。
+          </p>
+          <p>
+            ただし、<strong>フレームスクリプトが JSON のどのフィールドにどう格納されるかは、読んだドキュメントには明記されていません</strong><span class="badge open-q">未確認</span>。頼る前に、1行だけスクリプトを書いた文書を保存し、その文字列を JSON 内で検索して実物で確認してください。
+          </p>
+        </div>
+
+        <div class="note-box">
+          <strong>プラグインはこの用途の経路にはなりません：</strong>プラグインは単一の <code class="inline">.wasm</code> ファイルでサンドボックス実行され、「切り取り・コピー・貼り付け」とファイルの開閉が明示的に禁止されています。保存コマンド（Saved Commands）も同様にクリップボードは使えず、エンジンコマンドの再生専用です。保存コマンドの JSON に <code class="inline">script.set</code> のステップを含める組み合わせは原理的には考えられますが、<strong>文書化されておらず未検証</strong>です。
+        </div>
+        <p class="src">出典：<a href="https://github.com/storytold/anicraft/blob/main/docs/guide/reference/commands.md">コマンドリファレンス</a><span class="badge idx">インデックス経由</span> ／ <a href="https://git.marcospaulo.dev.br/storytold/AniCraft/src/branch/main/docs/guide/opening-animate-files.md">Opening Animate files ガイド</a><span class="badge idx">インデックス経由</span> ／ <a href="https://git.marcospaulo.dev.br/storytold/AniCraft/src/branch/main/docs/adr/0003-file-format-v2.md">ADR 0003 ファイル形式</a><span class="badge idx">インデックス経由</span> ／ <a href="https://github.com/storytold/anicraft/blob/main/docs/guide/plugins.md">ガイド「Plug-ins」</a><span class="badge idx">インデックス経由</span></p>
+      </section>
+
+      <!-- ============ 6 ============ -->
+      <section id="actions">
+        <h2><span class="no">06</span>Actionsパネル／Script機能の注意点</h2>
+        <p>ガイド「Interactivity」と「Plug-ins」から、Script 機能まわりの仕様を拾います。あなたの画面で見た「Runs in Test Movie and the HTML canvas export」という表示も、この仕様の状態表示です。</p>
+        <h3>パネルの構造</h3>
+        <ul>
+          <li>Window › Actions（<strong>F9</strong>）に2つのタブがあります。<strong>Frame タブ</strong>（キーフレームの動作。Timeline メニューでシーンのメインタラインか、ライブラリ内の任意のムービークリップのタイムラインを選ぶ）と、<strong>インスタンス用タブ</strong>（選択中のボタン／ムービークリップインスタンスのイベント：Click、Press、Release、Pointer over、Pointer out。それぞれアクションのリストを持つ）。</li>
+          <li>アクションやスクリプトのあるキーフレームには小さい「a」が付きます。<strong>グラフィックとボタンのタイムライン、ガイドレイヤー、レイヤーフォルダーではフレームアクションは実行されません</strong>。</li>
+        </ul>
+        <h3>キーフレームの3つの Type（相互に排他）</h3>
+        <ul>
+          <li><strong>Actions</strong>：構造化リスト（Stop、Play、Go to and play/stop、Next/Previous frame、Next/Previous scene、Trace、Set property）。対象・ラベル・シーンはメニューから選ぶ形式で「ほとんどタイプしなくて済む」設計です。<code class="inline">script.set</code> の説明でも、スクリプトは「そこのアクションを置き換える」とされています。</li>
+          <li><strong>Script</strong>：Type を Script にすると、行番号付き・Language メニュー付きの編集画面になり、編集は即時反映、タイプの連続は1回の undo としてまとまります。コードの上部に「Runs in Test Movie and the HTML canvas export」か「Doesn't run」のどちらかが、問題の行・列とともに表示され、問題をクリックするとその位置へ跳びます。古い文書の AS1/2 やインスタンス付けスクリプトは保持されますが実行されません（第3章参照）。</li>
+          <li><strong>Plug-in</strong>：キーフレームでサンドボックス実行の WebAssembly 製「フレームスクリプト・プラグイン」を、再生ヘッドが入るたびに実行できます。ムービーの状態（フレーム、シーン、ポインター、再生中のクリップ）を読んで、タイムラインアクション（stop/play/goto/trace、インスタンスの x/y/alpha/visible/rotation/scale 設定）を返しますが、<strong>文書自体は変更できません</strong>。HTML canvas へは書き出されず（プラグインホストが必要）、受け取り側にプラグインがない場合は Test Movie がその旨を表示して再生を続けます。</li>
+        </ul>
+        <h3>Commands メニューについて</h3>
+        <ul>
+          <li>AS3 のテキストとは無関係の仕組みです。Commands メニューにはプラグインと <strong>Saved Commands</strong>（Animate の「コマンドとして保存」相当：History のステップを選んで保存した小さな JSON ファイル。設定フォルダーの <code class="inline">Commands</code> に置かれ、Commands › Run Command… / Add from File… から実行）が入ります。ヘッドレスでは <code class="inline">anicraft-cli run</code> / <code class="inline">macro.run</code> で実行できます。</li>
+        </ul>
+        <h3>Test Movie の仕様</h3>
+        <ul>
+          <li>Control › Test Movie（<strong>Ctrl+Enter</strong>）で文書のコピーを別ウィンドウで再生します（Preferences › Test Movie でエディタ内にフロートさせる設定も可）。</li>
+          <li>Output には trace メッセージと、どのスクリプトがなぜ実行されないかが列挙されます。無限ループやランタイムエラーは<strong>そのスクリプトだけを止め、ムービーは再生を続けます</strong>。</li>
+          <li>インタラクティビティ（アクション／スクリプト）が動くのは <strong>Test Movie と HTML canvas 書き出しだけ</strong>で、動画・GIF・PNG 書き出しはそのまま通り抜けて再生します。</li>
+          <li>ガイドの「Not yet」：Test Movie のフルスクリーン／ズーム、ポインターのヒットテストにおけるマスク。</li>
+        </ul>
+        <p class="src">出典：<a href="https://github.com/storytold/anicraft/blob/main/docs/guide/interactivity.md">ガイド「Interactivity」</a> ／ <a href="https://github.com/storytold/anicraft/blob/main/docs/guide/plugins.md">ガイド「Plug-ins」</a> ／ <a href="https://github.com/storytold/anicraft/blob/main/docs/guide/saved-commands.md">ガイド「Saved commands」</a><span class="badge idx">いずれもインデックス経由（2026-12-02取得）</span></p>
+      </section>
+
+      <!-- ============ 7 ============ -->
+      <section id="open">
+        <h2><span class="no">07</span>未確認事項</h2>
+        <p>今回の調査で裏付けが取れなかった点です。推測で埋めず、未確認として明示します。</p>
+        <ul class="openq">
+          <li><strong>Linux / X11 でのテキスト貼り付け失敗に特化した AniCraft の報告</strong> ― GitHub Issues と Web を探しましたが、見つかったクリップボード関連は #735 / #263 / #796 / #62 のみで、いずれも Linux/X11 のテキスト問題ではありません。</li>
+          <li><strong>eframe の <code class="inline">clipboard</code> 機能欠落があなたの実機でも実際の原因かどうか</strong> ― 根拠は現在の <code class="inline">main</code>（v0.3.0 系）の設定です。あなたのバージョンと導入方法が未特定で、Flatpak / Snap のサンドボックス要因は未調査です。</li>
+          <li><strong>egui / eframe における X11 PRIMARY セレクション（中クリック貼り付け）と Shift+Insert の扱い</strong> ― 出典が見つかりませんでした。</li>
+          <li><strong><code class="inline">.anicraft</code> JSON 内のフレームスクリプトの正確な格納場所・形式</strong> ― 形式が JSON で、小さいファイルは整形保存されることまでは文書化されていますが、スクリプトのフィールド構造は読んだドキュメントにありませんでした。</li>
+          <li><strong>GitHub Discussions が無効化なのか単に未使用なのか</strong> ― リポジトリのナビゲーションにタブが見えなかった、という観察までです。</li>
+          <li><strong>r/ArtCraftAI が公式チャンネルかどうか</strong> ― 第三者 wiki の言及のみです。</li>
+          <li><strong>個人名の主開発者</strong> ― README の帰属は「ArtCraft team」まで。「Brandon Thomas / storytold」は二次報道由来です。</li>
+        </ul>
+      </section>
+
+      <!-- ============ 8 ============ -->
+      <section id="sources">
+        <h2><span class="no">08</span>出典一覧</h2>
+        <p>バッジの意味：<span class="badge live">実物確認</span>＝調査日にページ実物を読んだもの／<span class="badge idx">インデックス経由</span>＝Webインデックスの検索・取得結果（数日古い可能性があります）。</p>
+        <ul class="sources">
+          <li>AniCraft README / リポジトリ ― 身元・ライセンス・状態・技術・Discord・ダウンロード・ヘッドレスCLI<span class="badge live">実物確認</span><span class="u">https://github.com/storytold/anicraft</span></li>
+          <li>AniCraft Cargo.toml ― バージョン0.3.0、clipboard を含まない eframe 0.37 の機能一覧、#263 に関する arboard のコメント<span class="badge live">実物確認</span><span class="u">https://github.com/storytold/anicraft/blob/main/Cargo.toml</span></li>
+          <li>AniCraft Issues の「clipboard」検索（4件）<span class="badge live">実物確認</span><span class="u">https://github.com/storytold/anicraft/issues?q=is%3Aissue+clipboard</span></li>
+          <li>Issue #735<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/issues/735</span></li>
+          <li>Issue #263<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/issues/263</span></li>
+          <li>Issue #796<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/issues/796</span></li>
+          <li>公式製品ページ<span class="badge idx">インデックス経由</span><span class="u">https://getartcraft.com/apps/anicraft</span></li>
+          <li>ユーザーガイド目次<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/blob/main/docs/guide/index.md</span></li>
+          <li>ガイド「Interactivity」― AS3サブセット、Actionsパネル、Test Movie、Plug-in タイプ<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/blob/main/docs/guide/interactivity.md</span></li>
+          <li>ガイド「Plug-ins」― プラグインの種類、サンドボックス、フレームスクリプト・プラグイン<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/blob/main/docs/guide/plugins.md</span></li>
+          <li>ガイド「Saved commands」― Commandsメニュー、JSONコマンドファイル、CLI実行<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/blob/main/docs/guide/saved-commands.md</span></li>
+          <li>コマンドリファレンス ― script.set / list / check / clear / set_class、actions.set、file.export_html<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/blob/main/docs/guide/reference/commands.md</span></li>
+          <li>ロードマップ（ADR 0013 の段階設計）<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/anicraft/blob/main/docs/roadmap.md</span></li>
+          <li>Coming from Animate ― SWF書き出しなし、HTML canvas書き出し、AS3サブセット概要<span class="badge idx">インデックス経由</span><span class="u">https://git.marcospaulo.dev.br/storytold/AniCraft/src/branch/main/docs/guide/coming-from-animate.md</span></li>
+          <li>Opening Animate files ― 取り込み時にスクリプトを原文のまま保持<span class="badge idx">インデックス経由</span><span class="u">https://git.marcospaulo.dev.br/storytold/AniCraft/src/branch/main/docs/guide/opening-animate-files.md</span></li>
+          <li>HTML書き出しソースのヘッダー ― スクリプトIRをJSONで渡し player.js が評価<span class="badge idx">インデックス経由</span><span class="u">https://git.marcospaulo.dev.br/storytold/AniCraft/src/commit/79360af9b1b52fc2a752f6448e510a65e7730a03/crates/render/src/html.rs</span></li>
+          <li>ADR 0003 ファイル形式 ― .anicraft は JSON、1MB未満は整形保存<span class="badge idx">インデックス経由</span><span class="u">https://git.marcospaulo.dev.br/storytold/AniCraft/src/branch/main/docs/adr/0003-file-format-v2.md</span></li>
+          <li>DeckCraft gaps ドキュメント（姉妹アプリ、同じ eframe 構成）― eframe の clipboard 機能欠落＝アプリ内模擬クリップボード<span class="badge idx">インデックス経由</span><span class="u">https://git.kneesox.moe/kneesox/deckcraft/src/commit/cbb0c484459af252620ef0ad9c928cde586290a0/docs/gaps.md</span></li>
+          <li>TextureCraft PR #548（姉妹アプリ）― 同じ eframe clipboard 機能の仕組み<span class="badge idx">インデックス経由</span><span class="u">https://github.com/storytold/texturecraft/pull/548</span></li>
+          <li>Snap Store 掲載 ― latest/stable 0.3.0、2026年11月30日<span class="badge idx">インデックス経由</span><span class="u">https://snapcraft.io/anicraft/embedded?button=black</span></li>
+          <li>xdotool / xclip のタイピング送信 gist（汎用の Linux 回避策、AniCraft 固有ではない）<span class="badge idx">インデックス経由</span><span class="u">https://gist.github.com/ethack/110f7f46272447828352768e6cd1c4cb</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <p>調査実施：2026年12月2日。AniCraft は early alpha で開発速度が速く、設定や仕様は変わり得ます。数値（stars / forks / Issue件数）はすべて調査時点のものです。フォーク側の主張と混同しないよう、上流 storytold/anicraft の情報に限定して記載しています。</p>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        // ---- AS3 subset quick checker (guide-based heuristic only) ----
+        var rules = [
+          { re: /\bswitch\s*\(/, label: "switch 文 ― 未対応" },
+          { re: /\bfor\s+each\b/, label: "for each ― 未対応" },
+          { re: /\bfor\s*\([^)]*\bin\b/, label: "for in ― 未対応" },
+          { re: /\bnew\s+[A-Za-z_$]/, label: "new による生成 ― 未対応（オブジェクト生成不可）" },
+          { re: /\[[^\]\n]*,/, label: "配列リテラルの可能性 ― 配列は未対応" },
+          { re: /\btry\s*\{|\bthrow\b|\bcatch\s*\(/, label: "try / throw / catch ― 未対応" },
+          { re: /[~^]|<<|>>|&(?![&=])|\|(?![|=])/, label: "ビット演算子の可能性 ― 未対応" },
+          { re: /\bnavigateToURL\b/, label: "navigateToURL ― 無視され Output に記録される" },
+          { re: /\bgetChildByName\b/, label: "getChildByName ― 未対応" },
+          { re: /\.charCode\b|\bstageX\b/, label: "stageX / charCode ― 未対応" },
+          { re: /\bTimer\b|\bSound\b/, label: "タイマー／サウンド（スクリプトから）― 未対応" },
+          { re: /function\s*\([^)]*\)\s*\{[^}]*function\s/, label: "ネストした関数の可能性 ― 未対応" }
+        ];
+        var btn = document.getElementById("checkBtn");
+        var out = document.getElementById("checkResult");
+        btn.addEventListener("click", function () {
+          var code = document.getElementById("as3input").value;
+          var hits = [];
+          for (var i = 0; i < rules.length; i++) {
+            if (rules[i].re.test(code)) hits.push(rules[i].label);
+          }
+          out.innerHTML = "";
+          if (!code.trim()) {
+            out.innerHTML = "<p>コードが空です。</p>";
+            return;
+          }
+          if (hits.length === 0) {
+            out.innerHTML = "<p class='ok-line'>この簡易チェックでは、未対応リストに触れる構文は見つかりませんでした。</p>" +
+              "<p style='font-size:14px; color:var(--ink-2);'>ただし公式仕様では「一部でも範囲外なら全体が動かない」ため、最終確認は AniCraft 本体の表示（Doesn't run＋行・列）か script.check で行ってください。</p>";
+          } else {
+            var html = "<p style='font-weight:700;'>未対応リストに触れる可能性：" + hits.length + "件</p><ul>";
+            for (var j = 0; j < hits.length; j++) html += "<li>" + hits[j] + "</li>";
+            html += "</ul><p style='font-size:14px; color:var(--ink-2);'>公式仕様では、範囲外が1か所でもあるとスクリプト全体が実行されません。</p>";
+            out.innerHTML = html;
+          }
+        });
+
+        // ---- script.set command builder ----
+        var cmdOut = document.getElementById("cmdOut");
+        var copiedMsg = document.getElementById("copiedMsg");
+        function buildCmd() {
+          var file = document.getElementById("projFile").value.trim() || "movie.anicraft";
+          var frame = parseInt(document.getElementById("frameNo").value, 10);
+          var text = document.getElementById("scriptText").value;
+          var outFile = document.getElementById("outFile").value.trim();
+          var params = { text: text, language: "actionscript3" };
+          if (!isNaN(frame)) params.frame = frame;
+          var cmd = "anicraft-cli exec " + file + " script.set '" + JSON.stringify(params) + "'";
+          if (outFile) cmd += " --save " + outFile;
+          cmdOut.textContent = cmd;
+          copiedMsg.hidden = true;
+        }
+        document.getElementById("buildCmdBtn").addEventListener("click", buildCmd);
+        buildCmd();
+
+        document.getElementById("copyCmdBtn").addEventListener("click", function () {
+          var text = cmdOut.textContent;
+          function done() { copiedMsg.hidden = false; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) { /* leave message hidden */ }
+            document.body.removeChild(ta);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
