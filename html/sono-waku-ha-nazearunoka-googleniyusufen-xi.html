@@ -407,10 +407,16 @@ function estimateMs(text) {
 function pickJaVoice() {
   if (!("speechSynthesis" in window)) return null;
   var vs = speechSynthesis.getVoices();
+  var firstJa = null;
   for (var i = 0; i < vs.length; i++) {
-    if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("ja") === 0) return vs[i];
+    if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("ja") === 0) {
+      if (!firstJa) firstJa = vs[i];
+      /* Chrome の Google 日本語音声を最優先 (espeak の文字連呼を避ける)。
+         Brave など Google 音声がない環境では従来通り最初の日本語音声。 */
+      if (vs[i].name && vs[i].name.toLowerCase().indexOf("google") !== -1) return vs[i];
+    }
   }
-  return null;
+  return firstJa;
 }
 if ("speechSynthesis" in window && speechSynthesis.onvoiceschanged !== undefined) {
   speechSynthesis.onvoiceschanged = function () {};
@@ -688,5 +694,25 @@ document.addEventListener("mousemove", pokeControls);
 
 render();
 </script>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h3>1. その「枠」は、なぜあるのか</h3>
+<h3>2. 興味ゼロの枠が、毎日並ぶ</h3>
+<h3>3. おすすめではなく「棚卸し」</h3>
+<h3>4. 新聞の「人事欄」の継承</h3>
+<h3>5. 送り手の供給で満ちる枠</h3>
+<h3>6. 「大事さ」は報道量で測られる</h3>
+<h3>7. 個人化は「枠の中」だけ</h3>
+<h3>8. 回覧板の「お知らせ」枠</h3>
+<h3>9. その枠は「あなた宛」ではない</h3>
+<h3>10. 1件ずつではなく「枠」で判定</h3>
+<h3>11. 仕分けロボットは「束」で運ぶ</h3>
+<h3>12. 例外は「贔屓」で残す</h3>
+<h3>13. 棚は、自分のものにする</h3>
+</section>
+<!-- eww-text-end -->
 </body>
 </html>

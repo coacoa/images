@@ -419,10 +419,16 @@ function estimateMs(text) {
 function pickJaVoice() {
   if (!("speechSynthesis" in window)) return null;
   var vs = speechSynthesis.getVoices();
+  var firstJa = null;
   for (var i = 0; i < vs.length; i++) {
-    if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("ja") === 0) return vs[i];
+    if (vs[i].lang && vs[i].lang.toLowerCase().indexOf("ja") === 0) {
+      if (!firstJa) firstJa = vs[i];
+      /* Chrome の Google 日本語音声を最優先 (espeak の文字連呼を避ける)。
+         Brave など Google 音声がない環境では従来通り最初の日本語音声。 */
+      if (vs[i].name && vs[i].name.toLowerCase().indexOf("google") !== -1) return vs[i];
+    }
   }
-  return null;
+  return firstJa;
 }
 if ("speechSynthesis" in window && speechSynthesis.onvoiceschanged !== undefined) {
   speechSynthesis.onvoiceschanged = function () {};
@@ -672,5 +678,25 @@ document.addEventListener("mousemove", pokeControls);
 
 render();
 </script>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h3>1. YouTube煽りパターン図鑑</h3>
+<h3>2. 情報商材・LINE誘導型</h3>
+<h3>3. 金額誇大・マウント型</h3>
+<h3>4. 恐怖・不安煽り型</h3>
+<h3>5. 権威・肩書き演出型</h3>
+<h3>6. 切り抜き・対立煽り型</h3>
+<h3>7. 変顔・デカ文字の視覚型</h3>
+<h3>8. バズ・若者文化型</h3>
+<h3>9. 「クソ」接頭辞型</h3>
+<h3>10. 略しすぎ型（サ終族）</h3>
+<h3>11. 台本対話・生徒役型</h3>
+<h3>12. 身内ノリ発信・厚顔無恥型</h3>
+<h3>13. 丁寧なのにヤバいが滲む型</h3>
+</section>
+<!-- eww-text-end -->
 </body>
 </html>

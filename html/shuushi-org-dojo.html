@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- build: 2026-11-30 20:36:10 JST -->
+<!-- build: 2026-11-30 20:41:34 JST -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{
---tb:35%;
+--tb:40%;
 --ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
 --win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
 }
@@ -36,7 +36,7 @@ padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:ce
 .bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
 .screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
-aspect-ratio:16/10;background:#000;image-rendering:pixelated}
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
 background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
 .bg{position:absolute;inset:0;transition:opacity.4s}
@@ -140,7 +140,7 @@ border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-si
 </header>
 
 <div class="params">
-<span>理解済み <b id="pDone">0</b> / 20 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
 <span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
 <span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
 </div>
@@ -1073,5 +1073,68 @@ if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
 updTtsBtn();
 setTimeout(checkVoices, 800);
 </script>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 まず見える化 ― 収支を Org の表にする</h2>
+<h3>現在地 ― 差分が見えていないだけ</h3>
+<p>ようこそ。わしは帳簿仙人、家計の帳簿と計画の立て方を教えておる者じゃ。まず大事なことを言うぞ。「貯金が減っていく」のは、意志が弱いからではない。毎月いくら減っているか、その「差分」が見えていないだけじゃ。</p>
+<p>収入から支出を引いた残りが差分。差分がマイナスなら、その分だけ貯金が減る。当たり前の話じゃが、この数字を実際に表にして眺めたことがあるか？ この道場では、家計の計画を Org のファイル1本（keikaku.org）に集め、表で見て、TODO で回す方法を身につける。操作は、: で出来るものは : を主に、無いものはノーマル状態から押せる SPC、それも無ければ C-c という順で紹介するぞ。</p>
+<h3>Org の表の基本 ― 罫線は | だけ</h3>
+<p>Org の表は、縦棒 | で区切るだけじゃ。行の頭に | を置き、セルとセルの間に | を置く。Tab を押せば次のセルへ進み、表全体が自動で整列する。見出しとの区切りは |---+---| の線。</p>
+<p>表を新規に作るキーは C-c |（org-table-create）。数字はサンプルじゃが、形はこうじゃ。
+| 項目 | 金額 |
+|------+------|
+| 給料 | 180000 |
+| 家賃 | 60000 |
+まずは「項目と金額の2列」からでよい。分類を細かくしすぎると、書く前に疲れる。</p>
+<h3>計算は Org にやらせる ― TBLFM</h3>
+<p>表の下に #+TBLFM: と書くと、Org が計算してくれる。合計には vsum（縦の合計）を使う。式の読み方は、@&gt; が「最終行」、@-1 が「最後の1つ前の行」。つまり @&gt;$2=vsum(@2..@-1) は「最終行の2列目に、2行目から最後の1つ前までの合計を入れよ」という意味じゃ。</p>
+<p>式を書いたら C-c C-c で再計算。電卓を叩くのは人間ではなく Org の仕事にしよう。合計が自動で出ると、表は「記録」から「物差し」に変わる。</p>
+<h2>第2章 あと何ヶ月持つか ― 残高と期限</h2>
+<h3>あと何ヶ月 ― 割り算1つ</h3>
+<p>いちばん大事な割り算じゃ。「あと何ヶ月持つか ＝ 貯金の残高 ÷ 1ヶ月の赤字」。サンプルで言えば、残高 600,000 で毎月 20,000 ずつ減るなら、600000 ÷ 20000 ＝ 30。あと30ヶ月じゃ。</p>
+<p>この数字が、計画の締切になる。逆に言えば、赤字を半分の 10,000 にできれば、持つ期間は60ヶ月に延びる。期限は「残高」だけでも「赤字」だけでも決まらん。割り算の両方を見るのじゃ。この計算も、小さな表にして TBLFM にやらせればよい。</p>
+<h3>固定費と変動費 ― 支出を2つに分ける</h3>
+<p>支出の表は、2つに分けると急に見やすくなる。家賃・通信費・保険・サブスクのように毎月ほぼ同じ額が出ていく「固定費」と、食費や交際費のように月で動く「変動費」じゃ。</p>
+<p>削る順番は固定費が先。一度見直せば、その効果が毎月ずっと続くからじゃ。変動費の節約は毎月の努力が要るが、固定費の見直しは「一度の手続き」で済む。Org では見出しを分けて、固定費の表と月次の表を別々に持つのがよい。</p>
+<h3>目標ライン ― 期限と数字で1行</h3>
+<p>目標は、期限と数字の入った1行で書く。「2027年3月までに、月の差分を 0 以上にする」のようにじゃ。「節約を頑張る」「収入を増やしたい」は目標ではなく願望で、届いたかどうかが判定できん。</p>
+<p>差分を動かすレバーは2つだけ。収入を増やすか、支出を減らすか。どちらか片方を大きく動かすより、両方を少しずつ動かす方が続きやすい。この目標の1行は、次章で TODO として計画ファイルの頭に置く。</p>
+<h2>第3章 計画を回す ― TODO・アジェンダ・キャプチャ</h2>
+<h3>月次レビューを TODO にする ― +1m</h3>
+<p>計画の心臓部は「毎月見る」ことじゃ。keikaku.org の頭に、こう書く。
+* TODO 月次レビュー
+SCHEDULED: &lt;2026-12-01 Tue +1m&gt;
+末尾の +1m が「毎月繰り返し」の指定。TODO の状態は、見出しの上で S-→ / S-← で回す（C-c C-t でも可）。完了にしても、翌月の分がまた現れる。</p>
+<p>予定日の入れ方は C-c C-s（スケジュール）。「いつかやる」は永遠に来ないが、「毎月1日に現れるレビュー」は逃げ場がない。計画とは、意志ではなく、この繰り返しの仕組みのことじゃ。</p>
+<h3>アジェンダ ― 今日の画面は1つ</h3>
+<p>ファイルが増えても、毎朝見る画面は1つでよい。それがアジェンダじゃ。Doom では SPC o a で開く（SPC はノーマル状態からそのまま押せる）。最初に1回だけ、org-agenda-files に keikaku.org を登録しておけば、そのファイルの TODO と予定がアジェンダに集まってくる。</p>
+<p>アジェンダは「今日やること」だけを抜き出して見せる。計画ファイル全体を開いて眺める必要はない。月次レビューの日には、アジェンダに「月次レビュー」と出る。それが合図じゃ。ついでに、ファイル自体は :e ~/org/keikaku.org で開き、:w で保存する。トップ画面で迷ったら SPC f f でも開ける。</p>
+<h3>キャプチャ ― 記録はその場で1行</h3>
+<p>記録が止まると、計画は死ぬ。記録を続けるコツはただ1つ、「その場で1行、決まった場所へ」。そのための仕組みが org-capture じゃ。Doom では SPC X で呼び出す（これもノーマル状態から押せる）。</p>
+<p>テンプレは最初は1種類でよい。日付・項目・金額を、月次記録の表や見出しに自動で追記する形にしておく。完璧な分類は後回し。月末に思い出して書く記録は、だいたい嘘になる。その場の1行が本物じゃ。</p>
+<h2>第4章 収入側を育てる ― 副業と見直しのリズム</h2>
+<h3>副業も同じ表で見る</h3>
+<p>副業の収支も、別の帳簿にせず keikaku.org の中に置く。フリマ副業なら、表はこうじゃ（数字はサンプル）。
+| 月 | 売上 | 仕入れ | 経費 | 利益 |
+利益の式は「売上 − 仕入れ − 経費」。この列も TBLFM で自動計算させる。</p>
+<p>副業の利益は、月次記録の表の「収入」側に合流させる。YouTube の収益のような小さな収入も、列があると育ちが見える。収入の柱は1本より、細くても複数ある方が計画は安定する。</p>
+<h3>月次レビューの進め方 ― 30分・5手順</h3>
+<p>毎月1回、30分のレビューの進め方じゃ。①今月の差分を確認する。②固定費の表と見比べ、変わったものがないか見る。③副業の利益を収入に合流させる。④「あと何ヶ月」を再計算する。⑤来月の手を「1つだけ」決めて TODO に書く。</p>
+<p>大事なのは⑤じゃ。一度に全部直そうとすると、来月には全部止まっている。1つだけ決めて、1つだけやる。計画は速さではなく、続くことで効いてくる。</p>
+<h3>卒業の課 ― keikaku.org の完成形</h3>
+<p>卒業の課じゃ。keikaku.org の完成形は、見出しでこうなる。
+* ダッシュボード（残高・差分・あと何ヶ月）
+* 固定費
+* 月次記録
+* 副業
+* TODO・月次レビュー
+特別な道具は何もない。表と、TODO と、月1回のレビューだけじゃ。</p>
+<p>締めの一文を置く。「貯金崩しは、意志の弱さではなく、差分が見えていない状態。表にして、期限を決めて、毎月見る。それが計画」。今日の数字が悪くても、見えている人の方が先に直せる。帳簿はそのためにある。</p>
+</section>
+<!-- eww-text-end -->
 </body>
 </html>

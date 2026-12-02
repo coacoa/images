@@ -827,5 +827,64 @@ if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
 updTtsBtn();
 setTimeout(checkVoices, 800);
 </script>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 考え方と分割の基本</h2>
+<h3>なぜ即時プレビューが嬉しいか</h3>
+<p>今までの書き方はこうじゃった：書く → 保存する → ブラウザに切り替える → 再読み込みする → 戻る。この往復が1回数秒でも、100回やれば集中はズタズタになる。特にHTMLは「少し直して見た目を確認」の繰り返しじゃから、往復そのものが作業を遅くする。</p>
+<p>ライブプレビューは、この往復を消す仕組みじゃ。左で打った文字が、右側にほぼその場で姿になって現れる。間違いにすぐ気づけるし、「あと1px寄せたい」という微調整も試行錯誤が速くなる。書くことだけに集中できる――これが一番のご利益じゃよ。</p>
+<h3>型は「左で編集・右でプレビュー」</h3>
+<p>基本の型はひとつだけじゃ：画面を縦に割り、左の窓でテキストを編集し、右の窓に結果を表示する。左が「原因」、右が「結果」。目線を左右に動かすだけで確認が済むから、ウィンドウを切り替えたりブラウザと往復したりしなくて済む。</p>
+<p>大事なのは、左右で同じファイル（同じ内容）を見ていることじゃ。左で1行直せば右も同じ場所が変わる。道場のHTMLファイルも、GitHub Pages用のメモMarkdownも、この型に当てはめれば全部同じ作法で書ける。まずこの型を体に覚えさせるのが第1章の目的じゃ。</p>
+<h3>分割操作：縦に割って、左右を往く</h3>
+<p>Doom Emacs（evil使用）では、窓を縦に割るのは C-w v じゃ（Vimのウィンドウコマンドと同じ）。ほかにも Doom のリーダーキー SPC w v でも縦分割できる。割ったあとの移動は C-w h で左、C-w l で右。君の i3 の h/l の感覚とそのまま地続きじゃな。</p>
+<p>Neovim では :vsplit と打てば縦分割じゃ。移動は Ctrl-w h / Ctrl-w l で、こちらも同じ。つまり両エディタとも「縦分割は v、移動は h/l」で統一できる。エディタが違っても指の作法はひとつ――これが便利さの土台じゃ。</p>
+<h3>更新方式3種と「即時」の正体</h3>
+<p>プレビューの更新方式は大きく3種ある。①入力ごと：打つたびに送る方式で一番速い（impatient-modeやmarkdown-preview.nvimがこれ）。②保存時：保存した瞬間に再読込する方式で、確実で軽い（live-server等）。③ファイル監視：外部ツールがファイルの変更を見張ってブラウザを再読込する方式で、②と組み合わさることが多い。</p>
+<p>「即時」と言っても魔法ではない。裏では小さなHTTPサーバが立っていて、エディタが変更をサーバへ送るか、サーバがファイルの変化を検知してブラウザへ「再読込せよ」と知らせているだけじゃ。仕組みを知れば、更新されないときの切り分け（第4章）も怖くない。</p>
+<h2>第2章 Doom Emacs編</h2>
+<h3>Markdown：markdown-live-preview-mode</h3>
+<p>Doom Emacs で Markdown を書くなら、まず markdown-mode 付属の markdown-live-preview-mode じゃ。Markdownファイルを開いて C-c C-c l と打つ（コマンド名は markdown-live-preview-mode）。すると右側にウィンドウが割れて、組み立て結果が eww（Emacs内蔵ブラウザ）で表示される。</p>
+<p>更新は「保存したとき」と「少し手を止めたとき（アイドル時）」に行われる。ブラウザを開かず Emacs の中で完結するのが強みじゃ。メモ書きのように「整形結果を横目で見ながら書く」用途には、これが一番軽くて速い出発点じゃよ。</p>
+<h3>HTML：impatient-modeで打つたび反映</h3>
+<p>HTML――特に君の道場ファイルのような単一HTML――には impatient-mode が本命じゃ。手順は2つ：M-x httpd-start で Emacs 内蔵の小さなHTTPサーバを起動し、HTMLバッファで M-x impatient-mode を有効にする。あとはブラウザで指定のアドレス（通常 http://localhost:8080/imp/ ）を開いて対象バッファを選ぶだけ。</p>
+<p>ここからが本領じゃ：打つたびに変更がブラウザへ送られ、保存しなくても即座に反映される。CSSを1文字直した結果がその場で見える。「入力ごと更新」の代表選手じゃ。道場ファイルの色や余白の微調整は、これがあると別物になる速さじゃよ。</p>
+<h3>Emacs内完結：xwidget-webkit</h3>
+<p>「ブラウザすら開きたくない、Emacsの右窓で見たい」なら xwidget-webkit じゃ。M-x xwidget-webkit-browse-url で HTMLファイルやURLを Emacs のウィンドウの中に本物のWebKit描画で表示できる。編集側で直したら、プレビュー側で M-x xwidget-webkit-reload を呼べば再読込じゃ。</p>
+<p>注意がひとつ：xwidget は Emacs のビルド時に --with-xwidgets で組み込まれている必要がある。NixOS では xwidget 対応ビルドかどうかを最初に確認すること。対応していないビルドではコマンド自体が出てこない。その場合は無理をせず、impatient-mode＋外部ブラウザに寄せるのが正解じゃ。</p>
+<h3>config.el：開いたら自動でプレビュー</h3>
+<p>毎回コマンドを打つのは面倒じゃ。Doom の config.el にフックを書けば「ファイルを開いたら自動でプレビュー開始」にできる。考え方は use-package! でパッケージを宣言し、:hook で「Markdownを開いたら live-preview を」「HTMLを開いたら impatient-mode を」つなぐ、という形じゃ。</p>
+<p>書き方の骨格はこうじゃ：(use-package! impatient-mode :commands impatient-mode) のように宣言し、(add-hook! 'web-mode-hook #'impatient-mode) のようにモードのフックへ足す。Markdownなら markdown-mode-hook へ markdown-live-preview-mode を足す。最初は片方だけ自動化し、暴走したらフックを外す――小さく始めるのがコツじゃよ。</p>
+<h2>第3章 Neovim編</h2>
+<h3>render-markdown.nvim：分割すら要らない</h3>
+<p>Neovim の発想は少し違う。render-markdown.nvim は、Markdownバッファそのものをその場で装飾表示するプラグインじゃ：見出しは大きく太く、リストや表やコードブロックも整形されて見える。別ウィンドウにプレビューを出すのではなく、「編集中の文字そのものが見た目になる」のじゃ。</p>
+<p>カーソルがある行だけ元の記法（# や **）が見え、離れると装飾表示に戻る、という挙動が基本じゃ。だから分割すら要らない。メモを書く速さ最優先なら、この「ゼロ分割」が一番じゃ。ただしHTMLとしての最終見た目（ブラウザ描画）とは別物、という区別は持っておくこと。</p>
+<h3>markdown-preview.nvim：ブラウザで本物表示</h3>
+<p>Markdownを「ブラウザでの本物の見た目」で見たいなら markdown-preview.nvim じゃ。:MarkdownPreview と打てばブラウザにプレビューが開き、:MarkdownPreviewStop で止まる。数式や図（mermaid等）まで含めた最終確認はこちらが向く。</p>
+<p>嬉しい点が2つある。ひとつはスクロール同期：エディタで移動するとプレビューも追いかける。もうひとつは、保存しなくても入力に追随して更新されることじゃ。「書きながら、配布時の見た目で」確認できる。重い最終確認はこれ、軽い日常書きは render-markdown、と分けるのが第4章の話につながる。</p>
+<h3>HTML：live-serverをターミナル分割で</h3>
+<p>Neovim で HTML を書くときの定番は live-server（ファイル監視型の小さなHTTPサーバ）じゃ。流れはこう：:vsplit で縦に割り、片側で :terminal live-server と打ってサーバを起動する。ブラウザが自動で開き、対象フォルダのHTMLが表示される。</p>
+<p>更新方式は「保存時＋ファイル監視」じゃ。編集側で :w と保存するたびに live-server が変化を検知し、ブラウザを自動リロードする。impatient-mode ほど逐一ではないが、確実で、素のHTML/CSS/JSなら何でもそのまま動く。止めるときはターミナル側で Ctrl-C じゃ。</p>
+<h3>glow：ターミナルでサッと読む</h3>
+<p>もうひとつ手軽な手が glow じゃ。glow はターミナルの中で Markdown をきれいに描画する閲覧ツールで、:vsplit して :terminal glow ファイル名.md と開けば、右側に整形済みの本文が出る。エディタほどの装飾ではないが、「配布前に通して読む」には十分じゃ。</p>
+<p>glow は閲覧専用と割り切るのが大事じゃ。編集は左、確認は右の glow。ファイルを直したら glow 側は開き直し（または再実行）が必要な場面もある。凝った同期は求めず、「サッと読む相方」として置いておくと、道具箱が軽くなる。</p>
+<h2>第4章 運用と使い分け</h2>
+<h3>使い分け：何をどっちで書くか</h3>
+<p>目安を置いておくぞ。HTML道場ファイル（単一HTML、見た目の微調整が多い）は Doom Emacs ＋ impatient-mode が本命で、Emacs内で済ませたいときは xwidget が相方じゃ。打つたびに見た目が返る速さが、道場作りには一番効く。</p>
+<p>一方、Markdownメモ（GitHub Pagesのメモ、日々のノート）は Neovim が軽快じゃ。普段は render-markdown.nvim でバッファのまま書き、配布前の最終確認だけ markdown-preview.nvim でブラウザ表示にする。この「普段は軽く、最後だけ本物」という二段構えが、疲れない運用じゃよ。</p>
+<h3>NixOS / home-managerでの置き場</h3>
+<p>導入の置き場を整理するぞ。エディタのプラグイン（markdown-mode、impatient-mode、render-markdown.nvim、markdown-preview.nvim）は各エディタの設定（Doomのpackages.el／config.el、Neovimの設定）で宣言する。一方、外部コマンドの glow、grip（GitHub風Markdownプレビュー）、live-server（Node製）といった道具は、NixOS / home-manager のパッケージとして入れるのが君の流儀に合う。</p>
+<p>分けて考えるのがコツじゃ：「エディタの中で動く物はエディタ設定へ」「単独コマンドは home-manager の home.packages へ」。こうしておけば、どのPCでも同じ宣言を流せば同じ書き味が再現できる。再現性こそ NixOS の強みじゃな。</p>
+<h3>自動保存と組むと「打つ→勝手に反映」</h3>
+<p>保存時更新の方式（live-server等）は「保存し忘れると古いまま」が弱点じゃ。そこで自動保存と組む。Emacs なら auto-save 系の設定や一定間隔・フォーカス移動時の保存、Neovim なら自動保存プラグインや :set autowrite の考え方じゃ。要は「手を止めたら勝手に保存される」状態を作る。</p>
+<p>すると流れがつながる：打つ →（自動保存）→ ファイル監視が検知 → ブラウザ自動リロード。入力ごと更新の impatient-mode に近い体験が、保存時方式でも得られるのじゃ。ただし自動保存は「書きかけも保存される」ことと表裏じゃから、Gitでこまめに区切る習慣とセットで使うこと。</p>
+<h3>卒業：トラブル対処と最速の推奨構成</h3>
+<p>更新されないときは、上から順に疑うのじゃ。①保存したか（保存時方式の筆頭原因）。②サーバが落ちていないか（httpd／live-serverのターミナルを見る）。③file:// で直接開いていないか（プレビューは http://localhost 経由が前提の物が多い）。④ポート競合（8080等を別プロセスが掴んでいるとサーバが起動に失敗する）。この4点で大抵は片づく。</p>
+<p>最速の推奨構成で締めるぞ。HTML道場は Doom Emacs ＋ impatient-mode、Markdownメモは Neovim ＋ render-markdown.nvim（最終確認は markdown-preview.nvim）、どちらも「左で編集・右で確認」の型は共通。まず片方だけ常用し、指が慣れたらもう片方を足すのじゃ。卒業おめでとう！</p>
+</section>
+<!-- eww-text-end -->
 </body>
 </html>
