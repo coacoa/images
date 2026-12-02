@@ -827,6 +827,11 @@ if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
 updTtsBtn();
 setTimeout(checkVoices, 800);
 </script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
 <!-- eww-text-start -->
 <section class="eww-text">
 <hr>
