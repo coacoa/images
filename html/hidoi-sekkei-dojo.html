@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-03 20:18:45 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ひどい設計道場 ― コスト重視の設計と、その直し方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1単位 ❚ バルブ ❚ 米式 ❚ 英式 ❚ 仏式 ❚ スペアタイヤ ❚ 転嫁 ❚ 可視化 ❚ 規格 ❚ 警戒を不要に ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">ひどい設計道場<small>― コスト重視の設計と、その直し方 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>ひどい設計道場</h1>
+<p>空気入れのゲージ、自転車のバルブ、消えたスペアタイヤ。<br>
+作る側のコスト都合が、使う側の混乱と手間に化けた品々を集め、<br>
+なぜ生まれ、どう直していくかを考える全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、自動車の空気入れのゲージに複数の単位の目盛りがあり、毎回迷う、という身近な不便から生まれた教材です。流れは「なぜ生まれるか（単位の混乱、測れるコストと測れない混乱、自転車バルブの三国志、消えたスペアタイヤ）→ 現存する実例（USB-Aの裏表、車のタッチパネル化、プリンターとインク、内蔵バッテリーと解約できない設計）→ どう改善するか（手元の工夫、可視化、規格と規制、コストの転嫁をたどる）」。一貫して、使う人の不注意ではなく、設計と条件の問題として扱います。直し方も、気をつける（警戒）ではなく、間違えようのない条件を作る側に寄せています。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 なぜ「ひどい設計」が生まれるか",
+  "desc": "コストは測れる、混乱は測れない",
+  "lessons": [
+   {
+    "id": "e1",
+    "title": "きっかけ ― ゲージの単位が2つある",
+    "teach": [
+     "ようこそ。わしは不便仙人、不便な品々に文句を言い続けて長生きした者じゃ。今日の題材は、車載の電動空気入れのゲージ。目盛りが複数ある。bar と kPa と psi。数値の桁も意味も違うのに、同じ文字盤に並んでいる。",
+     "なぜこんなことになるか。ゲージは世界共通部品だからじゃ。アメリカは psi、ヨーロッパは bar、日本は kPa。市場ごとに単位が違うので、メーカーは1種類の部品をどこにでも出荷できるよう、目盛りを全部印刷した。部品の種類を減らすのは、作る側の立派なコスト削減じゃ。",
+     "ところが、その削減のつけは使う側に来る。毎回「どっちだっけ」と迷い、間違えれば空気圧がずっと足りないまま走る。迷うのは使う人の不注意ではない。迷うように作ってあるのじゃ。"
+    ],
+    "retry": "ゲージの複数目盛りは、世界共通部品という作る側の都合。削減されたコストは、使う側の「毎回の迷い」に姿を変えて残っている。",
+    "quiz": {
+     "q": "空気入れのゲージに複数の単位が並ぶ、直接の理由はどれか？",
+     "choices": [
+      "使う人が選べるほうが便利だから",
+      "1種類の部品を世界中に出荷できるから",
+      "法律で複数表示が決まっているから"
+     ],
+     "answer": 1,
+     "why": "市場ごとに単位が違うので、共通部品に全部印刷するのが作る側の合理性。便利さのためではないのじゃ。"
+    }
+   },
+   {
+    "id": "e2",
+    "title": "コストは測れる、混乱は測れない",
+    "teach": [
+     "メーカーの帳簿では、部品を共通化すれば1台いくら下がったか、数字で見える。では、使う側が毎回迷う時間、間違えて走る危険、イライラの蓄積は、誰の帳簿に載るか。誰の帳簿にも載らないのじゃ。",
+     "測れるものは改善され、測れないものは放置される。これは人の善意の問題ではない。数字にならない負担は、意思決定の場に存在しないも同然になる。だから、負担は静かに使う側へ移動し続ける。",
+     "覚えておく型はこれじゃ。「コストは消えない。移動するだけ」。作る側が削った分は、使う側の時間・注意・危険のどれかに化けて残る。品を見るときは、その移動の跡をたどるのじゃ。"
+    ],
+    "retry": "作る側のコストは数字で見えるが、使う側の混乱は誰の帳簿にも載らない。測れない負担は放置され、コストは消えずに使う側へ移動する。",
+    "quiz": {
+     "q": "使う側の混乱や手間が、設計の場で軽く扱われがちな理由はどれか？",
+     "choices": [
+      "設計者が使う人を嫌っているから",
+      "混乱は数字にならず、意思決定の場に上がらないから",
+      "混乱する人は少数だから"
+     ],
+     "answer": 1,
+     "why": "悪意ではなく、測定の問題。数字に載らない負担は、存在しないものとして決まっていくのじゃ。"
+    }
+   },
+   {
+    "id": "e3",
+    "title": "自転車バルブの三国志 ― 米式・英式・仏式",
+    "teach": [
+     "自転車の空気バルブには3種類ある。太くて車と同じ米式（シュレーダー）、日本のママチャリの標準の英式（ダンロップ）、細くてスポーツ車の仏式（プレスタ）。空気入れの口金を替えないと、他には入らない。",
+     "これは各国の意地か、利便性か。答えは、どちらでもない。各方式は生まれた場所では合理的だったのじゃ。英式は19世紀のイギリス、米式は自動車と共通化できたアメリカ、仏式は細いリムが要るヨーロッパのレース。どれも地元では正解だった。",
+     "問題はその後じゃ。普及した方式は簡単には捨てられない。メーカー1社が変えても、世の空気入れと合わなければ売れない。誰も損をしたくないので、3種類が並立したまま、アダプター代と混乱は使う側の税金になった。なお、車と自転車とバイクで米式のコアが共通なのは、この話の中で珍しく統一が進んだ部分じゃ。"
+    ],
+    "retry": "米式・英式・仏式は、それぞれ生まれた場所では合理的。統一できないのは意地ではなく、置き換えコストと既存の普及。混乱は使う側の負担として残る。",
+    "quiz": {
+     "q": "自転車バルブが3種類のまま統一されない、主な理由はどれか？",
+     "choices": [
+      "各国が意地を張っているから",
+      "どれも地元では合理的で、普及した方式の置き換えコストが高いから",
+      "技術的に統一が不可能だから"
+     ],
+     "answer": 1,
+     "why": "経路依存というやつじゃ。過去の正解が積み重なると、今の最適には誰も移れない。"
+    }
+   },
+   {
+    "id": "e4",
+    "title": "スペアタイヤが消えた日",
+    "teach": [
+     "昔の車にはスペアタイヤがあった。今の多くの車には無い。代わりに入っているのは、コンプレッサーとシーラントのパンク修理キットじゃ。理由は、コストと重量と収納スペース。燃費の数字にも効く。",
+     "作る側の数字はきれいじゃ。ところが使う側では、シーラントは有効期限があり、1回使うとタイヤごと高くつくことがあり、そもそもバーストや大きな穴には効かない。滅多に起きないが起きれば一番困る場面で、一番弱い道具が渡されている。",
+     "そして、その修理キットのコンプレッサーのゲージが、第1課の複数目盛りじゃ。緊急で焦っている人に、単位の読み分けまで要求する。転嫁は重なるのじゃ。"
+    ],
+    "retry": "スペアタイヤの削除は、作る側のコスト・重量・燃費の改善。その代わり、緊急時の弱さと手間が使う側に移った。修理キットのゲージの混乱も、その一部。",
+    "quiz": {
+     "q": "スペアタイヤが修理キットに置き換わって、使う側に移ったものはどれか？",
+     "choices": [
+      "燃費の良さ",
+      "緊急時の弱さと手間",
+      "収納スペースの広さ"
+     ],
+     "answer": 1,
+     "why": "作る側が得たもの（コスト・重量・スペース）と、使う側が引き受けたもの（緊急時の弱さ）は、別物じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 現存する実例",
+  "desc": "身の回りの「つけ」を集める",
+  "lessons": [
+   {
+    "id": "e5",
+    "title": "USB-A の裏表",
+    "teach": [
+     "USB-A の差し込み口には裏表があった。目で見ても分かりにくく、多くの人が「2回裏返して3回目に刺さる」という経験をした。世界中で、何億回という無駄な数秒が積み上がった計算になる。",
+     "当時の事情もある。1990年代、安く大量に作れる形が求められた。向きを無くす工夫はコストに跳ねる。作る側の1個数円の判断が、使う側全員の毎回の手間になった。転嫁の典型例じゃ。",
+     "結末も大事じゃ。これは USB-C で直った。向きのない形が規格になり、やがて充電端子として統一の流れまでできた。つまり、この手の不便は「仕方ない」で終わらず、規格の更新で実際に消せるのじゃ。"
+    ],
+    "retry": "USB-A の裏表は、作る側の小さなコスト判断が、全員の毎回の手間に化けた例。USB-C という規格の更新で、実際に消えた。",
+    "quiz": {
+     "q": "USB-A の裏表問題が最終的に解消した道筋はどれか？",
+     "choices": [
+      "みんなが注意深く差すようになった",
+      "向きのない USB-C が規格になった",
+      "差し込み口が廃止された"
+     ],
+     "answer": 1,
+     "why": "警戒の向上ではなく、形そのものの変更。規格が直した好例じゃ。"
+    }
+   },
+   {
+    "id": "e6",
+    "title": "車のタッチパネル化",
+    "teach": [
+     "近年の車では、エアコンやライトの操作までタッチパネルに集約される流れがあった。物理スイッチを減らせば、部品代も配線も組み立ても安くなる。画面はソフトウェアで後から変えられる。作る側には良いことずくめじゃ。",
+     "使う側は違う。物理ボタンは手探りで操作できるが、画面は見なければ押せない。運転中の視線移動は、そのまま危険になる。ここでは転嫁されるのが時間ではなく、安全じゃ。",
+     "流れは変わりつつある。欧州の安全評価 Euro NCAP は、ウインカーやハザードなどの基本操作に物理的な操作系を求める方向を打ち出した。評価の物差しに入れば、メーカーは設計を戻す。「測って、公表する」が効いた例じゃ。"
+    ],
+    "retry": "タッチパネル化は作る側のコスト削減、使う側は安全で支払う。安全評価が物理操作を求めたことで、設計が戻り始めた。",
+    "quiz": {
+     "q": "タッチパネル化の流れを押し戻した力はどれか？",
+     "choices": [
+      "使う人の署名運動だけ",
+      "安全評価（Euro NCAP）が物理操作を評価に含めたこと",
+      "画面の価格が上がったこと"
+     ],
+     "answer": 1,
+     "why": "評価の物差しに入ると、メーカーの帳簿に載る数字になる。測れない負担を、測れる形にしたのが効いたのじゃ。"
+    }
+   },
+   {
+    "id": "e7",
+    "title": "プリンターとインク",
+    "teach": [
+     "家庭用プリンターは、本体が驚くほど安く、インクが高い。構造は有名な「剃刀と替刃」方式で、本体は入り口として安く売り、消耗品で回収する。ここまでは商売の形として、まだ説明がつく。",
+     "一線を越えるのは、詰め替えや互換インクをチップで弾く、残量の表示を実際より早く減らす、といった仕掛けのほうじゃ。使う側の選択肢を、技術で塞ぐ。これはコスト削減ではなく、逃げ道の封鎖じゃ。",
+     "それでも市場は動いた。タンク式（エコタンク等）が広がったのは、印刷1枚あたりの総コストが見えるようになり、比べられるようになったからじゃ。総コストの可視化が、方式そのものを変えた。"
+    ],
+    "retry": "インク商法の核心は、本体の安さより、選択肢の封鎖と総コストの見えにくさ。タンク式の普及は、総コストが見える化されて市場が動いた例。",
+    "quiz": {
+     "q": "タンク式プリンターが広がった決め手はどれか？",
+     "choices": [
+      "本体がさらに安くなったから",
+      "印刷の総コストが見えて、比べられるようになったから",
+      "インクの色が増えたから"
+     ],
+     "answer": 1,
+     "why": "見えなかった負担が見えるようになると、買う側の選択が変わり、作る側も変わるのじゃ。"
+    }
+   },
+   {
+    "id": "e8",
+    "title": "内蔵バッテリーと、解約できない設計",
+    "teach": [
+     "スマートフォンの電池は、いつの間にか交換できない内蔵式が当たり前になった。薄くでき、防水にしやすく、組み立ても安い。代わりに、電池の寿命がそのまま機械の寿命になった。数万円の機械が、数千円の部品の寿命で終わる。",
+     "同じ系譜に、ソフトウェア側の設計もある。入会は1クリック、解約は電話のみ、あるいは迷路のような画面遷移。これは偶然の不親切ではなく、解約を思いとどまらせるための設計、いわゆるダークパターンじゃ。",
+     "どちらにも規制が動き始めた。EU は電池を交換可能にする規則を決め、各国で解約のしにくさへの規制も進む。個別の文句では動かなかったものが、ルールになると動く。改善の道具は、個人の注意の外にもあるのじゃ。"
+    ],
+    "retry": "内蔵バッテリーも解約しにくい設計も、作る側の都合を使う側が引き受ける形。EU の電池規則のように、ルール化されると設計が変わる。",
+    "quiz": {
+     "q": "内蔵バッテリー化で、使う側に移った負担はどれか？",
+     "choices": [
+      "機械が薄くなること",
+      "電池の寿命が機械全体の寿命になること",
+      "防水になること"
+     ],
+     "answer": 1,
+     "why": "薄さと防水は使う側の得。引き受けたのは、安い部品の寿命で機械が終わるという構造のほうじゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 どう改善していくか",
+  "desc": "隠す・書く・選ぶ／測る・揃える・義務化する",
+  "lessons": [
+   {
+    "id": "e9",
+    "title": "手元の改善 ― 警戒を不要にする",
+    "teach": [
+     "社会が変わるのを待たなくても、手元でできる改善がある。第1課のゲージなら、使わない目盛りにテープを貼って隠す。ドアの指定値を換算して、本体に油性ペンで書く。「うしろ 2.1」だけあれば、もう迷わない。",
+     "大事なのは、対策の置き場所じゃ。「次から気をつける」は、自分に警戒を課す対策で、疲れている日には必ず崩れる。テープとペンは、間違える条件そのものを消す対策。崩れない。",
+     "これは他の課でも同じじゃ。物理ボタンのある機種を選ぶ、タンク式を選ぶ、交換できる電池の機械を選ぶ。買うときの1回の選択が、毎日の警戒に勝つのじゃ。"
+    ],
+    "retry": "手元の改善は、気をつける（警戒）ではなく、間違える条件を消すこと。隠す・書く・選ぶは、1回やれば毎日効く。",
+    "quiz": {
+     "q": "ゲージの単位で迷わないための対策として、最も崩れにくいのはどれか？",
+     "choices": [
+      "毎回よく見て確認する",
+      "使わない目盛りをテープで隠し、指定値を本体に書く",
+      "単位換算表を暗記する"
+     ],
+     "answer": 1,
+     "why": "警戒は疲労で崩れるが、条件の変更は崩れない。ホーム道場でやった「警戒を不要にする対策」と同じ型じゃ。"
+    }
+   },
+   {
+    "id": "e10",
+    "title": "可視化する ― 混乱を数字にする",
+    "teach": [
+     "第2課で見たとおり、測れない負担は存在しないものとして扱われる。ならば、改善の第一歩は測ることじゃ。使いにくさ、迷う回数、間違えた結果の損失。それを数字にして公開すれば、メーカーの帳簿の外にあった負担が、表に出てくる。",
+     "Euro NCAP の例が示すように、数字は評価に載れば設計を動かす。レビューで「使いやすさ」が点数になり、比較記事で総コストが並ぶ。それぞれ小さいが、束になれば作る側の数字になる。",
+     "個人にもできる形がある。不便を「自分の不注意」で終わらせず、名前を付けて記録することじゃ。この道場自体が、その記録の一例になる。"
+    ],
+    "retry": "改善の第一歩は、混乱や手間を測って公開すること。数字になれば評価に載り、評価に載れば設計が動く。",
+    "quiz": {
+     "q": "可視化が設計を動かす仕組みはどれか？",
+     "choices": [
+      "メーカーが反省するから",
+      "数字が評価や比較に載り、作る側の意思決定に入るから",
+      "文句の総量が増えるから"
+     ],
+     "answer": 1,
+     "why": "反省ではなく構造じゃ。帳簿の外の負担を、帳簿に届く形に翻訳するのが可視化の仕事じゃ。"
+    }
+   },
+   {
+    "id": "e11",
+    "title": "規格と規制 ― 1つに揃える力",
+    "teach": [
+     "自転車バルブの三国志が示すように、並立した方式は、個別のメーカーの判断では統一できない。変えた者が損をするからじゃ。こういう行き詰まりを解くのは、皆が一斉に動く約束、つまり規格と規制の仕事じゃ。",
+     "実例は揃ってきた。充電端子を USB-C に揃える EU の指令、交換できる電池を求める規則、解約のしやすさを求める規制。どれも、1社では解けない問題を、社会の側で解いた形じゃ。",
+     "もちろん、規制は何でも正しいわけではない。古い規格を固定してしまう弊害もある。だからこそ、目的は「方式を1つに固定すること」ではなく「使う側の負担を減らすこと」に置き、結果を測り続ける必要があるのじゃ。"
+    ],
+    "retry": "並立した方式は個別の判断では揃わない。規格と規制は、皆が一斉に動くための約束。目的は負担の削減で、結果を測り続けることが条件。",
+    "quiz": {
+     "q": "規格や規制が特に効くのは、どんな問題か？",
+     "choices": [
+      "1社が本気を出せば直る問題",
+      "先に変えた者が損をするため、誰も動けない問題",
+      "技術的に未解決の問題"
+     ],
+     "answer": 1,
+     "why": "バルブの三国志のような行き詰まりは、一斉に動く約束でしか解けないのじゃ。"
+    }
+   },
+   {
+    "id": "e12",
+    "title": "まとめ ― コストは消えない、移動するだけ",
+    "teach": [
+     "12課のまとめじゃ。ひどい設計の正体は、誰かの悪意でも、使う人の不注意でもない。測れるコストと測れない負担のあいだで、負担のほうが静かに移動した結果じゃ。",
+     "だから、品を見るときの問いは1つでいい。「誰のコストが、誰に移ったか」。ゲージの目盛り、消えたスペアタイヤ、塞がれた詰め替え。その移動の跡が見えれば、文句の向け先は人ではなく条件になる。",
+     "直し方は、手元と社会の2段じゃ。手元では隠す・書く・選ぶ。社会では測る・揃える・義務化する。どちらも、警戒ではなく条件を変える話じゃった。自分の不注意だと思っていた不便を、今日から点検の対象に変えてほしい。"
+    ],
+    "retry": "ひどい設計は、測れるコストと測れない負担のあいだで起きる転嫁。問いは「誰のコストが誰に移ったか」。直し方は、手元では隠す・書く・選ぶ、社会では測る・揃える・義務化する。",
+    "quiz": {
+     "q": "この道場の結論として正しいのはどれか？",
+     "choices": [
+      "使う人がもっと注意すれば解決する",
+      "コストは消えずに移動する。移動の跡を見て、条件を変えるのが直し方",
+      "安い製品を買わなければよい"
+     ],
+     "answer": 1,
+     "why": "注意も価格も本質ではない。転嫁の構造を見て、手元と社会の両方で条件を変える。それが全12課の型じゃ。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'hidoiSekkeiDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+e1: _svg(_tx(180,16,'ゲージの文字盤',DM,12) + _bx(24,38,140,44,'bar / psi','#5a3a12') + _bx(196,38,140,44,'kPa / kgf/cm²','#5a3a12') + _tx(180,104,'共通部品の都合が、毎回の迷いに',RD,11)),
+e2: _svg(_tx(180,16,'2つの帳簿',DM,12) + _bx(24,38,140,44,'作る側： 数字で見える','#14503a') + _bx(196,38,140,44,'使う側： 誰の帳簿にも無い','#5a3a12') + _tx(180,104,'コストは消えない。移動するだけ',GN,11)),
+e3: _svg(_tx(180,16,'バルブの三国志',DM,12) + _bx(14,38,100,44,'米式： 車と共通','#173a5a') + _bx(130,38,100,44,'英式： ママチャリ','#14503a') + _bx(246,38,100,44,'仏式： 細リム','#5a3a12') + _tx(180,104,'どれも地元では正解。統一は置き換えコストの壁',GN,11)),
+e4: _svg(_tx(180,16,'スペアタイヤの置き換え',DM,12) + _bx(24,38,140,44,'得た： 軽さ・安さ・燃費','#14503a') + _bx(196,38,140,44,'移った： 緊急時の弱さ','#5a3a12') + _tx(180,104,'一番困る場面で、一番弱い道具',RD,11)),
+e5: _svg(_tx(180,16,'USB-A の裏表',DM,12) + _tx(180,44,'数円の判断 → 全員の毎回の手間',YL,11) + _tx(180,66,'USB-C： 向きのない形が規格に',YL,11) + _tx(180,98,'不便は、規格の更新で消せる',GN,11)),
+e6: _svg(_tx(180,16,'タッチパネル化',DM,12) + _bx(24,38,140,44,'得た： 部品代・配線の削減','#14503a') + _bx(196,38,140,44,'移った： 視線移動＝危険','#5a3a12') + _tx(180,104,'安全評価が、設計を押し戻した',GN,11)),
+e7: _svg(_tx(180,16,'プリンターとインク',DM,12) + _tx(180,44,'本体は入り口、インクで回収',YL,11) + _tx(180,66,'チップで詰め替えを封鎖 ＝ 逃げ道を塞ぐ',YL,11) + _tx(180,98,'総コストの可視化 → タンク式が普及',GN,11)),
+e8: _svg(_tx(180,16,'寿命と解約',DM,12) + _bx(24,38,140,44,'内蔵電池： 寿命＝機械の寿命','#5a3a12') + _bx(196,38,140,44,'解約： 入会1クリック、解約は迷路','#5a3a12') + _tx(180,104,'規制が動き始めた （EU の電池規則など）',GN,11)),
+e9: _svg(_tx(180,16,'手元の改善',DM,12) + _tx(180,44,'気をつける ＝ 警戒 （疲れると崩れる）',YL,11) + _tx(180,66,'隠す・書く・選ぶ ＝ 条件を変える',YL,11) + _tx(180,98,'1回の工夫が、毎日の迷いに勝つ',GN,11)),
+e10: _svg(_tx(180,16,'可視化の効き方',DM,12) + _tx(180,44,'混乱・手間・損失を測る',YL,11) + _tx(180,66,'数字 → 評価と比較に載る → 設計が動く',YL,11) + _tx(180,98,'帳簿の外の負担を、帳簿に届く形へ',GN,11)),
+e11: _svg(_tx(180,16,'揃える力',DM,12) + _bx(24,38,140,44,'個別の判断： 先に変えた者が損','#5a3a12') + _bx(196,38,140,44,'規格・規制： 皆が一斉に動く','#14503a') + _tx(180,104,'USB-C 統一・電池規則・解約規制',GN,11)),
+e12: _svg(_tx(180,16,'転嫁をたどる',DM,12) + _tx(180,44,'問い： 誰のコストが、誰に移ったか',YL,11) + _tx(180,66,'手元： 隠す・書く・選ぶ ／ 社会： 測る・揃える・義務化',YL,11) + _tx(180,98,'文句の向け先は、人ではなく条件',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが不便仙人じゃ」\nテーマは「ひどい設計」——作る側のコスト都合が使う側の負担に化けた品々と、その直し方を集めていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','不便仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','不便仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','不便仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','不便仙人');
+msg += '\n\n――全課、修了じゃ！\nコストは消えない。移動するだけじゃ。作る側が削った分は、使う側の時間・注意・危険に姿を変えて残る。直し方は3つ、手元では「隠す・書く・選ぶ」、社会では「測る・揃える・義務化する」。迷うたびに自分を責めるのは、今日で終わりじゃ。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 なぜ「ひどい設計」が生まれるか</h2>
+<h3>きっかけ ― ゲージの単位が2つある</h3>
+<p>ようこそ。わしは不便仙人、不便な品々に文句を言い続けて長生きした者じゃ。今日の題材は、車載の電動空気入れのゲージ。目盛りが複数ある。bar と kPa と psi。数値の桁も意味も違うのに、同じ文字盤に並んでいる。</p>
+<p>なぜこんなことになるか。ゲージは世界共通部品だからじゃ。アメリカは psi、ヨーロッパは bar、日本は kPa。市場ごとに単位が違うので、メーカーは1種類の部品をどこにでも出荷できるよう、目盛りを全部印刷した。部品の種類を減らすのは、作る側の立派なコスト削減じゃ。</p>
+<p>ところが、その削減のつけは使う側に来る。毎回「どっちだっけ」と迷い、間違えれば空気圧がずっと足りないまま走る。迷うのは使う人の不注意ではない。迷うように作ってあるのじゃ。</p>
+<h3>コストは測れる、混乱は測れない</h3>
+<p>メーカーの帳簿では、部品を共通化すれば1台いくら下がったか、数字で見える。では、使う側が毎回迷う時間、間違えて走る危険、イライラの蓄積は、誰の帳簿に載るか。誰の帳簿にも載らないのじゃ。</p>
+<p>測れるものは改善され、測れないものは放置される。これは人の善意の問題ではない。数字にならない負担は、意思決定の場に存在しないも同然になる。だから、負担は静かに使う側へ移動し続ける。</p>
+<p>覚えておく型はこれじゃ。「コストは消えない。移動するだけ」。作る側が削った分は、使う側の時間・注意・危険のどれかに化けて残る。品を見るときは、その移動の跡をたどるのじゃ。</p>
+<h3>自転車バルブの三国志 ― 米式・英式・仏式</h3>
+<p>自転車の空気バルブには3種類ある。太くて車と同じ米式（シュレーダー）、日本のママチャリの標準の英式（ダンロップ）、細くてスポーツ車の仏式（プレスタ）。空気入れの口金を替えないと、他には入らない。</p>
+<p>これは各国の意地か、利便性か。答えは、どちらでもない。各方式は生まれた場所では合理的だったのじゃ。英式は19世紀のイギリス、米式は自動車と共通化できたアメリカ、仏式は細いリムが要るヨーロッパのレース。どれも地元では正解だった。</p>
+<p>問題はその後じゃ。普及した方式は簡単には捨てられない。メーカー1社が変えても、世の空気入れと合わなければ売れない。誰も損をしたくないので、3種類が並立したまま、アダプター代と混乱は使う側の税金になった。なお、車と自転車とバイクで米式のコアが共通なのは、この話の中で珍しく統一が進んだ部分じゃ。</p>
+<h3>スペアタイヤが消えた日</h3>
+<p>昔の車にはスペアタイヤがあった。今の多くの車には無い。代わりに入っているのは、コンプレッサーとシーラントのパンク修理キットじゃ。理由は、コストと重量と収納スペース。燃費の数字にも効く。</p>
+<p>作る側の数字はきれいじゃ。ところが使う側では、シーラントは有効期限があり、1回使うとタイヤごと高くつくことがあり、そもそもバーストや大きな穴には効かない。滅多に起きないが起きれば一番困る場面で、一番弱い道具が渡されている。</p>
+<p>そして、その修理キットのコンプレッサーのゲージが、第1課の複数目盛りじゃ。緊急で焦っている人に、単位の読み分けまで要求する。転嫁は重なるのじゃ。</p>
+<h2>第2章 現存する実例</h2>
+<h3>USB-A の裏表</h3>
+<p>USB-A の差し込み口には裏表があった。目で見ても分かりにくく、多くの人が「2回裏返して3回目に刺さる」という経験をした。世界中で、何億回という無駄な数秒が積み上がった計算になる。</p>
+<p>当時の事情もある。1990年代、安く大量に作れる形が求められた。向きを無くす工夫はコストに跳ねる。作る側の1個数円の判断が、使う側全員の毎回の手間になった。転嫁の典型例じゃ。</p>
+<p>結末も大事じゃ。これは USB-C で直った。向きのない形が規格になり、やがて充電端子として統一の流れまでできた。つまり、この手の不便は「仕方ない」で終わらず、規格の更新で実際に消せるのじゃ。</p>
+<h3>車のタッチパネル化</h3>
+<p>近年の車では、エアコンやライトの操作までタッチパネルに集約される流れがあった。物理スイッチを減らせば、部品代も配線も組み立ても安くなる。画面はソフトウェアで後から変えられる。作る側には良いことずくめじゃ。</p>
+<p>使う側は違う。物理ボタンは手探りで操作できるが、画面は見なければ押せない。運転中の視線移動は、そのまま危険になる。ここでは転嫁されるのが時間ではなく、安全じゃ。</p>
+<p>流れは変わりつつある。欧州の安全評価 Euro NCAP は、ウインカーやハザードなどの基本操作に物理的な操作系を求める方向を打ち出した。評価の物差しに入れば、メーカーは設計を戻す。「測って、公表する」が効いた例じゃ。</p>
+<h3>プリンターとインク</h3>
+<p>家庭用プリンターは、本体が驚くほど安く、インクが高い。構造は有名な「剃刀と替刃」方式で、本体は入り口として安く売り、消耗品で回収する。ここまでは商売の形として、まだ説明がつく。</p>
+<p>一線を越えるのは、詰め替えや互換インクをチップで弾く、残量の表示を実際より早く減らす、といった仕掛けのほうじゃ。使う側の選択肢を、技術で塞ぐ。これはコスト削減ではなく、逃げ道の封鎖じゃ。</p>
+<p>それでも市場は動いた。タンク式（エコタンク等）が広がったのは、印刷1枚あたりの総コストが見えるようになり、比べられるようになったからじゃ。総コストの可視化が、方式そのものを変えた。</p>
+<h3>内蔵バッテリーと、解約できない設計</h3>
+<p>スマートフォンの電池は、いつの間にか交換できない内蔵式が当たり前になった。薄くでき、防水にしやすく、組み立ても安い。代わりに、電池の寿命がそのまま機械の寿命になった。数万円の機械が、数千円の部品の寿命で終わる。</p>
+<p>同じ系譜に、ソフトウェア側の設計もある。入会は1クリック、解約は電話のみ、あるいは迷路のような画面遷移。これは偶然の不親切ではなく、解約を思いとどまらせるための設計、いわゆるダークパターンじゃ。</p>
+<p>どちらにも規制が動き始めた。EU は電池を交換可能にする規則を決め、各国で解約のしにくさへの規制も進む。個別の文句では動かなかったものが、ルールになると動く。改善の道具は、個人の注意の外にもあるのじゃ。</p>
+<h2>第3章 どう改善していくか</h2>
+<h3>手元の改善 ― 警戒を不要にする</h3>
+<p>社会が変わるのを待たなくても、手元でできる改善がある。第1課のゲージなら、使わない目盛りにテープを貼って隠す。ドアの指定値を換算して、本体に油性ペンで書く。「うしろ 2.1」だけあれば、もう迷わない。</p>
+<p>大事なのは、対策の置き場所じゃ。「次から気をつける」は、自分に警戒を課す対策で、疲れている日には必ず崩れる。テープとペンは、間違える条件そのものを消す対策。崩れない。</p>
+<p>これは他の課でも同じじゃ。物理ボタンのある機種を選ぶ、タンク式を選ぶ、交換できる電池の機械を選ぶ。買うときの1回の選択が、毎日の警戒に勝つのじゃ。</p>
+<h3>可視化する ― 混乱を数字にする</h3>
+<p>第2課で見たとおり、測れない負担は存在しないものとして扱われる。ならば、改善の第一歩は測ることじゃ。使いにくさ、迷う回数、間違えた結果の損失。それを数字にして公開すれば、メーカーの帳簿の外にあった負担が、表に出てくる。</p>
+<p>Euro NCAP の例が示すように、数字は評価に載れば設計を動かす。レビューで「使いやすさ」が点数になり、比較記事で総コストが並ぶ。それぞれ小さいが、束になれば作る側の数字になる。</p>
+<p>個人にもできる形がある。不便を「自分の不注意」で終わらせず、名前を付けて記録することじゃ。この道場自体が、その記録の一例になる。</p>
+<h3>規格と規制 ― 1つに揃える力</h3>
+<p>自転車バルブの三国志が示すように、並立した方式は、個別のメーカーの判断では統一できない。変えた者が損をするからじゃ。こういう行き詰まりを解くのは、皆が一斉に動く約束、つまり規格と規制の仕事じゃ。</p>
+<p>実例は揃ってきた。充電端子を USB-C に揃える EU の指令、交換できる電池を求める規則、解約のしやすさを求める規制。どれも、1社では解けない問題を、社会の側で解いた形じゃ。</p>
+<p>もちろん、規制は何でも正しいわけではない。古い規格を固定してしまう弊害もある。だからこそ、目的は「方式を1つに固定すること」ではなく「使う側の負担を減らすこと」に置き、結果を測り続ける必要があるのじゃ。</p>
+<h3>まとめ ― コストは消えない、移動するだけ</h3>
+<p>12課のまとめじゃ。ひどい設計の正体は、誰かの悪意でも、使う人の不注意でもない。測れるコストと測れない負担のあいだで、負担のほうが静かに移動した結果じゃ。</p>
+<p>だから、品を見るときの問いは1つでいい。「誰のコストが、誰に移ったか」。ゲージの目盛り、消えたスペアタイヤ、塞がれた詰め替え。その移動の跡が見えれば、文句の向け先は人ではなく条件になる。</p>
+<p>直し方は、手元と社会の2段じゃ。手元では隠す・書く・選ぶ。社会では測る・揃える・義務化する。どちらも、警戒ではなく条件を変える話じゃった。自分の不注意だと思っていた不便を、今日から点検の対象に変えてほしい。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>

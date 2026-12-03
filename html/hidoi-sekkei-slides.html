@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-03 20:19:31 JST -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>ひどい設計スライド ― コストの転嫁と、その直し方</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="subtitle-label">読み上げ</span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "ひどい設計スライド", "body": "空気入れのゲージ、自転車のバルブ、消えたスペアタイヤ。\n作る側のコスト都合が、使う側の混乱と手間に化けた品々を集める。\nなぜ生まれ、どう直していくか。ひどい設計道場のスライド版。", "narration": "ひどい せっけい スライド。くうきいれの ゲージ、じてんしゃの バルブ、きえた スペアタイヤ。つくるがわの コスト つごうが、つかうがわの こんらんと てまに ばけた しなものを あつめる。なぜ うまれ、どう なおして いくか。ひどい せっけい どうじょうの スライドばん です。"}, {"title": "ゲージの単位が2つある", "body": "車載の空気入れのゲージには、bar、kPa、psi と複数の単位が並ぶ。数値の桁も意味も違う。\n理由は、ゲージが世界共通部品だから。市場ごとに単位が違うので、全部印刷すれば1種類の部品で済む。\n作る側のコスト削減のつけが、使う側の「毎回の迷い」に化けた。", "narration": "ゲージの たんいが ふたつ ある。しゃさいの くうきいれの ゲージには、バー、キロパスカル、ピーエスアイと、ふくすうの たんいが ならぶ。すうちの けたも いみも ちがう。りゆうは、ゲージが せかい きょうつう ぶひん だから。しじょうごとに たんいが ちがうので、ぜんぶ いんさつすれば いっしゅるいの ぶひんで すむ。つくるがわの コスト さくげんの つけが、つかうがわの まいかいの まよいに ばけました。"}, {"title": "コストは測れる、混乱は測れない", "body": "部品の共通化で1台いくら下がったかは、メーカーの帳簿に数字で載る。\n使う側が迷う時間、間違える危険、イライラの蓄積は、誰の帳簿にも載らない。\n測れない負担は、存在しないものとして決まっていく。コストは消えない。移動するだけ。", "narration": "コストは はかれる、こんらんは はかれない。ぶひんの きょうつうかで いちだい いくら さがったかは、メーカーの ちょうぼに すうじで のる。つかうがわが まよう じかん、まちがえる きけん、イライラの ちくせきは、だれの ちょうぼにも のらない。はかれない ふたんは、そんざいしない ものとして きまって いく。コストは きえない。いどうする だけ です。"}, {"title": "自転車バルブの三国志", "body": "自転車のバルブは3種類。車と同じ米式、日本のママチャリの英式、スポーツ車の仏式。空気入れの口金が合わない。\n意地か利便性か。答えはどちらでもなく、どれも生まれた場所では合理的だった、という経路依存。\n普及した方式は置き換えコストが高く、誰も先に変えられない。アダプターと混乱は、使う側の税金になった。", "narration": "じてんしゃ バルブの さんごくし。じてんしゃの バルブは さんしゅるい。くるまと おなじ べいしき、にほんの ママチャリの えいしき、スポーツしゃの ふつしき。くうきいれの くちがねが あわない。いじか りべんせいか。こたえは どちらでも なく、どれも うまれた ばしょでは ごうりてきだった、という けいろ いぞん。ふきゅうした ほうしきは おきかえ コストが たかく、だれも さきに かえられない。アダプターと こんらんは、つかうがわの ぜいきんに なりました。"}, {"title": "スペアタイヤが消えた日", "body": "今の車にスペアタイヤは無く、コンプレッサーとシーラントの修理キットが入っている。理由はコスト・重量・スペース・燃費。\nシーラントには有効期限があり、大きな穴やバーストには効かない。一番困る場面で、一番弱い道具が渡される。\nそしてそのキットのゲージが、単位の並ぶあの文字盤。転嫁は重なる。", "narration": "スペアタイヤが きえた ひ。いまの くるまに スペアタイヤは なく、コンプレッサーと シーラントの しゅうり キットが はいっている。りゆうは コスト、じゅうりょう、スペース、ねんぴ。シーラントには ゆうこう きげんが あり、おおきな あなや バーストには きかない。いちばん こまる ばめんで、いちばん よわい どうぐが わたされる。そして その キットの ゲージが、たんいの ならぶ あの もじばん。てんかは かさなります。"}, {"title": "USB-A の裏表", "body": "USB-A には裏表があり、世界中で何億回という無駄な差し直しが積み上がった。\n1個数円のコスト判断が、全員の毎回の手間に化けた、転嫁の典型例。\nこれは USB-C で直った。向きのない形が規格になった。不便は「仕方ない」ではなく、規格の更新で消せる。", "narration": "ユーエスビー エーの うらおもて。ユーエスビー エーには うらおもてが あり、せかいじゅうで なんおくかいという むだな さしなおしが つみあがった。いっこ すうえんの コスト はんだんが、ぜんいんの まいかいの てまに ばけた、てんかの てんけいれい。これは ユーエスビー シーで なおった。むきの ない かたちが きかくに なった。ふべんは、しかたないでは なく、きかくの こうしんで けせます。"}, {"title": "車のタッチパネル化", "body": "物理スイッチを減らして画面に集約すれば、部品代も配線も安くなる。作る側には良いことずくめ。\n使う側は、運転中に画面を見なければ押せない。ここで転嫁されるのは、時間ではなく安全。\n欧州の安全評価 Euro NCAP が基本操作に物理的な操作系を求め、設計が戻り始めた。測って公表する、が効いた。", "narration": "くるまの タッチパネルか。ぶつり スイッチを へらして がめんに しゅうやくすれば、ぶひんだいも はいせんも やすくなる。つくるがわには よいこと ずくめ。つかうがわは、うんてんちゅうに がめんを みなければ おせない。ここで てんかされるのは、じかんでは なく あんぜん。おうしゅうの あんぜん ひょうか ユーロ エヌキャップが、きほん そうさに ぶつりてきな そうさけいを もとめ、せっけいが もどり はじめた。はかって こうひょうする、が ききました。"}, {"title": "プリンターとインク", "body": "本体は安く、インクは高い。「剃刀と替刃」の商売の形。\n一線を越えるのは、詰め替えをチップで弾くような、逃げ道の封鎖と、総コストの見えにくさ。\nタンク式が広がったのは、印刷1枚あたりの総コストが見えて、比べられるようになったから。市場は可視化で動いた。", "narration": "プリンターと インク。ほんたいは やすく、インクは たかい。かみそりと かえばの、しょうばいの かたち。いっせんを こえるのは、つめかえを チップで はじくような、にげみちの ふうさと、そうコストの みえにくさ。タンクしきが ひろがったのは、いんさつ いちまいあたりの そうコストが みえて、くらべられるように なったから。しじょうは かしかで うごきました。"}, {"title": "内蔵バッテリーと、解約できない設計", "body": "スマホの電池は内蔵式が当たり前になり、電池の寿命が機械の寿命になった。数万円の機械が、数千円の部品で終わる。\n入会は1クリック、解約は電話のみ、という画面設計も同族。これは偶然の不親切ではなく、設計された摩擦。\nEU の電池規則など、規制が動き始めた。ルールになると、設計が変わる。", "narration": "ないぞう バッテリーと、かいやくできない せっけい。スマホの でんちは ないぞうしきが あたりまえに なり、でんちの じゅみょうが きかいの じゅみょうに なった。すうまんえんの きかいが、すうせんえんの ぶひんで おわる。にゅうかいは ワンクリック、かいやくは でんわのみ、という がめん せっけいも どうぞく。これは ぐうぜんの ふしんせつでは なく、せっけいされた まさつ。イーユーの でんち きそくなど、きせいが うごき はじめた。ルールに なると、せっけいが かわります。"}, {"title": "手元の改善 ― 警戒を不要にする", "body": "社会の変化を待たずに、手元でできることがある。使わない目盛りにテープを貼る。指定値を換算して本体に書く。「うしろ 2.1」だけあれば、もう迷わない。\n「次から気をつける」は警戒で、疲れた日に崩れる。テープとペンは、間違える条件そのものを消す。\n物理ボタンの機種を選ぶ、タンク式を選ぶ。買うときの1回の選択が、毎日の警戒に勝つ。", "narration": "てまえの かいぜん。けいかいを ふように する。しゃかいの へんかを またずに、てまえで できることが ある。つかわない めもりに テープを はる。していちを かんさんして ほんたいに かく。うしろ にーてんいち、だけあれば、もう まよわない。つぎから きを つけるは けいかいで、つかれた ひに くずれる。テープと ペンは、まちがえる じょうけん そのものを けす。ぶつり ボタンの きしゅを えらぶ、タンクしきを えらぶ。かうときの いっかいの せんたくが、まいにちの けいかいに かちます。"}, {"title": "可視化する ― 混乱を数字にする", "body": "測れない負担は、存在しないものとして扱われる。ならば第一歩は、測って公開すること。\n使いにくさがレビューの点数になり、総コストが比較表に並び、安全評価に操作性が入る。束になれば、作る側の数字になる。\n個人にもできる。不便を「自分の不注意」で終わらせず、名前を付けて記録すること。", "narration": "かしかする。こんらんを すうじに する。はかれない ふたんは、そんざいしない ものとして あつかわれる。ならば だいいっぽは、はかって こうかいすること。つかいにくさが レビューの てんすうに なり、そうコストが ひかくひょうに ならび、あんぜん ひょうかに そうさせいが はいる。たばに なれば、つくるがわの すうじに なる。こじんにも できる。ふべんを、じぶんの ふちゅういで おわらせず、なまえを つけて きろくすること です。"}, {"title": "規格と規制 ― 1つに揃える力", "body": "バルブの三国志のように、先に変えた者が損をする問題は、個別の判断では解けない。\n解くのは、皆が一斉に動く約束。USB-C への充電端子の統一、交換できる電池の規則、解約のしやすさの規制。\n目的は方式の固定ではなく、使う側の負担を減らすこと。結果を測り続けるのが条件。", "narration": "きかくと きせい。ひとつに そろえる ちから。バルブの さんごくしのように、さきに かえた ものが そんを する もんだいは、こべつの はんだんでは とけない。とくのは、みなが いっせいに うごく やくそく。ユーエスビー シーへの じゅうでん たんしの とういつ、こうかんできる でんちの きそく、かいやくの しやすさの きせい。もくてきは ほうしきの こていでは なく、つかうがわの ふたんを へらすこと。けっかを はかり つづけるのが じょうけん です。"}, {"title": "まとめ ― コストは消えない、移動するだけ", "body": "ひどい設計の正体は、悪意でも不注意でもない。測れるコストと測れない負担のあいだで起きた、転嫁だった。\n品を見るときの問いは1つ。「誰のコストが、誰に移ったか」。\n直し方は2段。手元では隠す・書く・選ぶ。社会では測る・揃える・義務化する。どちらも、警戒ではなく条件を変える話。", "narration": "まとめ。コストは きえない、いどうする だけ。ひどい せっけいの しょうたいは、あくいでも ふちゅういでも ない。はかれる コストと はかれない ふたんの あいだで おきた、てんかだった。しなを みるときの といは ひとつ。だれの コストが、だれに うつったか。なおしかたは にだん。てまえでは かくす、かく、えらぶ。しゃかいでは はかる、そろえる、ぎむかする。どちらも、けいかいでは なく じょうけんを かえる はなし です。"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var v = pickVoice();
+          if (v) u.voice = v;
+          u.rate = 1.0;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        elBody.textContent = s.body;
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h3>ひどい設計スライド</h3>
+<p>空気入れのゲージ、自転車のバルブ、消えたスペアタイヤ。</p>
+<p>作る側のコスト都合が、使う側の混乱と手間に化けた品々を集める。</p>
+<p>なぜ生まれ、どう直していくか。ひどい設計道場のスライド版。</p>
+<h3>ゲージの単位が2つある</h3>
+<p>車載の空気入れのゲージには、bar、kPa、psi と複数の単位が並ぶ。数値の桁も意味も違う。</p>
+<p>理由は、ゲージが世界共通部品だから。市場ごとに単位が違うので、全部印刷すれば1種類の部品で済む。</p>
+<p>作る側のコスト削減のつけが、使う側の「毎回の迷い」に化けた。</p>
+<h3>コストは測れる、混乱は測れない</h3>
+<p>部品の共通化で1台いくら下がったかは、メーカーの帳簿に数字で載る。</p>
+<p>使う側が迷う時間、間違える危険、イライラの蓄積は、誰の帳簿にも載らない。</p>
+<p>測れない負担は、存在しないものとして決まっていく。コストは消えない。移動するだけ。</p>
+<h3>自転車バルブの三国志</h3>
+<p>自転車のバルブは3種類。車と同じ米式、日本のママチャリの英式、スポーツ車の仏式。空気入れの口金が合わない。</p>
+<p>意地か利便性か。答えはどちらでもなく、どれも生まれた場所では合理的だった、という経路依存。</p>
+<p>普及した方式は置き換えコストが高く、誰も先に変えられない。アダプターと混乱は、使う側の税金になった。</p>
+<h3>スペアタイヤが消えた日</h3>
+<p>今の車にスペアタイヤは無く、コンプレッサーとシーラントの修理キットが入っている。理由はコスト・重量・スペース・燃費。</p>
+<p>シーラントには有効期限があり、大きな穴やバーストには効かない。一番困る場面で、一番弱い道具が渡される。</p>
+<p>そしてそのキットのゲージが、単位の並ぶあの文字盤。転嫁は重なる。</p>
+<h3>USB-A の裏表</h3>
+<p>USB-A には裏表があり、世界中で何億回という無駄な差し直しが積み上がった。</p>
+<p>1個数円のコスト判断が、全員の毎回の手間に化けた、転嫁の典型例。</p>
+<p>これは USB-C で直った。向きのない形が規格になった。不便は「仕方ない」ではなく、規格の更新で消せる。</p>
+<h3>車のタッチパネル化</h3>
+<p>物理スイッチを減らして画面に集約すれば、部品代も配線も安くなる。作る側には良いことずくめ。</p>
+<p>使う側は、運転中に画面を見なければ押せない。ここで転嫁されるのは、時間ではなく安全。</p>
+<p>欧州の安全評価 Euro NCAP が基本操作に物理的な操作系を求め、設計が戻り始めた。測って公表する、が効いた。</p>
+<h3>プリンターとインク</h3>
+<p>本体は安く、インクは高い。「剃刀と替刃」の商売の形。</p>
+<p>一線を越えるのは、詰め替えをチップで弾くような、逃げ道の封鎖と、総コストの見えにくさ。</p>
+<p>タンク式が広がったのは、印刷1枚あたりの総コストが見えて、比べられるようになったから。市場は可視化で動いた。</p>
+<h3>内蔵バッテリーと、解約できない設計</h3>
+<p>スマホの電池は内蔵式が当たり前になり、電池の寿命が機械の寿命になった。数万円の機械が、数千円の部品で終わる。</p>
+<p>入会は1クリック、解約は電話のみ、という画面設計も同族。これは偶然の不親切ではなく、設計された摩擦。</p>
+<p>EU の電池規則など、規制が動き始めた。ルールになると、設計が変わる。</p>
+<h3>手元の改善 ― 警戒を不要にする</h3>
+<p>社会の変化を待たずに、手元でできることがある。使わない目盛りにテープを貼る。指定値を換算して本体に書く。「うしろ 2.1」だけあれば、もう迷わない。</p>
+<p>「次から気をつける」は警戒で、疲れた日に崩れる。テープとペンは、間違える条件そのものを消す。</p>
+<p>物理ボタンの機種を選ぶ、タンク式を選ぶ。買うときの1回の選択が、毎日の警戒に勝つ。</p>
+<h3>可視化する ― 混乱を数字にする</h3>
+<p>測れない負担は、存在しないものとして扱われる。ならば第一歩は、測って公開すること。</p>
+<p>使いにくさがレビューの点数になり、総コストが比較表に並び、安全評価に操作性が入る。束になれば、作る側の数字になる。</p>
+<p>個人にもできる。不便を「自分の不注意」で終わらせず、名前を付けて記録すること。</p>
+<h3>規格と規制 ― 1つに揃える力</h3>
+<p>バルブの三国志のように、先に変えた者が損をする問題は、個別の判断では解けない。</p>
+<p>解くのは、皆が一斉に動く約束。USB-C への充電端子の統一、交換できる電池の規則、解約のしやすさの規制。</p>
+<p>目的は方式の固定ではなく、使う側の負担を減らすこと。結果を測り続けるのが条件。</p>
+<h3>まとめ ― コストは消えない、移動するだけ</h3>
+<p>ひどい設計の正体は、悪意でも不注意でもない。測れるコストと測れない負担のあいだで起きた、転嫁だった。</p>
+<p>品を見るときの問いは1つ。「誰のコストが、誰に移ったか」。</p>
+<p>直し方は2段。手元では隠す・書く・選ぶ。社会では測る・揃える・義務化する。どちらも、警戒ではなく条件を変える話。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
