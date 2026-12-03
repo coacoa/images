@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-03 11:49:24 JST -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>地図道場スライド ― 苦手の正体と、鍛え方</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="subtitle-label">読み上げ</span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "地図道場スライド", "body": "「方向音痴だから」で片付けてきた苦手には、正体がある。\n地図読みは才能ではなく、変換と目印とキャリブレーションの束。\n苦手の仕組みを分解し、小さな実験で鍛える。地図道場のスライド版。", "narration": "ちず どうじょう スライド。ほうこうおんち だからで かたづけてきた にがてには、しょうたいが ある。ちずよみは さいのうでは なく、へんかんと めじるしと キャリブレーションの たば。にがての しくみを ぶんかいし、ちいさな じっけんで きたえる。ちず どうじょうの スライドばん です。"}, {"title": "苦手は才能ではない", "body": "方向感覚は、部品の束。①今いる場所を掴む力、②向いている方位を保持する力、③道順を覚える力、④目印を使う力。\n別々の部品で、別々に弱く、別々に鍛えられる。\n「方向音痴だから」で終わらせると、部品が見えなくなる。", "narration": "にがては さいのうでは ない。ほうこう かんかくは、ぶひんの たば。いま いる ばしょを つかむ ちから。むいている ほういを ほじする ちから。みちじゅんを おぼえる ちから。めじるしを つかう ちから。べつべつの ぶひんで、べつべつに よわく、べつべつに きたえられる。ほうこうおんち だからで おわらせると、ぶひんが みえなくなります。"}, {"title": "頭の中の地図は2種類", "body": "ルート知識は「この角を右、次は左」という道順の記憶。\n俯瞰知識は、上から見たように位置関係と方位で掴む形式。近道や別の帰り道は、こちらの働き。\n地図は俯瞰の道具。ルートで生きてきた人が苦手なのは、欠陥ではなく形式の違い。", "narration": "あたまの なかの ちずは にしゅるい。ルート ちしきは、この かどを みぎ、つぎは ひだりという みちじゅんの きおく。ふかん ちしきは、うえから みたように いちかんけいと ほういで つかむ けいしき。ちかみちや べつの かえりみちは、こちらの はたらき。ちずは ふかんの どうぐ。ルートで いきてきた ひとが にがてなのは、けっかんでは なく けいしきの ちがい です。"}, {"title": "方位が消える理由", "body": "方位の保持は、体の回転感覚と目印に頼る、壊れやすい仕組み。\n乗り物では「回される」ため、体のセンサーに信号が入らず、降りた瞬間に北が分からなくなる。これは標準仕様。\nナビに全部任せると、方位を保持する出番そのものが消え、部品は育たない。", "narration": "ほういが きえる りゆう。ほういの ほじは、からだの かいてん かんかくと めじるしに たよる、こわれやすい しくみ。のりものでは、まわされるため、からだの センサーに しんごうが はいらず、おりた しゅんかんに きたが わからなくなる。これは ひょうじゅん しよう。ナビに ぜんぶ まかせると、ほういを ほじする でばん そのものが きえ、ぶひんは そだちません。"}, {"title": "地図読みの正体は「変換」", "body": "地図の北は紙の上。自分の北は体の向き。この2つの座標を頭の中で回転させて重ねる作業が、地図読みのいちばん重い部分。\n得意な人は例外なく、地図のほうを回す。頭の中の回転を、道具の回転に置き換えている。\n北固定で頭だけ回すのが、最も難しい条件だった。", "narration": "ちずよみの しょうたいは へんかん。ちずの きたは かみの うえ。じぶんの きたは からだの むき。この ふたつの ざひょうを あたまの なかで かいてんさせて かさねる さぎょうが、ちずよみの いちばん おもい ぶぶん。とくいな ひとは れいがいなく、ちずの ほうを まわす。あたまの なかの かいてんを、どうぐの かいてんに おきかえている。きた こていで あたまだけ まわすのが、もっとも むずかしい じょうけん でした。"}, {"title": "地図は回してよい", "body": "スマホ地図は、進行方向が上になる表示にする。自分の向きと地図の向きが一致し、変換の仕事が消える。\n「北が上でなければならない」は作る側の都合で、読む側の義務ではない。\n回した上で、ときどき北を確認する。それが俯瞰知識の入り口にもなる。", "narration": "ちずは まわして よい。スマホ ちずは、しんこう ほうこうが うえに なる ひょうじに する。じぶんの むきと ちずの むきが いっちし、へんかんの しごとが きえる。きたが うえで なければ ならないは、つくるがわの つごうで、よむがわの ぎむでは ない。まわした うえで、ときどき きたを かくにんする。それが ふかん ちしきの いりぐちにも なります。"}, {"title": "目印で覚える", "body": "「右、左、まっすぐ」の暗記は、1つ間違えれば全部ずれる。丈夫なのは目印の形式。「あの赤い看板で右」「川を渡ったら左」。\n良い目印の条件は、目立つ・変わらない・遠くから見える。\n地図でも、まず川・駅・大きな通りを探す。目印同士の位置関係が俯瞰の骨組みになる。", "narration": "めじるしで おぼえる。みぎ、ひだり、まっすぐの あんきは、ひとつ まちがえれば ぜんぶ ずれる。じょうぶなのは めじるしの けいしき。あの あかい かんばんで みぎ。かわを わたったら ひだり。よい めじるしの じょうけんは、めだつ、かわらない、とおくから みえる。ちずでも、まず かわ、えき、おおきな とおりを さがす。めじるし どうしの いちかんけいが ふかんの ほねぐみに なります。"}, {"title": "分岐点だけを覚える", "body": "経路の記憶で本当に必要なのは、分岐点だけ。まっすぐ進む区間は、何も覚えなくてよい。\n「大きな交差点を2つ越えて、3つ目を左」。間の距離や細かい曲がりは、現地の目印に任せる。\n覚える量が減れば、間違いも減る。点を絞るのは手抜きではなく設計。", "narration": "ぶんきてんだけを おぼえる。けいろの きおくで ほんとうに ひつようなのは、ぶんきてんだけ。まっすぐ すすむ くかんは、なにも おぼえなくて よい。おおきな こうさてんを ふたつ こえて、みっつめを ひだり。あいだの きょりや こまかい まがりは、げんちの めじるしに まかせる。おぼえる りょうが へれば、まちがいも へる。てんを しぼるのは てぬきでは なく せっけい です。"}, {"title": "乗り物の前後の10秒儀式", "body": "電車やバスで方位が消える対策は、前後に集約される。乗る前に、進む方向の大まかな方位を1回確認する。\n乗っている間は、窓の外の目印と進行方向の関係をたまに見る。\n降りたら、太陽・影・出口案内の北矢印で10秒のキャリブレーション。", "narration": "のりものの ぜんごの じゅうびょう ぎしき。でんしゃや バスで ほういが きえる たいさくは、ぜんごに しゅうやくされる。のる まえに、すすむ ほうこうの おおまかな ほういを いっかい かくにんする。のっている あいだは、まどの そとの めじるしと しんこう ほうこうの かんけいを たまに みる。おりたら、たいよう、かげ、でぐち あんないの きた やじるしで じゅうびょうの キャリブレーション です。"}, {"title": "太陽と影は無料の羅針盤", "body": "北半球では、朝は東、昼は南、夕方は西。影は太陽の反対側に伸びる。\n「今は午前中だから、あっちがだいたい東」。大まかな当たりで十分。\n当たりを付けて、地図や看板で答え合わせをする。この往復が方位感覚の筋トレになる。", "narration": "たいようと かげは むりょうの らしんばん。きた はんきゅうでは、あさは ひがし、ひるは みなみ、ゆうがたは にし。かげは たいようの はんたいがわに のびる。いまは ごぜんちゅうだから、あっちが だいたい ひがし。おおまかな あたりで じゅうぶん。あたりを つけて、ちずや かんばんで こたえあわせを する。この おうふくが ほうい かんかくの きんトレに なります。"}, {"title": "歩いて、描いて、比べる", "body": "俯瞰知識の作り方は単純。自宅の周り1ブロックを歩いた後、記憶だけで地図を描く。\n本物の地図と比べる。ずれた場所、抜けた目印、逆になっていた方位。それが頭の地図の弱点そのもの。\n描く→比べる→歩き直す。小さな実験の繰り返しが、唯一の作り方。", "narration": "あるいて、かいて、くらべる。ふかん ちしきの つくりかたは たんじゅん。じたくの まわり いちブロックを あるいた あと、きおくだけで ちずを かく。ほんものの ちずと くらべる。ずれた ばしょ、ぬけた めじるし、ぎゃくに なっていた ほうい。それが あたまの ちずの じゃくてん そのもの。かく、くらべる、あるきなおす。ちいさな じっけんの くりかえしが、ゆいいつの つくりかた です。"}, {"title": "ナビは答え合わせに使う", "body": "ナビを捨てる必要はない。順番を変える。まず自分で予測する。「次の交差点は右のはず」。その後にナビを見る。\n予測→確認の順番では、ナビは先生になる。指示だけ聞く歩き方では、部品は育たない。\n外れたら収穫。目印か、方位の保持か、変換か。外れ方を部品で分類できる。", "narration": "ナビは こたえあわせに つかう。ナビを すてる ひつようは ない。じゅんばんを かえる。まず じぶんで よそくする。つぎの こうさてんは みぎの はず。その あとに ナビを みる。よそく、かくにんの じゅんばんでは、ナビは せんせいに なる。しじだけ きく あるきかたでは、ぶひんは そだたない。はずれたら しゅうかく。めじるしか、ほういの ほじか、へんかんか。はずれかたを ぶひんで ぶんるい できます。"}, {"title": "まとめ ― 苦手は未分解のスキル束", "body": "「地図が苦手」「方向音痴」は、才能の判決ではなく、未分解のスキル束の名前だった。\n道具と条件は変えられる。地図は回す、経路は分岐点、方位は太陽で直す、ナビは答え合わせ。どれも意志ではなく置き方の変更。\n苦手も、条件に翻訳すれば直し方が見えてくる。", "narration": "まとめ。にがては みぶんかいの スキル たば。ちずが にがて、ほうこうおんちは、さいのうの はんけつでは なく、みぶんかいの スキル たばの なまえだった。どうぐと じょうけんは かえられる。ちずは まわす、けいろは ぶんきてん、ほういは たいようで なおす、ナビは こたえあわせ。どれも いしでは なく おきかたの へんこう。にがても、じょうけんに ほんやくすれば なおしかたが みえてきます。"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var v = pickVoice();
+          if (v) u.voice = v;
+          u.rate = 1.0;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        elBody.textContent = s.body;
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h3>地図道場スライド</h3>
+<p>「方向音痴だから」で片付けてきた苦手には、正体がある。</p>
+<p>地図読みは才能ではなく、変換と目印とキャリブレーションの束。</p>
+<p>苦手の仕組みを分解し、小さな実験で鍛える。地図道場のスライド版。</p>
+<h3>苦手は才能ではない</h3>
+<p>方向感覚は、部品の束。①今いる場所を掴む力、②向いている方位を保持する力、③道順を覚える力、④目印を使う力。</p>
+<p>別々の部品で、別々に弱く、別々に鍛えられる。</p>
+<p>「方向音痴だから」で終わらせると、部品が見えなくなる。</p>
+<h3>頭の中の地図は2種類</h3>
+<p>ルート知識は「この角を右、次は左」という道順の記憶。</p>
+<p>俯瞰知識は、上から見たように位置関係と方位で掴む形式。近道や別の帰り道は、こちらの働き。</p>
+<p>地図は俯瞰の道具。ルートで生きてきた人が苦手なのは、欠陥ではなく形式の違い。</p>
+<h3>方位が消える理由</h3>
+<p>方位の保持は、体の回転感覚と目印に頼る、壊れやすい仕組み。</p>
+<p>乗り物では「回される」ため、体のセンサーに信号が入らず、降りた瞬間に北が分からなくなる。これは標準仕様。</p>
+<p>ナビに全部任せると、方位を保持する出番そのものが消え、部品は育たない。</p>
+<h3>地図読みの正体は「変換」</h3>
+<p>地図の北は紙の上。自分の北は体の向き。この2つの座標を頭の中で回転させて重ねる作業が、地図読みのいちばん重い部分。</p>
+<p>得意な人は例外なく、地図のほうを回す。頭の中の回転を、道具の回転に置き換えている。</p>
+<p>北固定で頭だけ回すのが、最も難しい条件だった。</p>
+<h3>地図は回してよい</h3>
+<p>スマホ地図は、進行方向が上になる表示にする。自分の向きと地図の向きが一致し、変換の仕事が消える。</p>
+<p>「北が上でなければならない」は作る側の都合で、読む側の義務ではない。</p>
+<p>回した上で、ときどき北を確認する。それが俯瞰知識の入り口にもなる。</p>
+<h3>目印で覚える</h3>
+<p>「右、左、まっすぐ」の暗記は、1つ間違えれば全部ずれる。丈夫なのは目印の形式。「あの赤い看板で右」「川を渡ったら左」。</p>
+<p>良い目印の条件は、目立つ・変わらない・遠くから見える。</p>
+<p>地図でも、まず川・駅・大きな通りを探す。目印同士の位置関係が俯瞰の骨組みになる。</p>
+<h3>分岐点だけを覚える</h3>
+<p>経路の記憶で本当に必要なのは、分岐点だけ。まっすぐ進む区間は、何も覚えなくてよい。</p>
+<p>「大きな交差点を2つ越えて、3つ目を左」。間の距離や細かい曲がりは、現地の目印に任せる。</p>
+<p>覚える量が減れば、間違いも減る。点を絞るのは手抜きではなく設計。</p>
+<h3>乗り物の前後の10秒儀式</h3>
+<p>電車やバスで方位が消える対策は、前後に集約される。乗る前に、進む方向の大まかな方位を1回確認する。</p>
+<p>乗っている間は、窓の外の目印と進行方向の関係をたまに見る。</p>
+<p>降りたら、太陽・影・出口案内の北矢印で10秒のキャリブレーション。</p>
+<h3>太陽と影は無料の羅針盤</h3>
+<p>北半球では、朝は東、昼は南、夕方は西。影は太陽の反対側に伸びる。</p>
+<p>「今は午前中だから、あっちがだいたい東」。大まかな当たりで十分。</p>
+<p>当たりを付けて、地図や看板で答え合わせをする。この往復が方位感覚の筋トレになる。</p>
+<h3>歩いて、描いて、比べる</h3>
+<p>俯瞰知識の作り方は単純。自宅の周り1ブロックを歩いた後、記憶だけで地図を描く。</p>
+<p>本物の地図と比べる。ずれた場所、抜けた目印、逆になっていた方位。それが頭の地図の弱点そのもの。</p>
+<p>描く→比べる→歩き直す。小さな実験の繰り返しが、唯一の作り方。</p>
+<h3>ナビは答え合わせに使う</h3>
+<p>ナビを捨てる必要はない。順番を変える。まず自分で予測する。「次の交差点は右のはず」。その後にナビを見る。</p>
+<p>予測→確認の順番では、ナビは先生になる。指示だけ聞く歩き方では、部品は育たない。</p>
+<p>外れたら収穫。目印か、方位の保持か、変換か。外れ方を部品で分類できる。</p>
+<h3>まとめ ― 苦手は未分解のスキル束</h3>
+<p>「地図が苦手」「方向音痴」は、才能の判決ではなく、未分解のスキル束の名前だった。</p>
+<p>道具と条件は変えられる。地図は回す、経路は分岐点、方位は太陽で直す、ナビは答え合わせ。どれも意志ではなく置き方の変更。</p>
+<p>苦手も、条件に翻訳すれば直し方が見えてくる。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
