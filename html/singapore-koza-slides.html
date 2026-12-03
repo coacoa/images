@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-03 11:01:29 JST -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座 第2回スライド ― シンガポールみたいな国になるの？</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="subtitle-label">読み上げ</span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "シンガポールみたいな国になるの？", "body": "会話型講座 第2回\n条件で考える国のかたち\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日のテーマは、少し大きな話、「国のかたち」です。"}, {"title": "モヤモヤの正体", "body": "街でも職場でも、増えたと感じる\n「このままで、いいの？」\n\nモモ：日本って、このままシンガポールみたいな国になっていくんでしょうか。街でも職場でも、外国から来た人が増えていて、少しモヤモヤします。", "narration": "日本って、このままシンガポールみたいな国になっていくんでしょうか。街でも職場でも、外国から来た人が増えていて、少しモヤモヤします。"}, {"title": "モヤモヤの正体", "body": "モヤモヤ ＝ 仕組みへの問い\n属性ではなく、条件で考える\n\nクロ：そのモヤモヤは、誰かへの感情ではなく、仕組みへの問いとして扱えます。属性ではなく、条件で考えてみましょう。", "narration": "そのモヤモヤは、誰かへの感情ではなく、仕組みへの問いとして扱えます。属性ではなく、条件で考えてみましょう。"}, {"title": "前提の違い ― 設計した国", "body": "専門職の許可：家族帯同○／永住への道○\n中技能の許可：枠と雇用税で調整\n単純労働の許可：単身・期間限定・転職制限\n\nクロ：まず前提の違いです。シンガポールは、外国人労働者を最初から制度として設計した国です。働く許可にも階層があります。", "narration": "まず前提の違いです。シンガポールは、外国人労働者を最初から制度として設計した国です。働く許可にも階層があります。"}, {"title": "前提の違い ― 設計した国", "body": "増える前提で、条件を正面から決めている\n\nモモ：設計、ですか。日本とは、どこが違うんですか？", "narration": "設計、ですか。日本とは、どこが違うんですか？"}, {"title": "前提の違い ― 漂って増えた国", "body": "研修の受け入れ → 技能実習 → 特定技能 → ？\n全体像は誰も決めていない\n\nクロ：日本は、必要に迫られて制度を少しずつ継ぎ足してきました。設計というより、漂流に近い増え方です。", "narration": "日本は、必要に迫られて制度を少しずつ継ぎ足してきました。設計というより、漂流に近い増え方です。"}, {"title": "前提の違い", "body": "設計した増え方と、漂った増え方は別物\n\nクロ：出発点が違えば、同じ景色でも意味が違います。設計した増え方と、漂った増え方は、別物なんです。", "narration": "出発点が違えば、同じ景色でも意味が違います。設計した増え方と、漂った増え方は、別物なんです。"}, {"title": "決めるのは条件", "body": "人口動態／賃金と自動化／制度の条件\n\nモモ：では、日本がこれからどうなるかは、何で決まるんですか？", "narration": "では、日本がこれからどうなるかは、何で決まるんですか？"}, {"title": "決めるのは条件 ― 人口", "body": "働く人が減る社会\n→ 外国からの労働への需要は構造的に続く\n\nクロ：条件です。まず人口。働く人が減る社会では、外国からの労働への需要は、構造的に続きます。", "narration": "条件です。まず人口。働く人が減る社会では、外国からの労働への需要は、構造的に続きます。"}, {"title": "決めるのは条件 ― 賃金と自動化", "body": "賃金が上がる → 自動化が進む → 人手の形が変わる\n\nクロ：次に賃金と自動化です。賃金が上がれば自動化が進んで、必要とされる人手の形も変わっていきます。", "narration": "次に賃金と自動化です。賃金が上がれば自動化が進んで、必要とされる人手の形も変わっていきます。"}, {"title": "看板と実態 ― 技能実習", "body": "看板：国際貢献（技能を移転する）\n実態：労働力（人手不足の現場を支える）\nずれが問題の温床だった\n\nクロ：技能実習を見てください。看板は国際貢献、実態は労働力。この看板と実態のずれが、問題の温床でした。", "narration": "技能実習を見てください。看板は国際貢献、実態は労働力。この看板と実態のずれが、問題の温床でした。"}, {"title": "制度の4条件", "body": "転職の自由（逃げられるか）\n仲介手数料（借金を背負わないか）\n家族帯同（家族と暮らせるか）\n永住への道（将来を描けるか）\n\nクロ：制度の条件は四つ。転職の自由、仲介の手数料、家族を呼べるか、永住への道があるか。この四つで、人の扱われ方が決まります。", "narration": "制度の条件は四つ。転職の自由、仲介の手数料、家族を呼べるか、永住への道があるか。この四つで、人の扱われ方が決まります。"}, {"title": "思い描いた国を分解する", "body": "私が守りたい「思い描いた国」とは？\n\nモモ：私が守りたい「思い描いた国」って、実は何なんでしょう。", "narration": "私が守りたい「思い描いた国」って、実は何なんでしょう。"}, {"title": "思い描いた国を分解する", "body": "言葉が通じる安心／治安／街の清潔さ／仕事の進め方\nどれも人の属性ではなく、条件の結果\n\nクロ：分解してみましょう。言葉が通じる安心、治安、街の清潔さ、仕事の進め方。どれも、人の属性ではなく、条件の結果です。", "narration": "分解してみましょう。言葉が通じる安心、治安、街の清潔さ、仕事の進め方。どれも、人の属性ではなく、条件の結果です。"}, {"title": "思い描いた国を分解する", "body": "条件が結果を作る\n→ 条件を整えることで守れる\n\nクロ：条件が結果を作るのなら、守りたいものは、条件を整えることで守れます。そこに希望があります。", "narration": "条件が結果を作るのなら、守りたいものは、条件を整えることで守れます。そこに希望があります。"}, {"title": "まとめ ― 運命ではなく配管", "body": "変化そのものは止められない\n\nモモ：変化そのものは、止められないんですね。", "narration": "変化そのものは、止められないんですね。"}, {"title": "まとめ ― 運命ではなく配管", "body": "人口の変化はゆっくり／制度は後からでも直せる\n国の形 ＝ 条件の積み重ね\n\nクロ：人口の変化はゆっくりで、制度は後からでも直せます。国の形は、運命ではなく配管の問題なんです。", "narration": "人口の変化はゆっくりで、制度は後からでも直せます。国の形は、運命ではなく配管の問題なんです。"}, {"title": "まとめ ― 運命ではなく配管", "body": "属性で語る → モヤモヤ\n条件で見る → 手の打ちどころ\n\nモモ：属性で語るとモヤモヤが増えるけど、条件で見ると、手の打ちどころが見えるんですね。", "narration": "属性で語るとモヤモヤが増えるけど、条件で見ると、手の打ちどころが見えるんですね。"}, {"title": "まとめ ― 運命ではなく配管", "body": "モヤモヤを、条件に翻訳していく\n\nクロ：その通りです。次回も、モヤモヤを条件に翻訳していきましょう。", "narration": "その通りです。次回も、モヤモヤを条件に翻訳していきましょう。"}, {"title": "おわり", "body": "シンガポールは「設計」、日本は「漂流」\n決めるのは条件 ― 人口・賃金・制度\n守りたいものは、条件を整えて守れる\n国の形は、運命ではなく配管\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var v = pickVoice();
+          if (v) u.voice = v;
+          u.rate = 1.0;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        elBody.textContent = s.body;
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>シンガポールみたいな国になるの？</h3>
+<p>会話型講座 第2回</p>
+<p>条件で考える国のかたち</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>モヤモヤの正体</h3>
+<p>街でも職場でも、増えたと感じる</p>
+<p>「このままで、いいの？」</p>
+<p>モモ：日本って、このままシンガポールみたいな国になっていくんでしょうか。街でも職場でも、外国から来た人が増えていて、少しモヤモヤします。</p>
+<h3>モヤモヤの正体</h3>
+<p>モヤモヤ ＝ 仕組みへの問い</p>
+<p>属性ではなく、条件で考える</p>
+<p>クロ：そのモヤモヤは、誰かへの感情ではなく、仕組みへの問いとして扱えます。属性ではなく、条件で考えてみましょう。</p>
+<h3>前提の違い ― 設計した国</h3>
+<p>専門職の許可：家族帯同○／永住への道○</p>
+<p>中技能の許可：枠と雇用税で調整</p>
+<p>単純労働の許可：単身・期間限定・転職制限</p>
+<p>クロ：まず前提の違いです。シンガポールは、外国人労働者を最初から制度として設計した国です。働く許可にも階層があります。</p>
+<h3>前提の違い ― 設計した国</h3>
+<p>増える前提で、条件を正面から決めている</p>
+<p>モモ：設計、ですか。日本とは、どこが違うんですか？</p>
+<h3>前提の違い ― 漂って増えた国</h3>
+<p>研修の受け入れ → 技能実習 → 特定技能 → ？</p>
+<p>全体像は誰も決めていない</p>
+<p>クロ：日本は、必要に迫られて制度を少しずつ継ぎ足してきました。設計というより、漂流に近い増え方です。</p>
+<h3>前提の違い</h3>
+<p>設計した増え方と、漂った増え方は別物</p>
+<p>クロ：出発点が違えば、同じ景色でも意味が違います。設計した増え方と、漂った増え方は、別物なんです。</p>
+<h3>決めるのは条件</h3>
+<p>人口動態／賃金と自動化／制度の条件</p>
+<p>モモ：では、日本がこれからどうなるかは、何で決まるんですか？</p>
+<h3>決めるのは条件 ― 人口</h3>
+<p>働く人が減る社会</p>
+<p>→ 外国からの労働への需要は構造的に続く</p>
+<p>クロ：条件です。まず人口。働く人が減る社会では、外国からの労働への需要は、構造的に続きます。</p>
+<h3>決めるのは条件 ― 賃金と自動化</h3>
+<p>賃金が上がる → 自動化が進む → 人手の形が変わる</p>
+<p>クロ：次に賃金と自動化です。賃金が上がれば自動化が進んで、必要とされる人手の形も変わっていきます。</p>
+<h3>看板と実態 ― 技能実習</h3>
+<p>看板：国際貢献（技能を移転する）</p>
+<p>実態：労働力（人手不足の現場を支える）</p>
+<p>ずれが問題の温床だった</p>
+<p>クロ：技能実習を見てください。看板は国際貢献、実態は労働力。この看板と実態のずれが、問題の温床でした。</p>
+<h3>制度の4条件</h3>
+<p>転職の自由（逃げられるか）</p>
+<p>仲介手数料（借金を背負わないか）</p>
+<p>家族帯同（家族と暮らせるか）</p>
+<p>永住への道（将来を描けるか）</p>
+<p>クロ：制度の条件は四つ。転職の自由、仲介の手数料、家族を呼べるか、永住への道があるか。この四つで、人の扱われ方が決まります。</p>
+<h3>思い描いた国を分解する</h3>
+<p>私が守りたい「思い描いた国」とは？</p>
+<p>モモ：私が守りたい「思い描いた国」って、実は何なんでしょう。</p>
+<h3>思い描いた国を分解する</h3>
+<p>言葉が通じる安心／治安／街の清潔さ／仕事の進め方</p>
+<p>どれも人の属性ではなく、条件の結果</p>
+<p>クロ：分解してみましょう。言葉が通じる安心、治安、街の清潔さ、仕事の進め方。どれも、人の属性ではなく、条件の結果です。</p>
+<h3>思い描いた国を分解する</h3>
+<p>条件が結果を作る</p>
+<p>→ 条件を整えることで守れる</p>
+<p>クロ：条件が結果を作るのなら、守りたいものは、条件を整えることで守れます。そこに希望があります。</p>
+<h3>まとめ ― 運命ではなく配管</h3>
+<p>変化そのものは止められない</p>
+<p>モモ：変化そのものは、止められないんですね。</p>
+<h3>まとめ ― 運命ではなく配管</h3>
+<p>人口の変化はゆっくり／制度は後からでも直せる</p>
+<p>国の形 ＝ 条件の積み重ね</p>
+<p>クロ：人口の変化はゆっくりで、制度は後からでも直せます。国の形は、運命ではなく配管の問題なんです。</p>
+<h3>まとめ ― 運命ではなく配管</h3>
+<p>属性で語る → モヤモヤ</p>
+<p>条件で見る → 手の打ちどころ</p>
+<p>モモ：属性で語るとモヤモヤが増えるけど、条件で見ると、手の打ちどころが見えるんですね。</p>
+<h3>まとめ ― 運命ではなく配管</h3>
+<p>モヤモヤを、条件に翻訳していく</p>
+<p>クロ：その通りです。次回も、モヤモヤを条件に翻訳していきましょう。</p>
+<h3>おわり</h3>
+<p>シンガポールは「設計」、日本は「漂流」</p>
+<p>決めるのは条件 ― 人口・賃金・制度</p>
+<p>守りたいものは、条件を整えて守れる</p>
+<p>国の形は、運命ではなく配管</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
