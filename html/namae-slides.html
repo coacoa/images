@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-04 14:37:47 JST -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>似た名前スライド ― emacs・tmux・Termux の混乱を解く</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="subtitle-label">読み上げ</span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "似た名前スライド", "body": "イーマックス、ティーマックス、ターミュクス。\n名前が似すぎて混乱する3つの道具と、「mux」という言葉の一族を整理する。\n似た名前道場のスライド版。", "narration": "にた なまえ スライド。イーマックス、ティーマックス、ターミュクス。なまえが にすぎて こんらんする みっつの どうぐと、ムクスという ことばの いちぞくを せいりする。にた なまえ どうじょうの スライドばん です。"}, {"title": "3つの「マックス」", "body": "Emacs は「イーマックス」、tmux は「ティーマックス」、Termux は「ターミュクス」。\n日本語に直すと、3つとも語尾が「マックス」や「ミュクス」で終わる。頭の1音だけが違う。\n混乱するのが当然の並び。ただし、似ているのは音だけ。生まれも作り手もバラバラの、無関係なプロジェクト。", "narration": "みっつの マックス。イーマックスは イーマックス、ティーマックスは ティーマックス、ターミュクスは ターミュクス。にほんごに なおすと、みっつとも ごびが マックスや ミュクスで おわる。あたまの ひとおと だけが ちがう。こんらんするのが とうぜんの ならび。ただし、にているのは おとだけ。うまれも つくりても バラバラの、むかんけいな プロジェクト です。"}, {"title": "emacs の由来 ― max ではない", "body": "Emacs の由来は「Editor MACroS（エディタ・マクロズ）」。1976年、TECO という古いエディタの上で動く、マクロの集まりとして生まれた。\n「macs」は最大という意味の max ではなく、macros の略。\n音は max に寄ったが、意味は「マクロの集まり」。後に GNU Emacs として、「中に入って住む環境」に育った。", "narration": "イーマックスの ゆらい。マックスでは ない。イーマックスの ゆらいは、エディター マクロズ。せんきゅうひゃく ななじゅう ろくねん、テコという ふるい エディタの うえで うごく、マクロの あつまりとして うまれた。マックスは さいだいという いみの マックスでは なく、マクロズの りゃく。おとは マックスに よったが、いみは マクロの あつまり。のちに グヌー イーマックスとして、なかに はいって すむ かんきょうに そだちました。"}, {"title": "tmux の由来 ― terminal multiplexer", "body": "tmux は「terminal multiplexer（ターミナル・マルチプレクサ）」の略。2007年に生まれた。\nmultiplexer は「多重化装置」。1本の通り道に、複数のものを詰め込む機械のこと。\ntmux は、1つの端末接続の中に複数のセッションや画面を詰め込む。だから terminal multiplexer。「ティーマックス」の max ではなく、mux（多重化）。", "narration": "ティーマックスの ゆらい。ターミナル マルチプレクサ。ティーマックスは、ターミナル マルチプレクサの りゃく。にせん ななねんに うまれた。マルチプレクサは たじゅうか そうち。いっぽんの とおりみちに、ふくすうの ものを つめこむ きかいの こと。ティーマックスは、ひとつの たんまつ せつぞくの なかに ふくすうの セッションや がめんを つめこむ。だから ターミナル マルチプレクサ。ティーマックスの マックスでは なく、ムクス、たじゅうか です。"}, {"title": "Termux の正体", "body": "Termux（ターミュクス）は、Android の上で動く端末エミュレータ兼 Linux 環境のアプリ。2015年に登場した。\n名前は「Terminal」と「Linux／Unix」をくっ付けた造語。末尾の「ux」は Linux や Unix の系譜。\nパッケージを入れて Python やシェルがそのまま動く、スマホの中の小さな Linux の家。", "narration": "ターミュクスの しょうたい。ターミュクスは、アンドロイドの うえで うごく たんまつ エミュレータ けん リナックス かんきょうの アプリ。にせん じゅうごねんに とうじょうした。なまえは、ターミナルと リナックス、ユニックスを くっつけた ぞうご。まつびの ユーエックスは リナックスや ユニックスの けいふ。パッケージを いれて パイソンや シェルが そのまま うごく、スマホの なかの ちいさな リナックスの いえ です。"}, {"title": "入れ子の混乱", "body": "Termux の中には、tmux をインストールして動かすことができる。名前の似た別物が、もう一方の中に住む。\nTermux の中では Emacs も動く。ターミュクスの中で、ティーマックスとイーマックスが両方動く。\n整理の鍵は「住む場所」。Termux は Android の中の家、tmux はその家の中の仕切り、Emacs はその家の中の部屋。", "narration": "いれこの こんらん。ターミュクスの なかには、ティーマックスを インストールして うごかすことが できる。なまえの にた べつものが、もう いっぽうの なかに すむ。ターミュクスの なかでは イーマックスも うごく。ターミュクスの なかで、ティーマックスと イーマックスが りょうほう うごく。せいりの かぎは、すむ ばしょ。ターミュクスは アンドロイドの なかの いえ、ティーマックスは その いえの なかの しきり、イーマックスは その いえの なかの へや です。"}, {"title": "血縁はない、文化は同じ", "body": "Emacs（1976年）、tmux（2007年）、Termux（2015年）。作者も組織も違う、無関係なプロジェクト。\nただし、育った文化は同じ。どれも Unix／Linux の端末文化の中で育った。キーボードで完結する、設定ファイルで育てる、中に入って作業する。\n混乱の内訳は、音の偶然が半分、文化の近さが半分。", "narration": "けつえんは ない、ぶんかは おなじ。イーマックス、ティーマックス、ターミュクス。さくしゃも そしきも ちがう、むかんけいな プロジェクト。ただし、そだった ぶんかは おなじ。どれも ユニックス、リナックスの たんまつ ぶんかの なかで そだった。キーボードで かんけつする、せってい ファイルで そだてる、なかに はいって さぎょうする。こんらんの うちわけは、おとの ぐうぜんが はんぶん、ぶんかの ちかさが はんぶん です。"}, {"title": "mux が付くものたち", "body": "mux は、特定のアプリの名前ではない。映像の世界では、映像と音声を1本に詰めるのが mux、分けるのが demux。ffmpeg の muxer がそれ。\nWeb の世界には gorilla/mux という、リクエストの振り分け係もいる。\n「詰める・分ける」を意味する、分野を越えた部品のような言葉。", "narration": "ムクスが つく ものたち。ムクスは、とくていの アプリの なまえでは ない。えいぞうの せかいでは、えいぞうと おんせいを いっぽんに つめるのが ムクス、わけるのが デムクス。エフエフエムペグの ムクサーが それ。ウェブの せかいには ゴリラ ムクスという、リクエストの ふりわけがかりも いる。つめる、わけるを いみする、ぶんやを こえた ぶひんの ような ことば です。"}, {"title": "多重化という考え方", "body": "多重化の形はどれも同じ。細い通り道が1本しかないとき、複数の流れを詰めて通し、出口で分ける。\ntmux はこの形そのもの。端末画面は1つでも、その中に複数のセッションを詰めて通す。映像の mux は、映像と音声を1本のファイルに詰める。\n「mux が付くものは、1本に詰める係」と覚えれば、分野が違っても見当がつく。", "narration": "たじゅうかという かんがえかた。たじゅうかの かたちは どれも おなじ。ほそい とおりみちが いっぽんしか ないとき、ふくすうの ながれを つめて とおし、でぐちで わける。ティーマックスは この かたち そのもの。たんまつ がめんは ひとつでも、その なかに ふくすうの セッションを つめて とおす。えいぞうの ムクスは、えいぞうと おんせいを いっぽんの ファイルに つめる。ムクスが つくものは、いっぽんに つめる かかりと おぼえれば、ぶんやが ちがっても けんとうが つきます。"}, {"title": "癖の強さの正体", "body": "「mux が付くアプリは癖が強い」という印象の出所は、mux ではない。\nEmacs も tmux も Termux も、「起動して終わり」ではなく、中に入って住む道具。自分のキー文法と設定ファイルを持ち、内側に小さな世界を作る。\n住む道具は、入居者には快適でも、外から見ると癖が強く見える。癖の正体は、名前ではなく種類の近さ。", "narration": "くせの つよさの しょうたい。ムクスが つく アプリは くせが つよいという いんしょうの でどころは、ムクスでは ない。イーマックスも ティーマックスも ターミュクスも、きどうして おわりでは なく、なかに はいって すむ どうぐ。じぶんの キー ぶんぽうと せってい ファイルを もち、うちがわに ちいさな せかいを つくる。すむ どうぐは、にゅうきょしゃには かいてきでも、そとから みると くせが つよく みえる。くせの しょうたいは、なまえでは なく しゅるいの ちかさ です。"}, {"title": "前置キーの文化", "body": "tmux には前置キー（初期設定は Ctrl+b）という作法がある。前置キーを押してから、コマンドのキーを押す二段構え。\nこれは GNU Screen という先輩道具の作法を受け継いだもの。そして tmux のコピーモードのキー操作は、初期設定が emacs 式。\n血縁はないのに、作法は伝播する。道具の世界では、名前より作法のほうが伝染しやすい。", "narration": "ぜんち キーの ぶんか。ティーマックスには ぜんち キーという さほうが ある。ぜんち キーを おしてから、コマンドの キーを おす にだんがまえ。これは グヌー スクリーンという せんぱい どうぐの さほうを うけついだ もの。そして ティーマックスの コピー モードの キー そうさは、しょき せっていが イーマックス しき。けつえんは ないのに、さほうは でんぱする。どうぐの せかいでは、なまえより さほうの ほうが でんせんし やすい です。"}, {"title": "略語の展開表", "body": "Emacs ＝ Editor MACroS（マクロの集まり）。tmux ＝ terminal multiplexer（端末の多重化）。Termux ＝ Terminal ＋ Linux（Android の中の Linux 環境）。\n展開すると、3つは全く違う種類のものだと一目で分かる。エディタのマクロ、セッションの管理人、スマホの中の環境。\n名前で迷ったら展開表、場所で迷ったら層の表。2枚で端末まわりの混乱はだいたい片付く。", "narration": "りゃくごの てんかいひょう。イーマックスは エディター マクロズ。ティーマックスは ターミナル マルチプレクサ。ターミュクスは ターミナル プラス リナックス。てんかいすると、みっつは まったく ちがう しゅるいの ものだと ひとめで わかる。エディタの マクロ、セッションの かんりにん、スマホの なかの かんきょう。なまえで まよったら てんかいひょう、ばしょで まよったら そうの ひょう。にまいで たんまつ まわりの こんらんは だいたい かたづきます。"}, {"title": "まとめ ― 似ていたのは音だけ", "body": "イーマックス、ティーマックス、ターミュクス。似ていたのは音だけで、3つとも別々の生まれ、別々の種類の道具。\nEmacs はマクロの集まりから育った住む環境、tmux はセッションを詰める多重化の管理人、Termux は Android の中に Linux の家を作るアプリ。\n名前で迷ったら略を展開し、場所で迷ったら層で見る。それが混乱からの卒業。", "narration": "まとめ。にていたのは おとだけ。イーマックス、ティーマックス、ターミュクス。にていたのは おとだけで、みっつとも べつべつの うまれ、べつべつの しゅるいの どうぐ。イーマックスは マクロの あつまりから そだった すむ かんきょう、ティーマックスは セッションを つめる たじゅうかの かんりにん、ターミュクスは アンドロイドの なかに リナックスの いえを つくる アプリ。なまえで まよったら りゃくを てんかいし、ばしょで まよったら そうで みる。それが こんらんからの そつぎょう です。"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var v = pickVoice();
+          if (v) u.voice = v;
+          u.rate = 1.0;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        elBody.textContent = s.body;
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h3>似た名前スライド</h3>
+<p>イーマックス、ティーマックス、ターミュクス。</p>
+<p>名前が似すぎて混乱する3つの道具と、「mux」という言葉の一族を整理する。</p>
+<p>似た名前道場のスライド版。</p>
+<h3>3つの「マックス」</h3>
+<p>Emacs は「イーマックス」、tmux は「ティーマックス」、Termux は「ターミュクス」。</p>
+<p>日本語に直すと、3つとも語尾が「マックス」や「ミュクス」で終わる。頭の1音だけが違う。</p>
+<p>混乱するのが当然の並び。ただし、似ているのは音だけ。生まれも作り手もバラバラの、無関係なプロジェクト。</p>
+<h3>emacs の由来 ― max ではない</h3>
+<p>Emacs の由来は「Editor MACroS（エディタ・マクロズ）」。1976年、TECO という古いエディタの上で動く、マクロの集まりとして生まれた。</p>
+<p>「macs」は最大という意味の max ではなく、macros の略。</p>
+<p>音は max に寄ったが、意味は「マクロの集まり」。後に GNU Emacs として、「中に入って住む環境」に育った。</p>
+<h3>tmux の由来 ― terminal multiplexer</h3>
+<p>tmux は「terminal multiplexer（ターミナル・マルチプレクサ）」の略。2007年に生まれた。</p>
+<p>multiplexer は「多重化装置」。1本の通り道に、複数のものを詰め込む機械のこと。</p>
+<p>tmux は、1つの端末接続の中に複数のセッションや画面を詰め込む。だから terminal multiplexer。「ティーマックス」の max ではなく、mux（多重化）。</p>
+<h3>Termux の正体</h3>
+<p>Termux（ターミュクス）は、Android の上で動く端末エミュレータ兼 Linux 環境のアプリ。2015年に登場した。</p>
+<p>名前は「Terminal」と「Linux／Unix」をくっ付けた造語。末尾の「ux」は Linux や Unix の系譜。</p>
+<p>パッケージを入れて Python やシェルがそのまま動く、スマホの中の小さな Linux の家。</p>
+<h3>入れ子の混乱</h3>
+<p>Termux の中には、tmux をインストールして動かすことができる。名前の似た別物が、もう一方の中に住む。</p>
+<p>Termux の中では Emacs も動く。ターミュクスの中で、ティーマックスとイーマックスが両方動く。</p>
+<p>整理の鍵は「住む場所」。Termux は Android の中の家、tmux はその家の中の仕切り、Emacs はその家の中の部屋。</p>
+<h3>血縁はない、文化は同じ</h3>
+<p>Emacs（1976年）、tmux（2007年）、Termux（2015年）。作者も組織も違う、無関係なプロジェクト。</p>
+<p>ただし、育った文化は同じ。どれも Unix／Linux の端末文化の中で育った。キーボードで完結する、設定ファイルで育てる、中に入って作業する。</p>
+<p>混乱の内訳は、音の偶然が半分、文化の近さが半分。</p>
+<h3>mux が付くものたち</h3>
+<p>mux は、特定のアプリの名前ではない。映像の世界では、映像と音声を1本に詰めるのが mux、分けるのが demux。ffmpeg の muxer がそれ。</p>
+<p>Web の世界には gorilla/mux という、リクエストの振り分け係もいる。</p>
+<p>「詰める・分ける」を意味する、分野を越えた部品のような言葉。</p>
+<h3>多重化という考え方</h3>
+<p>多重化の形はどれも同じ。細い通り道が1本しかないとき、複数の流れを詰めて通し、出口で分ける。</p>
+<p>tmux はこの形そのもの。端末画面は1つでも、その中に複数のセッションを詰めて通す。映像の mux は、映像と音声を1本のファイルに詰める。</p>
+<p>「mux が付くものは、1本に詰める係」と覚えれば、分野が違っても見当がつく。</p>
+<h3>癖の強さの正体</h3>
+<p>「mux が付くアプリは癖が強い」という印象の出所は、mux ではない。</p>
+<p>Emacs も tmux も Termux も、「起動して終わり」ではなく、中に入って住む道具。自分のキー文法と設定ファイルを持ち、内側に小さな世界を作る。</p>
+<p>住む道具は、入居者には快適でも、外から見ると癖が強く見える。癖の正体は、名前ではなく種類の近さ。</p>
+<h3>前置キーの文化</h3>
+<p>tmux には前置キー（初期設定は Ctrl+b）という作法がある。前置キーを押してから、コマンドのキーを押す二段構え。</p>
+<p>これは GNU Screen という先輩道具の作法を受け継いだもの。そして tmux のコピーモードのキー操作は、初期設定が emacs 式。</p>
+<p>血縁はないのに、作法は伝播する。道具の世界では、名前より作法のほうが伝染しやすい。</p>
+<h3>略語の展開表</h3>
+<p>Emacs ＝ Editor MACroS（マクロの集まり）。tmux ＝ terminal multiplexer（端末の多重化）。Termux ＝ Terminal ＋ Linux（Android の中の Linux 環境）。</p>
+<p>展開すると、3つは全く違う種類のものだと一目で分かる。エディタのマクロ、セッションの管理人、スマホの中の環境。</p>
+<p>名前で迷ったら展開表、場所で迷ったら層の表。2枚で端末まわりの混乱はだいたい片付く。</p>
+<h3>まとめ ― 似ていたのは音だけ</h3>
+<p>イーマックス、ティーマックス、ターミュクス。似ていたのは音だけで、3つとも別々の生まれ、別々の種類の道具。</p>
+<p>Emacs はマクロの集まりから育った住む環境、tmux はセッションを詰める多重化の管理人、Termux は Android の中に Linux の家を作るアプリ。</p>
+<p>名前で迷ったら略を展開し、場所で迷ったら層で見る。それが混乱からの卒業。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
