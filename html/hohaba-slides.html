@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-06 15:15:09 JST -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>歩幅スライド ― 親の遅さと、自分のイライラの付き合い方</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="subtitle-label">読み上げ</span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "歩幅スライド", "body": "親を車で買い物に連れて行ったら、行動の遅さにキレそうになった。\n高齢だから仕方ない。でも、あまりに遅い。\n50代が80代を見る「5080問題」とどう付き合い、どうストレスを減らすか。歩幅道場のスライド版。", "narration": "ほはば スライド。おやを くるまで かいものに つれて いったら、こうどうの おそさに キレそうに なった。こうれいだから しかたない。でも、あまりに おそい。ごじゅっさいが はちじゅっさいを みる、ごーまる はちまる もんだいと どう つきあい、どう ストレスを へらすか。ほはば どうじょうの スライドばん です。"}, {"title": "キレそうになった日", "body": "キレそうになったのは、冷たい人間だからではない。\n80代の歩幅と50代の歩幅が違うのは当たり前で、半日付き合えば誰でも消耗する。\n問題は性格ではなく、歩幅の差という条件。遅さは「属性」ではなく「条件」で分解する。", "narration": "キレそうに なった ひ。キレそうに なったのは、つめたい にんげんだからでは ない。はちじゅっさいの ほはばと ごじゅっさいの ほはばが ちがうのは あたりまえで、はんにち つきあえば だれでも しょうもうする。もんだいは せいかくでは なく、ほはばの さという じょうけん。おそさは ぞくせいでは なく、じょうけんで ぶんかい します。"}, {"title": "遅さの条件 ― 体の側", "body": "高齢者の遅さは、1つの原因ではない。処理速度、筋力、関節、視力、バランス。その積み重ねが、1つ1つの動作を遅くする。\n商品を手に取り、値段を見て、買うか決める。若い頃は一瞬でも、目と手の条件が変われば全部に時間がかかる。\n本人の努力では埋まらない、仕様の違い。", "narration": "おそさの じょうけん。からだの がわ。こうれいしゃの おそさは、ひとつの げんいんでは ない。しょり そくど、きんりょく、かんせつ、しりょく、バランス。その つみかさねが、ひとつ ひとつの どうさを おそくする。しょうひんを てに とり、ねだんを みて、かうか きめる。わかい ころは いっしゅんでも、めと ての じょうけんが かわれば ぜんぶに じかんが かかる。ほんにんの どりょくでは うまらない、しようの ちがい です。"}, {"title": "聞こえの条件 ― 難聴の連鎖", "body": "高齢者の難聴は、高い音から先に落ちる。声は聞こえても、言葉として聞き取りにくい。\n聞き返す→返事が遅れる→会話が止まる。「反応が遅い人」に見えて、実は入り口の条件が悪いだけのことが多い。\n対策は条件を変える：顔を見て、文は短く1つずつ、静かな場所で、数字や名前は紙に書く。補聴器も条件を変える道具。", "narration": "きこえの じょうけん。なんちょうの れんさ。こうれいしゃの なんちょうは、たかい おとから さきに おちる。こえは きこえても、ことばとして ききとりにくい。ききかえす、へんじが おくれる、かいわが とまる。はんのうが おそい ひとに みえて、じつは いりぐちの じょうけんが わるい だけの ことが おおい。たいさくは じょうけんを かえる。かおを みて、ぶんは みじかく ひとつずつ、しずかな ばしょで、すうじや なまえは かみに かく。ほちょうきも じょうけんを かえる どうぐ です。"}, {"title": "イライラの正体 ― 見積りのズレ", "body": "イライラは、相手の遅さそのものより「自分の見積りが外れた」瞬間に生まれる。\n「30分で終わるはず」が1時間半になれば、後の予定が崩れ、焦りが怒りに変わる。最初から「半日仕事」と見積もった日は、同じ遅さでも耐えられる。\nイライラは、自分の余裕のなさを知らせるセンサーでもある。", "narration": "イライラの しょうたい。みつもりの ズレ。イライラは、あいての おそさ そのものより、じぶんの みつもりが はずれた しゅんかんに うまれる。さんじゅっぷんで おわるはずが、いちじかん はんに なれば、あとの よていが くずれ、あせりが いかりに かわる。さいしょから はんにち しごとと みつもった ひは、おなじ おそさでも たえられる。イライラは、じぶんの よゆうの なさを しらせる センサーでも あります。"}, {"title": "買い物の設計", "body": "買い物は行き当たりばったりが一番消耗する。店は小さい店、時間は空いている時間帯、買う物は先に聞いて決めておく。\n店内では「全部付き合う」をやめる。入り口で待ち合わせを決め、途中は別行動、荷物持ちと会計だけ合流する。\n車で送る形も設計のうち。移動の主導権がこちらにあれば、待ち方も決められる。", "narration": "かいものの せっけい。かいものは ゆきあたり ばったりが いちばん しょうもうする。みせは ちいさい みせ、じかんは すいている じかんたい、かうものは さきに きいて きめておく。てんないでは ぜんぶ つきあうを やめる。いりぐちで まちあわせを きめ、とちゅうは べつ こうどう、にもつもちと かいけいだけ ごうりゅうする。くるまで おくる かたちも せっけいの うち。いどうの しゅどうけんが こちらに あれば、まちかたも きめられます。"}, {"title": "待ち時間の置き場所", "body": "付き添いの苦しさの半分は待ち時間。何もせず立って待つ時間は、奪われた時間に感じられる。\n待ち時間を自分の用事と並行させる。メモを見る、記事を読む、リストを整理する。車待ちなら自分の時間として先に確保する。\n待ちを予定の外の邪魔者ではなく、予定の中に組み込む。", "narration": "まちじかんの おきばしょ。つきそいの くるしさの はんぶんは まちじかん。なにも せず たって まつ じかんは、うばわれた じかんに かんじられる。まちじかんを じぶんの ようじと へいこうさせる。メモを みる、きじを よむ、リストを せいりする。くるま まちなら じぶんの じかんとして さきに かくほする。まちを よていの そとの じゃまものでは なく、よていの なかに くみこみます。"}, {"title": "父の運転と免許 ― 条件で進める", "body": "「まだ運転できる／できない」の能力論争を本人とやっても、言葉では勝てない。本人は「大丈夫だった」経験を積んでいる。\n効くのは条件の側。高齢者講習、かかりつけ医、整備士。外の物差しは家族の説得より通りやすい。\n順番も大事。免許の話の前に、代替の足を用意する。家族が送る経験が積み上がれば、運転は「頼めるもの」に変わっていく。", "narration": "ちちの うんてんと めんきょ。じょうけんで すすめる。まだ うんてんできる、できないの のうりょく ろんそうを ほんにんと やっても、ことばでは かてない。ほんにんは だいじょうぶだった けいけんを つんでいる。きくのは じょうけんの がわ。こうれいしゃ こうしゅう、かかりつけい、せいびし。そとの ものさしは かぞくの せっとくより とおりやすい。じゅんばんも だいじ。めんきょの はなしの まえに、だいたいの あしを よういする。かぞくが おくる けいけんが つみあがれば、うんてんは たのめるものに かわって いきます。"}, {"title": "5080と外の仕組み", "body": "5080問題は、50代の子が80代の親を見る構図。子世代にも仕事と生活があり、「全部を自分で」は条件として無理がある。\n介護保険、地域包括支援センター、配食や送迎のサービス。使うのは手抜きではなく、続けるための設計。\n限界が来てからではなく、回っているうちに「窓口はどこか」だけ知っておく。台帳に連絡先を1行書いておく。", "narration": "ごーまる はちまると そとの しくみ。ごーまる はちまる もんだいは、ごじゅっさいの こが はちじゅっさいの おやを みる こうず。こせだいにも しごとと せいかつが あり、ぜんぶを じぶんで、は じょうけんとして むりが ある。かいご ほけん、ちいき ほうかつ しえん センター、はいしょくや そうげいの サービス。つかうのは てぬきでは なく、つづけるための せっけい。げんかいが きてからでは なく、まわっている うちに、まどぐちは どこかだけ しっておく。だいちょうに れんらくさきを いちぎょう かいて おきます。"}, {"title": "見積りを変える", "body": "イライラの多くは見積りのズレから来る。ならば見積りのほうを変えるのが一番安上がり。\n親の用事は、所要時間を感覚の1.5倍から2倍で置く。1時間のつもりなら2時間の枠を取る。枠の中で終われば「早く終わった」になる。\n親の用事の直後に、外せない予定を入れない。余白は摩擦を吸収する部品。", "narration": "みつもりを かえる。イライラの おおくは みつもりの ズレから くる。ならば みつもりの ほうを かえるのが いちばん やすあがり。おやの ようじは、しょよう じかんを かんかくの いってんごばいから にばいで おく。いちじかんの つもりなら にじかんの わくを とる。わくの なかで おわれば、はやく おわったに なる。おやの ようじの ちょくごに、はずせない よていを いれない。よはくは ませつを きゅうしゅうする ぶひん です。"}, {"title": "役割の棚卸し", "body": "親のことで抱えている用事を書き出して、3つに分ける。自分しかできないこと、誰でもできること、仕組みに任せられること。\n書いてみると「自分しかできない」は意外と少ない。送迎は分けられる、買い物は配達に寄せられる。本当に自分が要るのは、判断と顔を見せることだったりする。\n抱えたまま頭の中で回すのが、一番疲れるやり方。", "narration": "やくわりの たなおろし。おやの ことで かかえている ようじを かきだして、みっつに わける。じぶんしか できないこと、だれでも できること、しくみに まかせられること。かいてみると、じぶんしか できないは いがいと すくない。そうげいは わけられる、かいものは はいたつに よせられる。ほんとうに じぶんが いるのは、はんだんと かおを みせることだったりする。かかえたまま あたまの なかで まわすのが、いちばん つかれる やりかた です。"}, {"title": "キレそうな時の退路", "body": "キレそうになる日は来る。先に退路を決めておく。限界の合図は、声が大きくなる、時計を何度も見る、返事が短くなる。自分の合図を知るのが第一歩。\n合図が出たら数分離れる。水を飲む、車に戻る、トイレに行く。逃げではなく、事故を防ぐ運用。\nキレてしまっても関係は壊れない。後で一言「言い方がきつかった」と言えれば十分。", "narration": "キレそうな ときの たいろ。キレそうに なる ひは くる。さきに たいろを きめておく。げんかいの あいずは、こえが おおきくなる、とけいを なんども みる、へんじが みじかくなる。じぶんの あいずを しるのが だいいっぽ。あいずが でたら すうふん はなれる。みずを のむ、くるまに もどる、トイレに いく。にげでは なく、じこを ふせぐ うんよう。キレてしまっても かんけいは こわれない。あとで ひとこと、いいかたが きつかったと いえれば じゅうぶん です。"}, {"title": "まとめ ― 休む日を先に入れる", "body": "親の用事は終わりが見えにくく、放っておくと予定表が全部「親のこと」で埋まる。\n休む日や自分の用事の日を、先に予定に入れる。後から空いたら休む、では永遠に空かない。自分のメンテナンスも台帳で回すもの。\n仕組みで軽くして、人は責めない。親の歩幅に合わせる日と、自分の歩幅で歩く日。両方があって長く続けられる。", "narration": "まとめ。やすむ ひを さきに いれる。おやの ようじは おわりが みえにくく、ほうっておくと よていひょうが ぜんぶ おやのことで うまる。やすむ ひや じぶんの ようじの ひを、さきに よていに いれる。あとから あいたら やすむ、では えいえんに あかない。じぶんの メンテナンスも だいちょうで まわすもの。しくみで かるくして、ひとは せめない。おやの ほはばに あわせる ひと、じぶんの ほはばで あるく ひ。りょうほうが あって ながく つづけられます。"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var v = pickVoice();
+          if (v) u.voice = v;
+          u.rate = 1.0;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        elBody.textContent = s.body;
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h3>歩幅スライド</h3>
+<p>親を車で買い物に連れて行ったら、行動の遅さにキレそうになった。</p>
+<p>高齢だから仕方ない。でも、あまりに遅い。</p>
+<p>50代が80代を見る「5080問題」とどう付き合い、どうストレスを減らすか。歩幅道場のスライド版。</p>
+<h3>キレそうになった日</h3>
+<p>キレそうになったのは、冷たい人間だからではない。</p>
+<p>80代の歩幅と50代の歩幅が違うのは当たり前で、半日付き合えば誰でも消耗する。</p>
+<p>問題は性格ではなく、歩幅の差という条件。遅さは「属性」ではなく「条件」で分解する。</p>
+<h3>遅さの条件 ― 体の側</h3>
+<p>高齢者の遅さは、1つの原因ではない。処理速度、筋力、関節、視力、バランス。その積み重ねが、1つ1つの動作を遅くする。</p>
+<p>商品を手に取り、値段を見て、買うか決める。若い頃は一瞬でも、目と手の条件が変われば全部に時間がかかる。</p>
+<p>本人の努力では埋まらない、仕様の違い。</p>
+<h3>聞こえの条件 ― 難聴の連鎖</h3>
+<p>高齢者の難聴は、高い音から先に落ちる。声は聞こえても、言葉として聞き取りにくい。</p>
+<p>聞き返す→返事が遅れる→会話が止まる。「反応が遅い人」に見えて、実は入り口の条件が悪いだけのことが多い。</p>
+<p>対策は条件を変える：顔を見て、文は短く1つずつ、静かな場所で、数字や名前は紙に書く。補聴器も条件を変える道具。</p>
+<h3>イライラの正体 ― 見積りのズレ</h3>
+<p>イライラは、相手の遅さそのものより「自分の見積りが外れた」瞬間に生まれる。</p>
+<p>「30分で終わるはず」が1時間半になれば、後の予定が崩れ、焦りが怒りに変わる。最初から「半日仕事」と見積もった日は、同じ遅さでも耐えられる。</p>
+<p>イライラは、自分の余裕のなさを知らせるセンサーでもある。</p>
+<h3>買い物の設計</h3>
+<p>買い物は行き当たりばったりが一番消耗する。店は小さい店、時間は空いている時間帯、買う物は先に聞いて決めておく。</p>
+<p>店内では「全部付き合う」をやめる。入り口で待ち合わせを決め、途中は別行動、荷物持ちと会計だけ合流する。</p>
+<p>車で送る形も設計のうち。移動の主導権がこちらにあれば、待ち方も決められる。</p>
+<h3>待ち時間の置き場所</h3>
+<p>付き添いの苦しさの半分は待ち時間。何もせず立って待つ時間は、奪われた時間に感じられる。</p>
+<p>待ち時間を自分の用事と並行させる。メモを見る、記事を読む、リストを整理する。車待ちなら自分の時間として先に確保する。</p>
+<p>待ちを予定の外の邪魔者ではなく、予定の中に組み込む。</p>
+<h3>父の運転と免許 ― 条件で進める</h3>
+<p>「まだ運転できる／できない」の能力論争を本人とやっても、言葉では勝てない。本人は「大丈夫だった」経験を積んでいる。</p>
+<p>効くのは条件の側。高齢者講習、かかりつけ医、整備士。外の物差しは家族の説得より通りやすい。</p>
+<p>順番も大事。免許の話の前に、代替の足を用意する。家族が送る経験が積み上がれば、運転は「頼めるもの」に変わっていく。</p>
+<h3>5080と外の仕組み</h3>
+<p>5080問題は、50代の子が80代の親を見る構図。子世代にも仕事と生活があり、「全部を自分で」は条件として無理がある。</p>
+<p>介護保険、地域包括支援センター、配食や送迎のサービス。使うのは手抜きではなく、続けるための設計。</p>
+<p>限界が来てからではなく、回っているうちに「窓口はどこか」だけ知っておく。台帳に連絡先を1行書いておく。</p>
+<h3>見積りを変える</h3>
+<p>イライラの多くは見積りのズレから来る。ならば見積りのほうを変えるのが一番安上がり。</p>
+<p>親の用事は、所要時間を感覚の1.5倍から2倍で置く。1時間のつもりなら2時間の枠を取る。枠の中で終われば「早く終わった」になる。</p>
+<p>親の用事の直後に、外せない予定を入れない。余白は摩擦を吸収する部品。</p>
+<h3>役割の棚卸し</h3>
+<p>親のことで抱えている用事を書き出して、3つに分ける。自分しかできないこと、誰でもできること、仕組みに任せられること。</p>
+<p>書いてみると「自分しかできない」は意外と少ない。送迎は分けられる、買い物は配達に寄せられる。本当に自分が要るのは、判断と顔を見せることだったりする。</p>
+<p>抱えたまま頭の中で回すのが、一番疲れるやり方。</p>
+<h3>キレそうな時の退路</h3>
+<p>キレそうになる日は来る。先に退路を決めておく。限界の合図は、声が大きくなる、時計を何度も見る、返事が短くなる。自分の合図を知るのが第一歩。</p>
+<p>合図が出たら数分離れる。水を飲む、車に戻る、トイレに行く。逃げではなく、事故を防ぐ運用。</p>
+<p>キレてしまっても関係は壊れない。後で一言「言い方がきつかった」と言えれば十分。</p>
+<h3>まとめ ― 休む日を先に入れる</h3>
+<p>親の用事は終わりが見えにくく、放っておくと予定表が全部「親のこと」で埋まる。</p>
+<p>休む日や自分の用事の日を、先に予定に入れる。後から空いたら休む、では永遠に空かない。自分のメンテナンスも台帳で回すもの。</p>
+<p>仕組みで軽くして、人は責めない。親の歩幅に合わせる日と、自分の歩幅で歩く日。両方があって長く続けられる。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
