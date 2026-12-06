@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- build: 2026-12-06 17:45:15 JST -->
-<title>ホワイトリスト型フィルタ 使い方マニュアル ― v3.3</title>
+<!-- build: 2026-12-06 18:10:10 JST -->
+<title>ホワイトリスト型フィルタ 使い方マニュアル ― v3.4</title>
 <style>
   :root { color-scheme: light dark; }
   body { font-family: sans-serif; line-height: 1.8; max-width: 60em; margin: 0 auto; padding: 1em 1em 4em; }
@@ -24,7 +24,7 @@
 </head>
 <body>
 <h1>ホワイトリスト型フィルタ 使い方マニュアル</h1>
-<p>対象スクリプト： <code>whitelist-web-v27.user.js</code>（バージョン 3.3）／ Violentmonkey 用ユーザースクリプト<br>
+<p>対象スクリプト： <code>whitelist-web-v28.user.js</code>（バージョン 3.4）／ Violentmonkey 用ユーザースクリプト<br>
 このマニュアルは GitHub Pages に置いて、いつでも見返せるようにしたものです。</p>
 
 <ul class="toc">
@@ -141,6 +141,7 @@
 <li>好きワードの初期値： Linux、NixOS、テニス、F1、モータースポーツ、グランプリ、自作PC、グランツーリスモ</li>
 <li>嫌いワードの初期値： 衝撃、悲報、末路、ヤバい、やばい、閲覧注意、暴露、削除覚悟、信じられない、号泣、激怒、炎上、禁断</li>
 <li>手動スコアの JSON 書き出しボタン（件数表示つき）</li>
+<li>「台帳をOrg形式で書き出す」ボタン： 許可リスト・非表示ワード（有効／無効）・スコアのワード・手動スコア（自動点とズレ列、TBLFM付き）を <code>whitelist-ledger.org</code> として書き出す。Org は見る・いじる用で、正本は whitelist_all.json のまま</li>
 </ul>
 <div class="note">分析の考え方： 手動点と自動点の<strong>ズレが大きいもの</strong>が、ワードや計算の直しどころです。ズレを眺めることで「自分の好みのアルゴリズム」が見えてきます。</div>
 
@@ -184,6 +185,7 @@
 <tr><td>v3.1</td><td>合い度スコア（タイトル採点・点数バッジ）</td></tr>
 <tr><td>v3.2</td><td>点数を入力欄にして手動スコア対応、手動スコアのJSON書き出し</td></tr>
 <tr><td>v3.3</td><td>チャンネル自体の評価を自動スコアに反映</td></tr>
+<tr><td>v3.4</td><td>🎯ダイアログに Org 台帳の書き出しを追加</td></tr>
 </table>
 <p class="small">設計の考え方は score-design.md（合い度スコア設計メモ）にあります。</p>
 
