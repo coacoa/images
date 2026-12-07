@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
   <head>
-<!-- build: 2026-12-07 17:22:00 JST (ox-hugo koza; engine from singapore deck, voice-split + diagrams) -->
+<!-- build: 2026-12-07 17:56:00 JST (speaker icons momo/kuro; voice-split + diagrams) -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
@@ -115,6 +115,10 @@
         margin-bottom: 4px;
         font-weight: 700;
       }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
 
       /* ---------- controls ---------- */
       .controls {
@@ -179,7 +183,7 @@
     </main>
 
     <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
-      <span class="subtitle-label">読み上げ</span>
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
       <span id="subtitleText"></span>
     </section>
 
@@ -250,6 +254,15 @@
         var b = (SLIDES[idx] && SLIDES[idx].body) || "";
         if (/\nクロ：/.test(b)) return "kuro";
         return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
       }
       function jaVoicesSorted() {
         if (!synth) return [];
@@ -399,6 +412,7 @@
       function render() {
         var s = SLIDES[idx];
         elTitle.textContent = s.title;
+        renderSpeaker();
         elBody.textContent = s.body;
         var elDiag = document.getElementById("slideDiag");
         if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
