@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-07 18:02:49 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>投票のモヤモヤ道場 ― 「意味がない」を、条件で分解する</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1投票 ❚ 議院内閣制 ❚ 段数 ❚ 死票 ❚ 一票の格差 ❚ セット販売 ❚ 事前審査 ❚ 党議拘束 ❚ パブコメ ❚ 請願 ❚ 地方選挙 ❚ 条件 ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">投票のモヤモヤ道場<small>― 「意味がない」を、条件で分解する 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>投票のモヤモヤ道場</h1>
+<p>投票しても、入れた人が総理になるわけじゃない。法案は知らないところで決まっていく。<br>
+その「意味がない」というモヤモヤを、誰かの属性ではなく、仕組みの条件で分解する。<br>
+段数・確率・死票・格差・事前審査・党議拘束――効き方は、条件で決まっていると分かる全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、「投票しても意味がない」という長年のモヤモヤを、政治家や有権者の属性ではなく制度の条件で分解するための教材です。流れは「モヤモヤの分解（間接の段数／一票の確率）→ 選挙制度の条件（死票／一票の格差／セット販売）→ 決まる側の仕組み（事前審査／党議拘束／フィードバックの見えなさ）→ 入口は他にもある（地方選挙の近さ／パブコメ・請願・党員票）→ まとめ：意味がないのではなく、効き方は条件で決まっている」。誰かを責めるのではなく、仕組みの側から景色を読み直すことを目指しました。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 モヤモヤの分解",
+  "desc": "段数と、確率と",
+  "lessons": [
+   {
+    "id": "t1",
+    "title": "モヤモヤの正体",
+    "teach": [
+     "モモ：選挙のたびに思うんです。投票しても、私が入れた人が総理大臣になるわけじゃない。法案は知らないところで決まっていく。参加はしているのに、まるで意味がない感じが、昔からずっとあるんです。",
+     "クロ：そのモヤモヤ、今日は「誰が悪いか」では分解しません。政治家や有権者の属性ではなく、仕組みの条件で見ます。投票の効き方は、制度の作りで決まっている部分が大きいんです。",
+     "クロ：分解すると、「意味がない」は一つの塊ではありません。間接の段数の問題、確率の問題、制度の選び方の問題に分かれます。分かれれば、どれが動かせる条件かも見えてきます。"
+    ],
+    "retry": "クロ：モヤモヤは属性ではなく条件で分解する。段数・確率・制度の選択に分ければ、手の打ちどころが見えてくる。",
+    "quiz": {
+     "q": "この道場でモヤモヤを扱う方針はどれか？",
+     "choices": [
+      "政治家や有権者の属性の問題として語る",
+      "仕組みの条件に分解して見る",
+      "投票そのものをやめる方法を考える"
+     ],
+     "answer": 1,
+     "why": "属性で語ると応酬になるだけ。条件に分ければ、動かせる部分とそうでない部分が見える。"
+    }
+   },
+   {
+    "id": "t2",
+    "title": "間接の段数 ― 総理は直接選べない",
+    "teach": [
+     "モモ：まず、私が投票した人が総理にならないのは、なんでですか？",
+     "クロ：日本は議院内閣制だからです。有権者が選ぶのは国会議員まで。その議員たちの多数派が、内閣総理大臣を指名します。一票と総理の間には、議員・党・多数派という段数が入っています。",
+     "クロ：大統領制の国ではトップを直接選びます。どちらが良いかではなく、「間接の段数」は制度の選択です。段が多いほど、自分の票と結果の距離は伸びる。その距離感が、モヤモヤの材料の一つになっています。"
+    ],
+    "retry": "クロ：議院内閣制では総理は議員の多数が指名する。票と総理の間の段数が、距離感＝モヤモヤを作る。",
+    "quiz": {
+     "q": "日本で総理大臣を有権者が直接選べない理由はどれか？",
+     "choices": [
+      "議院内閣制で、総理は国会議員の多数が指名するから",
+      "選挙の回数が足りないから",
+      "立候補に年齢制限があるから"
+     ],
+     "answer": 0,
+     "why": "有権者が選ぶのは議員まで。総理は多数派の指名で決まる、という間接の構造。"
+    }
+   },
+   {
+    "id": "t3",
+    "title": "一票の確率 ― 規模の数学",
+    "teach": [
+     "モモ：そもそも、私の一票で結果が変わることって、あるんですか？",
+     "クロ：正直に言います。数十万人が投票する選挙区で「あなたの一票が当落を決める」確率は、ほぼゼロです。これは日本の欠陥ではなく、大きな選挙ならどこの国でも同じ、規模の数学です。",
+     "クロ：ただし、票は「束」で効きます。投票率がまとまって動けば、結果は動く。一票の意味は「決める確率」ではなく「束への参加」にあります。ここを取り違えると、数学的に正しい「ほぼゼロ」が、「意味がない」に化けてしまうんです。"
+    ],
+    "retry": "クロ：一票が決定的になる確率は規模の数学でほぼゼロ。だが票は束で効く。意味は「確率」ではなく「参加」の側にある。",
+    "quiz": {
+     "q": "一票が当落を決める確率がほぼゼロなのは、なぜか？",
+     "choices": [
+      "選挙の不正があるから",
+      "有権者の数が多いという、規模の数学だから",
+      "投票用紙の設計が悪いから"
+     ],
+     "answer": 1,
+     "why": "大きな選挙ではどこでも同じ。欠陥ではなく規模の問題で、票は束として効く。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 選挙制度の条件",
+  "desc": "死票・格差・束ね方",
+  "lessons": [
+   {
+    "id": "t4",
+    "title": "死票 ― 小選挙区の機械的結果",
+    "teach": [
+     "モモ：私の入れた候補が負けたら、その票はどうなるんですか？",
+     "クロ：小選挙区では、負けた候補への票は議席に結びつきません。これを死票と言います。接戦の選挙区では、有権者のほぼ半分の票が死票になり得ます。誰のせいでもなく、仕組みとして自動的にそうなります。",
+     "クロ：比例代表は逆で、票の割合に応じて議席が配られるので、死票は少なくなります。日本は両方を並べた並立制です。「届かなかった」感覚の一部は、この死票の多さという、制度の選択から来ています。"
+    ],
+    "retry": "クロ：小選挙区は最多得票者だけが取るので死票が多い。比例は死票が少ない。並立制はその組み合わせという「選択」。",
+    "quiz": {
+     "q": "死票が多くなりやすい仕組みはどれか？",
+     "choices": [
+      "小選挙区制（最多得票の候補だけが議席を取る）",
+      "比例代表制（票の割合で議席を配る）",
+      "地方選挙（有権者が少ない）"
+     ],
+     "answer": 0,
+     "why": "小選挙区では負けた側の票が議席に結びつかない。接戦ほど死票は増える。"
+    }
+   },
+   {
+    "id": "t5",
+    "title": "一票の格差 ― 住む場所で重さが違う",
+    "teach": [
+     "モモ：住む場所で、票の重さが違うって本当ですか？",
+     "クロ：本当です。選挙区ごとに「議員一人あたりの有権者数」が違うので、一票の価値に差が出ます。これが一票の格差で、裁判で何度も争われてきました。人口が動くのに区割りが追いつかないと、差は広がります。",
+     "クロ：これは誰かの属性ではなく、区割りという条件の問題です。再配分の仕組みをどう作るかで変わります。「自分の票が軽い」と感じるなら、それは気のせいではなく、実在の条件です。"
+    ],
+    "retry": "クロ：格差の正体は区ごとの議員一人あたり有権者数の違い。区割りという条件の問題で、感覚ではなく実在する。",
+    "quiz": {
+     "q": "一票の格差の正体はどれか？",
+     "choices": [
+      "投票所までの距離の差",
+      "選挙区ごとに、議員一人あたりの有権者数が違うこと",
+      "候補者の知名度の差"
+     ],
+     "answer": 1,
+     "why": "議員一人あたりの有権者数が違うと、一票の重さが変わる。区割りの条件の問題。"
+    }
+   },
+   {
+    "id": "t6",
+    "title": "セット販売 ― 全政策を一括で買う",
+    "teach": [
+     "モモ：経済には賛成だけど、この政策には反対、みたいな投票はできないんですか？",
+     "クロ：総選挙ではできません。一回の投票で、経済も外交も社会保障も「セット」で買うことになります。個別の争点ごとに意思を示す口は、総選挙には用意されていないんです。",
+     "クロ：争点をばらす仕組みは別にあります。憲法改正の国民投票、地方の住民投票、法案へのパブリックコメントなどです。総選挙の「全部入り」がモヤモヤするなら、問題は投票そのものより、「束ね方」の条件にあります。"
+    ],
+    "retry": "クロ：総選挙は全政策のセット販売。争点ごとに示す口は、国民投票・住民投票・パブコメなど別の場所にある。",
+    "quiz": {
+     "q": "総選挙で争点ごとに投票できないのは、なぜか？",
+     "choices": [
+      "投票が、全政策を一括で選ぶセット販売になっているから",
+      "争点が多すぎて印刷できないから",
+      "法律で争点の議論が禁じられているから"
+     ],
+     "answer": 0,
+     "why": "一回の投票で全部を選ぶ構造。ばらして示す仕組みは選挙の外に用意されている。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 決まる側の仕組み",
+  "desc": "手前の工程と、届かない報告",
+  "lessons": [
+   {
+    "id": "t7",
+    "title": "事前審査 ― 国会の前に決まる場所",
+    "teach": [
+     "モモ：法案が「勝手に決まっている」感じがするのは、なぜですか？",
+     "クロ：実際の決定が、国会の表舞台より手前で起きているからです。与党では、法案は国会に出る前に、党の部会や調査会で審査され、了承を得ます。これを事前審査制と言います。ここを通らない法案は、国会に出てきません。",
+     "クロ：さらに法案の多くは内閣提出で、原稿は各省庁が作ります。国会は、その後の修正と採決の場になりやすい。「知らないところで決まった」という感覚は、この手前の工程が見えていないことから来ます。工程自体は、調べれば追える公開の仕組みです。"
+    ],
+    "retry": "クロ：法案は省庁の原稿→与党の事前審査→国会、の順で進む。手前の工程が見えないことが「勝手に決まる」感覚を作る。",
+    "quiz": {
+     "q": "法案が国会の前に実質的に決まる仕組みはどれか？",
+     "choices": [
+      "与党の事前審査制（部会・調査会の了承が先）",
+      "国会の採決のやり直し",
+      "選挙の開票作業"
+     ],
+     "answer": 0,
+     "why": "国会提出前の党内審査が実質の関門。工程は公開されているが、表舞台からは見えにくい。"
+    }
+   },
+   {
+    "id": "t8",
+    "title": "党議拘束 ― 議員個人の票ではない",
+    "teach": [
+     "モモ：私が選んだ議員が、地域の希望通りに投票してくれないのは、なぜですか？",
+     "クロ：党議拘束があるからです。議員は原則として、所属する党の決定に従って投票します。個人の判断で逆らえば、処分の対象になります。つまり国会での一票は「議員個人の票」というより、「党の票」です。",
+     "クロ：有権者が実際に選んでいるのは、候補者個人であると同時に、その党の議席数です。選挙で効くのは「誰か」より「どの党が何議席か」の側面が大きい。ここも、人の問題ではなく、拘束という条件の問題です。"
+    ],
+    "retry": "クロ：党議拘束で、国会の一票は党の票になる。選挙で選んでいるのは個人と同時に党の議席数。",
+    "quiz": {
+     "q": "議員の投票が党の決定に従う仕組みはどれか？",
+     "choices": [
+      "党議拘束",
+      "一票の格差",
+      "事前審査制"
+     ],
+     "answer": 0,
+     "why": "党議拘束があるので、議員個人の判断より党の決定が優先される。"
+    }
+   },
+   {
+    "id": "t9",
+    "title": "フィードバックの見えなさ",
+    "teach": [
+     "モモ：投票した後、「私の票が何かを変えた」と実感できたことがないんです。",
+     "クロ：投票には、買い物のような領収書がありません。公約がどこまで守られたか、自分の入れた議員がどう動いたかは、制度として届く仕組みが弱い。投票記録や活動報告は公開されていても、探しに行く人のところにしか届きません。",
+     "クロ：実感のなさは、効果のなさとイコールではありません。入力（投票）に対して、出力（報告）の配管が細いという、情報の条件です。モヤモヤの正体の一部は、この「届かなさ」にあります。"
+    ],
+    "retry": "クロ：投票には領収書がない。報告が届く配管の細さが、実感のなさを作る。効果のなさとは別問題。",
+    "quiz": {
+     "q": "投票後に実感が湧かない主因の一つはどれか？",
+     "choices": [
+      "結果や活動の報告が、届く仕組みとして弱いこと",
+      "投票した事実が記録されていないこと",
+      "選挙の間隔が短すぎること"
+     ],
+     "answer": 0,
+     "why": "公開はされていても届かない。入力に対して出力の配管が細い、情報の条件の問題。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 入口は他にもある",
+  "desc": "近い場所と、細いが届く口",
+  "lessons": [
+   {
+    "id": "t10",
+    "title": "地方という近さ ― 一票が重い場所",
+    "teach": [
+     "モモ：じゃあ、一票が重い場所って、あるんですか？",
+     "クロ：あります。地方選挙です。市町村議会の選挙区は有権者がずっと少なく、一議席あたりの票数も小さい。国政より一票の重さが桁違いに大きくなります。当落が数票差ということも、珍しくありません。",
+     "クロ：しかも地方の決定――ごみ、道路、学校、福祉の窓口――は生活に直結します。「効かない」感覚は、国政という一番遠い場所だけを見ていることから来ている部分があります。"
+    ],
+    "retry": "クロ：地方選挙は有権者が少なく一票が重い。決定も生活に直結する。「効かない」は一番遠い場所だけ見た感覚でもある。",
+    "quiz": {
+     "q": "一票の重さが大きくなりやすいのはどれか？",
+     "choices": [
+      "有権者の多い国政選挙",
+      "有権者の少ない地方選挙",
+      "どの選挙でもまったく同じ"
+     ],
+     "answer": 1,
+     "why": "規模が小さいほど一票の比重は上がる。地方では数票差の当落も起きる。"
+    }
+   },
+   {
+    "id": "t11",
+    "title": "細いが届く入口 ― パブコメ・請願・党員票",
+    "teach": [
+     "モモ：選挙以外の入口って、実際にあるんですか？",
+     "クロ：あります。法案や制度へのパブリックコメントは、一人の具体的な意見が記録に残る入口です。請願や陳情も、議員を通じて正式に提出できます。数は少なくても、「争点ごとに」「文章で」届く点が、投票と違います。",
+     "クロ：もう一つ、総理を選ぶ層への入口もあります。党の党首選挙には、党員やサポーターの票がある。つまり「段数の向こう側」に参加する道は、制度として用意されています。入口は投票だけではないんです。"
+    ],
+    "retry": "クロ：パブコメと請願は争点ごとに文章で届く。党員票は総理を選ぶ層への入口。投票以外の口は実在する。",
+    "quiz": {
+     "q": "争点ごとに、文章で意見を届けられる入口はどれか？",
+     "choices": [
+      "パブリックコメントや請願",
+      "総選挙の一票",
+      "世論調査への回答"
+     ],
+     "answer": 0,
+     "why": "パブコメは記録に残り、請願は正式に提出される。束ではなく争点単位で届くのが特徴。"
+    }
+   },
+   {
+    "id": "t12",
+    "title": "まとめ ― 意味ではなく、効き方の条件",
+    "teach": [
+     "モモ：結局、「投票しても意味がない」は、正しかったんですか？",
+     "クロ：半分は条件の正確な観察で、半分は言い過ぎです。間接の段数、ほぼゼロの決定確率、死票と格差、セット販売、事前審査、党議拘束、届かない報告。どれも人の属性ではなく、制度の条件でした。",
+     "クロ：条件なら、動かせるものと動かしにくいものに分けられます。そして入口は投票以外にもあり、場所によって一票の重さも違う。「意味がない」ではなく「効き方は条件で決まっている」。そう翻訳できたとき、モヤモヤは手の打ちどころに変わります。"
+    ],
+    "retry": "クロ：モヤモヤの材料は全部、条件だった。合言葉は「意味がない」ではなく「効き方は条件で決まっている」。",
+    "quiz": {
+     "q": "この道場のまとめとして正しいのはどれか？",
+     "choices": [
+      "投票は意味がないので、参加をやめるべきだ",
+      "意味がないのではなく、効き方は条件で決まっている",
+      "条件はすべて変えられないので、諦めるしかない"
+     ],
+     "answer": 1,
+     "why": "段数・確率・死票・格差・束ね方・審査・拘束・報告。条件に分ければ、動かせる部分と別の入口が見える。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'touhyouDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+t1: _svg(_tx(180,16,'モヤモヤの正体',DM,12) + _bx(110,34,140,30,'「意味がない」の塊','#5a1d1d') + _tx(180,84,'↓ 条件で分解する',YL,11) + _tx(180,108,'段数 ／ 確率 ／ 制度の選択',GN,11)),
+t2: _svg(_tx(180,16,'間接の段数',DM,12) + _bx(6,44,74,36,'一票','#173a5a') + _ar(80,62,102,62) + _bx(102,44,74,36,'議員','#173a5a') + _ar(176,62,198,62) + _bx(198,44,74,36,'党の多数','#5a3a12') + _ar(272,62,294,62) + _bx(294,44,60,36,'総理','#14503a') + _tx(180,106,'段が多いほど、票と結果の距離は伸びる',GN,11)),
+t3: _svg(_tx(180,16,'一票の確率',DM,12) + _bx(24,38,140,44,'決める確率 ≒ 0','#5a3a12') + _bx(196,38,140,44,'束では結果が動く','#14503a') + _tx(180,104,'規模の数学 ― 意味は「参加」の側にある',GN,11)),
+t4: _svg(_tx(180,16,'死票 ― 小選挙区',DM,12) + _bx(24,38,140,44,'当選者の票 → 議席','#14503a') + _bx(196,38,140,44,'落選者の票 → 死票','#5a1d1d') + _tx(180,104,'接戦ほど、ほぼ半分が死票になり得る',GN,11)),
+t5: _svg(_tx(180,16,'一票の格差',DM,12) + _bx(24,38,140,44,'区A： 議員あたり少数','#14503a') + _bx(196,38,140,44,'区B： 議員あたり多数','#5a3a12') + _tx(180,104,'住む場所で、一票の重さが違う ― 区割りの条件',GN,11)),
+t6: _svg(_tx(180,16,'セット販売',DM,12) + _bx(70,34,220,28,'経済 ＋ 外交 ＋ 社会保障 ＋ …','#5a3a12') + _tx(180,84,'一回の投票で、全部入り',YL,11) + _tx(180,108,'ばらす口は選挙の外にある',GN,11)),
+t7: _svg(_tx(180,16,'決まる順番',DM,12) + _bx(6,44,100,36,'省庁の原稿','#173a5a') + _ar(106,62,124,62) + _bx(124,44,112,36,'与党の事前審査','#5a3a12') + _ar(236,62,254,62) + _bx(254,44,100,36,'国会で採決','#14503a') + _tx(180,106,'手前の工程が見えないと「勝手に決まる」になる',GN,11)),
+t8: _svg(_tx(180,16,'党議拘束',DM,12) + _bx(24,38,140,44,'議員個人の判断','#173a5a') + _bx(196,38,140,44,'党の決定が優先','#5a3a12') + _tx(180,104,'国会の一票は、党の票として数えられる',GN,11)),
+t9: _svg(_tx(180,16,'フィードバックの配管',DM,12) + _tx(180,46,'入力（投票）： 太い',YL,12) + _tx(180,70,'出力（報告）： 細い',YL,12) + _tx(180,102,'実感のなさ ≠ 効果のなさ',GN,11)),
+t10: _svg(_tx(180,16,'場所で変わる一票の重さ',DM,12) + _bx(24,38,140,44,'国政： 数十万人／議席','#173a5a') + _bx(196,38,140,44,'地方： 数百〜数千票／議席','#14503a') + _tx(180,104,'近い場所ほど、一票は重い',GN,11)),
+t11: _svg(_tx(180,16,'投票以外の入口',DM,12) + _bx(8,38,80,44,'パブコメ','#14503a') + _bx(96,38,80,44,'請願・陳情','#14503a') + _bx(184,38,80,44,'住民投票','#173a5a') + _bx(272,38,80,44,'党員票','#5a3a12') + _tx(180,104,'争点ごとに、文章で届く口がある',GN,11)),
+t12: _svg(_tx(180,16,'まとめ ― 条件の表',DM,12) + _tx(180,44,'段数 ／ 確率 ／ 死票 ／ 格差 ／ 束ね方',YL,11) + _tx(180,66,'事前審査 ／ 党議拘束 ／ 届かない報告',YL,11) + _tx(180,98,'合言葉： 効き方は、条件で決まっている',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしがモモとクロじゃ」\nテーマは「投票のモヤモヤ」——投票しても意味がないという感覚を、属性ではなく制度の条件で解き明かしていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','モモとクロ');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','モモとクロ');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','モモとクロ');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','モモとクロ');
+msg += '\n\n――全課、修了じゃ！\nモモ：なんだか、「意味がない」って言葉が、前より軽くなりました。\nクロ：モヤモヤを条件に翻訳できたからだ。段数、確率、死票、格差、束ね方、審査、拘束、報告。どれも人の属性ではなく、制度の条件だった。覚えておこう――「意味がない」ではなく「効き方は条件で決まっている」。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 モヤモヤの分解</h2>
+<h3>モヤモヤの正体</h3>
+<p>モモ：選挙のたびに思うんです。投票しても、私が入れた人が総理大臣になるわけじゃない。法案は知らないところで決まっていく。参加はしているのに、まるで意味がない感じが、昔からずっとあるんです。</p>
+<p>クロ：そのモヤモヤ、今日は「誰が悪いか」では分解しません。政治家や有権者の属性ではなく、仕組みの条件で見ます。投票の効き方は、制度の作りで決まっている部分が大きいんです。</p>
+<p>クロ：分解すると、「意味がない」は一つの塊ではありません。間接の段数の問題、確率の問題、制度の選び方の問題に分かれます。分かれれば、どれが動かせる条件かも見えてきます。</p>
+<h3>間接の段数 ― 総理は直接選べない</h3>
+<p>モモ：まず、私が投票した人が総理にならないのは、なんでですか？</p>
+<p>クロ：日本は議院内閣制だからです。有権者が選ぶのは国会議員まで。その議員たちの多数派が、内閣総理大臣を指名します。一票と総理の間には、議員・党・多数派という段数が入っています。</p>
+<p>クロ：大統領制の国ではトップを直接選びます。どちらが良いかではなく、「間接の段数」は制度の選択です。段が多いほど、自分の票と結果の距離は伸びる。その距離感が、モヤモヤの材料の一つになっています。</p>
+<h3>一票の確率 ― 規模の数学</h3>
+<p>モモ：そもそも、私の一票で結果が変わることって、あるんですか？</p>
+<p>クロ：正直に言います。数十万人が投票する選挙区で「あなたの一票が当落を決める」確率は、ほぼゼロです。これは日本の欠陥ではなく、大きな選挙ならどこの国でも同じ、規模の数学です。</p>
+<p>クロ：ただし、票は「束」で効きます。投票率がまとまって動けば、結果は動く。一票の意味は「決める確率」ではなく「束への参加」にあります。ここを取り違えると、数学的に正しい「ほぼゼロ」が、「意味がない」に化けてしまうんです。</p>
+<h2>第2章 選挙制度の条件</h2>
+<h3>死票 ― 小選挙区の機械的結果</h3>
+<p>モモ：私の入れた候補が負けたら、その票はどうなるんですか？</p>
+<p>クロ：小選挙区では、負けた候補への票は議席に結びつきません。これを死票と言います。接戦の選挙区では、有権者のほぼ半分の票が死票になり得ます。誰のせいでもなく、仕組みとして自動的にそうなります。</p>
+<p>クロ：比例代表は逆で、票の割合に応じて議席が配られるので、死票は少なくなります。日本は両方を並べた並立制です。「届かなかった」感覚の一部は、この死票の多さという、制度の選択から来ています。</p>
+<h3>一票の格差 ― 住む場所で重さが違う</h3>
+<p>モモ：住む場所で、票の重さが違うって本当ですか？</p>
+<p>クロ：本当です。選挙区ごとに「議員一人あたりの有権者数」が違うので、一票の価値に差が出ます。これが一票の格差で、裁判で何度も争われてきました。人口が動くのに区割りが追いつかないと、差は広がります。</p>
+<p>クロ：これは誰かの属性ではなく、区割りという条件の問題です。再配分の仕組みをどう作るかで変わります。「自分の票が軽い」と感じるなら、それは気のせいではなく、実在の条件です。</p>
+<h3>セット販売 ― 全政策を一括で買う</h3>
+<p>モモ：経済には賛成だけど、この政策には反対、みたいな投票はできないんですか？</p>
+<p>クロ：総選挙ではできません。一回の投票で、経済も外交も社会保障も「セット」で買うことになります。個別の争点ごとに意思を示す口は、総選挙には用意されていないんです。</p>
+<p>クロ：争点をばらす仕組みは別にあります。憲法改正の国民投票、地方の住民投票、法案へのパブリックコメントなどです。総選挙の「全部入り」がモヤモヤするなら、問題は投票そのものより、「束ね方」の条件にあります。</p>
+<h2>第3章 決まる側の仕組み</h2>
+<h3>事前審査 ― 国会の前に決まる場所</h3>
+<p>モモ：法案が「勝手に決まっている」感じがするのは、なぜですか？</p>
+<p>クロ：実際の決定が、国会の表舞台より手前で起きているからです。与党では、法案は国会に出る前に、党の部会や調査会で審査され、了承を得ます。これを事前審査制と言います。ここを通らない法案は、国会に出てきません。</p>
+<p>クロ：さらに法案の多くは内閣提出で、原稿は各省庁が作ります。国会は、その後の修正と採決の場になりやすい。「知らないところで決まった」という感覚は、この手前の工程が見えていないことから来ます。工程自体は、調べれば追える公開の仕組みです。</p>
+<h3>党議拘束 ― 議員個人の票ではない</h3>
+<p>モモ：私が選んだ議員が、地域の希望通りに投票してくれないのは、なぜですか？</p>
+<p>クロ：党議拘束があるからです。議員は原則として、所属する党の決定に従って投票します。個人の判断で逆らえば、処分の対象になります。つまり国会での一票は「議員個人の票」というより、「党の票」です。</p>
+<p>クロ：有権者が実際に選んでいるのは、候補者個人であると同時に、その党の議席数です。選挙で効くのは「誰か」より「どの党が何議席か」の側面が大きい。ここも、人の問題ではなく、拘束という条件の問題です。</p>
+<h3>フィードバックの見えなさ</h3>
+<p>モモ：投票した後、「私の票が何かを変えた」と実感できたことがないんです。</p>
+<p>クロ：投票には、買い物のような領収書がありません。公約がどこまで守られたか、自分の入れた議員がどう動いたかは、制度として届く仕組みが弱い。投票記録や活動報告は公開されていても、探しに行く人のところにしか届きません。</p>
+<p>クロ：実感のなさは、効果のなさとイコールではありません。入力（投票）に対して、出力（報告）の配管が細いという、情報の条件です。モヤモヤの正体の一部は、この「届かなさ」にあります。</p>
+<h2>第4章 入口は他にもある</h2>
+<h3>地方という近さ ― 一票が重い場所</h3>
+<p>モモ：じゃあ、一票が重い場所って、あるんですか？</p>
+<p>クロ：あります。地方選挙です。市町村議会の選挙区は有権者がずっと少なく、一議席あたりの票数も小さい。国政より一票の重さが桁違いに大きくなります。当落が数票差ということも、珍しくありません。</p>
+<p>クロ：しかも地方の決定――ごみ、道路、学校、福祉の窓口――は生活に直結します。「効かない」感覚は、国政という一番遠い場所だけを見ていることから来ている部分があります。</p>
+<h3>細いが届く入口 ― パブコメ・請願・党員票</h3>
+<p>モモ：選挙以外の入口って、実際にあるんですか？</p>
+<p>クロ：あります。法案や制度へのパブリックコメントは、一人の具体的な意見が記録に残る入口です。請願や陳情も、議員を通じて正式に提出できます。数は少なくても、「争点ごとに」「文章で」届く点が、投票と違います。</p>
+<p>クロ：もう一つ、総理を選ぶ層への入口もあります。党の党首選挙には、党員やサポーターの票がある。つまり「段数の向こう側」に参加する道は、制度として用意されています。入口は投票だけではないんです。</p>
+<h3>まとめ ― 意味ではなく、効き方の条件</h3>
+<p>モモ：結局、「投票しても意味がない」は、正しかったんですか？</p>
+<p>クロ：半分は条件の正確な観察で、半分は言い過ぎです。間接の段数、ほぼゼロの決定確率、死票と格差、セット販売、事前審査、党議拘束、届かない報告。どれも人の属性ではなく、制度の条件でした。</p>
+<p>クロ：条件なら、動かせるものと動かしにくいものに分けられます。そして入口は投票以外にもあり、場所によって一票の重さも違う。「意味がない」ではなく「効き方は条件で決まっている」。そう翻訳できたとき、モヤモヤは手の打ちどころに変わります。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>

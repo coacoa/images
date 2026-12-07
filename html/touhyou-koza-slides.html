@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-07 18:05:00 JST (touhyou koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― 投票しても、意味がない？</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "投票しても、意味がない？", "body": "会話型講座\n「意味がない」を、条件で分解する\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日のテーマは、ずっと消えないモヤモヤ、「投票しても意味がない」という感覚です。"}, {"title": "消えないモヤモヤ", "body": "参加しているのに、届いていない感じ\n\nモモ：選挙のたびに思うんです。投票しても、私が入れた人が総理になるわけじゃない。法案は知らないところで決まっていく。参加してるのに、意味がない感じがするんです。", "narration": "選挙のたびに思うんです。投票しても、私が入れた人が総理になるわけじゃない。法案は知らないところで決まっていく。参加してるのに、意味がない感じがするんです。"}, {"title": "モヤモヤの正体", "body": "モヤモヤは、条件で分解する\n\nクロ：その感覚、今日は誰かのせいにせず、仕組みの条件で分解してみましょう。分解すると、段数の問題、確率の問題、制度の選択の問題に分かれます。", "narration": "その感覚、今日は誰かのせいにせず、仕組みの条件で分解してみましょう。分解すると、段数の問題、確率の問題、制度の選択の問題に分かれます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">モヤモヤの正体</text><rect x=\"110\" y=\"34\" width=\"140\" height=\"30\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"54\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">「意味がない」の塊</text><text x=\"180\" y=\"84\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">↓ 条件で分解する</text><text x=\"180\" y=\"108\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">段数 ／ 確率 ／ 制度の選択</text></svg>"}, {"title": "総理は、誰が決める？", "body": "入れた人が総理にならない理由\n\nモモ：まず、私が投票した人が総理にならないのは、なんでですか？", "narration": "まず、私が投票した人が総理にならないのは、なんでですか？"}, {"title": "間接の段数", "body": "一票 → 議員 → 党の多数 → 総理\n\nクロ：日本は議院内閣制で、有権者が選ぶのは国会議員までです。総理は、議員たちの多数派が指名します。一票と総理の間には、段数があるんです。", "narration": "日本は議院内閣制で、有権者が選ぶのは国会議員までです。総理は、議員たちの多数派が指名します。一票と総理の間には、段数があるんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">間接の段数</text><rect x=\"6\" y=\"44\" width=\"74\" height=\"36\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"43\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">一票</text><line x1=\"80\" y1=\"62\" x2=\"102\" y2=\"62\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"102,62 92,56 92,68\" fill=\"#7fb8a4\"/><rect x=\"102\" y=\"44\" width=\"74\" height=\"36\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"139\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">議員</text><line x1=\"176\" y1=\"62\" x2=\"198\" y2=\"62\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"198,62 188,56 188,68\" fill=\"#7fb8a4\"/><rect x=\"198\" y=\"44\" width=\"74\" height=\"36\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"235\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">党の多数</text><line x1=\"272\" y1=\"62\" x2=\"294\" y2=\"62\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"294,62 284,56 284,68\" fill=\"#7fb8a4\"/><rect x=\"294\" y=\"44\" width=\"60\" height=\"36\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"324\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">総理</text><text x=\"180\" y=\"106\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">段が多いほど、票と結果の距離は伸びる</text></svg>"}, {"title": "一票の確率", "body": "決める確率は ≒ 0、束では動く\n\nクロ：あなたの一票が当落を決める確率は、大きな選挙ではほぼゼロです。でもそれは規模の数学で、どこの国でも同じです。票は束で効くので、意味は「決める確率」ではなく「参加」の側にあります。", "narration": "あなたの一票が当落を決める確率は、大きな選挙ではほぼゼロです。でもそれは規模の数学で、どこの国でも同じです。票は束で効くので、意味は「決める確率」ではなく「参加」の側にあります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">一票の確率</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">決める確率 ≒ 0</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">束では結果が動く</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">規模の数学 ― 意味は「参加」の側にある</text></svg>"}, {"title": "負けた候補への票は？", "body": "接戦の選挙区で起きること\n\nモモ：私の入れた候補が負けたら、その票はどうなるんですか？", "narration": "私の入れた候補が負けたら、その票はどうなるんですか？"}, {"title": "死票", "body": "小選挙区では、負けた票は議席にならない\n\nクロ：小選挙区では、負けた候補への票は議席に結びつきません。接戦だと、ほぼ半分が死票になり得ます。比例代表は死票が少なくて、日本は両方を並べた仕組みです。", "narration": "小選挙区では、負けた候補への票は議席に結びつきません。接戦だと、ほぼ半分が死票になり得ます。比例代表は死票が少なくて、日本は両方を並べた仕組みです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">死票 ― 小選挙区</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">当選者の票 → 議席</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">落選者の票 → 死票</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">接戦ほど、ほぼ半分が死票になり得る</text></svg>"}, {"title": "一票の格差", "body": "区割りで、重さが変わる\n\nクロ：住む場所で一票の重さが違うのも本当です。選挙区ごとに、議員一人あたりの有権者数が違うからです。これは区割りという条件の問題で、感覚ではなく実在します。", "narration": "住む場所で一票の重さが違うのも本当です。選挙区ごとに、議員一人あたりの有権者数が違うからです。これは区割りという条件の問題で、感覚ではなく実在します。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">一票の格差</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">区A： 議員あたり少数</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">区B： 議員あたり多数</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">住む場所で、一票の重さが違う ― 区割りの条件</text></svg>"}, {"title": "争点ごとに選びたい", "body": "賛成と反対が、争点で違うとき\n\nモモ：経済には賛成だけど、この政策には反対、みたいな投票はできないんですか？", "narration": "経済には賛成だけど、この政策には反対、みたいな投票はできないんですか？"}, {"title": "セット販売", "body": "総選挙は、全部入りのセット\n\nクロ：総選挙ではできません。一回の投票で、全政策をセットで買う形です。争点をばらす口は、国民投票や住民投票、パブリックコメントなど、選挙の外にあります。", "narration": "総選挙ではできません。一回の投票で、全政策をセットで買う形です。争点をばらす口は、国民投票や住民投票、パブリックコメントなど、選挙の外にあります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">セット販売</text><rect x=\"70\" y=\"34\" width=\"220\" height=\"28\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"53\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">経済 ＋ 外交 ＋ 社会保障 ＋ …</text><text x=\"180\" y=\"84\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">一回の投票で、全部入り</text><text x=\"180\" y=\"108\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">ばらす口は選挙の外にある</text></svg>"}, {"title": "事前審査", "body": "省庁の原稿 → 事前審査 → 国会\n\nクロ：法案が勝手に決まる感じの正体は、手前の工程です。原稿は省庁が作り、国会に出る前に与党の部会で審査されます。国会は、その後の採決の場になりやすいんです。", "narration": "法案が勝手に決まる感じの正体は、手前の工程です。原稿は省庁が作り、国会に出る前に与党の部会で審査されます。国会は、その後の採決の場になりやすいんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">決まる順番</text><rect x=\"6\" y=\"44\" width=\"100\" height=\"36\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"56\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">省庁の原稿</text><line x1=\"106\" y1=\"62\" x2=\"124\" y2=\"62\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"124,62 114,56 114,68\" fill=\"#7fb8a4\"/><rect x=\"124\" y=\"44\" width=\"112\" height=\"36\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">与党の事前審査</text><line x1=\"236\" y1=\"62\" x2=\"254\" y2=\"62\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"254,62 244,56 244,68\" fill=\"#7fb8a4\"/><rect x=\"254\" y=\"44\" width=\"100\" height=\"36\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"304\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">国会で採決</text><text x=\"180\" y=\"106\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">手前の工程が見えないと「勝手に決まる」になる</text></svg>"}, {"title": "党議拘束", "body": "国会の一票は、党の票\n\nクロ：選んだ議員が地域の希望通りに動けないのは、党議拘束があるからです。議員は党の決定に従って投票するので、選挙で選んでいるのは個人と同時に、党の議席数なんです。", "narration": "選んだ議員が地域の希望通りに動けないのは、党議拘束があるからです。議員は党の決定に従って投票するので、選挙で選んでいるのは個人と同時に、党の議席数なんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">党議拘束</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">議員個人の判断</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">党の決定が優先</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">国会の一票は、党の票として数えられる</text></svg>"}, {"title": "変えた実感がない", "body": "投票には、領収書がない\n\nモモ：投票した後、「私の票が何かを変えた」と実感できたことがないんです。", "narration": "投票した後、「私の票が何かを変えた」と実感できたことがないんです。"}, {"title": "フィードバックの見えなさ", "body": "入力は太く、出力は細い\n\nクロ：投票には領収書がありません。議員の活動や投票の記録は公開されていても、届く仕組みが弱いんです。実感のなさは、効果のなさとは別で、報告の配管の細さです。", "narration": "投票には領収書がありません。議員の活動や投票の記録は公開されていても、届く仕組みが弱いんです。実感のなさは、効果のなさとは別で、報告の配管の細さです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">フィードバックの配管</text><text x=\"180\" y=\"46\" font-size=\"12\" fill=\"#ffd94a\" text-anchor=\"middle\">入力（投票）： 太い</text><text x=\"180\" y=\"70\" font-size=\"12\" fill=\"#ffd94a\" text-anchor=\"middle\">出力（報告）： 細い</text><text x=\"180\" y=\"102\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">実感のなさ ≠ 効果のなさ</text></svg>"}, {"title": "地方という近さ", "body": "地方では、一票が桁違いに重い\n\nクロ：一票が重い場所はあります。地方選挙です。有権者が少なく、当落が数票差のこともあります。しかも決める内容は、ごみや道路や学校など、生活に直結します。", "narration": "一票が重い場所はあります。地方選挙です。有権者が少なく、当落が数票差のこともあります。しかも決める内容は、ごみや道路や学校など、生活に直結します。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">場所で変わる一票の重さ</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">国政： 数十万人／議席</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">地方： 数百〜数千票／議席</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">近い場所ほど、一票は重い</text></svg>"}, {"title": "投票以外の入口", "body": "パブコメ・請願・党員票\n\nクロ：入口は投票だけではありません。パブリックコメントや請願は、争点ごとに文章で届きます。党の党首選挙には党員票もあって、総理を選ぶ層への入口も用意されています。", "narration": "入口は投票だけではありません。パブリックコメントや請願は、争点ごとに文章で届きます。党の党首選挙には党員票もあって、総理を選ぶ層への入口も用意されています。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">投票以外の入口</text><rect x=\"8\" y=\"38\" width=\"80\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"48\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">パブコメ</text><rect x=\"96\" y=\"38\" width=\"80\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"136\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">請願・陳情</text><rect x=\"184\" y=\"38\" width=\"80\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"224\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">住民投票</text><rect x=\"272\" y=\"38\" width=\"80\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"312\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">党員票</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">争点ごとに、文章で届く口がある</text></svg>"}, {"title": "じゃあ、意味はあるの？", "body": "モヤモヤの判定\n\nモモ：結局、「投票しても意味がない」は、正しかったんですか？", "narration": "結局、「投票しても意味がない」は、正しかったんですか？"}, {"title": "まとめ ― 効き方の条件", "body": "意味がないのではなく、効き方は条件で決まっている\n\nクロ：半分は正確な観察で、半分は言い過ぎです。段数、確率、死票、格差、束ね方、審査、拘束、報告。どれも人の属性ではなく制度の条件でした。意味がないのではなく、効き方は条件で決まっているんです。", "narration": "半分は正確な観察で、半分は言い過ぎです。段数、確率、死票、格差、束ね方、審査、拘束、報告。どれも人の属性ではなく制度の条件でした。意味がないのではなく、効き方は条件で決まっているんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">まとめ ― 条件の表</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">段数 ／ 確率 ／ 死票 ／ 格差 ／ 束ね方</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">事前審査 ／ 党議拘束 ／ 届かない報告</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">合言葉： 効き方は、条件で決まっている</text></svg>"}, {"title": "おわり", "body": "段数 ／ 確率 ／ 死票 ／ 格差 ／ 束ね方 ／ 審査 ／ 拘束 ／ 報告\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>投票しても、意味がない？</h3>
+<p>会話型講座</p>
+<p>「意味がない」を、条件で分解する</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>消えないモヤモヤ</h3>
+<p>参加しているのに、届いていない感じ</p>
+<p>モモ：選挙のたびに思うんです。投票しても、私が入れた人が総理になるわけじゃない。法案は知らないところで決まっていく。参加してるのに、意味がない感じがするんです。</p>
+<h3>モヤモヤの正体</h3>
+<p>モヤモヤは、条件で分解する</p>
+<p>クロ：その感覚、今日は誰かのせいにせず、仕組みの条件で分解してみましょう。分解すると、段数の問題、確率の問題、制度の選択の問題に分かれます。</p>
+<h3>総理は、誰が決める？</h3>
+<p>入れた人が総理にならない理由</p>
+<p>モモ：まず、私が投票した人が総理にならないのは、なんでですか？</p>
+<h3>間接の段数</h3>
+<p>一票 → 議員 → 党の多数 → 総理</p>
+<p>クロ：日本は議院内閣制で、有権者が選ぶのは国会議員までです。総理は、議員たちの多数派が指名します。一票と総理の間には、段数があるんです。</p>
+<h3>一票の確率</h3>
+<p>決める確率は ≒ 0、束では動く</p>
+<p>クロ：あなたの一票が当落を決める確率は、大きな選挙ではほぼゼロです。でもそれは規模の数学で、どこの国でも同じです。票は束で効くので、意味は「決める確率」ではなく「参加」の側にあります。</p>
+<h3>負けた候補への票は？</h3>
+<p>接戦の選挙区で起きること</p>
+<p>モモ：私の入れた候補が負けたら、その票はどうなるんですか？</p>
+<h3>死票</h3>
+<p>小選挙区では、負けた票は議席にならない</p>
+<p>クロ：小選挙区では、負けた候補への票は議席に結びつきません。接戦だと、ほぼ半分が死票になり得ます。比例代表は死票が少なくて、日本は両方を並べた仕組みです。</p>
+<h3>一票の格差</h3>
+<p>区割りで、重さが変わる</p>
+<p>クロ：住む場所で一票の重さが違うのも本当です。選挙区ごとに、議員一人あたりの有権者数が違うからです。これは区割りという条件の問題で、感覚ではなく実在します。</p>
+<h3>争点ごとに選びたい</h3>
+<p>賛成と反対が、争点で違うとき</p>
+<p>モモ：経済には賛成だけど、この政策には反対、みたいな投票はできないんですか？</p>
+<h3>セット販売</h3>
+<p>総選挙は、全部入りのセット</p>
+<p>クロ：総選挙ではできません。一回の投票で、全政策をセットで買う形です。争点をばらす口は、国民投票や住民投票、パブリックコメントなど、選挙の外にあります。</p>
+<h3>事前審査</h3>
+<p>省庁の原稿 → 事前審査 → 国会</p>
+<p>クロ：法案が勝手に決まる感じの正体は、手前の工程です。原稿は省庁が作り、国会に出る前に与党の部会で審査されます。国会は、その後の採決の場になりやすいんです。</p>
+<h3>党議拘束</h3>
+<p>国会の一票は、党の票</p>
+<p>クロ：選んだ議員が地域の希望通りに動けないのは、党議拘束があるからです。議員は党の決定に従って投票するので、選挙で選んでいるのは個人と同時に、党の議席数なんです。</p>
+<h3>変えた実感がない</h3>
+<p>投票には、領収書がない</p>
+<p>モモ：投票した後、「私の票が何かを変えた」と実感できたことがないんです。</p>
+<h3>フィードバックの見えなさ</h3>
+<p>入力は太く、出力は細い</p>
+<p>クロ：投票には領収書がありません。議員の活動や投票の記録は公開されていても、届く仕組みが弱いんです。実感のなさは、効果のなさとは別で、報告の配管の細さです。</p>
+<h3>地方という近さ</h3>
+<p>地方では、一票が桁違いに重い</p>
+<p>クロ：一票が重い場所はあります。地方選挙です。有権者が少なく、当落が数票差のこともあります。しかも決める内容は、ごみや道路や学校など、生活に直結します。</p>
+<h3>投票以外の入口</h3>
+<p>パブコメ・請願・党員票</p>
+<p>クロ：入口は投票だけではありません。パブリックコメントや請願は、争点ごとに文章で届きます。党の党首選挙には党員票もあって、総理を選ぶ層への入口も用意されています。</p>
+<h3>じゃあ、意味はあるの？</h3>
+<p>モヤモヤの判定</p>
+<p>モモ：結局、「投票しても意味がない」は、正しかったんですか？</p>
+<h3>まとめ ― 効き方の条件</h3>
+<p>意味がないのではなく、効き方は条件で決まっている</p>
+<p>クロ：半分は正確な観察で、半分は言い過ぎです。段数、確率、死票、格差、束ね方、審査、拘束、報告。どれも人の属性ではなく制度の条件でした。意味がないのではなく、効き方は条件で決まっているんです。</p>
+<h3>おわり</h3>
+<p>段数 ／ 確率 ／ 死票 ／ 格差 ／ 束ね方 ／ 審査 ／ 拘束 ／ 報告</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
