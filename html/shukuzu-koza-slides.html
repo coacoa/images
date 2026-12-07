@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-07 18:28:00 JST (shukuzu koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― 100人の国と、法律のGit</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "100人の国と、法律のGit", "body": "会話型講座\n縮図と差分で、仕組みを見る\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日は、大きな仕組みを見える形にする二つの話、100人の国の選挙と、法律をGitで管理した人の話です。"}, {"title": "見えない仕組み", "body": "大きすぎて、動きが見えない\n\nモモ：投票の仕組みって、人数が多すぎて、結局よく分からないんです。誰がどこで決めてるのか、見えなくて。", "narration": "投票の仕組みって、人数が多すぎて、結局よく分からないんです。誰がどこで決めてるのか、見えなくて。"}, {"title": "縮図という方法", "body": "骨格そのまま、100人に縮める\n\nクロ：縮図にしましょう。有権者100人、議員10人の国です。骨格は現実のまま、人数だけ落とすと、仕組みが会議室の出来事になって、役割の動きが見えます。", "narration": "縮図にしましょう。有権者100人、議員10人の国です。骨格は現実のまま、人数だけ落とすと、仕組みが会議室の出来事になって、役割の動きが見えます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">縮図という方法</text><rect x=\"24\" y=\"38\" width=\"130\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"89\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">現実： 1億人超</text><line x1=\"154\" y1=\"60\" x2=\"196\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"196,60 186,54 186,66\" fill=\"#7fb8a4\"/><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">縮図： 100人と10人</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">骨格はそのまま、会議室サイズに</text></svg>"}, {"title": "100人の選挙", "body": "60票の中身を、全部数える\n\nクロ：選挙をやってみます。投票は60人、選挙区は5つ。Aが3区、Bが2区を取って、負けた側の票は全部で24票。これが死票です。比例で一部が戻って、議員はA6人・B4人になります。", "narration": "選挙をやってみます。投票は60人、選挙区は5つ。Aが3区、Bが2区を取って、負けた側の票は全部で24票。これが死票です。比例で一部が戻って、議員はA6人・B4人になります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">100人の選挙</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">投票60人 ／ 5区 ／ 各区 7対5 の決着</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">死票 24票 ― 顔が見える大きさ</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">小選挙区 A3・B2 ＋ 比例 A3・B2 ＝ A6・B4</text></svg>"}, {"title": "総理の決まり方", "body": "総理は、6人の多数で決まる\n\nクロ：総理は有権者ではなく、議員10人の多数が決めます。Bに入れた人の候補が議員になっても、総理はAの党首になる。不正じゃなくて、段数が出来事として起きているんです。", "narration": "総理は有権者ではなく、議員10人の多数が決めます。Bに入れた人の候補が議員になっても、総理はAの党首になる。不正じゃなくて、段数が出来事として起きているんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">総理の決まり方</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">有権者100人 → 議員10人</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">多数派6人 → 総理を指名</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">段数が、出来事として起きる</text></svg>"}, {"title": "法案の通り道", "body": "係 → 6人の了承 → 挙手\n\nクロ：法案も追えます。係の人が原稿を書き、多数派6人が内輪で了承して、本会議は挙手です。「勝手に決まった」の正体は、この手前の2つの場面が見えていないことでした。", "narration": "法案も追えます。係の人が原稿を書き、多数派6人が内輪で了承して、本会議は挙手です。「勝手に決まった」の正体は、この手前の2つの場面が見えていないことでした。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">法案の通り道</text><rect x=\"6\" y=\"44\" width=\"100\" height=\"36\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"56\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">係の下書き</text><line x1=\"106\" y1=\"62\" x2=\"124\" y2=\"62\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"124,62 114,56 114,68\" fill=\"#7fb8a4\"/><rect x=\"124\" y=\"44\" width=\"112\" height=\"36\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">6人の事前了承</text><line x1=\"236\" y1=\"62\" x2=\"254\" y2=\"62\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"254,62 244,56 244,68\" fill=\"#7fb8a4\"/><rect x=\"254\" y=\"44\" width=\"100\" height=\"36\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"304\" y=\"67\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">本会議の挙手</text><text x=\"180\" y=\"106\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">見えにくいのは、手前の2場面</text></svg>"}, {"title": "法律の見える化", "body": "法律をGitで管理した人って？\n\nモモ：もう一つの話、法律をGitで管理した人って、何をしたんですか？", "narration": "もう一つの話、法律をGitで管理した人って、何をしたんですか？"}, {"title": "houritsuの話", "body": "1法令＝1ファイル、1改正＝1コミット\n\nクロ：個人の開発者が、日本の全法令をGitの履歴にしたんです。法令ごとにファイルを作って、改正が施行されるたびにコミットを積む。すると差分で、条文のどこが変わったか読めます。", "narration": "個人の開発者が、日本の全法令をGitの履歴にしたんです。法令ごとにファイルを作って、改正が施行されるたびにコミットを積む。すると差分で、条文のどこが変わったか読めます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">houritsu ― 法令をGitに</text><rect x=\"14\" y=\"38\" width=\"150\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"89\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">1法令 ＝ 1ファイル</text><rect x=\"196\" y=\"38\" width=\"150\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"271\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">1改正 ＝ 1コミット</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">差分で改正が読める ／ 毎朝自動で更新</text></svg>"}, {"title": "改め文と差分", "body": "改め文 ＝ 書き換えの指示\n\nクロ：もともと改正法は、「この文をあの文に改める」という指示の形で書かれます。適用後の姿は、自分で組み立て直さないと見えない。差分表示は、その組み立てを機械がやってくれるんです。", "narration": "もともと改正法は、「この文をあの文に改める」という指示の形で書かれます。適用後の姿は、自分で組み立て直さないと見えない。差分表示は、その組み立てを機械がやってくれるんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">改め文と差分</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">改め文 ＝ 「AをBに改める」という指示</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">適用（溶け込み）しないと、姿が見えない</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">差分 ＝ 溶け込み済みの変化だけ見せる</text></svg>"}, {"title": "公式のデータは、ある", "body": "データ提供は公式、見せ方は個人\n\nクロ：誤解しやすいんですが、公式も仕事はしています。法令のデータは e-Gov が XML や API で提供していて、個人のプロジェクトもそのデータを使っています。足りなかったのは、履歴と差分の見せ方だけです。", "narration": "誤解しやすいんですが、公式も仕事はしています。法令のデータは e-Gov が XML や API で提供していて、個人のプロジェクトもそのデータを使っています。足りなかったのは、履歴と差分の見せ方だけです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">公式のデータは、ある</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">e-Gov の XML</text><rect x=\"130\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">法令API</text><rect x=\"246\" y=\"38\" width=\"100\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">正本は官報</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">足りなかったのは、履歴と差分の見せ方</text></svg>"}, {"title": "なぜ役所はやらないの？", "body": "データがあるなら、見せ方まで\n\nモモ：データがあるなら、役所が差分まで見せればよかったんじゃないですか？", "narration": "データがあるなら、役所が差分まで見せればよかったんじゃないですか？"}, {"title": "正本の条件", "body": "公式は、間違えられない\n\nクロ：条件が違うんです。公式の版が間違っていたら、実務が信じて動いて混乱します。だから公式は原文の正確な再現に寄る。個人は「参考です」と断れるから、見せ方に踏み込めました。", "narration": "条件が違うんです。公式の版が間違っていたら、実務が信じて動いて混乱します。だから公式は原文の正確な再現に寄る。個人は「参考です」と断れるから、見せ方に踏み込めました。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">正本の条件</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">公式： 間違えられない</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">個人： 「参考」と断れる</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">差は能力ではなく、責任の形</text></svg>"}, {"title": "評価と調達の条件", "body": "評価にも、組織の形にもない\n\nクロ：それに、読みやすさは役所の評価項目になりにくいし、システムは調達の単位で作られます。法令ごとに担当の省庁も違って、全体を横断して見せ方を編集する役職自体が、どこにもないんです。", "narration": "それに、読みやすさは役所の評価項目になりにくいし、システムは調達の単位で作られます。法令ごとに担当の省庁も違って、全体を横断して見せ方を編集する役職自体が、どこにもないんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">誰の仕事にもなっていない</text><rect x=\"8\" y=\"38\" width=\"80\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"48\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">評価に無い</text><rect x=\"96\" y=\"38\" width=\"80\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"136\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">調達の型</text><rect x=\"184\" y=\"38\" width=\"80\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"224\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">縦割り所管</text><rect x=\"272\" y=\"38\" width=\"80\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"312\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">横断の椅子無し</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">やる気ではなく、組織の形の条件</text></svg>"}, {"title": "個人だからできた", "body": "非公式だから、軽く動けた\n\nクロ：個人は非公式だから、道具は自由だし、始めるのに手続きも要りませんでした。しかも公式のAPIがあったから作れた。対立じゃなくて、条件の違う役割が重なった結果です。", "narration": "個人は非公式だから、道具は自由だし、始めるのに手続きも要りませんでした。しかも公式のAPIがあったから作れた。対立じゃなくて、条件の違う役割が重なった結果です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">個人だからできた</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">非公式 ＝ 道具が自由 ／ 断れる ／ 稟議なし</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">公式API があったから作れた面もある</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">対立ではなく、条件の違う役割の重なり</text></svg>"}, {"title": "見える化の条件", "body": "データだけでは、起きなかった\n\nモモ：データはあったのに、見える化は起きなかった。何が揃うと起きるんですか？", "narration": "データはあったのに、見える化は起きなかった。何が揃うと起きるんですか？"}, {"title": "見える化の三つの部品", "body": "材料 ＋ 設計 ＋ 続ける人\n\nクロ：材料と、見せ方の設計と、続ける人です。100人の国も、法令のGitも、設計したのは「見せ方」でした。見えないのは誰かの悪意とは限らなくて、条件が揃っていないだけのことが多いんです。", "narration": "材料と、見せ方の設計と、続ける人です。100人の国も、法令のGitも、設計したのは「見せ方」でした。見えないのは誰かの悪意とは限らなくて、条件が揃っていないだけのことが多いんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">見える化の条件</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">材料</text><rect x=\"130\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">見せ方の設計</text><rect x=\"246\" y=\"38\" width=\"100\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">続ける人</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">見えない ＝ 条件が揃っていないだけ、が多い</text></svg>"}, {"title": "まとめ ― 条件で見れば図になる", "body": "属性でなく、条件で見る\n\nクロ：まとめです。「なぜやらないのか」も、属性ではなく条件で見ると図になります。正本の重さ、評価の向き、調達の型、椅子の不在。見えないものは、まず見える形に置いてみる。それが第一歩です。", "narration": "まとめです。「なぜやらないのか」も、属性ではなく条件で見ると図になります。正本の重さ、評価の向き、調達の型、椅子の不在。見えないものは、まず見える形に置いてみる。それが第一歩です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">まとめ</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">縮図 → 場面が見える ／ 差分 → 変化が読める</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">「やらない」の裏： 正本・評価・調達・椅子</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">属性でなく条件で見れば、図になる</text></svg>"}, {"title": "おわり", "body": "縮図 → 場面 ／ 差分 → 変化 ／ 条件 → 図\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>100人の国と、法律のGit</h3>
+<p>会話型講座</p>
+<p>縮図と差分で、仕組みを見る</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>見えない仕組み</h3>
+<p>大きすぎて、動きが見えない</p>
+<p>モモ：投票の仕組みって、人数が多すぎて、結局よく分からないんです。誰がどこで決めてるのか、見えなくて。</p>
+<h3>縮図という方法</h3>
+<p>骨格そのまま、100人に縮める</p>
+<p>クロ：縮図にしましょう。有権者100人、議員10人の国です。骨格は現実のまま、人数だけ落とすと、仕組みが会議室の出来事になって、役割の動きが見えます。</p>
+<h3>100人の選挙</h3>
+<p>60票の中身を、全部数える</p>
+<p>クロ：選挙をやってみます。投票は60人、選挙区は5つ。Aが3区、Bが2区を取って、負けた側の票は全部で24票。これが死票です。比例で一部が戻って、議員はA6人・B4人になります。</p>
+<h3>総理の決まり方</h3>
+<p>総理は、6人の多数で決まる</p>
+<p>クロ：総理は有権者ではなく、議員10人の多数が決めます。Bに入れた人の候補が議員になっても、総理はAの党首になる。不正じゃなくて、段数が出来事として起きているんです。</p>
+<h3>法案の通り道</h3>
+<p>係 → 6人の了承 → 挙手</p>
+<p>クロ：法案も追えます。係の人が原稿を書き、多数派6人が内輪で了承して、本会議は挙手です。「勝手に決まった」の正体は、この手前の2つの場面が見えていないことでした。</p>
+<h3>法律の見える化</h3>
+<p>法律をGitで管理した人って？</p>
+<p>モモ：もう一つの話、法律をGitで管理した人って、何をしたんですか？</p>
+<h3>houritsuの話</h3>
+<p>1法令＝1ファイル、1改正＝1コミット</p>
+<p>クロ：個人の開発者が、日本の全法令をGitの履歴にしたんです。法令ごとにファイルを作って、改正が施行されるたびにコミットを積む。すると差分で、条文のどこが変わったか読めます。</p>
+<h3>改め文と差分</h3>
+<p>改め文 ＝ 書き換えの指示</p>
+<p>クロ：もともと改正法は、「この文をあの文に改める」という指示の形で書かれます。適用後の姿は、自分で組み立て直さないと見えない。差分表示は、その組み立てを機械がやってくれるんです。</p>
+<h3>公式のデータは、ある</h3>
+<p>データ提供は公式、見せ方は個人</p>
+<p>クロ：誤解しやすいんですが、公式も仕事はしています。法令のデータは e-Gov が XML や API で提供していて、個人のプロジェクトもそのデータを使っています。足りなかったのは、履歴と差分の見せ方だけです。</p>
+<h3>なぜ役所はやらないの？</h3>
+<p>データがあるなら、見せ方まで</p>
+<p>モモ：データがあるなら、役所が差分まで見せればよかったんじゃないですか？</p>
+<h3>正本の条件</h3>
+<p>公式は、間違えられない</p>
+<p>クロ：条件が違うんです。公式の版が間違っていたら、実務が信じて動いて混乱します。だから公式は原文の正確な再現に寄る。個人は「参考です」と断れるから、見せ方に踏み込めました。</p>
+<h3>評価と調達の条件</h3>
+<p>評価にも、組織の形にもない</p>
+<p>クロ：それに、読みやすさは役所の評価項目になりにくいし、システムは調達の単位で作られます。法令ごとに担当の省庁も違って、全体を横断して見せ方を編集する役職自体が、どこにもないんです。</p>
+<h3>個人だからできた</h3>
+<p>非公式だから、軽く動けた</p>
+<p>クロ：個人は非公式だから、道具は自由だし、始めるのに手続きも要りませんでした。しかも公式のAPIがあったから作れた。対立じゃなくて、条件の違う役割が重なった結果です。</p>
+<h3>見える化の条件</h3>
+<p>データだけでは、起きなかった</p>
+<p>モモ：データはあったのに、見える化は起きなかった。何が揃うと起きるんですか？</p>
+<h3>見える化の三つの部品</h3>
+<p>材料 ＋ 設計 ＋ 続ける人</p>
+<p>クロ：材料と、見せ方の設計と、続ける人です。100人の国も、法令のGitも、設計したのは「見せ方」でした。見えないのは誰かの悪意とは限らなくて、条件が揃っていないだけのことが多いんです。</p>
+<h3>まとめ ― 条件で見れば図になる</h3>
+<p>属性でなく、条件で見る</p>
+<p>クロ：まとめです。「なぜやらないのか」も、属性ではなく条件で見ると図になります。正本の重さ、評価の向き、調達の型、椅子の不在。見えないものは、まず見える形に置いてみる。それが第一歩です。</p>
+<h3>おわり</h3>
+<p>縮図 → 場面 ／ 差分 → 変化 ／ 条件 → 図</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>

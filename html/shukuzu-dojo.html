@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-07 18:23:35 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>縮図と差分道場 ― 100人の国と、法律のGit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1縮図 ❚ 100人の国 ❚ 死票 ❚ 比例 ❚ 多数派 ❚ 事前審査 ❚ 法令 ❚ Git ❚ diff ❚ 改め文 ❚ 溶け込み ❚ 正本 ❚ 官報 ❚ e-Gov ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">縮図と差分道場<small>― 100人の国と、法律のGit 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>縮図と差分道場</h1>
+<p>大きな仕組みは、そのままでは動きが見えない。100人の国に縮めると、役割の動きが見えてくる。<br>
+そして法律を Git で管理した個人の話――「なぜ役所はやらないのか」を、属性ではなく条件で分解する。<br>
+見える化は、データがあるだけでは起きないと分かる全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、二つの「見える化」を扱う教材です。前半は、日本の投票の仕組みを有権者100人・議員10人の国に縮めたモデルで、選挙・総理の決まり方・法案の通り道を役割の動きとして追います。後半は、日本の全法令を Git の履歴として管理した個人プロジェクト「houritsu」（出典：e-Gov 法令API、1法令＝1ファイル、1改正＝1コミット）を取り上げ、「なぜ役所は同じことをやらないのか」を、正本の条件・評価と調達の条件・非公式であることの軽さ、という条件の側から分解します。誰かを責めるのではなく、仕組みの側から読み直すことを目指しました。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 100人の国",
+  "desc": "縮めると、動きが見える",
+  "lessons": [
+   {
+    "id": "s1",
+    "title": "縮図という方法",
+    "teach": [
+     "ようこそ。わしは縮図仙人、大きな仕組みを小さくして眺める者じゃ。日本の有権者は1億人を超える。その大きさのままでは、投票の仕組みは「空気」のようにしか感じられん。",
+     "そこで縮図じゃ。有権者を100人、議員を10人の国に縮める。人数が減れば、仕組みは「会議室の出来事」になる。誰がどこで何をしたか、役割の動きが目で追えるようになる。",
+     "大事なのは、縮めても仕組みの骨格は変えないことじゃ。選挙区、比例、多数派、事前審査――比率と手順を保ったまま小さくする。すると現実の大きさでは見えなかった因果が、縮図の中ではっきりする。"
+    ],
+    "retry": "縮図は、骨格を保ったまま人数だけを小さくする方法。会議室サイズになると、役割の動きと因果が見えるようになる。",
+    "quiz": {
+     "q": "縮図（100人の国モデル）の狙いはどれか？",
+     "choices": [
+      "骨格を保ったまま小さくして、役割の動きを見えるようにする",
+      "現実の制度を単純化して、批判しやすくする",
+      "小さい国ならではの別の制度を考える"
+     ],
+     "answer": 0,
+     "why": "比率と手順は現実のまま、人数だけを落とす。だから見えた動きは現実にも当てはまる。"
+    }
+   },
+   {
+    "id": "s2",
+    "title": "100人の選挙 ― 7対5と死票24",
+    "teach": [
+     "100人の国の選挙じゃ。有権者100人、投票する人は60人。選挙区は5つ、各区20人で、各区12票が入る。Aの党とBの党が争うとする。",
+     "小選挙区の結果は、Aが3区、Bが2区を取る。各区だいたい7対5や8対4の決着じゃ。ここで数えてみよ。負けた側の票は合計24票――投票した60人のうち24人分の票が、小選挙区では議席にならなかった。これが死票で、縮図だと「24人」と顔が見える大きさになる。",
+     "比例の5議席は、全体の票（A系32票・B系28票）の比率で A3・B2 と配る。合計は A6人・B4人の議員10人。小選挙区の死票は、比例で一部が議席に回収される作りも、数字で追えるのう。"
+    ],
+    "retry": "60票の内訳を数えると、死票24票が見える。比例が一部を回収し、最終は A6・B4 の10人。縮図では全部が手で数えられる。",
+    "quiz": {
+     "q": "100人の国の選挙で、死票24票が見えたことの意味はどれか？",
+     "choices": [
+      "大規模な選挙では見えない死票が、縮図では人数として数えられる",
+      "この国の選挙制度が特に悪いということ",
+      "投票率が低すぎるということ"
+     ],
+     "answer": 0,
+     "why": "死票の割合は現実と同型。縮図の価値は、割合が「人の数」として見えることにある。"
+    }
+   },
+   {
+    "id": "s3",
+    "title": "総理の決まり方 ― 6人の多数",
+    "teach": [
+     "議員10人が決まった。次は総理じゃ。100人の国の有権者は、総理には投票していない。総理を決めるのは議員10人の多数決で、Aの6人がまとまれば、Aの党首が総理になる。",
+     "縮図だと場面が見えるじゃろう。「自分はBの候補に入れた。議員にはなった。でも総理はAの党首になった」。誰も嘘をついていないし、不正もない。それでも入れた人は総理にならない。間接の段数が、そのまま出来事として起きている。",
+     "連立になれば、6人の中身が「Aの4人＋別の党の2人」のような組み替えになることもある。その場合、総理の顔ぶれは選挙の後の交渉で決まる。段数の向こう側は、選挙とは別の会議なのじゃ。"
+    ],
+    "retry": "総理は議員10人の多数（6人）が決める。入れた人が総理にならないのは不正ではなく、間接の段数が場面として起きた結果。",
+    "quiz": {
+     "q": "100人の国で「入れた人が総理にならない」場面が示すものはどれか？",
+     "choices": [
+      "選挙に不正があった",
+      "間接の段数が、具体的な出来事として起きている",
+      "有権者の投票先が間違っていた"
+     ],
+     "answer": 1,
+     "why": "議員の多数が総理を指名する構造では、有権者の票と総理の間に必ず段数が入る。"
+    }
+   },
+   {
+    "id": "s4",
+    "title": "法案の通り道 ― 係と、6人の了承と、挙手",
+    "teach": [
+     "法案の通り道も縮図で追う。まず係の人（役所の担当）2人が原稿を書く。条文の形にするのは、この係の仕事じゃ。",
+     "次に、原稿は多数派Aの6人のところへ行く。6人が内輪で検討して「よし」となれば、本会議に出せる。ここが事前審査の縮図じゃ。本会議では10人が挙手するが、Aの6人は党の決定に従う（党議拘束）ので、結果は6対4で最初から見えている。",
+     "有権者から見れば「知らないところで決まった法案」でも、縮図の中では「係の下書き→6人の了承→挙手」という3つの場面に分かれる。場面に分かれれば、どこが見えにくい場所なのかも分かる。見えにくいのは、国会ではなく手前の2場面なのじゃ。"
+    ],
+    "retry": "法案は「係の下書き→多数派の事前了承→本会議の挙手」。見えにくいのは手前の2場面で、国会は最後の確認に近い。",
+    "quiz": {
+     "q": "縮図で法案の通り道を追うと、「勝手に決まった」の正体はどれか？",
+     "choices": [
+      "国会の採決そのもの",
+      "係の下書きと、多数派の事前了承という手前の場面",
+      "有権者が会議を見に行かないこと"
+     ],
+     "answer": 1,
+     "why": "決定の重心は国会より手前にある。場面に分けると、見えにくさの場所が特定できる。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 法律をGitで見る",
+  "desc": "個人がやった見える化",
+  "lessons": [
+   {
+    "id": "s5",
+    "title": "houritsuの話 ― 1法令1ファイル、1改正1コミット",
+    "teach": [
+     "話は変わって、法律の見える化じゃ。2026年、個人の開発者が「houritsu」というプロジェクトを公開して話題になった。日本の全法令を、Git の履歴として管理する試みじゃ。",
+     "作りは単純じゃ。1つの法令を1つの Markdown ファイルにする。法律が改正されて施行されるたびに、それを1つのコミット（変更の記録）として積む。コミットの日付は施行日に合わせる。データの元は、公式の e-Gov 法令API じゃ。",
+     "すると何が起きるか。git diff を見れば「今回の改正で、条文のどこがどう変わったか」がそのまま読める。git log を見れば、その法律の改正の歴史が並ぶ。毎朝、自動で e-Gov から新しいデータを取りに行き、9千近い法令ファイルが更新され続けている。"
+    ],
+    "retry": "houritsu は個人のプロジェクト。1法令＝1ファイル、1改正＝1コミット、元データは公式API。差分と履歴で法律の変化が読める。",
+    "quiz": {
+     "q": "houritsu の工夫として正しいのはどれか？",
+     "choices": [
+      "法令を1ファイルずつにし、改正の施行を1コミットとして履歴を積んだ",
+      "法律の文章を分かりやすく書き直した",
+      "公式の法令データベースを置き換えた"
+     ],
+     "answer": 0,
+     "why": "文章は変えていない。版管理の形（ファイル＋コミット＋差分）を持ち込んだのが工夫。"
+    }
+   },
+   {
+    "id": "s6",
+    "title": "改め文と差分 ― なぜ法律は読みにくいか",
+    "teach": [
+     "そもそも、なぜ法律の改正は読みにくいのか。日本の改正法は「第三条中『A』を『B』に改める」という形で書かれる。これを改め文と言う。改正という行為の正式な中身は、この「書き換えの指示」そのものなのじゃ。",
+     "つまり改正法だけを読んでも、改正後の法律の姿は分からない。指示を元の条文に適用（法制の言葉では「溶け込ませる」）して、初めて全文の姿になる。読む側は毎回、この溶け込み作業を頭の中でやらされている。",
+     "Git の差分表示は、この溶け込みを済ませた上で「変わった行」だけを見せる。だから分かりやすい。分かりやすさの正体は、文章のうまさではなく、溶け込み作業を機械に肩代わりさせたことにあるのじゃ。"
+    ],
+    "retry": "改正の正式な形は改め文＝書き換え指示。読むには溶け込みが要る。差分表示は溶け込み済みの変化を見せるから分かりやすい。",
+    "quiz": {
+     "q": "改正法が読みにくい理由はどれか？",
+     "choices": [
+      "文章が下手だから",
+      "改正が「書き換えの指示（改め文）」の形で書かれ、適用後の姿が直接は見えないから",
+      "文字数が多すぎるから"
+     ],
+     "answer": 1,
+     "why": "改め文は指示の集まり。溶け込ませないと改正後の全文にならない、その手間が読みにくさの正体。"
+    }
+   },
+   {
+    "id": "s7",
+    "title": "公式のデータは、ある ― 足りないのは見せ方",
+    "teach": [
+     "ここで誤解を正しておく。「役所は何もしていない」は正しくない。e-Gov 法令検索は2017年から、法令のデータを機械可読な XML 形式で提供し、API や一括ダウンロードも用意している。houritsu も、その公式API のデータを使っている。",
+     "ただし公式の提供は「現行の条文のデータ」までじゃ。改正の履歴を差分で見せる、という見せ方までは公式はやっていない。データはある。足りなかったのは履歴と差分の提示の部分で、そこを個人が埋めた、というのが正確な図じゃ。",
+     "もう一つ、公式自身が断っている点がある。法令データが官報の内容と異なる場合は、官報が優先する――つまり法の正本は官報で、e-Gov のデータは正確を期した参考情報という位置づけじゃ。この「正本は別にある」構造が、次の章の鍵になる。"
+    ],
+    "retry": "公式は XML と API でデータを提供している。足りないのは履歴・差分の見せ方。そして正本は官報、という位置づけが後の条件になる。",
+    "quiz": {
+     "q": "法令データについて正確なのはどれか？",
+     "choices": [
+      "公式はデータを提供しておらず、個人が全部集めた",
+      "公式は XML・API で現行条文を提供しているが、履歴と差分の見せ方は個人が埋めた",
+      "e-Gov のデータが法の正本である"
+     ],
+     "answer": 1,
+     "why": "データ提供は公式の仕事として存在する。正本は官報。個人の新規性は「版管理と差分」という提示の形。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 なぜ役所はやらないのか",
+  "desc": "やらない、ではなく、条件",
+  "lessons": [
+   {
+    "id": "s8",
+    "title": "正本の条件 ― 公式は間違えられない",
+    "teach": [
+     "では、なぜ公式は差分の見せ方までやらないのか。属性（やる気や能力）ではなく条件で見る。第一の条件は正本性じゃ。",
+     "公式が出す「溶け込み済みの条文」や「差分」がもし間違っていたら、実務がそれを信じて動き、混乱の責任は公式に返ってくる。だから公式の仕事は、原文を正確に再現することに寄らざるを得ない。改め文という正式な形がある以上、溶け込み版は公式にとって常に「参考」の位置づけで、本体にはなりにくい。",
+     "個人の版は逆じゃ。「法的判断には官報や e-Gov を確認してください」と断れる立場だからこそ、差分の見せ方に踏み込める。公式の慎重さと個人の軽さは、能力の差ではなく、背負っている責任の形の差なのじゃ。"
+    ],
+    "retry": "公式は間違えられない立場ゆえに正確な再現に寄る。個人は「参考」と断れるから見せ方に踏み込める。差は責任の形。",
+    "quiz": {
+     "q": "公式が差分の見せ方に踏み込みにくい第一の条件はどれか？",
+     "choices": [
+      "職員の技術力が足りないから",
+      "公式の版が間違えば実務が混乱し、責任が返ってくるから",
+      "法律で差分表示が禁じられているから"
+     ],
+     "answer": 1,
+     "why": "正本を扱う立場の慎重さ。能力や禁止ではなく、間違いのコストの非対称が条件になっている。"
+    }
+   },
+   {
+    "id": "s9",
+    "title": "評価と調達の条件 ― 誰の仕事にもなっていない",
+    "teach": [
+     "第二の条件は、組織の評価と調達の形じゃ。役所の仕事は「間違いなく、手続き通りに回すこと」で評価されやすい。「法律が読みやすくなった」は、どの担当の評価項目にもなりにくい。",
+     "システムの作り方も違う。役所のシステムは調達の単位で発注し、数年ごとの更改で動く。「個人が GitHub に置いて、毎朝自動でコミットを積む」という運用は、安くて速いが、調達と維持の型にはまらない。担当が替われば止まる形は、組織には選べないのじゃ。",
+     "さらに、法令は一つずつ所管の省庁が違う。全法令を横断して「見せ方」を編集する役職は、組織のどこにもいない。やる気の問題ではなく、その椅子自体が存在しない、という条件じゃ。"
+    ],
+    "retry": "読みやすさは評価項目になりにくく、個人リポジトリ型の運用は調達の型に合わない。横断する編集者の椅子もない。三つとも条件の問題。",
+    "quiz": {
+     "q": "「誰の仕事にもなっていない」を作る条件はどれか？",
+     "choices": [
+      "評価項目に読みやすさがなく、所管が法令ごとに分かれ、横断の編集者がいない",
+      "職員が忙しすぎるから",
+      "民間に任せるという法律があるから"
+     ],
+     "answer": 0,
+     "why": "評価・調達・縦割り。どれも個人の属性ではなく、組織の形が作る条件。"
+    }
+   },
+   {
+    "id": "s10",
+    "title": "個人だからできた ― 非公式の軽さ",
+    "teach": [
+     "裏側から見ると、個人には個人の条件があった。非公式だから、道具は自由に選べる（Git と GitHub）。間違いがあっても「参考です」と断れる。始めるのに稟議は要らない。",
+     "先行例も同じ側にある。ドイツの連邦法を Git で管理する試みも、公式ではなく有志側のプロジェクトじゃ。見える化の実験は、権威を持たない側から生まれることが多い。",
+     "だから正確な言い方は「役所はやらない」ではなく「公式の条件では、あの形は選びにくい」じゃ。そして公式のデータ提供（API）があったからこそ、個人の版も作れた。対立ではなく、条件の違う二つの役割が重なった結果なのじゃ。"
+    ],
+    "retry": "個人は非公式ゆえに軽く動けた。公式のAPIがあったから作れた面もある。「やらない」ではなく「条件では選びにくい」が正確。",
+    "quiz": {
+     "q": "個人が法令Gitを作れた条件として正しいのはどれか？",
+     "choices": [
+      "公式より技術力が高かったから",
+      "非公式だから道具が自由で、「参考」と断れる立場だったから",
+      "法律の知識が公式より深かったから"
+     ],
+     "answer": 1,
+     "why": "権威がないことが、軽さになった。能力の比較ではなく、立場の条件の違い。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 まとめ",
+  "desc": "見える化の条件",
+  "lessons": [
+   {
+    "id": "s11",
+    "title": "見える化の条件 ― データだけでは起きない",
+    "teach": [
+     "二つの話を重ねる。100人の国では、仕組みは最初から「ある」のに、大きすぎて見えなかった。法令では、データは公式に「ある」のに、履歴と差分の形がなくて読めなかった。",
+     "見える化が起きるには、材料（人数の縮小やデータの公開）に加えて、「見せ方の設計」と「続ける人」が要る。縮図は設計の一つ、Git の差分も設計の一つじゃ。そして続ける人は、公式の椅子からは生まれにくく、個人の側から出てきた。",
+     "見えないことは、誰かの悪意とは限らない。見せるための条件が揃っていないだけ、という場合が多い。モヤモヤを条件に翻訳するとは、この「揃っていない条件」を一つずつ名指すことなのじゃ。"
+    ],
+    "retry": "見える化には、材料＋見せ方の設計＋続ける人、が要る。見えないのは悪意とは限らず、条件が揃っていないだけのことが多い。",
+    "quiz": {
+     "q": "見える化が起きる条件の組み合わせはどれか？",
+     "choices": [
+      "材料（データや縮図）＋見せ方の設計＋続ける人",
+      "大きな予算＋最新の技術",
+      "公式が本気を出すこと"
+     ],
+     "answer": 0,
+     "why": "データがあっても、設計と担い手がなければ読める形にはならない。houritsu はその実例。"
+    }
+   },
+   {
+    "id": "s12",
+    "title": "まとめ ― 条件が揃えば、見える",
+    "teach": [
+     "まとめじゃ。100人の国では、段数・死票・事前審査が「場面」として見えた。法令Gitでは、改正の変化が「差分」として読めた。どちらも、仕組みそのものは前からあった。変わったのは、見る側の条件じゃ。",
+     "「なぜ役所はやらないのか」への答えも、条件の形で残る。正本の重さ、評価の向き、調達の型、横断する椅子の不在。どれも属性ではない。条件なら、揃え直せる部分と、そうでない部分に分けられる。",
+     "属性で語れば応酬になり、条件で見れば図になる。この道場の二つの話――縮図と差分――は、そのための道具の実例じゃ。見えないものは、まず見える形に置いてみる。それが第一歩なのじゃ。"
+    ],
+    "retry": "縮図と差分は「見える形に置く」道具。「やらない」の裏の条件を名指せば、話は属性から図に戻ってくる。",
+    "quiz": {
+     "q": "この道場のまとめとして正しいのはどれか？",
+     "choices": [
+      "役所は怠けているので、個人が代わりにやるしかない",
+      "見えないのは条件が揃っていないからで、縮図と差分は見える形に置く道具である",
+      "公式の仕組みはすべて個人に置き換えるべきだ"
+     ],
+     "answer": 1,
+     "why": "属性で断じず、条件を名指す。正本・評価・調達・椅子――条件なら、分けても考えられる。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'shukuzuDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+s1: _svg(_tx(180,16,'縮図という方法',DM,12) + _bx(24,38,130,44,'現実： 1億人超','#173a5a') + _ar(154,60,196,60) + _bx(196,38,140,44,'縮図： 100人と10人','#14503a') + _tx(180,104,'骨格はそのまま、会議室サイズに',GN,11)),
+s2: _svg(_tx(180,16,'100人の選挙',DM,12) + _tx(180,44,'投票60人 ／ 5区 ／ 各区 7対5 の決着',YL,11) + _tx(180,66,'死票 24票 ― 顔が見える大きさ',YL,11) + _tx(180,98,'小選挙区 A3・B2 ＋ 比例 A3・B2 ＝ A6・B4',GN,11)),
+s3: _svg(_tx(180,16,'総理の決まり方',DM,12) + _bx(24,38,140,44,'有権者100人 → 議員10人','#173a5a') + _bx(196,38,140,44,'多数派6人 → 総理を指名','#14503a') + _tx(180,104,'段数が、出来事として起きる',GN,11)),
+s4: _svg(_tx(180,16,'法案の通り道',DM,12) + _bx(6,44,100,36,'係の下書き','#173a5a') + _ar(106,62,124,62) + _bx(124,44,112,36,'6人の事前了承','#5a3a12') + _ar(236,62,254,62) + _bx(254,44,100,36,'本会議の挙手','#14503a') + _tx(180,106,'見えにくいのは、手前の2場面',GN,11)),
+s5: _svg(_tx(180,16,'houritsu ― 法令をGitに',DM,12) + _bx(14,38,150,44,'1法令 ＝ 1ファイル','#173a5a') + _bx(196,38,150,44,'1改正 ＝ 1コミット','#14503a') + _tx(180,104,'差分で改正が読める ／ 毎朝自動で更新',GN,11)),
+s6: _svg(_tx(180,16,'改め文と差分',DM,12) + _tx(180,44,'改め文 ＝ 「AをBに改める」という指示',YL,11) + _tx(180,66,'適用（溶け込み）しないと、姿が見えない',YL,11) + _tx(180,98,'差分 ＝ 溶け込み済みの変化だけ見せる',GN,11)),
+s7: _svg(_tx(180,16,'公式のデータは、ある',DM,12) + _bx(14,38,100,44,'e-Gov の XML','#173a5a') + _bx(130,38,100,44,'法令API','#173a5a') + _bx(246,38,100,44,'正本は官報','#5a3a12') + _tx(180,104,'足りなかったのは、履歴と差分の見せ方',GN,11)),
+s8: _svg(_tx(180,16,'正本の条件',DM,12) + _bx(24,38,140,44,'公式： 間違えられない','#5a3a12') + _bx(196,38,140,44,'個人： 「参考」と断れる','#14503a') + _tx(180,104,'差は能力ではなく、責任の形',GN,11)),
+s9: _svg(_tx(180,16,'誰の仕事にもなっていない',DM,12) + _bx(8,38,80,44,'評価に無い','#5a3a12') + _bx(96,38,80,44,'調達の型','#5a3a12') + _bx(184,38,80,44,'縦割り所管','#5a3a12') + _bx(272,38,80,44,'横断の椅子無し','#5a3a12') + _tx(180,104,'やる気ではなく、組織の形の条件',GN,11)),
+s10: _svg(_tx(180,16,'個人だからできた',DM,12) + _tx(180,44,'非公式 ＝ 道具が自由 ／ 断れる ／ 稟議なし',YL,11) + _tx(180,66,'公式API があったから作れた面もある',YL,11) + _tx(180,98,'対立ではなく、条件の違う役割の重なり',GN,11)),
+s11: _svg(_tx(180,16,'見える化の条件',DM,12) + _bx(14,38,100,44,'材料','#173a5a') + _bx(130,38,100,44,'見せ方の設計','#14503a') + _bx(246,38,100,44,'続ける人','#5a3a12') + _tx(180,104,'見えない ＝ 条件が揃っていないだけ、が多い',GN,11)),
+s12: _svg(_tx(180,16,'まとめ',DM,12) + _tx(180,44,'縮図 → 場面が見える ／ 差分 → 変化が読める',YL,11) + _tx(180,66,'「やらない」の裏： 正本・評価・調達・椅子',YL,11) + _tx(180,98,'属性でなく条件で見れば、図になる',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが縮図仙人じゃ」\nテーマは「見える化」——仕組みを縮図と差分で見える形にし、「なぜ公式はやらないのか」を条件から解き明かしていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','縮図仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','縮図仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','縮図仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','縮図仙人');
+msg += '\n\n――全課、修了じゃ！\n大きな仕組みは、縮めれば動きが見える。法律の変化は、差分にすれば読める。そして「やらない」の裏には、いつも条件がある。正本の重さ、評価の向き、続ける人の形。属性ではなく条件で見れば、役所の話も100人の国の話も、同じ一枚の図になる。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 100人の国</h2>
+<h3>縮図という方法</h3>
+<p>ようこそ。わしは縮図仙人、大きな仕組みを小さくして眺める者じゃ。日本の有権者は1億人を超える。その大きさのままでは、投票の仕組みは「空気」のようにしか感じられん。</p>
+<p>そこで縮図じゃ。有権者を100人、議員を10人の国に縮める。人数が減れば、仕組みは「会議室の出来事」になる。誰がどこで何をしたか、役割の動きが目で追えるようになる。</p>
+<p>大事なのは、縮めても仕組みの骨格は変えないことじゃ。選挙区、比例、多数派、事前審査――比率と手順を保ったまま小さくする。すると現実の大きさでは見えなかった因果が、縮図の中ではっきりする。</p>
+<h3>100人の選挙 ― 7対5と死票24</h3>
+<p>100人の国の選挙じゃ。有権者100人、投票する人は60人。選挙区は5つ、各区20人で、各区12票が入る。Aの党とBの党が争うとする。</p>
+<p>小選挙区の結果は、Aが3区、Bが2区を取る。各区だいたい7対5や8対4の決着じゃ。ここで数えてみよ。負けた側の票は合計24票――投票した60人のうち24人分の票が、小選挙区では議席にならなかった。これが死票で、縮図だと「24人」と顔が見える大きさになる。</p>
+<p>比例の5議席は、全体の票（A系32票・B系28票）の比率で A3・B2 と配る。合計は A6人・B4人の議員10人。小選挙区の死票は、比例で一部が議席に回収される作りも、数字で追えるのう。</p>
+<h3>総理の決まり方 ― 6人の多数</h3>
+<p>議員10人が決まった。次は総理じゃ。100人の国の有権者は、総理には投票していない。総理を決めるのは議員10人の多数決で、Aの6人がまとまれば、Aの党首が総理になる。</p>
+<p>縮図だと場面が見えるじゃろう。「自分はBの候補に入れた。議員にはなった。でも総理はAの党首になった」。誰も嘘をついていないし、不正もない。それでも入れた人は総理にならない。間接の段数が、そのまま出来事として起きている。</p>
+<p>連立になれば、6人の中身が「Aの4人＋別の党の2人」のような組み替えになることもある。その場合、総理の顔ぶれは選挙の後の交渉で決まる。段数の向こう側は、選挙とは別の会議なのじゃ。</p>
+<h3>法案の通り道 ― 係と、6人の了承と、挙手</h3>
+<p>法案の通り道も縮図で追う。まず係の人（役所の担当）2人が原稿を書く。条文の形にするのは、この係の仕事じゃ。</p>
+<p>次に、原稿は多数派Aの6人のところへ行く。6人が内輪で検討して「よし」となれば、本会議に出せる。ここが事前審査の縮図じゃ。本会議では10人が挙手するが、Aの6人は党の決定に従う（党議拘束）ので、結果は6対4で最初から見えている。</p>
+<p>有権者から見れば「知らないところで決まった法案」でも、縮図の中では「係の下書き→6人の了承→挙手」という3つの場面に分かれる。場面に分かれれば、どこが見えにくい場所なのかも分かる。見えにくいのは、国会ではなく手前の2場面なのじゃ。</p>
+<h2>第2章 法律をGitで見る</h2>
+<h3>houritsuの話 ― 1法令1ファイル、1改正1コミット</h3>
+<p>話は変わって、法律の見える化じゃ。2026年、個人の開発者が「houritsu」というプロジェクトを公開して話題になった。日本の全法令を、Git の履歴として管理する試みじゃ。</p>
+<p>作りは単純じゃ。1つの法令を1つの Markdown ファイルにする。法律が改正されて施行されるたびに、それを1つのコミット（変更の記録）として積む。コミットの日付は施行日に合わせる。データの元は、公式の e-Gov 法令API じゃ。</p>
+<p>すると何が起きるか。git diff を見れば「今回の改正で、条文のどこがどう変わったか」がそのまま読める。git log を見れば、その法律の改正の歴史が並ぶ。毎朝、自動で e-Gov から新しいデータを取りに行き、9千近い法令ファイルが更新され続けている。</p>
+<h3>改め文と差分 ― なぜ法律は読みにくいか</h3>
+<p>そもそも、なぜ法律の改正は読みにくいのか。日本の改正法は「第三条中『A』を『B』に改める」という形で書かれる。これを改め文と言う。改正という行為の正式な中身は、この「書き換えの指示」そのものなのじゃ。</p>
+<p>つまり改正法だけを読んでも、改正後の法律の姿は分からない。指示を元の条文に適用（法制の言葉では「溶け込ませる」）して、初めて全文の姿になる。読む側は毎回、この溶け込み作業を頭の中でやらされている。</p>
+<p>Git の差分表示は、この溶け込みを済ませた上で「変わった行」だけを見せる。だから分かりやすい。分かりやすさの正体は、文章のうまさではなく、溶け込み作業を機械に肩代わりさせたことにあるのじゃ。</p>
+<h3>公式のデータは、ある ― 足りないのは見せ方</h3>
+<p>ここで誤解を正しておく。「役所は何もしていない」は正しくない。e-Gov 法令検索は2017年から、法令のデータを機械可読な XML 形式で提供し、API や一括ダウンロードも用意している。houritsu も、その公式API のデータを使っている。</p>
+<p>ただし公式の提供は「現行の条文のデータ」までじゃ。改正の履歴を差分で見せる、という見せ方までは公式はやっていない。データはある。足りなかったのは履歴と差分の提示の部分で、そこを個人が埋めた、というのが正確な図じゃ。</p>
+<p>もう一つ、公式自身が断っている点がある。法令データが官報の内容と異なる場合は、官報が優先する――つまり法の正本は官報で、e-Gov のデータは正確を期した参考情報という位置づけじゃ。この「正本は別にある」構造が、次の章の鍵になる。</p>
+<h2>第3章 なぜ役所はやらないのか</h2>
+<h3>正本の条件 ― 公式は間違えられない</h3>
+<p>では、なぜ公式は差分の見せ方までやらないのか。属性（やる気や能力）ではなく条件で見る。第一の条件は正本性じゃ。</p>
+<p>公式が出す「溶け込み済みの条文」や「差分」がもし間違っていたら、実務がそれを信じて動き、混乱の責任は公式に返ってくる。だから公式の仕事は、原文を正確に再現することに寄らざるを得ない。改め文という正式な形がある以上、溶け込み版は公式にとって常に「参考」の位置づけで、本体にはなりにくい。</p>
+<p>個人の版は逆じゃ。「法的判断には官報や e-Gov を確認してください」と断れる立場だからこそ、差分の見せ方に踏み込める。公式の慎重さと個人の軽さは、能力の差ではなく、背負っている責任の形の差なのじゃ。</p>
+<h3>評価と調達の条件 ― 誰の仕事にもなっていない</h3>
+<p>第二の条件は、組織の評価と調達の形じゃ。役所の仕事は「間違いなく、手続き通りに回すこと」で評価されやすい。「法律が読みやすくなった」は、どの担当の評価項目にもなりにくい。</p>
+<p>システムの作り方も違う。役所のシステムは調達の単位で発注し、数年ごとの更改で動く。「個人が GitHub に置いて、毎朝自動でコミットを積む」という運用は、安くて速いが、調達と維持の型にはまらない。担当が替われば止まる形は、組織には選べないのじゃ。</p>
+<p>さらに、法令は一つずつ所管の省庁が違う。全法令を横断して「見せ方」を編集する役職は、組織のどこにもいない。やる気の問題ではなく、その椅子自体が存在しない、という条件じゃ。</p>
+<h3>個人だからできた ― 非公式の軽さ</h3>
+<p>裏側から見ると、個人には個人の条件があった。非公式だから、道具は自由に選べる（Git と GitHub）。間違いがあっても「参考です」と断れる。始めるのに稟議は要らない。</p>
+<p>先行例も同じ側にある。ドイツの連邦法を Git で管理する試みも、公式ではなく有志側のプロジェクトじゃ。見える化の実験は、権威を持たない側から生まれることが多い。</p>
+<p>だから正確な言い方は「役所はやらない」ではなく「公式の条件では、あの形は選びにくい」じゃ。そして公式のデータ提供（API）があったからこそ、個人の版も作れた。対立ではなく、条件の違う二つの役割が重なった結果なのじゃ。</p>
+<h2>第4章 まとめ</h2>
+<h3>見える化の条件 ― データだけでは起きない</h3>
+<p>二つの話を重ねる。100人の国では、仕組みは最初から「ある」のに、大きすぎて見えなかった。法令では、データは公式に「ある」のに、履歴と差分の形がなくて読めなかった。</p>
+<p>見える化が起きるには、材料（人数の縮小やデータの公開）に加えて、「見せ方の設計」と「続ける人」が要る。縮図は設計の一つ、Git の差分も設計の一つじゃ。そして続ける人は、公式の椅子からは生まれにくく、個人の側から出てきた。</p>
+<p>見えないことは、誰かの悪意とは限らない。見せるための条件が揃っていないだけ、という場合が多い。モヤモヤを条件に翻訳するとは、この「揃っていない条件」を一つずつ名指すことなのじゃ。</p>
+<h3>まとめ ― 条件が揃えば、見える</h3>
+<p>まとめじゃ。100人の国では、段数・死票・事前審査が「場面」として見えた。法令Gitでは、改正の変化が「差分」として読めた。どちらも、仕組みそのものは前からあった。変わったのは、見る側の条件じゃ。</p>
+<p>「なぜ役所はやらないのか」への答えも、条件の形で残る。正本の重さ、評価の向き、調達の型、横断する椅子の不在。どれも属性ではない。条件なら、揃え直せる部分と、そうでない部分に分けられる。</p>
+<p>属性で語れば応酬になり、条件で見れば図になる。この道場の二つの話――縮図と差分――は、そのための道具の実例じゃ。見えないものは、まず見える形に置いてみる。それが第一歩なのじゃ。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
