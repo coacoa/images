@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-07 19:42:21 JST (tachimawari koza; engine cloned from singapore deck) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― 立ち回り：気の利き方の型</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "立ち回り ― 気の利き方の型", "body": "会話型講座\n三つの型と、間に立つ人の立ち回り\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日のテーマは、気の利き方の違いと、その間での立ち回り方です。"}, {"title": "3人のいる家", "body": "同じ出来事でも、反応がまるで違う\n気づかない人と、気づきすぎる人\n\nモモ：同じ家に3人で暮らしていると、同じ出来事でも反応がまるで違うんです。一人は何も気づかなくて、一人は全部気づいて疲れていて。で、私はその両方ある気がして。", "narration": "同じ家に3人で暮らしていると、同じ出来事でも反応がまるで違うんです。一人は何も気づかなくて、一人は全部気づいて疲れていて。で、私はその両方ある気がして。"}, {"title": "型という見方", "body": "違いは性格ではなく、センサーの感度\nA型・B型・C型の三つの型\n\nクロ：その違い、性格の良し悪しで見るのをやめてみましょう。気の利き方には型があります。違いの正体は、人に付いているセンサーの感度の違いなんです。", "narration": "その違い、性格の良し悪しで見るのをやめてみましょう。気の利き方には型があります。違いの正体は、人に付いているセンサーの感度の違いなんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">気の利き方には型がある</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">A型： 楽観・鈍感</text><rect x=\"130\" y=\"38\" width=\"100\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">B型： 過敏</text><rect x=\"246\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">C型： 混合</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">違いは性格ではなく、センサーの感度</text></svg>"}, {"title": "A型 ― 楽観で気が利かない", "body": "違和感も兆しも、映らない\n合言葉は「まあ大丈夫」\n\nクロ：A型はセンサーが粗い人です。相手の違和感も危うさの兆しも映らないから、本人は本気で「まあ大丈夫」と思っている。悪気じゃなくて、検知していないんです。", "narration": "A型はセンサーが粗い人です。相手の違和感も危うさの兆しも映らないから、本人は本気で「まあ大丈夫」と思っている。悪気じゃなくて、検知していないんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">A型 ― 楽観で気が利かない</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">違和感も兆しも、センサーに映らない</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">合言葉は「まあ大丈夫」</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">悪気ではない。センサーが粗いだけ</text></svg>"}, {"title": "B型 ― 気が利きすぎる", "body": "全部拾うのに、流す先がない\n溜まった検知が、爆発として出る\n\nクロ：B型は逆に、センサーが細かすぎる人です。機嫌の変化も小さな乱れも全部拾う。でも流す先がないから内側に溜まって、限界が来ると爆発の形で出てしまうんです。", "narration": "B型は逆に、センサーが細かすぎる人です。機嫌の変化も小さな乱れも全部拾う。でも流す先がないから内側に溜まって、限界が来ると爆発の形で出てしまうんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">B型 ― 気が利きすぎる</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">検知： 全部拾う</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">流す先： ない</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">溜まった検知が、爆発として排出される</text></svg>"}, {"title": "私は、どっち？", "body": "よく気づくのに、見落としもする\n両方ある気がする\n\nモモ：私、人の機嫌とかはすぐ分かるんです。でも、大事な用事をすっぽり見落とすこともあって。両方あるのって、変ですか？", "narration": "私、人の機嫌とかはすぐ分かるんです。でも、大事な用事をすっぽり見落とすこともあって。両方あるのって、変ですか？"}, {"title": "C型 ― 混ざって受け継ぐ", "body": "Bの感度と、Aの盲点が同居\n間に挟まれやすい型\n\nクロ：変じゃありません、それがC型、混合型です。B型の利きすぎを受け継いでよく検知するのに、一面ではA型のように見落とす。両方の言葉が分かるから、間にも挟まれやすいんです。", "narration": "変じゃありません、それがC型、混合型です。B型の利きすぎを受け継いでよく検知するのに、一面ではA型のように見落とす。両方の言葉が分かるから、間にも挟まれやすいんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">C型 ― 混ざって受け継ぐ</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Bの感度： よく検知する</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Aの盲点： 見落とす</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">両方を、一人が引き受ける</text></svg>"}, {"title": "AとBの噛み合い", "body": "Aの粗さが、Bのセンサーを刺激\nBの警報は、Aに届かない\n\nクロ：A型とB型が同じ家にいると、決まった噛み合いが起きます。A型の粗さがB型のセンサーを刺激し続けて、B型が警報を鳴らしてもA型には届かない。蓄積だけが速くなるんです。", "narration": "A型とB型が同じ家にいると、決まった噛み合いが起きます。A型の粗さがB型のセンサーを刺激し続けて、B型が警報を鳴らしてもA型には届かない。蓄積だけが速くなるんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">AとBの噛み合い</text><rect x=\"8\" y=\"40\" width=\"74\" height=\"40\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"45\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Aの粗さ</text><line x1=\"82\" y1=\"60\" x2=\"100\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"100,60 90,54 90,66\" fill=\"#7fb8a4\"/><rect x=\"100\" y=\"40\" width=\"74\" height=\"40\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"137\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Bが検知</text><line x1=\"174\" y1=\"60\" x2=\"192\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"192,60 182,54 182,66\" fill=\"#7fb8a4\"/><rect x=\"192\" y=\"40\" width=\"74\" height=\"40\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"229\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">警報</text><line x1=\"266\" y1=\"60\" x2=\"284\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"284,60 274,54 274,66\" fill=\"#7fb8a4\"/><rect x=\"284\" y=\"40\" width=\"68\" height=\"40\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"318\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">届かない</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">噛み合いの悪さが、摩擦を量産する</text></svg>"}, {"title": "Cは間に挟まれる", "body": "排出は、いちばん近い人に届く\n検知するから、受け流せない\n\nクロ：その間にC型がいると、B型の排出はいちばん近い人に届きやすい。その席には大抵C型が座っています。しかもC型は検知してしまうから、関係ないふりができないんです。", "narration": "その間にC型がいると、B型の排出はいちばん近い人に届きやすい。その席には大抵C型が座っています。しかもC型は検知してしまうから、関係ないふりができないんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">Cは間に挟まれる</text><rect x=\"14\" y=\"38\" width=\"90\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"59\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">A型</text><rect x=\"135\" y=\"38\" width=\"90\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">C型</text><rect x=\"256\" y=\"38\" width=\"90\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"301\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">B型</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">排出は、いちばん近い人に届く</text></svg>"}, {"title": "だから間がしんどいのか", "body": "誰も悪くないのに、疲れる\n犯人がいない摩擦\n\nモモ：なるほど…。誰も悪いことしてないのに、私ばっかり疲れるのって、そういう仕組みだったんですね。", "narration": "なるほど…。誰も悪いことしてないのに、私ばっかり疲れるのって、そういう仕組みだったんですね。"}, {"title": "摩擦は組み合わせの性質", "body": "属性で見ると、出口がない\n組み合わせで見ると、条件が並ぶ\n\nクロ：そう、摩擦は誰かの性格の欠陥じゃなくて、型の組み合わせの性質なんです。組み合わせで見れば、距離とか刺激の数とか、性格を変えずに動かせる条件が見えてきます。", "narration": "そう、摩擦は誰かの性格の欠陥じゃなくて、型の組み合わせの性質なんです。組み合わせで見れば、距離とか刺激の数とか、性格を変えずに動かせる条件が見えてきます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">摩擦は組み合わせの性質</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">属性で見る → 出口なし</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">組み合わせ → 条件を変える</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">責める相手ではなく、数える条件がある</text></svg>"}, {"title": "A型への立ち回り", "body": "説得は届かない回線\n数字・予定・手続き・外の声\n\nクロ：立ち回りです。A型には説得しないこと。「ちゃんと気づいて」は届かない回線への電話です。効くのは数字で見せること、予定と手順として決めること、そして外の声を借りること。判断を本人から手順へ移すんです。", "narration": "立ち回りです。A型には説得しないこと。「ちゃんと気づいて」は届かない回線への電話です。効くのは数字で見せること、予定と手順として決めること、そして外の声を借りること。判断を本人から手順へ移すんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">Aには手続きと外の声</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">説得： 届かない</text><rect x=\"130\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">数字・予定・手順</text><rect x=\"246\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">外の声</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">判断を「決まった手順」へ移す</text></svg>"}, {"title": "B型への立ち回り", "body": "火種は、手続きで先に消す\n排出の最中は、盾と距離\n\nクロ：B型へは二つ。まず火種の削減です。目に見える乱れや危うさは、手続きで先に片づけておけば、B型が検知する前に刺激が減ります。もう一つ、爆発の最中は仲裁に入らず、距離と盾で受ける量を調整すること。あれはあなた宛てじゃありません。", "narration": "B型へは二つ。まず火種の削減です。目に見える乱れや危うさは、手続きで先に片づけておけば、B型が検知する前に刺激が減ります。もう一つ、爆発の最中は仲裁に入らず、距離と盾で受ける量を調整すること。あれはあなた宛てじゃありません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">Bには火種の削減と盾</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">火種： 手続きで先に消す</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">排出中： 盾と距離</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">我慢は培養。爆発前に、小さく流す</text></svg>"}, {"title": "我慢は、培養", "body": "我慢している間も、広がっている\n爆発する前に、小さく流す\n\nクロ：ここで大事なことを一つ。B型の爆発の正体は、我慢の限界なんです。我慢している間も、苛立ちの元は見えないところで広がっていて、小さな苛立ちが大量に湧いて、ある水準を超えたところで爆発する。つまり我慢は解決じゃなくて、培養なんです。だから「もっと我慢して」は逆効果。効くのは、爆発する前に小さく流す仕組みの方です。", "narration": "ここで大事なことを一つ。B型の爆発の正体は、我慢の限界なんです。我慢している間も、苛立ちの元は見えないところで広がっていて、小さな苛立ちが大量に湧いて、ある水準を超えたところで爆発する。つまり我慢は解決じゃなくて、培養なんです。だから「もっと我慢して」は逆効果。効くのは、爆発する前に小さく流す仕組みの方です。"}, {"title": "C型自身の立ち回り", "body": "利きすぎには出口を\n見落としには、環境の受け皿を\n\nクロ：C型自身の手も、側面ごとに違います。利きすぎる側には、書き出すとか、退避できる場所とか、検知したものを流す出口を。見落とす側には、一覧表や定位置みたいな、環境の側の受け皿を。努力じゃなく仕組みで受けるんです。", "narration": "C型自身の手も、側面ごとに違います。利きすぎる側には、書き出すとか、退避できる場所とか、検知したものを流す出口を。見落とす側には、一覧表や定位置みたいな、環境の側の受け皿を。努力じゃなく仕組みで受けるんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">Cの自分の二つの側面</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">利きすぎ → 出口を作る</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">見落とし → 環境で拾う</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">弱点は努力ではなく、仕組みで受ける</text></svg>"}, {"title": "まず、何から？", "body": "全部は無理でも、一つなら\n切れる場所を一つだけ\n\nモモ：理屈は分かりました。でも、全部いっぺんには無理です。まず何から始めればいいですか？", "narration": "理屈は分かりました。でも、全部いっぺんには無理です。まず何から始めればいいですか？"}, {"title": "鎖を切る場所", "body": "火種で切る／盾で切る／自分で流す\n一箇所細れば、鎖全体が緩む\n\nクロ：鎖として見てください。刺激が作られ、拾われて溜まり、我慢が培養して、爆発して、近くの人が受ける。この鎖は、火種のところ、排出の場面、自分の蓄積のところ、三箇所で切れます。あなた自身も我慢で溜める体質は同じですから、書くと、条件に翻訳する、手続きに移す。小さく流す定期清掃を、自分の側にも置くんです。", "narration": "鎖として見てください。刺激が作られ、拾われて溜まり、我慢が培養して、爆発して、近くの人が受ける。この鎖は、火種のところ、排出の場面、自分の蓄積のところ、三箇所で切れます。あなた自身も我慢で溜める体質は同じですから、書くと、条件に翻訳する、手続きに移す。小さく流す定期清掃を、自分の側にも置くんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">鎖を切る場所</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">火種で切る</text><rect x=\"130\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">盾で切る</text><rect x=\"246\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">自分で流す</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">鎖は、切れる場所が三つある</text></svg>"}, {"title": "まとめ ― 条件は変えられる", "body": "型は初期設定、条件は変更可\n原則は、自分の平穏が第一\n\nクロ：まとめます。型はセンサーの感度で、変えられるものじゃありません。でも距離、手続き、火種の数という条件は変えられる。我慢に頼らず、小さく流す。そして原則は一つ、自分の平穏が第一です。", "narration": "まとめます。型はセンサーの感度で、変えられるものじゃありません。でも距離、手続き、火種の数という条件は変えられる。我慢に頼らず、小さく流す。そして原則は一つ、自分の平穏が第一です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">まとめ ― 条件は変えられる</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">型は、初期設定として受け取る</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">距離・手続き・火種の数は、変えられる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">原則： 自分の平穏が第一</text></svg>"}, {"title": "型は変えなくていい", "body": "責める相手が、いなくなった\n残ったのは、変えられる条件\n\nモモ：誰かを変えようとしなくていいんですね。責める相手がいなくなると、残るのは条件ばっかりだ。", "narration": "誰かを変えようとしなくていいんですね。責める相手がいなくなると、残るのは条件ばっかりだ。"}, {"title": "おわり", "body": "型で見て、条件を変えて、小さく流す\n我慢は培養、流すのが清掃\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>立ち回り ― 気の利き方の型</h3>
+<p>会話型講座</p>
+<p>三つの型と、間に立つ人の立ち回り</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>3人のいる家</h3>
+<p>同じ出来事でも、反応がまるで違う</p>
+<p>気づかない人と、気づきすぎる人</p>
+<p></p>
+<p>モモ：同じ家に3人で暮らしていると、同じ出来事でも反応がまるで違うんです。一人は何も気づかなくて、一人は全部気づいて疲れていて。で、私はその両方ある気がして。</p>
+<h3>型という見方</h3>
+<p>違いは性格ではなく、センサーの感度</p>
+<p>A型・B型・C型の三つの型</p>
+<p></p>
+<p>クロ：その違い、性格の良し悪しで見るのをやめてみましょう。気の利き方には型があります。違いの正体は、人に付いているセンサーの感度の違いなんです。</p>
+<h3>A型 ― 楽観で気が利かない</h3>
+<p>違和感も兆しも、映らない</p>
+<p>合言葉は「まあ大丈夫」</p>
+<p></p>
+<p>クロ：A型はセンサーが粗い人です。相手の違和感も危うさの兆しも映らないから、本人は本気で「まあ大丈夫」と思っている。悪気じゃなくて、検知していないんです。</p>
+<h3>B型 ― 気が利きすぎる</h3>
+<p>全部拾うのに、流す先がない</p>
+<p>溜まった検知が、爆発として出る</p>
+<p></p>
+<p>クロ：B型は逆に、センサーが細かすぎる人です。機嫌の変化も小さな乱れも全部拾う。でも流す先がないから内側に溜まって、限界が来ると爆発の形で出てしまうんです。</p>
+<h3>私は、どっち？</h3>
+<p>よく気づくのに、見落としもする</p>
+<p>両方ある気がする</p>
+<p></p>
+<p>モモ：私、人の機嫌とかはすぐ分かるんです。でも、大事な用事をすっぽり見落とすこともあって。両方あるのって、変ですか？</p>
+<h3>C型 ― 混ざって受け継ぐ</h3>
+<p>Bの感度と、Aの盲点が同居</p>
+<p>間に挟まれやすい型</p>
+<p></p>
+<p>クロ：変じゃありません、それがC型、混合型です。B型の利きすぎを受け継いでよく検知するのに、一面ではA型のように見落とす。両方の言葉が分かるから、間にも挟まれやすいんです。</p>
+<h3>AとBの噛み合い</h3>
+<p>Aの粗さが、Bのセンサーを刺激</p>
+<p>Bの警報は、Aに届かない</p>
+<p></p>
+<p>クロ：A型とB型が同じ家にいると、決まった噛み合いが起きます。A型の粗さがB型のセンサーを刺激し続けて、B型が警報を鳴らしてもA型には届かない。蓄積だけが速くなるんです。</p>
+<h3>Cは間に挟まれる</h3>
+<p>排出は、いちばん近い人に届く</p>
+<p>検知するから、受け流せない</p>
+<p></p>
+<p>クロ：その間にC型がいると、B型の排出はいちばん近い人に届きやすい。その席には大抵C型が座っています。しかもC型は検知してしまうから、関係ないふりができないんです。</p>
+<h3>だから間がしんどいのか</h3>
+<p>誰も悪くないのに、疲れる</p>
+<p>犯人がいない摩擦</p>
+<p></p>
+<p>モモ：なるほど…。誰も悪いことしてないのに、私ばっかり疲れるのって、そういう仕組みだったんですね。</p>
+<h3>摩擦は組み合わせの性質</h3>
+<p>属性で見ると、出口がない</p>
+<p>組み合わせで見ると、条件が並ぶ</p>
+<p></p>
+<p>クロ：そう、摩擦は誰かの性格の欠陥じゃなくて、型の組み合わせの性質なんです。組み合わせで見れば、距離とか刺激の数とか、性格を変えずに動かせる条件が見えてきます。</p>
+<h3>A型への立ち回り</h3>
+<p>説得は届かない回線</p>
+<p>数字・予定・手続き・外の声</p>
+<p></p>
+<p>クロ：立ち回りです。A型には説得しないこと。「ちゃんと気づいて」は届かない回線への電話です。効くのは数字で見せること、予定と手順として決めること、そして外の声を借りること。判断を本人から手順へ移すんです。</p>
+<h3>B型への立ち回り</h3>
+<p>火種は、手続きで先に消す</p>
+<p>排出の最中は、盾と距離</p>
+<p></p>
+<p>クロ：B型へは二つ。まず火種の削減です。目に見える乱れや危うさは、手続きで先に片づけておけば、B型が検知する前に刺激が減ります。もう一つ、爆発の最中は仲裁に入らず、距離と盾で受ける量を調整すること。あれはあなた宛てじゃありません。</p>
+<h3>我慢は、培養</h3>
+<p>我慢している間も、広がっている</p>
+<p>爆発する前に、小さく流す</p>
+<p></p>
+<p>クロ：ここで大事なことを一つ。B型の爆発の正体は、我慢の限界なんです。我慢している間も、苛立ちの元は見えないところで広がっていて、小さな苛立ちが大量に湧いて、ある水準を超えたところで爆発する。つまり我慢は解決じゃなくて、培養なんです。だから「もっと我慢して」は逆効果。効くのは、爆発する前に小さく流す仕組みの方です。</p>
+<h3>C型自身の立ち回り</h3>
+<p>利きすぎには出口を</p>
+<p>見落としには、環境の受け皿を</p>
+<p></p>
+<p>クロ：C型自身の手も、側面ごとに違います。利きすぎる側には、書き出すとか、退避できる場所とか、検知したものを流す出口を。見落とす側には、一覧表や定位置みたいな、環境の側の受け皿を。努力じゃなく仕組みで受けるんです。</p>
+<h3>まず、何から？</h3>
+<p>全部は無理でも、一つなら</p>
+<p>切れる場所を一つだけ</p>
+<p></p>
+<p>モモ：理屈は分かりました。でも、全部いっぺんには無理です。まず何から始めればいいですか？</p>
+<h3>鎖を切る場所</h3>
+<p>火種で切る／盾で切る／自分で流す</p>
+<p>一箇所細れば、鎖全体が緩む</p>
+<p></p>
+<p>クロ：鎖として見てください。刺激が作られ、拾われて溜まり、我慢が培養して、爆発して、近くの人が受ける。この鎖は、火種のところ、排出の場面、自分の蓄積のところ、三箇所で切れます。あなた自身も我慢で溜める体質は同じですから、書くと、条件に翻訳する、手続きに移す。小さく流す定期清掃を、自分の側にも置くんです。</p>
+<h3>まとめ ― 条件は変えられる</h3>
+<p>型は初期設定、条件は変更可</p>
+<p>原則は、自分の平穏が第一</p>
+<p></p>
+<p>クロ：まとめます。型はセンサーの感度で、変えられるものじゃありません。でも距離、手続き、火種の数という条件は変えられる。我慢に頼らず、小さく流す。そして原則は一つ、自分の平穏が第一です。</p>
+<h3>型は変えなくていい</h3>
+<p>責める相手が、いなくなった</p>
+<p>残ったのは、変えられる条件</p>
+<p></p>
+<p>モモ：誰かを変えようとしなくていいんですね。責める相手がいなくなると、残るのは条件ばっかりだ。</p>
+<h3>おわり</h3>
+<p>型で見て、条件を変えて、小さく流す</p>
+<p>我慢は培養、流すのが清掃</p>
+<p></p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
