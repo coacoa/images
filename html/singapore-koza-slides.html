@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
   <head>
-<!-- build: 2026-12-03 11:01:29 JST -->
+<!-- build: 2026-12-07 16:24:00 JST (dojo diagrams added + voice-split) -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
@@ -85,6 +85,8 @@
         min-height: 0;
         color: var(--ink);
       }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
 
       /* ---------- subtitle bar ---------- */
       .subtitle-bar {
@@ -172,6 +174,7 @@
       <h1 class="slide-title" id="slideTitle"></h1>
       <p class="slide-progress" id="slideProgress"></p>
       <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
       <div class="slide-body" id="slideBody"></div>
     </main>
 
@@ -191,7 +194,7 @@
 
     <script>
       "use strict";
-      var SLIDES = [{"title": "シンガポールみたいな国になるの？", "body": "会話型講座 第2回\n条件で考える国のかたち\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日のテーマは、少し大きな話、「国のかたち」です。"}, {"title": "モヤモヤの正体", "body": "街でも職場でも、増えたと感じる\n「このままで、いいの？」\n\nモモ：日本って、このままシンガポールみたいな国になっていくんでしょうか。街でも職場でも、外国から来た人が増えていて、少しモヤモヤします。", "narration": "日本って、このままシンガポールみたいな国になっていくんでしょうか。街でも職場でも、外国から来た人が増えていて、少しモヤモヤします。"}, {"title": "モヤモヤの正体", "body": "モヤモヤ ＝ 仕組みへの問い\n属性ではなく、条件で考える\n\nクロ：そのモヤモヤは、誰かへの感情ではなく、仕組みへの問いとして扱えます。属性ではなく、条件で考えてみましょう。", "narration": "そのモヤモヤは、誰かへの感情ではなく、仕組みへの問いとして扱えます。属性ではなく、条件で考えてみましょう。"}, {"title": "前提の違い ― 設計した国", "body": "専門職の許可：家族帯同○／永住への道○\n中技能の許可：枠と雇用税で調整\n単純労働の許可：単身・期間限定・転職制限\n\nクロ：まず前提の違いです。シンガポールは、外国人労働者を最初から制度として設計した国です。働く許可にも階層があります。", "narration": "まず前提の違いです。シンガポールは、外国人労働者を最初から制度として設計した国です。働く許可にも階層があります。"}, {"title": "前提の違い ― 設計した国", "body": "増える前提で、条件を正面から決めている\n\nモモ：設計、ですか。日本とは、どこが違うんですか？", "narration": "設計、ですか。日本とは、どこが違うんですか？"}, {"title": "前提の違い ― 漂って増えた国", "body": "研修の受け入れ → 技能実習 → 特定技能 → ？\n全体像は誰も決めていない\n\nクロ：日本は、必要に迫られて制度を少しずつ継ぎ足してきました。設計というより、漂流に近い増え方です。", "narration": "日本は、必要に迫られて制度を少しずつ継ぎ足してきました。設計というより、漂流に近い増え方です。"}, {"title": "前提の違い", "body": "設計した増え方と、漂った増え方は別物\n\nクロ：出発点が違えば、同じ景色でも意味が違います。設計した増え方と、漂った増え方は、別物なんです。", "narration": "出発点が違えば、同じ景色でも意味が違います。設計した増え方と、漂った増え方は、別物なんです。"}, {"title": "決めるのは条件", "body": "人口動態／賃金と自動化／制度の条件\n\nモモ：では、日本がこれからどうなるかは、何で決まるんですか？", "narration": "では、日本がこれからどうなるかは、何で決まるんですか？"}, {"title": "決めるのは条件 ― 人口", "body": "働く人が減る社会\n→ 外国からの労働への需要は構造的に続く\n\nクロ：条件です。まず人口。働く人が減る社会では、外国からの労働への需要は、構造的に続きます。", "narration": "条件です。まず人口。働く人が減る社会では、外国からの労働への需要は、構造的に続きます。"}, {"title": "決めるのは条件 ― 賃金と自動化", "body": "賃金が上がる → 自動化が進む → 人手の形が変わる\n\nクロ：次に賃金と自動化です。賃金が上がれば自動化が進んで、必要とされる人手の形も変わっていきます。", "narration": "次に賃金と自動化です。賃金が上がれば自動化が進んで、必要とされる人手の形も変わっていきます。"}, {"title": "看板と実態 ― 技能実習", "body": "看板：国際貢献（技能を移転する）\n実態：労働力（人手不足の現場を支える）\nずれが問題の温床だった\n\nクロ：技能実習を見てください。看板は国際貢献、実態は労働力。この看板と実態のずれが、問題の温床でした。", "narration": "技能実習を見てください。看板は国際貢献、実態は労働力。この看板と実態のずれが、問題の温床でした。"}, {"title": "制度の4条件", "body": "転職の自由（逃げられるか）\n仲介手数料（借金を背負わないか）\n家族帯同（家族と暮らせるか）\n永住への道（将来を描けるか）\n\nクロ：制度の条件は四つ。転職の自由、仲介の手数料、家族を呼べるか、永住への道があるか。この四つで、人の扱われ方が決まります。", "narration": "制度の条件は四つ。転職の自由、仲介の手数料、家族を呼べるか、永住への道があるか。この四つで、人の扱われ方が決まります。"}, {"title": "思い描いた国を分解する", "body": "私が守りたい「思い描いた国」とは？\n\nモモ：私が守りたい「思い描いた国」って、実は何なんでしょう。", "narration": "私が守りたい「思い描いた国」って、実は何なんでしょう。"}, {"title": "思い描いた国を分解する", "body": "言葉が通じる安心／治安／街の清潔さ／仕事の進め方\nどれも人の属性ではなく、条件の結果\n\nクロ：分解してみましょう。言葉が通じる安心、治安、街の清潔さ、仕事の進め方。どれも、人の属性ではなく、条件の結果です。", "narration": "分解してみましょう。言葉が通じる安心、治安、街の清潔さ、仕事の進め方。どれも、人の属性ではなく、条件の結果です。"}, {"title": "思い描いた国を分解する", "body": "条件が結果を作る\n→ 条件を整えることで守れる\n\nクロ：条件が結果を作るのなら、守りたいものは、条件を整えることで守れます。そこに希望があります。", "narration": "条件が結果を作るのなら、守りたいものは、条件を整えることで守れます。そこに希望があります。"}, {"title": "まとめ ― 運命ではなく配管", "body": "変化そのものは止められない\n\nモモ：変化そのものは、止められないんですね。", "narration": "変化そのものは、止められないんですね。"}, {"title": "まとめ ― 運命ではなく配管", "body": "人口の変化はゆっくり／制度は後からでも直せる\n国の形 ＝ 条件の積み重ね\n\nクロ：人口の変化はゆっくりで、制度は後からでも直せます。国の形は、運命ではなく配管の問題なんです。", "narration": "人口の変化はゆっくりで、制度は後からでも直せます。国の形は、運命ではなく配管の問題なんです。"}, {"title": "まとめ ― 運命ではなく配管", "body": "属性で語る → モヤモヤ\n条件で見る → 手の打ちどころ\n\nモモ：属性で語るとモヤモヤが増えるけど、条件で見ると、手の打ちどころが見えるんですね。", "narration": "属性で語るとモヤモヤが増えるけど、条件で見ると、手の打ちどころが見えるんですね。"}, {"title": "まとめ ― 運命ではなく配管", "body": "モヤモヤを、条件に翻訳していく\n\nクロ：その通りです。次回も、モヤモヤを条件に翻訳していきましょう。", "narration": "その通りです。次回も、モヤモヤを条件に翻訳していきましょう。"}, {"title": "おわり", "body": "シンガポールは「設計」、日本は「漂流」\n決めるのは条件 ― 人口・賃金・制度\n守りたいものは、条件を整えて守れる\n国の形は、運命ではなく配管\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var SLIDES = [{"title": "シンガポールみたいな国になるの？", "body": "会話型講座 第2回\n条件で考える国のかたち\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日のテーマは、少し大きな話、「国のかたち」です。"}, {"title": "モヤモヤの正体", "body": "街でも職場でも、増えたと感じる\n「このままで、いいの？」\n\nモモ：日本って、このままシンガポールみたいな国になっていくんでしょうか。街でも職場でも、外国から来た人が増えていて、少しモヤモヤします。", "narration": "日本って、このままシンガポールみたいな国になっていくんでしょうか。街でも職場でも、外国から来た人が増えていて、少しモヤモヤします。"}, {"title": "モヤモヤの正体", "body": "モヤモヤ ＝ 仕組みへの問い\n属性ではなく、条件で考える\n\nクロ：そのモヤモヤは、誰かへの感情ではなく、仕組みへの問いとして扱えます。属性ではなく、条件で考えてみましょう。", "narration": "そのモヤモヤは、誰かへの感情ではなく、仕組みへの問いとして扱えます。属性ではなく、条件で考えてみましょう。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">モヤモヤの正体</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">属性で語る → 応酬</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">条件で語る → 手が打てる</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">問いの形を変えると、景色が変わる</text></svg>"}, {"title": "前提の違い ― 設計した国", "body": "専門職の許可：家族帯同○／永住への道○\n中技能の許可：枠と雇用税で調整\n単純労働の許可：単身・期間限定・転職制限\n\nクロ：まず前提の違いです。シンガポールは、外国人労働者を最初から制度として設計した国です。働く許可にも階層があります。", "narration": "まず前提の違いです。シンガポールは、外国人労働者を最初から制度として設計した国です。働く許可にも階層があります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">シンガポール ＝ 設計した国</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">許可の階層</text><rect x=\"130\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">雇用税レヴィ</text><rect x=\"246\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">業種別の枠</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">増える前提で、条件を正面から決める</text></svg>"}, {"title": "前提の違い ― 設計した国", "body": "増える前提で、条件を正面から決めている\n\nモモ：設計、ですか。日本とは、どこが違うんですか？", "narration": "設計、ですか。日本とは、どこが違うんですか？"}, {"title": "前提の違い ― 漂って増えた国", "body": "研修の受け入れ → 技能実習 → 特定技能 → ？\n全体像は誰も決めていない\n\nクロ：日本は、必要に迫られて制度を少しずつ継ぎ足してきました。設計というより、漂流に近い増え方です。", "narration": "日本は、必要に迫られて制度を少しずつ継ぎ足してきました。設計というより、漂流に近い増え方です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">日本 ＝ 漂って増えた国</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">現場の必要 → 制度を継ぎ足す → また必要</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">全体像は、誰も決めていない</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#ff7b72\" text-anchor=\"middle\">決めていないことが、不安の供給源</text></svg>"}, {"title": "前提の違い", "body": "設計した増え方と、漂った増え方は別物\n\nクロ：出発点が違えば、同じ景色でも意味が違います。設計した増え方と、漂った増え方は、別物なんです。", "narration": "出発点が違えば、同じ景色でも意味が違います。設計した増え方と、漂った増え方は、別物なんです。"}, {"title": "決めるのは条件", "body": "人口動態／賃金と自動化／制度の条件\n\nモモ：では、日本がこれからどうなるかは、何で決まるんですか？", "narration": "では、日本がこれからどうなるかは、何で決まるんですか？"}, {"title": "決めるのは条件 ― 人口", "body": "働く人が減る社会\n→ 外国からの労働への需要は構造的に続く\n\nクロ：条件です。まず人口。働く人が減る社会では、外国からの労働への需要は、構造的に続きます。", "narration": "条件です。まず人口。働く人が減る社会では、外国からの労働への需要は、構造的に続きます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">需要は水、制度は水路</text><rect x=\"24\" y=\"38\" width=\"130\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"89\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">人口減 → 需要</text><line x1=\"154\" y1=\"60\" x2=\"196\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"196,60 186,54 186,66\" fill=\"#7fb8a4\"/><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">水路の設計が要る</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">問いは「どの水路を通すか」</text></svg>"}, {"title": "決めるのは条件 ― 賃金と自動化", "body": "賃金が上がる → 自動化が進む → 人手の形が変わる\n\nクロ：次に賃金と自動化です。賃金が上がれば自動化が進んで、必要とされる人手の形も変わっていきます。", "narration": "次に賃金と自動化です。賃金が上がれば自動化が進んで、必要とされる人手の形も変わっていきます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">賃金と自動化の配管</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">賃金が上がる → 自動化が進む → 需要の形が変わる</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">安い労働力 → 自動化が遅れる → 賃金も上がりにくい</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">受け入れ方は、技術の方向まで決める</text></svg>"}, {"title": "看板と実態 ― 技能実習", "body": "看板：国際貢献（技能を移転する）\n実態：労働力（人手不足の現場を支える）\nずれが問題の温床だった\n\nクロ：技能実習を見てください。看板は国際貢献、実態は労働力。この看板と実態のずれが、問題の温床でした。", "narration": "技能実習を見てください。看板は国際貢献、実態は労働力。この看板と実態のずれが、問題の温床でした。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">看板と実態のずれ</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">看板： 国際貢献</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">実態： 労働力</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">ずれが、条件の議論を止めてしまう</text></svg>"}, {"title": "制度の4条件", "body": "転職の自由（逃げられるか）\n仲介手数料（借金を背負わないか）\n家族帯同（家族と暮らせるか）\n永住への道（将来を描けるか）\n\nクロ：制度の条件は四つ。転職の自由、仲介の手数料、家族を呼べるか、永住への道があるか。この四つで、人の扱われ方が決まります。", "narration": "制度の条件は四つ。転職の自由、仲介の手数料、家族を呼べるか、永住への道があるか。この四つで、人の扱われ方が決まります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">制度の4条件</text><rect x=\"8\" y=\"38\" width=\"80\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"48\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">転職の自由</text><rect x=\"96\" y=\"38\" width=\"80\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"136\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">仲介手数料</text><rect x=\"184\" y=\"38\" width=\"80\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"224\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">家族帯同</text><rect x=\"272\" y=\"38\" width=\"80\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"312\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">永住への道</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">この置き方で「暮らす国」かが決まる</text></svg>"}, {"title": "思い描いた国を分解する", "body": "私が守りたい「思い描いた国」とは？\n\nモモ：私が守りたい「思い描いた国」って、実は何なんでしょう。", "narration": "私が守りたい「思い描いた国」って、実は何なんでしょう。"}, {"title": "思い描いた国を分解する", "body": "言葉が通じる安心／治安／街の清潔さ／仕事の進め方\nどれも人の属性ではなく、条件の結果\n\nクロ：分解してみましょう。言葉が通じる安心、治安、街の清潔さ、仕事の進め方。どれも、人の属性ではなく、条件の結果です。", "narration": "分解してみましょう。言葉が通じる安心、治安、街の清潔さ、仕事の進め方。どれも、人の属性ではなく、条件の結果です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">「思い描いた国」を分解する</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">言葉の安心 ・ 治安 ・ 街の様子 ・ 静かさ</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">どれも属性ではなく、条件の結果</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">条件の結果なら、条件を整えて守れる</text></svg>"}, {"title": "思い描いた国を分解する", "body": "条件が結果を作る\n→ 条件を整えることで守れる\n\nクロ：条件が結果を作るのなら、守りたいものは、条件を整えることで守れます。そこに希望があります。", "narration": "条件が結果を作るのなら、守りたいものは、条件を整えることで守れます。そこに希望があります。"}, {"title": "まとめ ― 運命ではなく配管", "body": "変化そのものは止められない\n\nモモ：変化そのものは、止められないんですね。", "narration": "変化そのものは、止められないんですね。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">変化の速さを分ける</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">人口： 数十年</text><rect x=\"130\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">制度： 数年</text><rect x=\"246\" y=\"38\" width=\"100\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">気持ち： 速い</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">問題は時間ではなく「決めていないこと」</text></svg>"}, {"title": "まとめ ― 運命ではなく配管", "body": "人口の変化はゆっくり／制度は後からでも直せる\n国の形 ＝ 条件の積み重ね\n\nクロ：人口の変化はゆっくりで、制度は後からでも直せます。国の形は、運命ではなく配管の問題なんです。", "narration": "人口の変化はゆっくりで、制度は後からでも直せます。国の形は、運命ではなく配管の問題なんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">まとめ ― 運命ではなく配管</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">設計か漂流か ／ 看板と実態 ／ 制度の4条件</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">国の形 ＝ 条件の積み重ね</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">合言葉： モヤモヤは条件に翻訳せよ</text></svg>"}, {"title": "まとめ ― 運命ではなく配管", "body": "属性で語る → モヤモヤ\n条件で見る → 手の打ちどころ\n\nモモ：属性で語るとモヤモヤが増えるけど、条件で見ると、手の打ちどころが見えるんですね。", "narration": "属性で語るとモヤモヤが増えるけど、条件で見ると、手の打ちどころが見えるんですね。"}, {"title": "まとめ ― 運命ではなく配管", "body": "モヤモヤを、条件に翻訳していく\n\nクロ：その通りです。次回も、モヤモヤを条件に翻訳していきましょう。", "narration": "その通りです。次回も、モヤモヤを条件に翻訳していきましょう。"}, {"title": "おわり", "body": "シンガポールは「設計」、日本は「漂流」\n決めるのは条件 ― 人口・賃金・制度\n守りたいものは、条件を整えて守れる\n国の形は、運命ではなく配管\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
       var TOTAL = SLIDES.length;
 
       var elTitle = document.getElementById("slideTitle");
@@ -241,6 +244,36 @@
           if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
         }
         return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
       }
       function hasAnyVoice() {
         if (!synth) return false;
@@ -322,9 +355,10 @@
           var text = sentences[i];
           var u = new SpeechSynthesisUtterance(text);
           u.lang = "ja-JP";
-          var v = pickVoice();
-          if (v) u.voice = v;
-          u.rate = 1.0;
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
           var advanced = false;
           function advance(withDelay) {
             if (advanced) return;
@@ -366,6 +400,8 @@
         var s = SLIDES[idx];
         elTitle.textContent = s.title;
         elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
         elProgress.textContent = (idx + 1) + " / " + TOTAL;
         elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
         btnPrev.disabled = (idx === 0);
