@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-07 17:21:00 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ox-hugo道場 ― Orgで書いて、Hugoでブログにする</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1Org ❚ ox-hugo ❚ Markdown ❚ フロントマター ❚ サブツリー ❚ WIM ❚ base_dir ❚ GitHub Pages ❚ Actions ❚ 下書き ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">ox-hugo道場<small>― Orgで書いて、Hugoでブログにする 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>ox-hugo道場</h1>
+<p>日々の作業は Org で管理している。なら、ブログも Org で書いて出したい。<br>
+Org → Markdown → Hugo という二段変換の仕組みと、書き出しから GitHub Pages 公開までの型を学ぶ。<br>
+書く場所は Org に一本化し、出口だけを変換で作る全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、Org mode で書いた文章を ox-hugo で Hugo 用 Markdown に変換し、Hugo でビルドして GitHub Pages に公開する、という一連の流れを教材にしたものです。流れは「二段変換の全体像 → Hugo 側と Doom 側の準備 → 書く・書き出す（1ファイル1記事／サブツリー＝記事／フロントマター／書式の写り方）→ 公開の自動化と、台帳と混ぜないための分離」。原稿の正は Org、Markdown は生成物、Hugo は組版と公開、という役割分担を軸にまとめました。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 二段変換の全体像",
+  "desc": "Org → Markdown → Hugo",
+  "lessons": [
+   {
+    "id": "h1",
+    "title": "ox-hugoとは ― 二段変換",
+    "teach": [
+     "ようこそ。わしは変換仙人、文章の「出口」を作る者じゃ。今日の題は ox-hugo（オックス・ヒューゴー）。Org で書いた原稿を、ブログとして公開するための道具じゃ。",
+     "仕組みは二段変換じゃ。まず ox-hugo が Org を Hugo 用の Markdown に変換する。次に Hugo がその Markdown を、テーマで組版して HTML のサイトに仕上げる。Org → Markdown → サイト、という流れじゃ。",
+     "ox-hugo の正体は、Emacs の export 機構（ox）のバックエンドの一つじゃ。普段 HTML や LaTeX に書き出すのと同じ仕組みの、Hugo 行きの出口だと思えばよい。書く側の道具はいつもの Org のままで、出口だけが増える。"
+    ],
+    "retry": "ox-hugo は Org → Hugo用Markdown の変換係。Hugo が Markdown → サイト を担当する二段変換。書く道具は Org のまま、出口が増えるだけじゃ。",
+    "quiz": {
+     "q": "ox-hugo の役割として正しいのはどれか？",
+     "choices": [
+      "Org を Hugo 用 Markdown に変換する export バックエンド",
+      "Hugo の代わりにサイトをビルドするプログラム",
+      "Org ファイルを直接ブラウザで表示するビューア"
+     ],
+     "answer": 0,
+     "why": "変換は二段。ox-hugo は前段（Org→Markdown）、Hugo が後段（Markdown→サイト）を担う。"
+    }
+   },
+   {
+    "id": "h2",
+    "title": "なぜ直接HTMLではないのか",
+    "teach": [
+     "「Org には HTML 書き出し（org-publish）があるのに、なぜ回りくどく Markdown を経由するのか」と思うじゃろう。答えは分業じゃ。",
+     "ブログには、新着一覧、タグやカテゴリのページ、RSS、テーマによる見た目といった「サイトの仕組み」が要る。org-publish で全部を自作するのは骨が折れるが、Hugo はブログ用にその全部を最初から持っている。",
+     "つまり Markdown は「Hugo への受け渡し形式」じゃ。原稿は Org で書くのが一番速い。組版と公開は Hugo が一番得意。その間を ox-hugo がつなぐ。得意な側に任せるのが、この構成の肝じゃ。"
+    ],
+    "retry": "org-publish で全部自作する代わりに、一覧・タグ・RSS・テーマは Hugo に任せる。Markdown は受け渡し形式、ox-hugo はその橋渡しじゃ。",
+    "quiz": {
+     "q": "Org から直接 HTML を出さず Hugo を経由する理由はどれか？",
+     "choices": [
+      "Org は HTML を書き出せないから",
+      "一覧・タグ・RSS・テーマといったブログの仕組みを Hugo が持っているから",
+      "Markdown の方がファイルサイズが小さいから"
+     ],
+     "answer": 1,
+     "why": "原稿は Org、組版と公開は Hugo。得意分野で分業するのが二段変換の狙い。"
+    }
+   },
+   {
+    "id": "h3",
+    "title": "Hugo側の用意",
+    "teach": [
+     "後段の Hugo 側から用意する。まず `hugo new site` でサイトの雛形を作り、テーマを一つ入れる。テーマは git submodule で足す方法と、Hugo Modules で取る方法がある。設定は hugo.toml（旧 config.toml）に書く。",
+     "記事の置き場は content フォルダじゃ。ox-hugo が書き出す Markdown は、ここに溜まっていく。手元では `hugo server` を立てると、ブラウザで下書きをそのまま確認できる。",
+     "公開先は GitHub Pages が無料で定番じゃ。ビルドとデプロイは GitHub Actions に任せるのが今の標準で、リポジトリに公式の Hugo 用ワークフローがある。Hugo 側の仕事は「テーマと設定と置き場」だけ、と覚えておけばよい。"
+    ],
+    "retry": "Hugo 側の用意は、雛形（new site）＋テーマ＋設定＋ content の置き場。公開は GitHub Pages、ビルドは Actions が定番じゃ。",
+    "quiz": {
+     "q": "ox-hugo が書き出した Markdown が溜まる場所はどこか？",
+     "choices": [
+      "Hugo サイトの content フォルダ",
+      "Org ファイルと同じフォルダ",
+      "GitHub の gh-pages ブランチの中だけ"
+     ],
+     "answer": 0,
+     "why": "content が記事の置き場。ox-hugo は hugo_base_dir の下の content へ書き出す。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 Doom側の準備",
+  "desc": "入れて、つなぐ",
+  "lessons": [
+   {
+    "id": "h4",
+    "title": "Doomへの導入",
+    "teach": [
+     "Emacs 側の準備は軽い。Doom なら packages.el に `(package! ox-hugo)` と一行書いて、`doom sync` するだけじゃ。MELPA から取ってくる。",
+     "入ったら、書き出しの入口は export ディスパッチ（C-c C-e）の中に増える「H」のメニューじゃ。そこから Hugo 用 Markdown への書き出しを選ぶ。普段の HTML 書き出しと並んで出口が増えた、という形になる。",
+     "設定らしい設定はほぼ要らないが、書き出し先の既定（hugo_base_dir）を config.el に書いておくと、ファイルごとに書く手間が減る。まずは1記事を手で書き出してみるのが、仕組みの確認として一番速い。"
+    ],
+    "retry": "Doom への導入は (package! ox-hugo) ＋ doom sync。書き出しは C-c C-e の H メニューから。base_dir の既定だけ config に書いておくと楽じゃ。",
+    "quiz": {
+     "q": "Doom Emacs に ox-hugo を入れる手順はどれか？",
+     "choices": [
+      "Hugo 本体に同梱されているので何も要らない",
+      "packages.el に (package! ox-hugo) と書いて doom sync",
+      "Org のソースを書き換えて再コンパイルする"
+     ],
+     "answer": 1,
+     "why": "ox-hugo は MELPA のパッケージ。Doom では package! 宣言＋sync が定型。"
+    }
+   },
+   {
+    "id": "h5",
+    "title": "書き方その1 ― 1ファイル1記事",
+    "teach": [
+     "基本の型は「1ファイル＝1記事」じゃ。Org ファイルの冒頭に、タイトルや日付と一緒に、行き先を書く。`#+hugo_base_dir:` に Hugo サイトの場所、`#+hugo_section:` に記事の分類（posts など）を書くのが要点じゃ。",
+     "書き出すと、base_dir の content/セクション/ の下に、同名の Markdown ファイルが生まれる。先頭にはタイトルや日付が「フロントマター」として自動で付く。",
+     "この型は、独立した記事を書くときに分かりやすい。じゃが日々の作業ログのように「毎日少しずつ足す」使い方には、次の課の型の方が合う。"
+    ],
+    "retry": "1ファイル1記事の型では、#+hugo_base_dir と #+hugo_section で行き先を決め、content の下に Markdown が生まれる。フロントマターは自動生成じゃ。",
+    "quiz": {
+     "q": "1ファイル1記事の型で、書き出し先を決める指定はどれか？",
+     "choices": [
+      "#+hugo_base_dir と #+hugo_section",
+      "ファイル名の末尾に .hugo を付ける",
+      "見出しの TODO キーワード"
+     ],
+     "answer": 0,
+     "why": "base_dir がサイトの根、section がその中の分類。行き先はこの2つで決まる。"
+    }
+   },
+   {
+    "id": "h6",
+    "title": "書き方その2 ― サブツリー＝記事",
+    "teach": [
+     "もう一つの型は「1ファイルに記事を溜める」型じゃ。blog.org のような1ファイルの中で、見出し（サブツリー）1つが1記事になる。日々の作業ログはこちらの型と相性がよい。",
+     "各サブツリーにはプロパティで行き先を持たせる。:EXPORT_FILE_NAME: が記事のファイル名（スラッグ）、:EXPORT_DATE: が日付、:EXPORT_HUGO_TAGS: がタグ、といった具合じゃ。ファイル全体の base_dir は冒頭の #+hugo_base_dir で一度だけ書く。",
+     "書き出しは `org-hugo-export-wim-to-md`（WIM）で、ファイル内の全サブツリーを一括変換する。org-capture で見出しを足す → たまに WIM で書き出す、という回し方ができる。書く手数が増えないのが、この型の強みじゃ。"
+    ],
+    "retry": "サブツリー＝記事の型では、EXPORT_FILE_NAME などのプロパティで各記事を決め、WIM で一括書き出し。capture で足すだけ、が日々のログ向きじゃ。",
+    "quiz": {
+     "q": "1ファイルに記事を溜める型で、全サブツリーを一括書き出しするコマンドはどれか？",
+     "choices": [
+      "org-hugo-export-wim-to-md",
+      "org-publish-all",
+      "hugo new を記事の数だけ実行する"
+     ],
+     "answer": 0,
+     "why": "WIM（What I Mean）書き出しが、サブツリー＝記事の型の一括変換コマンド。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 変換の中身",
+  "desc": "何が、どう写るか",
+  "lessons": [
+   {
+    "id": "h7",
+    "title": "フロントマターの対応",
+    "teach": [
+     "Hugo の記事には、先頭にタイトル・日付・タグなどを書いた「フロントマター」が要る。ox-hugo では、これを Org 側の情報から自動で組み立てる。",
+     "対応の軸は2つじゃ。ファイル全体には #+title、#+date、#+hugo_tags、#+hugo_draft のような #+hugo_* キーワード。サブツリー単位では :EXPORT_HUGO_TAGS: のような EXPORT_* プロパティ。どちらも書き出し時に TOML か YAML のフロントマターになる。",
+     "大事な決め事が一つ。**Org が「正」で、Markdown は生成物** じゃ。生成された .md を直接直しても、次の書き出しで消える。直すなら Org 側を直す。この一線を守れば、変換は何度でもやり直せる。"
+    ],
+    "retry": "フロントマターは #+hugo_* キーワードと EXPORT_* プロパティから自動生成。Org が正、.md は生成物 — 直すのは Org 側だけじゃ。",
+    "quiz": {
+     "q": "書き出された Markdown の内容を直したいとき、正しい手順はどれか？",
+     "choices": [
+      ".md ファイルを直接編集する",
+      "Org 側のキーワードやプロパティを直して、書き出し直す",
+      "Hugo のテーマを書き換える"
+     ],
+     "answer": 1,
+     "why": ".md は生成物。直接編集は次の書き出しで消えるので、必ず Org 側を直す。"
+    }
+   },
+   {
+    "id": "h8",
+    "title": "書式の写り方",
+    "teach": [
+     "本文の書式は、見出し・リスト・リンク・画像・引用・ソースブロックといった基本要素が、そのまま Markdown に写る。ソースブロックは言語指定ごと渡るので、Hugo 側で色付け（シンタックスハイライト）される。",
+     "写りにくいのは Org 独自の凝った仕組みじゃ。逆に、Hugo 側にしかない表現（ショートコード）を使いたいときは、#+hugo: という行や専用のブロックで「ここは Hugo の記法をそのまま置く」と埋める口が用意されている。",
+     "型としては、本文は Org の基本書式で素直に書き、装飾はテーマに任せるのが長続きする。変換で写る範囲に書き方を寄せるのが、二段変換との付き合い方じゃ。"
+    ],
+    "retry": "基本書式はそのまま写る。Hugo のショートコードは #+hugo: などで埋める。装飾はテーマ任せ、本文は素直に書くのが型じゃ。",
+    "quiz": {
+     "q": "Hugo のショートコードを記事に埋めたいときの口はどれか？",
+     "choices": [
+      "#+hugo: 行や専用ブロックで、そのまま置く指定をする",
+      "Org の見出しに直接 HTML を書く",
+      "生成された .md に手で足す"
+     ],
+     "answer": 0,
+     "why": "#+hugo: が「Hugo 記法をそのまま通す」ための指定。.md への手書きは生成物編集で消える。"
+    }
+   },
+   {
+    "id": "h9",
+    "title": "下書き・タグ・日付",
+    "teach": [
+     "書きかけを公開しないための仕組みが「下書き（draft）」じゃ。#+hugo_draft: true、またはサブツリーの :EXPORT_HUGO_DRAFT: を付けておくと、Hugo はその記事を公開ビルドから外す。手元確認は `hugo server -D` で下書き込みにできる。",
+     "タグとカテゴリは #+hugo_tags / #+hugo_categories（サブツリーでは EXPORT_HUGO_TAGS など）で付ける。Hugo 側が自動でタグ別の一覧ページを作ってくれるので、Org 側は付けるだけじゃ。",
+     "日付は #+date（サブツリーでは EXPORT_DATE）が記事の日付になる。作業ログなら、見出しを足した日がそのまま日付になるよう capture テンプレートに入れておくと、手間が消える。"
+    ],
+    "retry": "下書きは draft 指定で公開から外す。タグは付けるだけで一覧は Hugo が作る。日付は capture に仕込むと自動になるじゃ。",
+    "quiz": {
+     "q": "書きかけの記事を公開ビルドから外す指定はどれか？",
+     "choices": [
+      "ファイル名の先頭に _ を付ける",
+      "draft（#+hugo_draft / EXPORT_HUGO_DRAFT）を付ける",
+      "タグを空にしておく"
+     ],
+     "answer": 1,
+     "why": "draft が Hugo の下書き扱い。手元では hugo server -D で確認できる。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 公開と運用",
+  "desc": "自動化と、分離",
+  "lessons": [
+   {
+    "id": "h10",
+    "title": "公開の自動化 ― Actions",
+    "teach": [
+     "公開までの分担はこうじゃ。書き出し（Org → Markdown）は手元の Emacs、ビルド以降（Markdown → サイト → Pages）は GitHub Actions。リポジトリに .md と Hugo の設定を push すると、Actions が Hugo を回して GitHub Pages にデプロイする。",
+     "Actions 側は、Hugo の公式ワークフロー（hugo を入れて build し、deploy-pages で公開）が雛形になる。一度組めば、あとは push するだけじゃ。",
+     "Emacs ごと Actions に入れて .org の push だけで公開する構成も作れるが、CI に Emacs とパッケージ一式を入れる分、組み立てと維持が重くなる。まずは「書き出しはローカル、ビルドは CI」の分担が軽くて確実じゃ。"
+    ],
+    "retry": "書き出しはローカル Emacs、ビルドとデプロイは GitHub Actions が push を受けて回す。Emacs ごとの CI 化は重いので後回しでよいじゃ。",
+    "quiz": {
+     "q": "推奨の分担として正しいのはどれか？",
+     "choices": [
+      "書き出しはローカル Emacs、ビルドと公開は GitHub Actions",
+      "全部を GitHub Actions で（Org の書き出しも CI の Emacs で）最初から組む",
+      "ビルド済み HTML を手でアップロードする"
+     ],
+     "answer": 0,
+     "why": "軽くて確実なのはローカル書き出し＋CI ビルド。Emacs の CI 化は維持が重い。"
+    }
+   },
+   {
+    "id": "h11",
+    "title": "保存時自動書き出し",
+    "teach": [
+     "書き出しの手間すら消したいときの手が、保存時自動書き出しじゃ。org-hugo には auto-export の仕組みがあり、Org ファイルを保存するたびに Markdown が更新されるよう設定できる。",
+     "便利な反面、書きかけの見出しもそのまま出ていく。だから下書き（draft）との組み合わせが前提じゃ。新規のサブツリーには最初から draft を付けておき、公開してよいものだけ外す、という運用にする。",
+     "自動化は「書く → 出る」の距離を縮めるが、公開の判断まで自動にはしない。出す前の最後の一線は draft が守る、という形が安全じゃ。"
+    ],
+    "retry": "保存時自動書き出しは手間を消すが、書きかけも出る。だから新規は draft 付きで始め、公開判断は draft を外す行為に残すのが型じゃ。",
+    "quiz": {
+     "q": "保存時自動書き出しと必ず組み合わせるべきものはどれか？",
+     "choices": [
+      "下書き（draft）を最初に付けておく運用",
+      "ファイルの自動バックアップ",
+      "タグの自動生成"
+     ],
+     "answer": 0,
+     "why": "自動で出ていくからこそ、公開の判断は draft の付け外しに残す。"
+    }
+   },
+   {
+    "id": "h12",
+    "title": "台帳と混ぜない ― まとめ",
+    "teach": [
+     "最後に、安全線の話じゃ。Org で管理しているものには、家計の計画や自宅インフラの台帳のように、公開してはいけないファイルもある。ブログ用のファイルと台帳は、最初から分けておく。",
+     "分け方は単純で、blog 専用のファイル（と専用の base_dir＝専用リポジトリ）だけを書き出し対象にする。台帳のファイルには #+hugo_base_dir を書かない。書かなければ、出ていかない。",
+     "まとめじゃ。書く場所は Org に一つ、出口は変換で作る。Org が原稿の正、Markdown は生成物、Hugo は組版と公開。続くかどうかは、書く手数の少なさで決まる。capture で足し、書き出して、push する。その型を守って運用するのじゃ。"
+    ],
+    "retry": "台帳とブログはファイルもリポジトリも分ける。base_dir を書いたファイルだけが出ていく。書く場所は Org に一つ、出口は変換 — これが全体の型じゃ。",
+    "quiz": {
+     "q": "台帳ファイルを誤って公開しないための線引きはどれか？",
+     "choices": [
+      "ブログ専用ファイルだけに base_dir を書き、書き出し対象を絞る",
+      "公開前に毎回、全ファイルを目で見直す",
+      "台帳は Org 以外で管理し直す"
+     ],
+     "answer": 0,
+     "why": "仕組みで分けるのが確実。base_dir の無いファイルは書き出されない。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'oxHugoDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+h1: _svg(_tx(180,16,'二段変換',DM,12) + _bx(14,44,96,40,'Org 原稿','#173a5a') + _ar(110,64,140,64) + _bx(140,44,96,40,'Markdown','#5a3a12') + _ar(236,64,266,64) + _bx(266,44,80,40,'サイト','#14503a') + _tx(180,108,'ox-hugo が前段、Hugo が後段',GN,11)),
+h2: _svg(_tx(180,16,'分業 ― 得意な側に任せる',DM,12) + _bx(24,38,140,44,'Org： 書く','#173a5a') + _bx(196,38,140,44,'Hugo： 組版と公開','#14503a') + _tx(180,104,'一覧・タグ・RSS・テーマは Hugo の持ち物',GN,11)),
+h3: _svg(_tx(180,16,'Hugo側の用意',DM,12) + _bx(8,38,80,44,'new site','#173a5a') + _bx(96,38,80,44,'テーマ','#173a5a') + _bx(184,38,80,44,'設定','#173a5a') + _bx(272,38,80,44,'content','#14503a') + _tx(180,104,'公開は GitHub Pages、ビルドは Actions',GN,11)),
+h4: _svg(_tx(180,16,'Doomへの導入',DM,12) + _tx(180,46,'(package! ox-hugo) → doom sync',YL,12) + _tx(180,70,'書き出しは C-c C-e の H メニュー',YL,11) + _tx(180,102,'出口が一つ増えるだけ',GN,11)),
+h5: _svg(_tx(180,16,'1ファイル ＝ 1記事',DM,12) + _bx(24,38,140,44,'#+hugo_base_dir','#173a5a') + _bx(196,38,140,44,'#+hugo_section','#173a5a') + _tx(180,104,'content の下に .md が生まれる',GN,11)),
+h6: _svg(_tx(180,16,'サブツリー ＝ 記事',DM,12) + _bx(14,38,150,44,'blog.org に見出しを足す','#173a5a') + _ar(164,60,196,60) + _bx(196,38,150,44,'WIM で一括書き出し','#14503a') + _tx(180,104,'capture → 足すだけ、が日々のログ向き',GN,11)),
+h7: _svg(_tx(180,16,'フロントマターは自動生成',DM,12) + _bx(24,38,140,44,'#+hugo_* キーワード','#173a5a') + _bx(196,38,140,44,'EXPORT_* プロパティ','#173a5a') + _tx(180,104,'Org が正、.md は生成物',GN,11)),
+h8: _svg(_tx(180,16,'書式の写り方',DM,12) + _tx(180,44,'見出し・リスト・リンク・画像・コード → そのまま写る',YL,11) + _tx(180,66,'ショートコードは #+hugo: で埋める',YL,11) + _tx(180,98,'装飾はテーマに任せる',GN,11)),
+h9: _svg(_tx(180,16,'下書き・タグ・日付',DM,12) + _bx(14,38,100,44,'draft で外す','#5a3a12') + _bx(130,38,100,44,'タグ → 一覧自動','#14503a') + _bx(246,38,100,44,'日付は capture','#173a5a') + _tx(180,104,'付けるのは Org 側だけ',GN,11)),
+h10: _svg(_tx(180,16,'公開の自動化',DM,12) + _bx(14,44,96,40,'書き出し ローカル','#173a5a') + _ar(110,64,140,64) + _bx(140,44,96,40,'push','#5a3a12') + _ar(236,64,266,64) + _bx(266,44,80,40,'Actions','#14503a') + _tx(180,108,'ビルドとデプロイは CI が回す',GN,11)),
+h11: _svg(_tx(180,16,'自動書き出しと下書き',DM,12) + _tx(180,44,'保存 → そのまま書き出し',YL,11) + _tx(180,66,'書きかけも出る → 最初は draft 付き',YL,11) + _tx(180,98,'公開の判断は draft を外す行為に残す',GN,11)),
+h12: _svg(_tx(180,16,'まとめ ― 書く場所は一つ',DM,12) + _bx(24,38,140,44,'台帳： 出さない','#5a1d1d') + _bx(196,38,140,44,'ブログ： 変換して出す','#14503a') + _tx(180,104,'capture → 書き出し → push の型',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが変換仙人じゃ」\nテーマは「ox-hugo」——Org で書いた原稿を Hugo のブログとして公開するまでの変換と運用を、二段変換の仕組みから解き明かしていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','変換仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','変換仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','変換仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','変換仙人');
+msg += '\n\n――全課、修了じゃ！\n書く場所は Org に一つ、出口は変換で作る。Org が原稿の正、Markdown は生成物、Hugo は組版と公開の係。capture で見出しを足し、書き出して、push する。その手数の少なさが、続くかどうかを決めるんじゃ。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 二段変換の全体像</h2>
+<h3>ox-hugoとは ― 二段変換</h3>
+<p>ようこそ。わしは変換仙人、文章の「出口」を作る者じゃ。今日の題は ox-hugo（オックス・ヒューゴー）。Org で書いた原稿を、ブログとして公開するための道具じゃ。</p>
+<p>仕組みは二段変換じゃ。まず ox-hugo が Org を Hugo 用の Markdown に変換する。次に Hugo がその Markdown を、テーマで組版して HTML のサイトに仕上げる。Org → Markdown → サイト、という流れじゃ。</p>
+<p>ox-hugo の正体は、Emacs の export 機構（ox）のバックエンドの一つじゃ。普段 HTML や LaTeX に書き出すのと同じ仕組みの、Hugo 行きの出口だと思えばよい。書く側の道具はいつもの Org のままで、出口だけが増える。</p>
+<h3>なぜ直接HTMLではないのか</h3>
+<p>「Org には HTML 書き出し（org-publish）があるのに、なぜ回りくどく Markdown を経由するのか」と思うじゃろう。答えは分業じゃ。</p>
+<p>ブログには、新着一覧、タグやカテゴリのページ、RSS、テーマによる見た目といった「サイトの仕組み」が要る。org-publish で全部を自作するのは骨が折れるが、Hugo はブログ用にその全部を最初から持っている。</p>
+<p>つまり Markdown は「Hugo への受け渡し形式」じゃ。原稿は Org で書くのが一番速い。組版と公開は Hugo が一番得意。その間を ox-hugo がつなぐ。得意な側に任せるのが、この構成の肝じゃ。</p>
+<h3>Hugo側の用意</h3>
+<p>後段の Hugo 側から用意する。まず `hugo new site` でサイトの雛形を作り、テーマを一つ入れる。テーマは git submodule で足す方法と、Hugo Modules で取る方法がある。設定は hugo.toml（旧 config.toml）に書く。</p>
+<p>記事の置き場は content フォルダじゃ。ox-hugo が書き出す Markdown は、ここに溜まっていく。手元では `hugo server` を立てると、ブラウザで下書きをそのまま確認できる。</p>
+<p>公開先は GitHub Pages が無料で定番じゃ。ビルドとデプロイは GitHub Actions に任せるのが今の標準で、リポジトリに公式の Hugo 用ワークフローがある。Hugo 側の仕事は「テーマと設定と置き場」だけ、と覚えておけばよい。</p>
+<h2>第2章 Doom側の準備</h2>
+<h3>Doomへの導入</h3>
+<p>Emacs 側の準備は軽い。Doom なら packages.el に `(package! ox-hugo)` と一行書いて、`doom sync` するだけじゃ。MELPA から取ってくる。</p>
+<p>入ったら、書き出しの入口は export ディスパッチ（C-c C-e）の中に増える「H」のメニューじゃ。そこから Hugo 用 Markdown への書き出しを選ぶ。普段の HTML 書き出しと並んで出口が増えた、という形になる。</p>
+<p>設定らしい設定はほぼ要らないが、書き出し先の既定（hugo_base_dir）を config.el に書いておくと、ファイルごとに書く手間が減る。まずは1記事を手で書き出してみるのが、仕組みの確認として一番速い。</p>
+<h3>書き方その1 ― 1ファイル1記事</h3>
+<p>基本の型は「1ファイル＝1記事」じゃ。Org ファイルの冒頭に、タイトルや日付と一緒に、行き先を書く。`#+hugo_base_dir:` に Hugo サイトの場所、`#+hugo_section:` に記事の分類（posts など）を書くのが要点じゃ。</p>
+<p>書き出すと、base_dir の content/セクション/ の下に、同名の Markdown ファイルが生まれる。先頭にはタイトルや日付が「フロントマター」として自動で付く。</p>
+<p>この型は、独立した記事を書くときに分かりやすい。じゃが日々の作業ログのように「毎日少しずつ足す」使い方には、次の課の型の方が合う。</p>
+<h3>書き方その2 ― サブツリー＝記事</h3>
+<p>もう一つの型は「1ファイルに記事を溜める」型じゃ。blog.org のような1ファイルの中で、見出し（サブツリー）1つが1記事になる。日々の作業ログはこちらの型と相性がよい。</p>
+<p>各サブツリーにはプロパティで行き先を持たせる。:EXPORT_FILE_NAME: が記事のファイル名（スラッグ）、:EXPORT_DATE: が日付、:EXPORT_HUGO_TAGS: がタグ、といった具合じゃ。ファイル全体の base_dir は冒頭の #+hugo_base_dir で一度だけ書く。</p>
+<p>書き出しは `org-hugo-export-wim-to-md`（WIM）で、ファイル内の全サブツリーを一括変換する。org-capture で見出しを足す → たまに WIM で書き出す、という回し方ができる。書く手数が増えないのが、この型の強みじゃ。</p>
+<h2>第3章 変換の中身</h2>
+<h3>フロントマターの対応</h3>
+<p>Hugo の記事には、先頭にタイトル・日付・タグなどを書いた「フロントマター」が要る。ox-hugo では、これを Org 側の情報から自動で組み立てる。</p>
+<p>対応の軸は2つじゃ。ファイル全体には #+title、#+date、#+hugo_tags、#+hugo_draft のような #+hugo_* キーワード。サブツリー単位では :EXPORT_HUGO_TAGS: のような EXPORT_* プロパティ。どちらも書き出し時に TOML か YAML のフロントマターになる。</p>
+<p>大事な決め事が一つ。**Org が「正」で、Markdown は生成物** じゃ。生成された .md を直接直しても、次の書き出しで消える。直すなら Org 側を直す。この一線を守れば、変換は何度でもやり直せる。</p>
+<h3>書式の写り方</h3>
+<p>本文の書式は、見出し・リスト・リンク・画像・引用・ソースブロックといった基本要素が、そのまま Markdown に写る。ソースブロックは言語指定ごと渡るので、Hugo 側で色付け（シンタックスハイライト）される。</p>
+<p>写りにくいのは Org 独自の凝った仕組みじゃ。逆に、Hugo 側にしかない表現（ショートコード）を使いたいときは、#+hugo: という行や専用のブロックで「ここは Hugo の記法をそのまま置く」と埋める口が用意されている。</p>
+<p>型としては、本文は Org の基本書式で素直に書き、装飾はテーマに任せるのが長続きする。変換で写る範囲に書き方を寄せるのが、二段変換との付き合い方じゃ。</p>
+<h3>下書き・タグ・日付</h3>
+<p>書きかけを公開しないための仕組みが「下書き（draft）」じゃ。#+hugo_draft: true、またはサブツリーの :EXPORT_HUGO_DRAFT: を付けておくと、Hugo はその記事を公開ビルドから外す。手元確認は `hugo server -D` で下書き込みにできる。</p>
+<p>タグとカテゴリは #+hugo_tags / #+hugo_categories（サブツリーでは EXPORT_HUGO_TAGS など）で付ける。Hugo 側が自動でタグ別の一覧ページを作ってくれるので、Org 側は付けるだけじゃ。</p>
+<p>日付は #+date（サブツリーでは EXPORT_DATE）が記事の日付になる。作業ログなら、見出しを足した日がそのまま日付になるよう capture テンプレートに入れておくと、手間が消える。</p>
+<h2>第4章 公開と運用</h2>
+<h3>公開の自動化 ― Actions</h3>
+<p>公開までの分担はこうじゃ。書き出し（Org → Markdown）は手元の Emacs、ビルド以降（Markdown → サイト → Pages）は GitHub Actions。リポジトリに .md と Hugo の設定を push すると、Actions が Hugo を回して GitHub Pages にデプロイする。</p>
+<p>Actions 側は、Hugo の公式ワークフロー（hugo を入れて build し、deploy-pages で公開）が雛形になる。一度組めば、あとは push するだけじゃ。</p>
+<p>Emacs ごと Actions に入れて .org の push だけで公開する構成も作れるが、CI に Emacs とパッケージ一式を入れる分、組み立てと維持が重くなる。まずは「書き出しはローカル、ビルドは CI」の分担が軽くて確実じゃ。</p>
+<h3>保存時自動書き出し</h3>
+<p>書き出しの手間すら消したいときの手が、保存時自動書き出しじゃ。org-hugo には auto-export の仕組みがあり、Org ファイルを保存するたびに Markdown が更新されるよう設定できる。</p>
+<p>便利な反面、書きかけの見出しもそのまま出ていく。だから下書き（draft）との組み合わせが前提じゃ。新規のサブツリーには最初から draft を付けておき、公開してよいものだけ外す、という運用にする。</p>
+<p>自動化は「書く → 出る」の距離を縮めるが、公開の判断まで自動にはしない。出す前の最後の一線は draft が守る、という形が安全じゃ。</p>
+<h3>台帳と混ぜない ― まとめ</h3>
+<p>最後に、安全線の話じゃ。Org で管理しているものには、家計の計画や自宅インフラの台帳のように、公開してはいけないファイルもある。ブログ用のファイルと台帳は、最初から分けておく。</p>
+<p>分け方は単純で、blog 専用のファイル（と専用の base_dir＝専用リポジトリ）だけを書き出し対象にする。台帳のファイルには #+hugo_base_dir を書かない。書かなければ、出ていかない。</p>
+<p>まとめじゃ。書く場所は Org に一つ、出口は変換で作る。Org が原稿の正、Markdown は生成物、Hugo は組版と公開。続くかどうかは、書く手数の少なさで決まる。capture で足し、書き出して、push する。その型を守って運用するのじゃ。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
