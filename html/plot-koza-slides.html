@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-07 16:36:48 JST (plot-koza, from singapore deck) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― プロットの作り： ストリートビューから地図へ</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="subtitle-label">読み上げ</span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "地図に点を打つ仕組み", "body": "会話型講座\nプロットの作り ― ストリートビューから地図へ\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日のテーマは、ストリートビューの写真から車を見つけて、地図に点を打つ道具の「作り」です。"}, {"title": "写真が点になる？", "body": "写真の中の車 → 地図の上の点\nどうやって変換するの？\n\nモモ：ストリートビューで見た車が、地図の上に点として出てくるんですよね。写真の中の位置が、どうやって現実の場所になるんですか？", "narration": "ストリートビューで見た車が、地図の上に点として出てくるんですよね。写真の中の位置が、どうやって現実の場所になるんですか？"}, {"title": "全体像 ― 一本の管", "body": "解決 → 取得 → 切り分け → 検出 → 位置計算 → 地図\n各段は、前の段の出力だけを知る\n\nクロ：流れは一本の管です。パノラマを解決して、取得して、8方向の写真に切り分けて、車を検出して、位置を計算して、地図に打ちます。各段は小さな部品で、前の段の出力だけを知っているのが要点です。", "narration": "流れは一本の管です。パノラマを解決して、取得して、8方向の写真に切り分けて、車を検出して、位置を計算して、地図に打ちます。各段は小さな部品で、前の段の出力だけを知っているのが要点です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">点から地図への管</text><rect x=\"8\" y=\"38\" width=\"62\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"39\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">解決</text><rect x=\"78\" y=\"38\" width=\"62\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"109\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">取得</text><rect x=\"148\" y=\"38\" width=\"62\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"179\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">切分</text><rect x=\"218\" y=\"38\" width=\"62\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"249\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">検出</text><rect x=\"288\" y=\"38\" width=\"62\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"319\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">地図</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">各段は、前の段の出力だけを知る</text></svg>"}, {"title": "入口に渡すもの", "body": "ストリートビューのURL\nまたは「緯度,経度」\n\nモモ：入口には、何を渡せばいいんですか？", "narration": "入口には、何を渡せばいいんですか？"}, {"title": "入口 ― parse_target", "body": "URLからは緯度経度とパノラマIDを抜く\n取れなければ、入口で止まる\n\nクロ：入口の部品が、URLと座標の2通りを読み分けます。URLなら、正規表現で緯度経度とパノラマIDを抜き出します。取れなければ、先へ進まず入口で止まる。正直に止まるのも設計です。", "narration": "入口の部品が、URLと座標の2通りを読み分けます。URLなら、正規表現で緯度経度とパノラマIDを抜き出します。取れなければ、先へ進まず入口で止まる。正直に止まるのも設計です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">入口は2通り</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">URL： IDと座標を抜く</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">座標だけ： 最寄りを引く</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">取れなければ、入口で止まる</text></svg>"}, {"title": "最寄りのパノラマ", "body": "座標だけでは、どのパノラマか分からない\n\nモモ：座標だけ渡したら、どのパノラマを使えばいいか、どうやって決まるんですか？", "narration": "座標だけ渡したら、どのパノラマを使えばいいか、どうやって決まるんですか？"}, {"title": "sv_meta ― 内部RPC", "body": "SingleImageSearch という内部の問い合わせ口\nAPIキーは不要／streetlevel の知見が下敷き\n返り値： ID・位置・年月・yaw・過去の一覧\n\nクロ：sv_meta という部品が、Googleマップの画面自身が使っている内部の問い合わせ口を叩きます。APIキーは要りません。返ってくるのは、パノラマのID、撮影位置、撮影年月、向き、それに過去のパノラマの一覧です。ただし未公開の仕様なので、いつか壊れる前提で、この部品の中に閉じ込めてあります。", "narration": "sv_meta という部品が、Googleマップの画面自身が使っている内部の問い合わせ口を叩きます。APIキーは要りません。返ってくるのは、パノラマのID、撮影位置、撮影年月、向き、それに過去のパノラマの一覧です。ただし未公開の仕様なので、いつか壊れる前提で、この部品の中に閉じ込めてあります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">sv_meta ― 内部RPC</text><rect x=\"14\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"84\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">SingleImageSearch</text><line x1=\"154\" y1=\"60\" x2=\"196\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"196,60 186,54 186,66\" fill=\"#7fb8a4\"/><rect x=\"196\" y=\"38\" width=\"150\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"271\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">ID・位置・年月・履歴</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">キー不要 ／ 未公開 ＝ 直すのは1か所</text></svg>"}, {"title": "写真の届き方", "body": "大きな画像が、1枚で届くわけではない\n\nモモ：パノラマの写真そのものは、どうやって届くんですか？", "narration": "パノラマの写真そのものは、どうやって届くんですか？"}, {"title": "sv_fetch ― タイルを縫う", "body": "512ピクセルのタイルを格子状に集める\nズーム3で 4096×2048 の全周画像\n取得済みはキャッシュ\n\nクロ：写真は、512ピクセル四方のタイルに切り分けられて届きます。sv_fetch がそれを格子状に集めて貼り合わせ、横4096、縦2048の全周画像にします。ここもAPIキーは要りません。取った画像は保存しておいて、次からは再取得しません。", "narration": "写真は、512ピクセル四方のタイルに切り分けられて届きます。sv_fetch がそれを格子状に集めて貼り合わせ、横4096、縦2048の全周画像にします。ここもAPIキーは要りません。取った画像は保存しておいて、次からは再取得しません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">sv_fetch ― タイルを縫う</text><rect x=\"24\" y=\"38\" width=\"130\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"89\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">512pxのタイル</text><line x1=\"154\" y1=\"60\" x2=\"196\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"196,60 186,54 186,66\" fill=\"#7fb8a4\"/><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">貼り合わせて全周画像</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">ズーム3 ＝ 4096×2048</text></svg>"}, {"title": "全周写真の歪み", "body": "地球儀を引き伸ばしたような絵\n上下が大きく歪んでいる\n\nモモ：全周の写真って、地球儀を引き伸ばしたみたいに歪んでいませんか？そのまま車を探せるんですか？", "narration": "全周の写真って、地球儀を引き伸ばしたみたいに歪んでいませんか？そのまま車を探せるんですか？"}, {"title": "sv_render ― 普通の写真に切り直す", "body": "45度ごとに8枚の透視投影\n画角70度・少し下向き\n描く式と、方位を逆算する式は同じ\n\nクロ：その通りで、歪んだままでは検出がうまくいきません。そこで sv_render が、普通のカメラで撮ったような写真に切り直します。45度ごとに8枚、画角は70度、車がいる道路側を見るために少し下向きです。描くときの計算式と、後で方位を逆算する式を同じにしてあるのが大事な約束です。", "narration": "その通りで、歪んだままでは検出がうまくいきません。そこで sv_render が、普通のカメラで撮ったような写真に切り直します。45度ごとに8枚、画角は70度、車がいる道路側を見るために少し下向きです。描くときの計算式と、後で方位を逆算する式を同じにしてあるのが大事な約束です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">sv_render ― 球面から写真へ</text><rect x=\"24\" y=\"38\" width=\"130\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"89\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">全周画像（歪む）</text><line x1=\"154\" y1=\"60\" x2=\"196\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"196,60 186,54 186,66\" fill=\"#7fb8a4\"/><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">透視投影 45°×8枚</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">FOV 70° ・ 下向き4°</text></svg>"}, {"title": "車を見つける役", "body": "8枚の写真から、車を探すのは誰？\n\nモモ：切り直した写真から車を見つけるのは、誰の仕事なんですか？", "narration": "切り直した写真から車を見つけるのは、誰の仕事なんですか？"}, {"title": "検出 ― YOLOを借りる", "body": "yolov8n.onnx（約12MB）をCPUで実行\n採用は 車・バイク・自転車・バス・トラック\n確信度0.35未満は捨てる\n\nクロ：YOLOという学習済みの検出モデルです。約12メガバイトのファイルを、そのままCPUで動かします。見分けられる種類は多いのですが、採用するのは車、バイク、自転車、バス、トラックの5種類だけ。ここは借り物で、自分では学習していません。", "narration": "YOLOという学習済みの検出モデルです。約12メガバイトのファイルを、そのままCPUで動かします。見分けられる種類は多いのですが、採用するのは車、バイク、自転車、バス、トラックの5種類だけ。ここは借り物で、自分では学習していません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">検出 ― YOLOを借りる</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">yolov8n.onnx</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">枠は5種類だけ採用</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">車・バイク・自転車・バス・トラック</text></svg>"}, {"title": "二重の枠", "body": "同じ車に「車」と「トラック」\n両方の枠が付いたら？\n\nモモ：同じ車に、「車」と「トラック」、両方の枠が付いて二重に数えたりしませんか？", "narration": "同じ車に、「車」と「トラック」、両方の枠が付いて二重に数えたりしませんか？"}, {"title": "NMS ― 別名ダブルの始末", "body": "重なり（IoU 0.45以上）で枠を落とす\n車・バス・トラックは「大型車」として同一視\n自転車・バイクは巻き込まない\n\nクロ：実際に起きました。対策は2段です。まず、大きく重なる枠は確信度の高い方だけ残します。さらに、車とバスとトラックは「大型車」という同じグループとして扱い、名前が違っても重なれば落とします。自転車とバイクは別グループのまま。車の前の自転車を巻き込まないためです。", "narration": "実際に起きました。対策は2段です。まず、大きく重なる枠は確信度の高い方だけ残します。さらに、車とバスとトラックは「大型車」という同じグループとして扱い、名前が違っても重なれば落とします。自転車とバイクは別グループのまま。車の前の自転車を巻き込まないためです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">NMS ― 別名ダブル</text><rect x=\"44\" y=\"34\" width=\"150\" height=\"26\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"119\" y=\"52\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">車 の枠</text><rect x=\"166\" y=\"66\" width=\"150\" height=\"26\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"241\" y=\"84\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">トラック の枠</text><text x=\"180\" y=\"112\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">IoU 0.45以上 ＋ 大型車は同グループ → 1つに</text></svg>"}, {"title": "ビュー間の重複", "body": "隣の写真にも、同じ車が写る\n方位7度以内・距離比0.6〜1.6で統合\nただし種類が同じ場合だけ\n\nクロ：重複はもう1種類あります。8枚の写真は隣と視野が重なるので、同じ車が2枚に出るんです。推定した方位と距離が近ければ1つにまとめます。ただし、種類がまったく同じ場合だけ。方位と距離だけでは、並んで停まった別の車と区別できないからです。", "narration": "重複はもう1種類あります。8枚の写真は隣と視野が重なるので、同じ車が2枚に出るんです。推定した方位と距離が近ければ1つにまとめます。ただし、種類がまったく同じ場合だけ。方位と距離だけでは、並んで停まった別の車と区別できないからです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">ビュー間の重複</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">隣のビューにも、同じ車が写る</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">方位7°以内 ・ 距離比0.6〜1.6 → 同じ実物</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">ただし、種類が同じ場合だけ</text></svg>"}, {"title": "写真の位置と現実の距離", "body": "枠の位置 → 方向は分かっても、距離は？\n\nモモ：写真の中で車がいる方向は分かりそうですけど、距離はどうやって出すんですか？目で見ただけでは分からなくないですか？", "narration": "写真の中で車がいる方向は分かりそうですけど、距離はどうやって出すんですか？目で見ただけでは分からなくないですか？"}, {"title": "幾何 ― 2.5メートルの仮定", "body": "枠の下辺中心 ＝ 地面に接する点\n距離 ＝ 2.5m ÷ tan（俯角）\n浅すぎる俯角と80m超は「距離不明」\n\nクロ：単眼なので、仮定を置きます。カメラの高さは2.5メートル、地面は平ら。検出枠の下辺の中心を「地面に接している点」とみなすと、その方向の俯角から、三角関数で距離が出ます。俯角が浅すぎるものと、遠すぎるものは、誤差が大きいので距離不明として捨てます。測量ではなく、あくまで目安です。", "narration": "単眼なので、仮定を置きます。カメラの高さは2.5メートル、地面は平ら。検出枠の下辺の中心を「地面に接している点」とみなすと、その方向の俯角から、三角関数で距離が出ます。俯角が浅すぎるものと、遠すぎるものは、誤差が大きいので距離不明として捨てます。測量ではなく、あくまで目安です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">幾何 ― 画素から光線へ</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">枠の下辺中心 → 方位角と俯角</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">距離 ＝ 2.5m ÷ tan（俯角）</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#ff7b72\" text-anchor=\"middle\">仮定： カメラ高2.5m ・ 地面は平ら</text></svg>"}, {"title": "地図へ ― Leafletと年代", "body": "方位＋距離 → 緯度経度に足し算\nLeaflet の地図に色分けマーカー\n過去のパノラマでも、同じ処理が流れる\n\nクロ：方位と距離が出れば、撮影地点の緯度経度に足して、点の位置が決まります。結果は Leaflet という地図部品で、衛星写真の上に色分けしたマーカーで表示します。切り出し写真もポップアップで見られます。それと、過去のパノラマの一覧があるので、昔の景色でも同じ処理が流れて、年代を遡って比べられます。", "narration": "方位と距離が出れば、撮影地点の緯度経度に足して、点の位置が決まります。結果は Leaflet という地図部品で、衛星写真の上に色分けしたマーカーで表示します。切り出し写真もポップアップで見られます。それと、過去のパノラマの一覧があるので、昔の景色でも同じ処理が流れて、年代を遡って比べられます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">地図 ― Leafletと年代</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">map.html： 衛星＋点</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">historical： 昔の景色</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">点は「推定」―― 但し書きも表に置く</text></svg>"}, {"title": "設計の型 ― 借り物と糊", "body": "賢い部品は借り物、自作はつなぎ目\nAPIキーなし／nix で環境を再現\n姉妹： mapcar・sat_candidates・svroute・svmovie\n\nクロ：まとめると、賢い部品は借り物で、自作したのは間をつなぐ糊です。APIキーはどこにも無く、環境は Nix で固めてあります。衛星写真から先に当たりを付ける姉妹の道具もありますが、衛星の候補出しは再現率が約35パーセントで、決める役ではなく候補を出す役です。", "narration": "まとめると、賢い部品は借り物で、自作したのは間をつなぐ糊です。APIキーはどこにも無く、環境は Nix で固めてあります。衛星写真から先に当たりを付ける姉妹の道具もありますが、衛星の候補出しは再現率が約35パーセントで、決める役ではなく候補を出す役です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">設計の型</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">借り物の部品</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">自作の糊</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">キーなし ・ nixで再現 ・ 非公開が境界</text></svg>"}, {"title": "おわり", "body": "限界は正直に、境界は守る\n内部RPCはいつか壊れる／距離は単眼の推定\n個人の手元でだけ使う道具\n\nモモ：限界を隠さずに言って、公開しない境界を守る。それが、この道具を長く使える道具にしているんですね。勉強になりました。また次回！", "narration": "限界を隠さずに言って、公開しない境界を守る。それが、この道具を長く使える道具にしているんですね。勉強になりました。また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>地図に点を打つ仕組み</h3>
+<p>会話型講座</p>
+<p>プロットの作り ― ストリートビューから地図へ</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>写真が点になる？</h3>
+<p>写真の中の車 → 地図の上の点</p>
+<p>どうやって変換するの？</p>
+<p>モモ：ストリートビューで見た車が、地図の上に点として出てくるんですよね。写真の中の位置が、どうやって現実の場所になるんですか？</p>
+<h3>全体像 ― 一本の管</h3>
+<p>解決 → 取得 → 切り分け → 検出 → 位置計算 → 地図</p>
+<p>各段は、前の段の出力だけを知る</p>
+<p>クロ：流れは一本の管です。パノラマを解決して、取得して、8方向の写真に切り分けて、車を検出して、位置を計算して、地図に打ちます。各段は小さな部品で、前の段の出力だけを知っているのが要点です。</p>
+<h3>入口に渡すもの</h3>
+<p>ストリートビューのURL</p>
+<p>または「緯度,経度」</p>
+<p>モモ：入口には、何を渡せばいいんですか？</p>
+<h3>入口 ― parse_target</h3>
+<p>URLからは緯度経度とパノラマIDを抜く</p>
+<p>取れなければ、入口で止まる</p>
+<p>クロ：入口の部品が、URLと座標の2通りを読み分けます。URLなら、正規表現で緯度経度とパノラマIDを抜き出します。取れなければ、先へ進まず入口で止まる。正直に止まるのも設計です。</p>
+<h3>最寄りのパノラマ</h3>
+<p>座標だけでは、どのパノラマか分からない</p>
+<p>モモ：座標だけ渡したら、どのパノラマを使えばいいか、どうやって決まるんですか？</p>
+<h3>sv_meta ― 内部RPC</h3>
+<p>SingleImageSearch という内部の問い合わせ口</p>
+<p>APIキーは不要／streetlevel の知見が下敷き</p>
+<p>返り値： ID・位置・年月・yaw・過去の一覧</p>
+<p>クロ：sv_meta という部品が、Googleマップの画面自身が使っている内部の問い合わせ口を叩きます。APIキーは要りません。返ってくるのは、パノラマのID、撮影位置、撮影年月、向き、それに過去のパノラマの一覧です。ただし未公開の仕様なので、いつか壊れる前提で、この部品の中に閉じ込めてあります。</p>
+<h3>写真の届き方</h3>
+<p>大きな画像が、1枚で届くわけではない</p>
+<p>モモ：パノラマの写真そのものは、どうやって届くんですか？</p>
+<h3>sv_fetch ― タイルを縫う</h3>
+<p>512ピクセルのタイルを格子状に集める</p>
+<p>ズーム3で 4096×2048 の全周画像</p>
+<p>取得済みはキャッシュ</p>
+<p>クロ：写真は、512ピクセル四方のタイルに切り分けられて届きます。sv_fetch がそれを格子状に集めて貼り合わせ、横4096、縦2048の全周画像にします。ここもAPIキーは要りません。取った画像は保存しておいて、次からは再取得しません。</p>
+<h3>全周写真の歪み</h3>
+<p>地球儀を引き伸ばしたような絵</p>
+<p>上下が大きく歪んでいる</p>
+<p>モモ：全周の写真って、地球儀を引き伸ばしたみたいに歪んでいませんか？そのまま車を探せるんですか？</p>
+<h3>sv_render ― 普通の写真に切り直す</h3>
+<p>45度ごとに8枚の透視投影</p>
+<p>画角70度・少し下向き</p>
+<p>描く式と、方位を逆算する式は同じ</p>
+<p>クロ：その通りで、歪んだままでは検出がうまくいきません。そこで sv_render が、普通のカメラで撮ったような写真に切り直します。45度ごとに8枚、画角は70度、車がいる道路側を見るために少し下向きです。描くときの計算式と、後で方位を逆算する式を同じにしてあるのが大事な約束です。</p>
+<h3>車を見つける役</h3>
+<p>8枚の写真から、車を探すのは誰？</p>
+<p>モモ：切り直した写真から車を見つけるのは、誰の仕事なんですか？</p>
+<h3>検出 ― YOLOを借りる</h3>
+<p>yolov8n.onnx（約12MB）をCPUで実行</p>
+<p>採用は 車・バイク・自転車・バス・トラック</p>
+<p>確信度0.35未満は捨てる</p>
+<p>クロ：YOLOという学習済みの検出モデルです。約12メガバイトのファイルを、そのままCPUで動かします。見分けられる種類は多いのですが、採用するのは車、バイク、自転車、バス、トラックの5種類だけ。ここは借り物で、自分では学習していません。</p>
+<h3>二重の枠</h3>
+<p>同じ車に「車」と「トラック」</p>
+<p>両方の枠が付いたら？</p>
+<p>モモ：同じ車に、「車」と「トラック」、両方の枠が付いて二重に数えたりしませんか？</p>
+<h3>NMS ― 別名ダブルの始末</h3>
+<p>重なり（IoU 0.45以上）で枠を落とす</p>
+<p>車・バス・トラックは「大型車」として同一視</p>
+<p>自転車・バイクは巻き込まない</p>
+<p>クロ：実際に起きました。対策は2段です。まず、大きく重なる枠は確信度の高い方だけ残します。さらに、車とバスとトラックは「大型車」という同じグループとして扱い、名前が違っても重なれば落とします。自転車とバイクは別グループのまま。車の前の自転車を巻き込まないためです。</p>
+<h3>ビュー間の重複</h3>
+<p>隣の写真にも、同じ車が写る</p>
+<p>方位7度以内・距離比0.6〜1.6で統合</p>
+<p>ただし種類が同じ場合だけ</p>
+<p>クロ：重複はもう1種類あります。8枚の写真は隣と視野が重なるので、同じ車が2枚に出るんです。推定した方位と距離が近ければ1つにまとめます。ただし、種類がまったく同じ場合だけ。方位と距離だけでは、並んで停まった別の車と区別できないからです。</p>
+<h3>写真の位置と現実の距離</h3>
+<p>枠の位置 → 方向は分かっても、距離は？</p>
+<p>モモ：写真の中で車がいる方向は分かりそうですけど、距離はどうやって出すんですか？目で見ただけでは分からなくないですか？</p>
+<h3>幾何 ― 2.5メートルの仮定</h3>
+<p>枠の下辺中心 ＝ 地面に接する点</p>
+<p>距離 ＝ 2.5m ÷ tan（俯角）</p>
+<p>浅すぎる俯角と80m超は「距離不明」</p>
+<p>クロ：単眼なので、仮定を置きます。カメラの高さは2.5メートル、地面は平ら。検出枠の下辺の中心を「地面に接している点」とみなすと、その方向の俯角から、三角関数で距離が出ます。俯角が浅すぎるものと、遠すぎるものは、誤差が大きいので距離不明として捨てます。測量ではなく、あくまで目安です。</p>
+<h3>地図へ ― Leafletと年代</h3>
+<p>方位＋距離 → 緯度経度に足し算</p>
+<p>Leaflet の地図に色分けマーカー</p>
+<p>過去のパノラマでも、同じ処理が流れる</p>
+<p>クロ：方位と距離が出れば、撮影地点の緯度経度に足して、点の位置が決まります。結果は Leaflet という地図部品で、衛星写真の上に色分けしたマーカーで表示します。切り出し写真もポップアップで見られます。それと、過去のパノラマの一覧があるので、昔の景色でも同じ処理が流れて、年代を遡って比べられます。</p>
+<h3>設計の型 ― 借り物と糊</h3>
+<p>賢い部品は借り物、自作はつなぎ目</p>
+<p>APIキーなし／nix で環境を再現</p>
+<p>姉妹： mapcar・sat_candidates・svroute・svmovie</p>
+<p>クロ：まとめると、賢い部品は借り物で、自作したのは間をつなぐ糊です。APIキーはどこにも無く、環境は Nix で固めてあります。衛星写真から先に当たりを付ける姉妹の道具もありますが、衛星の候補出しは再現率が約35パーセントで、決める役ではなく候補を出す役です。</p>
+<h3>おわり</h3>
+<p>限界は正直に、境界は守る</p>
+<p>内部RPCはいつか壊れる／距離は単眼の推定</p>
+<p>個人の手元でだけ使う道具</p>
+<p>モモ：限界を隠さずに言って、公開しない境界を守る。それが、この道具を長く使える道具にしているんですね。勉強になりました。また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>

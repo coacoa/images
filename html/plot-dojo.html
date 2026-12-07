@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-07 16:35:27 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>プロット道場 ― ストリートビューから地図へ、実装の分解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1パノラマ ❚ 内部RPC ❚ タイル ❚ 透視投影 ❚ YOLO ❚ NMS ❚ 別名ダブル ❚ 方位 ❚ 俯角 ❚ 単眼推定 ❚ Leaflet ❚ 年代 ❚ 糊 ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">プロット道場<small>― ストリートビューから地図へ、実装の分解 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>プロット道場</h1>
+<p>ストリートビューの写真から車を探し、地図に点を打つ道具 svcar。<br>
+使い方は前の道場で見た。ここでは「作り」を段ごとに分解する。<br>
+内部RPC、タイルの貼り合わせ、透視投影、YOLO、NMS、単眼の幾何まで分かる全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、自宅前の駐車車両を私的に調べるための道具 svcar（ストリートビュー先行型プロット）の「作りと実装」を分解するための教材です。流れは「パイプラインの全体像と入口 → 画像を手に入れる（sv_meta の内部RPC、sv_fetch のタイル取得、sv_render の透視投影）→ 検出と重複整理（YOLO、ビュー内NMSの別名ダブル対策、ビュー間統合）→ 位置の計算と地図（単眼の幾何、dest_point、Leaflet と年代の遡行）→ 設計の型のまとめ」。賢い部品は借り、自作はつなぎ目に集中するという、この手の道具の型を読み解くことを目指しました。なお、この道具は個人の手元でだけ使うもので、結果を公開するものではありません。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 パイプラインの全体像",
+  "desc": "点から地図までの管と、入口の読み分け",
+  "lessons": [
+   {
+    "id": "p1",
+    "title": "全体像 ― 点から地図への管",
+    "teach": [
+     "ようこそ。わしは実装仙人。動くものを分解して「どう作るか」を見る者じゃ。今日の題材は svcar ――ストリートビューの写真から車を探し、地図の上に点を打つ道具じゃ。使い方は前の道場で見た。ここでは「作り」を分解する。",
+     "流れは一本の管（パイプライン）じゃ。入力はたった1点、ストリートビューのURLか緯度経度。そこから、パノラマ解決 → 取得 → 8方向の写真への切り分け → 車の検出 → 位置の計算 → 地図表示、と段がつながる。各段は小さな部品で、段と段の間はファイルと「決まった形のデータ」だけでつながっている。",
+     "大事なのは、各段が「前の段の出力」しか知らないことじゃ。検出の段は Google のことを知らないし、地図の段は YOLO のことを知らない。だから部品を取り替えたり、壊れた段だけを直したりできる。この道場は、その段を1つずつ開けていく。"
+    ],
+    "retry": "svcar は「解決 → 取得 → 切り分け → 検出 → 位置計算 → 地図」の管。各段は前の段の出力だけを知るので、部品の交換や修理がしやすい。",
+    "quiz": {
+     "q": "このパイプライン設計の利点はどれか？",
+     "choices": [
+      "全部を1つの大きな処理にまとめると速くなる",
+      "各段が前の段の出力だけを知るので、部品の交換や修理がしやすい",
+      "段が多いほど検出の精度が上がる"
+     ],
+     "answer": 1,
+     "why": "段の間がファイルと決まった形のデータだけなら、壊れた段だけ直せるし、部品の差し替えも効く。これが管に分ける理由じゃ。"
+    }
+   },
+   {
+    "id": "p2",
+    "title": "入口 ― parse_target の読み分け",
+    "teach": [
+     "入口の仕事は parse_target という小さな関数じゃ。人間が渡すものは2通りある。ブラウザでストリートビューを開いたときの長いURLか、「緯度,経度」という素の座標か。まずここで形をそろえる。",
+     "URLの場合、正規表現で2つを抜く。@の後ろにある緯度と経度、そして !1s の後ろに続くパノラマIDじゃ。IDが取れなければ「ストリートビューを開いた状態のURLを渡してください」と言って止まる。中途半端に進んで変な結果を出すより、入口で止まる方が正直じゃ。",
+     "座標だけの場合は、パノラマIDはまだ無い。次の段 sv_meta が「その点の最寄りのパノラマ」を引いて埋める。逆に、URLで直接指定したパノラマがメタ情報に無いと、撮影時の向き（yaw）が分からない。方位がずれる可能性を警告してから進む ――分からないものは分からないと言うのも、実装のうちじゃ。"
+    ],
+    "retry": "入口は URL と座標の2通りを読み分ける。URLからは緯度経度とパノラマIDを抜き、取れなければ入口で止まる。座標だけなら次の段が最寄りを引く。",
+    "quiz": {
+     "q": "ストリートビューのURLから parse_target が抜き出す2つはどれか？",
+     "choices": [
+      "住所と撮影者の名前",
+      "緯度経度とパノラマID",
+      "ズームレベルと画質"
+     ],
+     "answer": 1,
+     "why": "@の後ろの緯度経度と、!1s の後ろのパノラマID。この2つが後の段すべての出発点になる。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 画像を手に入れる",
+  "desc": "内部RPC・タイルの貼り合わせ・透視投影",
+  "lessons": [
+   {
+    "id": "p3",
+    "title": "sv_meta ― キーなしで引く内部RPC",
+    "teach": [
+     "sv_meta の仕事は「この地点の一番近くのパノラマはどれか」を Google に聞くことじゃ。使うのは SingleImageSearch という内部RPC ――Googleマップの画面自身が使っている問い合わせ口で、APIキーは要らない。呼び出しの形式と応答の読み方は、streetlevel というMITライセンスのライブラリを参考にした。",
+     "返ってくるのは、パノラマのID、撮影位置の緯度経度、撮影年月、向き（yaw）。それに加えて historical ――同じ地点で過去に撮られたパノラマの一覧も付いてくる。これが後の「年代を遡る」機能の種じゃ。",
+     "ただし、これは公開された正式のAPIではない。Google側の都合で、ある日突然、形式が変わって壊れる可能性がある。だからこそ、この危うい呼び出しは sv_meta という1つの部品の中に閉じ込めてある。壊れても、直す場所は1か所で済む。"
+    ],
+    "retry": "sv_meta は内部RPC SingleImageSearch をキーなしで叩き、ID・位置・年月・yaw と過去の一覧を返す。未公開の口なので、呼び出しは1部品に閉じ込めてある。",
+    "quiz": {
+     "q": "内部RPCを使う上での設計上の工夫はどれか？",
+     "choices": [
+      "壊れても直す場所が1か所で済むよう、呼び出しを1つの部品に閉じ込めた",
+      "形式が変わる前提で、全段に呼び出しを分散させた",
+      "壊れたら分かるよう、エラーを隠して進むようにした"
+     ],
+     "answer": 0,
+     "why": "未公開の仕様はいつ変わるか分からない。依存を1か所に寄せるのが、壊れたときの被害を小さくする型じゃ。"
+    }
+   },
+   {
+    "id": "p4",
+    "title": "sv_fetch ― タイルを縫って全周画像にする",
+    "teach": [
+     "パノラマのIDが決まったら、sv_fetch が実物の画像を取りに行く。配信元は streetviewpixels というタイルサーバーで、ここもAPIキーは要らない。画像は1枚の大きなファイルではなく、512ピクセル四方のタイルに切り分けられて届く。",
+     "やることは単純じゃ。ズーム3なら横16枚×縦8枚のタイルを順に集めて碁盤の目に貼り合わせ、横4096×縦2048の「全周画像」（equirectangular）にする。ズーム4なら8192×4096になるが、その分重い。svcar の既定はズーム3じゃ。",
+     "取得した画像はファイルとして保存され、次回からは再取得しない（キャッシュ）。タイル集めは時間のかかる段だからじゃ。実験で同じ地点を何度も試すとき、この省略が効いてくる。"
+    ],
+    "retry": "sv_fetch は512px四方のタイルを格子状に集めて貼り合わせ、全周画像にする。ズーム3で4096×2048。取得済みはキャッシュして再取得しない。",
+    "quiz": {
+     "q": "ズーム3で取得する全周画像の大きさはどれか？",
+     "choices": [
+      "1024×768",
+      "4096×2048",
+      "8192×4096"
+     ],
+     "answer": 1,
+     "why": "512pxタイルが横16枚×縦8枚で 4096×2048。8192×4096 はズーム4の方じゃ。"
+    }
+   },
+   {
+    "id": "p5",
+    "title": "sv_render ― 球面を普通の写真に切り出す",
+    "teach": [
+     "全周画像は、地球儀を長方形に引き伸ばしたような絵じゃ。上下が大きく歪んでいる。このまま検出器に渡すと車の形が歪んでうまく見つからない。そこで sv_render が「普通のカメラで撮った写真」の形（透視投影）に切り出す。",
+     "切り出しは45度ごとに8枚。画角（FOV）は70度、1024×768ピクセル、そして少しだけ下向き（pitch マイナス4度）じゃ。下向きにするのは、探したい車が足元側 ――道路の上にいるからじゃ。8枚で全方向を一巡する。",
+     "ここで大事な約束がある。sv_render が「描く」ときの計算式と、後で svcar が「どのピクセルがどの方位か」を逆算する式は、まったく同じものを使う。描画と逆算がずれると、位置推定が全部ずれる。同じ式を2か所で使うのは、わざとじゃ。"
+    ],
+    "retry": "全周画像は歪むので、45度ごと8枚の透視投影に切り出す（FOV70度・下向き4度）。描く式と方位を逆算する式は同じものを使う。",
+    "quiz": {
+     "q": "全周画像を透視投影に切り出す理由はどれか？",
+     "choices": [
+      "見た目がきれいになるから",
+      "全周画像のままでは形が歪んで、検出がうまくいかないから",
+      "ファイルサイズが小さくなるから"
+     ],
+     "answer": 1,
+     "why": "検出器は「普通の写真」に写った車を学んでいる。歪んだ絵を渡すと見つけ損ねる。だから先に普通の写真の形へ直すのじゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 検出と重複整理",
+  "desc": "YOLOと、ビュー内・ビュー間の2段の重複除去",
+  "lessons": [
+   {
+    "id": "p6",
+    "title": "検出 ― YOLO の学習済みを借りる",
+    "teach": [
+     "切り出した8枚の写真から車を探すのは、YOLOv8n という学習済みの物体検出モデルじゃ。yolov8n.onnx という約12MBのファイルを onnxruntime でCPUのまま動かす。GPUは要らない。写真は640×640に縮小してからモデルに渡すのが、この手のモデルの作法じゃ。",
+     "モデルはCOCOという公開データで学んだもので、80種類ほど見分けられる。そのうち採用するのは5種類だけ ――車、バイク、自転車、バス、トラックじゃ。確信度（conf）が既定で0.35未満のものは捨てる。",
+     "ここで正直に言うと、この段に「自分の工夫」はほとんど無い。モデルは借り物で、自分では学習していない。工夫はむしろ前後にある ――何を渡すか（透視投影）と、出てきた枠をどう料理するか（次のNMS）じゃ。"
+    ],
+    "retry": "検出は yolov8n.onnx を onnxruntime でCPU実行。COCOのうち車・バイク・自転車・バス・トラックの5種類だけを採用し、conf 0.35未満は捨てる。",
+    "quiz": {
+     "q": "YOLOの段で採用する種類はどれか？",
+     "choices": [
+      "COCOの80種類すべて",
+      "車・バイク・自転車・バス・トラックの5種類",
+      "車だけ"
+     ],
+     "answer": 1,
+     "why": "モデルは80種類見分けられるが、この道具が地図に落としたいのは車両の5種類だけ。絞るのも設計のうちじゃ。"
+    }
+   },
+   {
+    "id": "p7",
+    "title": "NMS ― 重なりの整理と別名ダブル",
+    "teach": [
+     "検出器は、同じ車に何枚も枠を付けることがある。そこで NMS（Non-Maximum Suppression）という整理をする。確信度の高い枠から順に残し、残した枠と大きく重なる（IoU 0.45以上）枠は捨てる。IoUは「2つの枠の重なった割合」じゃ。",
+     "ところが落とし穴がある。同じ実物が「車」と「トラック」の両方の名前で出てくることがあるのじゃ（別名ダブル）。種類が違うから、普通のNMSでは別物として両方残ってしまう。実測でも、ほぼ同じ枠が車とトラックで二重に出た例を確認した。",
+     "対策として _same_group という判定を入れた。車・バス・トラックは「大型車」という同じグループとして扱い、グループ内で重なれば、別名でも落とす。逆に自転車とバイクは別グループのまま ――車の前に停めた自転車を、車と重なったからといって消してはいけないからじゃ。この修正は2026年12月7日に入れたものじゃ。"
+    ],
+    "retry": "NMSは IoU 0.45以上で重なる枠を落とす。別名ダブル対策として、車・バス・トラックは同グループ扱い。自転車・バイクは巻き込まないよう別グループ。",
+    "quiz": {
+     "q": "「車」と「トラック」の別名ダブルへの対策はどれか？",
+     "choices": [
+      "確信度のしきい値を全体に上げる",
+      "車・バス・トラックを同じグループとして、重なれば別名でも落とす",
+      "トラックの検出そのものをやめる"
+     ],
+     "answer": 1,
+     "why": "問題は種類の名前違いで同じ実物が残ること。グループで同一視すれば、名前が違っても重なりで落とせる。"
+    }
+   },
+   {
+    "id": "p8",
+    "title": "ビュー間の重複 ― 同じ車が2回出る問題",
+    "teach": [
+     "8枚の写真は、隣同士で視野が重なっている。だから同じ車が、北向きの写真と北東向きの写真の両方に出ることがある。ビューの中での整理（NMS）が済んでも、ビューをまたいだ二重数えが残るのじゃ。",
+     "ここでは位置の推定値を使って比べる。推定した方位が7度以内、距離の比が0.6から1.6の間に収まれば、同じ実物だろうと判断して1つにまとめる。確信度の高い方を残す。",
+     "ただし、この統合は「種類がまったく同じ」場合だけに限ってある。方位と距離が近いだけでは「隣のビューにまた写った同じ車」と「同じ方向に並んで停まった別の車」が区別できないからじゃ。実際に、近くに出た2台が切り出し写真で見たら別車両だった例がある。別名ダブルの始末はビュー内NMSの仕事、と役割を分けたのが要点じゃ。"
+    ],
+    "retry": "ビュー間では、方位7度以内・距離比0.6〜1.6なら同じ実物として統合する。ただし種類が同じ場合だけ ――並んだ別の車と区別できないからじゃ。",
+    "quiz": {
+     "q": "ビュー間の統合を「種類が同じ場合だけ」に限る理由はどれか？",
+     "choices": [
+      "計算を軽くするため",
+      "方位と距離だけでは、並んで停まった別の車と区別できないから",
+      "種類が違うと地図に色が付かないから"
+     ],
+     "answer": 1,
+     "why": "推定位置の近さは「同じ物」の証拠にも「隣に並んだ別物」の証拠にもなる。だから統合は慎重に、種類一致の場合だけに限る。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 位置の計算と地図",
+  "desc": "単眼の幾何・緯度経度への変換・Leaflet と設計の型",
+  "lessons": [
+   {
+    "id": "p9",
+    "title": "幾何 ― 画素から方位と距離を出す",
+    "teach": [
+     "検出枠が「写真のどこに車がいるか」を教えてくれたら、次は「現実のどの方向に、どれだけ離れているか」への翻訳じゃ。使うのは枠の下辺の中心 ――車が地面に接している点とみなせる場所じゃ。そのピクセルを ray_angles に通すと、その方向への光線の方位角と俯角（下向きの角度）が返る。",
+     "距離は単眼の推定じゃ。カメラの高さが2.5メートル、地面は平ら、という2つの仮定を置くと、俯角から「距離 ＝ 2.5 ÷ tan（俯角）」という中学校の三角関数で出せる。俯角が浅すぎるもの（0.5度未満）や、計算上80メートルを超えるものは、誤差が大きすぎるので「距離不明」として捨てる。",
+     "誤差の出所は仮定そのものじゃ。坂道では地面は平らではないし、撮影車両の高さにも個体差がある。枠の下辺が地面から浮いている（壁の向こうの車など）と、それもずれる。だからこの距離は「だいたいの目安」であって、測量ではない。出力にも推定と明記してある。"
+    ],
+    "retry": "枠の下辺中心を光線に戻して方位と俯角を得る。距離は「カメラ高2.5m・地面は平ら」の仮定で 2.5÷tan（俯角）。浅すぎる俯角と80m超は距離不明として捨てる。",
+    "quiz": {
+     "q": "距離推定が置いている2つの仮定はどれか？",
+     "choices": [
+      "カメラの高さ2.5mと、地面が平らであること",
+      "車の大きさが一定であることと、道路が直線であること",
+      "天気が晴れであることと、正午の撮影であること"
+     ],
+     "answer": 0,
+     "why": "単眼では距離そのものは測れない。カメラ高と平らな地面という仮定を置いて、初めて俯角から距離が出る。仮定が崩れる場所では誤差になる。"
+    }
+   },
+   {
+    "id": "p10",
+    "title": "dest_point ― 方位と距離を緯度経度に変える",
+    "teach": [
+     "方位と距離が出たら、あとは撮影地点の緯度経度に足し算するだけじゃ。その計算が dest_point という小さな関数で、地球の半径を6371キロとして、北向きの成分を緯度の差に、東向きの成分を経度の差に換える。経度は緯度が高いほど1度の幅が狭くなるので、cos（緯度）で割る補正が入る。",
+     "地球は丸いのに平面として計算している、と思ったか。数十メートルの範囲では、この平面近似の誤差はセンチの桁で、単眼推定の誤差（メートルの桁）の前では誤差のうちに入らない。精度の足を引っ張っている場所にだけ計算の手間をかけるのが、原則じゃ。",
+     "もう1つ忘れてはいけないのが yaw の補正じゃ。ray_angles が出す方位はパノラマ自身の座標系での向きで、北がどちらかはパノラマの撮影向き（yaw）で決まる。地理方位 ＝ パノラマ内方位 ＋ yaw。この yaw は sv_meta が教えてくれるもの ――だから入口で「yaw不明のパノラマは方位がずれる」と警告したのじゃ。"
+    ],
+    "retry": "dest_point は方位と距離を緯度経度の差に換える小さな関数。数十mでは平面近似で十分。そして方位にはパノラマの yaw 補正が要る。",
+    "quiz": {
+     "q": "dest_point の平面近似が許される理由はどれか？",
+     "choices": [
+      "地球は実際には平らだから",
+      "数十mの範囲では近似の誤差が、単眼推定の誤差よりずっと小さいから",
+      "緯度経度は近似値でよい決まりだから"
+     ],
+     "answer": 1,
+     "why": "誤差の桁が違えば、小さい方は無視できる。足を引っ張っているのは単眼推定の方で、ここに厳密な球面計算をしても全体は良くならない。"
+    }
+   },
+   {
+    "id": "p11",
+    "title": "地図生成 ― Leaflet と年代の遡行",
+    "teach": [
+     "最後の段は見せる仕事じゃ。結果は svcar.json と CSV に残し、切り出し写真と一緒に、Leaflet という地図ライブラリを使った map.html を生成する。背景は Esri の衛星写真タイル。検出ごとに色分けした円マーカーを置き、クリックすると方位・距離と切り出し写真が出る。",
+     "年代の話をしよう。sv_meta が返した historical（過去のパノラマの一覧）から昔のパノラマIDを指定すれば、同じ地点の昔の景色に対しても、まったく同じ処理が流れる。「昔はここに何が停まっていたか」を同じ物差しで比べられるのが、この作りのご褒美じゃ。出力フォルダは年代ごとに分けて、混ざらないようにしてある。",
+     "地図に打たれた点は「推定位置」じゃ。だから結果の注記にも、単眼推定であることを書いてある。地図は正確に見える画面だからこそ、精度の但し書きを表に出しておくのが、作る側の誠実さじゃ。"
+    ],
+    "retry": "出力は JSON・CSV と Leaflet の map.html（衛星背景＋色分けマーカー＋切り出し写真）。historical から昔のパノラマを選べば、年代を遡って同じ処理ができる。",
+    "quiz": {
+     "q": "過去のパノラマでも同じ処理ができるのは、どの部品のおかげか？",
+     "choices": [
+      "sv_meta が historical（過去のパノラマの一覧）を返すから",
+      "YOLO が年代を判別できるから",
+      "Leaflet が昔の地図を持っているから"
+     ],
+     "answer": 0,
+     "why": "入口の sv_meta が過去の一覧まで返してくれるので、後はIDを差し替えるだけで同じ管が流れる。管に分けた作りの利点じゃ。"
+    }
+   },
+   {
+    "id": "p12",
+    "title": "設計の型 ― 借り物と糊、正直な限界",
+    "teach": [
+     "12課のまとめじゃ。この道具の部品を棚卸しすると、借り物が多い。Google の画像と内部RPC、streetlevel の知見、学習済みのYOLO、Leaflet と Esri のタイル。自作したのは、その間をつなぐ糊 ――入口の読み分け、幾何の計算、重複の整理、出力の整形じゃ。「賢い部分は借りて、つなぎ目を自分で持つ」のが、この手の道具の型じゃ。",
+     "運用の型も決まっている。APIキーはどこにも無い。環境は Nix の flake で固めてあり、nix develop と言えば同じ部品がそろう。姉妹の道具もある ――衛星写真から先に当たりを付ける mapcar、衛星からの候補出し sat_candidates（geo-trax の再現率は約35%で、決める役ではなく候補を出す役）、地点を連ねる svroute、パノラマを動画にする svmovie じゃ。",
+     "最後に境界の話。内部RPCはいつか壊れる。距離は単眼推定で誤差が大きい。検出は学習済みモデルの癖に左右される。その上で、この道具は個人の手元でだけ使う。ナンバープレートや顔の認識はしないし、結果を公開もしない。限界を正直に言えることと境界を守ることが、この道具を「使える道具」にしている条件じゃ。"
+    ],
+    "retry": "部品は借り物、自作はつなぎ目の糊。キーなし、nix で環境再現。内部RPCの脆さと単眼推定の誤差を正直に認め、私的利用の境界を守るのが型。",
+    "quiz": {
+     "q": "この道具の設計の型として正しいのはどれか？",
+     "choices": [
+      "全部を自作して、外部に一切依存しない",
+      "賢い部品は借り、自作はつなぎ目（糊）に集中する",
+      "精度を上げるため、公開して多くの人に使ってもらう"
+     ],
+     "answer": 1,
+     "why": "学習済みモデルや地図部品を自作するのは現実的でない。借り物の間に自分の問題に合った糊を作るのが、この規模の道具の正解じゃ。公開しないのは境界の話。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'plotDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+p1: _svg(_tx(180,16,'点から地図への管',DM,12) + _bx(8,38,62,44,'解決','#173a5a') + _bx(78,38,62,44,'取得','#173a5a') + _bx(148,38,62,44,'切分','#14503a') + _bx(218,38,62,44,'検出','#14503a') + _bx(288,38,62,44,'地図','#5a3a12') + _tx(180,104,'各段は、前の段の出力だけを知る',GN,11)),
+p2: _svg(_tx(180,16,'入口は2通り',DM,12) + _bx(24,38,140,44,'URL： IDと座標を抜く','#173a5a') + _bx(196,38,140,44,'座標だけ： 最寄りを引く','#14503a') + _tx(180,104,'取れなければ、入口で止まる',GN,11)),
+p3: _svg(_tx(180,16,'sv_meta ― 内部RPC',DM,12) + _bx(14,38,140,44,'SingleImageSearch','#173a5a') + _ar(154,60,196,60) + _bx(196,38,150,44,'ID・位置・年月・履歴','#14503a') + _tx(180,104,'キー不要 ／ 未公開 ＝ 直すのは1か所',YL,11)),
+p4: _svg(_tx(180,16,'sv_fetch ― タイルを縫う',DM,12) + _bx(24,38,130,44,'512pxのタイル','#173a5a') + _ar(154,60,196,60) + _bx(196,38,140,44,'貼り合わせて全周画像','#14503a') + _tx(180,104,'ズーム3 ＝ 4096×2048',GN,11)),
+p5: _svg(_tx(180,16,'sv_render ― 球面から写真へ',DM,12) + _bx(24,38,130,44,'全周画像（歪む）','#5a1d1d') + _ar(154,60,196,60) + _bx(196,38,140,44,'透視投影 45°×8枚','#14503a') + _tx(180,104,'FOV 70° ・ 下向き4°',GN,11)),
+p6: _svg(_tx(180,16,'検出 ― YOLOを借りる',DM,12) + _bx(24,38,140,44,'yolov8n.onnx','#173a5a') + _bx(196,38,140,44,'枠は5種類だけ採用','#14503a') + _tx(180,104,'車・バイク・自転車・バス・トラック',GN,11)),
+p7: _svg(_tx(180,16,'NMS ― 別名ダブル',DM,12) + _bx(44,34,150,26,'車 の枠','#173a5a') + _bx(166,66,150,26,'トラック の枠','#5a3a12') + _tx(180,112,'IoU 0.45以上 ＋ 大型車は同グループ → 1つに',GN,11)),
+p8: _svg(_tx(180,16,'ビュー間の重複',DM,12) + _tx(180,44,'隣のビューにも、同じ車が写る',YL,11) + _tx(180,66,'方位7°以内 ・ 距離比0.6〜1.6 → 同じ実物',YL,11) + _tx(180,98,'ただし、種類が同じ場合だけ',GN,11)),
+p9: _svg(_tx(180,16,'幾何 ― 画素から光線へ',DM,12) + _tx(180,44,'枠の下辺中心 → 方位角と俯角',YL,11) + _tx(180,66,'距離 ＝ 2.5m ÷ tan（俯角）',YL,11) + _tx(180,98,'仮定： カメラ高2.5m ・ 地面は平ら',RD,11)),
+p10: _svg(_tx(180,16,'dest_point ― 足し算で緯度経度',DM,12) + _bx(24,38,130,44,'撮影地点','#173a5a') + _ar(154,60,196,60) + _bx(196,38,140,44,'方位＋距離 → 推定位置','#14503a') + _tx(180,104,'数十mなら平面近似で十分',GN,11)),
+p11: _svg(_tx(180,16,'地図 ― Leafletと年代',DM,12) + _bx(24,38,140,44,'map.html： 衛星＋点','#173a5a') + _bx(196,38,140,44,'historical： 昔の景色','#14503a') + _tx(180,104,'点は「推定」―― 但し書きも表に置く',GN,11)),
+p12: _svg(_tx(180,16,'設計の型',DM,12) + _bx(24,38,140,44,'借り物の部品','#173a5a') + _bx(196,38,140,44,'自作の糊','#14503a') + _tx(180,104,'キーなし ・ nixで再現 ・ 非公開が境界',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが実装仙人じゃ」\nテーマは「プロットの作り」——ストリートビューの写真から車の位置を推定し、地図に落とす仕組みを、部品ごとに解き明かしていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','実装仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','実装仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','実装仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','実装仙人');
+msg += '\n\n――全課、修了じゃ！\n点から地図までの管は、6つの段でできておる。賢い部品は借り物、自作はつなぎ目の糊。内部RPCはいつか壊れるし、距離は単眼推定で誤差が大きい。それでも、限界を正直に言い、境界を守る道具は長く使える。覚えておれ——「作りが分かれば、直す場所も分かる」。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 パイプラインの全体像</h2>
+<h3>全体像 ― 点から地図への管</h3>
+<p>ようこそ。わしは実装仙人。動くものを分解して「どう作るか」を見る者じゃ。今日の題材は svcar ――ストリートビューの写真から車を探し、地図の上に点を打つ道具じゃ。使い方は前の道場で見た。ここでは「作り」を分解する。</p>
+<p>流れは一本の管（パイプライン）じゃ。入力はたった1点、ストリートビューのURLか緯度経度。そこから、パノラマ解決 → 取得 → 8方向の写真への切り分け → 車の検出 → 位置の計算 → 地図表示、と段がつながる。各段は小さな部品で、段と段の間はファイルと「決まった形のデータ」だけでつながっている。</p>
+<p>大事なのは、各段が「前の段の出力」しか知らないことじゃ。検出の段は Google のことを知らないし、地図の段は YOLO のことを知らない。だから部品を取り替えたり、壊れた段だけを直したりできる。この道場は、その段を1つずつ開けていく。</p>
+<h3>入口 ― parse_target の読み分け</h3>
+<p>入口の仕事は parse_target という小さな関数じゃ。人間が渡すものは2通りある。ブラウザでストリートビューを開いたときの長いURLか、「緯度,経度」という素の座標か。まずここで形をそろえる。</p>
+<p>URLの場合、正規表現で2つを抜く。@の後ろにある緯度と経度、そして !1s の後ろに続くパノラマIDじゃ。IDが取れなければ「ストリートビューを開いた状態のURLを渡してください」と言って止まる。中途半端に進んで変な結果を出すより、入口で止まる方が正直じゃ。</p>
+<p>座標だけの場合は、パノラマIDはまだ無い。次の段 sv_meta が「その点の最寄りのパノラマ」を引いて埋める。逆に、URLで直接指定したパノラマがメタ情報に無いと、撮影時の向き（yaw）が分からない。方位がずれる可能性を警告してから進む ――分からないものは分からないと言うのも、実装のうちじゃ。</p>
+<h2>第2章 画像を手に入れる</h2>
+<h3>sv_meta ― キーなしで引く内部RPC</h3>
+<p>sv_meta の仕事は「この地点の一番近くのパノラマはどれか」を Google に聞くことじゃ。使うのは SingleImageSearch という内部RPC ――Googleマップの画面自身が使っている問い合わせ口で、APIキーは要らない。呼び出しの形式と応答の読み方は、streetlevel というMITライセンスのライブラリを参考にした。</p>
+<p>返ってくるのは、パノラマのID、撮影位置の緯度経度、撮影年月、向き（yaw）。それに加えて historical ――同じ地点で過去に撮られたパノラマの一覧も付いてくる。これが後の「年代を遡る」機能の種じゃ。</p>
+<p>ただし、これは公開された正式のAPIではない。Google側の都合で、ある日突然、形式が変わって壊れる可能性がある。だからこそ、この危うい呼び出しは sv_meta という1つの部品の中に閉じ込めてある。壊れても、直す場所は1か所で済む。</p>
+<h3>sv_fetch ― タイルを縫って全周画像にする</h3>
+<p>パノラマのIDが決まったら、sv_fetch が実物の画像を取りに行く。配信元は streetviewpixels というタイルサーバーで、ここもAPIキーは要らない。画像は1枚の大きなファイルではなく、512ピクセル四方のタイルに切り分けられて届く。</p>
+<p>やることは単純じゃ。ズーム3なら横16枚×縦8枚のタイルを順に集めて碁盤の目に貼り合わせ、横4096×縦2048の「全周画像」（equirectangular）にする。ズーム4なら8192×4096になるが、その分重い。svcar の既定はズーム3じゃ。</p>
+<p>取得した画像はファイルとして保存され、次回からは再取得しない（キャッシュ）。タイル集めは時間のかかる段だからじゃ。実験で同じ地点を何度も試すとき、この省略が効いてくる。</p>
+<h3>sv_render ― 球面を普通の写真に切り出す</h3>
+<p>全周画像は、地球儀を長方形に引き伸ばしたような絵じゃ。上下が大きく歪んでいる。このまま検出器に渡すと車の形が歪んでうまく見つからない。そこで sv_render が「普通のカメラで撮った写真」の形（透視投影）に切り出す。</p>
+<p>切り出しは45度ごとに8枚。画角（FOV）は70度、1024×768ピクセル、そして少しだけ下向き（pitch マイナス4度）じゃ。下向きにするのは、探したい車が足元側 ――道路の上にいるからじゃ。8枚で全方向を一巡する。</p>
+<p>ここで大事な約束がある。sv_render が「描く」ときの計算式と、後で svcar が「どのピクセルがどの方位か」を逆算する式は、まったく同じものを使う。描画と逆算がずれると、位置推定が全部ずれる。同じ式を2か所で使うのは、わざとじゃ。</p>
+<h2>第3章 検出と重複整理</h2>
+<h3>検出 ― YOLO の学習済みを借りる</h3>
+<p>切り出した8枚の写真から車を探すのは、YOLOv8n という学習済みの物体検出モデルじゃ。yolov8n.onnx という約12MBのファイルを onnxruntime でCPUのまま動かす。GPUは要らない。写真は640×640に縮小してからモデルに渡すのが、この手のモデルの作法じゃ。</p>
+<p>モデルはCOCOという公開データで学んだもので、80種類ほど見分けられる。そのうち採用するのは5種類だけ ――車、バイク、自転車、バス、トラックじゃ。確信度（conf）が既定で0.35未満のものは捨てる。</p>
+<p>ここで正直に言うと、この段に「自分の工夫」はほとんど無い。モデルは借り物で、自分では学習していない。工夫はむしろ前後にある ――何を渡すか（透視投影）と、出てきた枠をどう料理するか（次のNMS）じゃ。</p>
+<h3>NMS ― 重なりの整理と別名ダブル</h3>
+<p>検出器は、同じ車に何枚も枠を付けることがある。そこで NMS（Non-Maximum Suppression）という整理をする。確信度の高い枠から順に残し、残した枠と大きく重なる（IoU 0.45以上）枠は捨てる。IoUは「2つの枠の重なった割合」じゃ。</p>
+<p>ところが落とし穴がある。同じ実物が「車」と「トラック」の両方の名前で出てくることがあるのじゃ（別名ダブル）。種類が違うから、普通のNMSでは別物として両方残ってしまう。実測でも、ほぼ同じ枠が車とトラックで二重に出た例を確認した。</p>
+<p>対策として _same_group という判定を入れた。車・バス・トラックは「大型車」という同じグループとして扱い、グループ内で重なれば、別名でも落とす。逆に自転車とバイクは別グループのまま ――車の前に停めた自転車を、車と重なったからといって消してはいけないからじゃ。この修正は2026年12月7日に入れたものじゃ。</p>
+<h3>ビュー間の重複 ― 同じ車が2回出る問題</h3>
+<p>8枚の写真は、隣同士で視野が重なっている。だから同じ車が、北向きの写真と北東向きの写真の両方に出ることがある。ビューの中での整理（NMS）が済んでも、ビューをまたいだ二重数えが残るのじゃ。</p>
+<p>ここでは位置の推定値を使って比べる。推定した方位が7度以内、距離の比が0.6から1.6の間に収まれば、同じ実物だろうと判断して1つにまとめる。確信度の高い方を残す。</p>
+<p>ただし、この統合は「種類がまったく同じ」場合だけに限ってある。方位と距離が近いだけでは「隣のビューにまた写った同じ車」と「同じ方向に並んで停まった別の車」が区別できないからじゃ。実際に、近くに出た2台が切り出し写真で見たら別車両だった例がある。別名ダブルの始末はビュー内NMSの仕事、と役割を分けたのが要点じゃ。</p>
+<h2>第4章 位置の計算と地図</h2>
+<h3>幾何 ― 画素から方位と距離を出す</h3>
+<p>検出枠が「写真のどこに車がいるか」を教えてくれたら、次は「現実のどの方向に、どれだけ離れているか」への翻訳じゃ。使うのは枠の下辺の中心 ――車が地面に接している点とみなせる場所じゃ。そのピクセルを ray_angles に通すと、その方向への光線の方位角と俯角（下向きの角度）が返る。</p>
+<p>距離は単眼の推定じゃ。カメラの高さが2.5メートル、地面は平ら、という2つの仮定を置くと、俯角から「距離 ＝ 2.5 ÷ tan（俯角）」という中学校の三角関数で出せる。俯角が浅すぎるもの（0.5度未満）や、計算上80メートルを超えるものは、誤差が大きすぎるので「距離不明」として捨てる。</p>
+<p>誤差の出所は仮定そのものじゃ。坂道では地面は平らではないし、撮影車両の高さにも個体差がある。枠の下辺が地面から浮いている（壁の向こうの車など）と、それもずれる。だからこの距離は「だいたいの目安」であって、測量ではない。出力にも推定と明記してある。</p>
+<h3>dest_point ― 方位と距離を緯度経度に変える</h3>
+<p>方位と距離が出たら、あとは撮影地点の緯度経度に足し算するだけじゃ。その計算が dest_point という小さな関数で、地球の半径を6371キロとして、北向きの成分を緯度の差に、東向きの成分を経度の差に換える。経度は緯度が高いほど1度の幅が狭くなるので、cos（緯度）で割る補正が入る。</p>
+<p>地球は丸いのに平面として計算している、と思ったか。数十メートルの範囲では、この平面近似の誤差はセンチの桁で、単眼推定の誤差（メートルの桁）の前では誤差のうちに入らない。精度の足を引っ張っている場所にだけ計算の手間をかけるのが、原則じゃ。</p>
+<p>もう1つ忘れてはいけないのが yaw の補正じゃ。ray_angles が出す方位はパノラマ自身の座標系での向きで、北がどちらかはパノラマの撮影向き（yaw）で決まる。地理方位 ＝ パノラマ内方位 ＋ yaw。この yaw は sv_meta が教えてくれるもの ――だから入口で「yaw不明のパノラマは方位がずれる」と警告したのじゃ。</p>
+<h3>地図生成 ― Leaflet と年代の遡行</h3>
+<p>最後の段は見せる仕事じゃ。結果は svcar.json と CSV に残し、切り出し写真と一緒に、Leaflet という地図ライブラリを使った map.html を生成する。背景は Esri の衛星写真タイル。検出ごとに色分けした円マーカーを置き、クリックすると方位・距離と切り出し写真が出る。</p>
+<p>年代の話をしよう。sv_meta が返した historical（過去のパノラマの一覧）から昔のパノラマIDを指定すれば、同じ地点の昔の景色に対しても、まったく同じ処理が流れる。「昔はここに何が停まっていたか」を同じ物差しで比べられるのが、この作りのご褒美じゃ。出力フォルダは年代ごとに分けて、混ざらないようにしてある。</p>
+<p>地図に打たれた点は「推定位置」じゃ。だから結果の注記にも、単眼推定であることを書いてある。地図は正確に見える画面だからこそ、精度の但し書きを表に出しておくのが、作る側の誠実さじゃ。</p>
+<h3>設計の型 ― 借り物と糊、正直な限界</h3>
+<p>12課のまとめじゃ。この道具の部品を棚卸しすると、借り物が多い。Google の画像と内部RPC、streetlevel の知見、学習済みのYOLO、Leaflet と Esri のタイル。自作したのは、その間をつなぐ糊 ――入口の読み分け、幾何の計算、重複の整理、出力の整形じゃ。「賢い部分は借りて、つなぎ目を自分で持つ」のが、この手の道具の型じゃ。</p>
+<p>運用の型も決まっている。APIキーはどこにも無い。環境は Nix の flake で固めてあり、nix develop と言えば同じ部品がそろう。姉妹の道具もある ――衛星写真から先に当たりを付ける mapcar、衛星からの候補出し sat_candidates（geo-trax の再現率は約35%で、決める役ではなく候補を出す役）、地点を連ねる svroute、パノラマを動画にする svmovie じゃ。</p>
+<p>最後に境界の話。内部RPCはいつか壊れる。距離は単眼推定で誤差が大きい。検出は学習済みモデルの癖に左右される。その上で、この道具は個人の手元でだけ使う。ナンバープレートや顔の認識はしないし、結果を公開もしない。限界を正直に言えることと境界を守ることが、この道具を「使える道具」にしている条件じゃ。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
