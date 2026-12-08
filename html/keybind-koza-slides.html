@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-08 15:52:00 JST (keybind koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― キーバインドの改善</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "キーバインドの改善", "body": "会話型講座\nAltの弊害と、自分の設定の棚卸し\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日は、ファイルマネージャで押したはずのキーが、なぜかウィンドウを回転させた事件から、キーバインドの改善を考えます。"}, {"title": "事件発生", "body": "Thunarで Alt+R を押したら…\n\nモモ：クロ、大変です。Thunar でファイルの置き換えをしようと Alt+R を押したら、ウィンドウがぐるっと回転して、1つ浮いたままになっちゃいました。", "narration": "クロ、大変です。Thunar でファイルの置き換えをしようと Alt+R を押したら、ウィンドウがぐるっと回転して、1つ浮いたままになっちゃいました。"}, {"title": "WMはアプリより先に取る", "body": "アプリに届くのは、WMが通したキーだけ\n\nクロ：キーボードの入力は、まずウィンドウマネージャの i3 が受け取ります。i3 に Alt+R のバインドがあると、i3 が先取りして自分の仕事に使うので、Thunar には最初から届いていないんです。", "narration": "キーボードの入力は、まずウィンドウマネージャの i3 が受け取ります。i3 に Alt+R のバインドがあると、i3 が先取りして自分の仕事に使うので、Thunar には最初から届いていないんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">キーの行き先 ― WMが先取り</text><rect x=\"8\" y=\"38\" width=\"84\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"50\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">キーボード</text><line x1=\"92\" y1=\"60\" x2=\"118\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"118,60 108,54 108,66\" fill=\"#7fb8a4\"/><rect x=\"118\" y=\"38\" width=\"110\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"173\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">i3 が先取り</text><text x=\"173\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+R＝回転</text><line x1=\"228\" y1=\"60\" x2=\"254\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"254,60 244,54 244,66\" fill=\"#7fb8a4\"/><rect x=\"254\" y=\"38\" width=\"98\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"303\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Thunar</text><text x=\"303\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">届かない</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">アプリに届くのは、WMが通したキーだけ</text></svg>"}, {"title": "素のAltの弊害", "body": "Alt+文字は、アプリ側の定番でもある\n\nクロ：Alt と文字の組み合わせは、アプリのダイアログのボタン操作にも昔から使われています。素の Alt をウィンドウマネージャの主キーにすると衝突が構造的に起きて、しかもエラーが出ずに、別の動作が起きてしまいます。", "narration": "Alt と文字の組み合わせは、アプリのダイアログのボタン操作にも昔から使われています。素の Alt をウィンドウマネージャの主キーにすると衝突が構造的に起きて、しかもエラーが出ずに、別の動作が起きてしまいます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">素のAlt ― 奪い合い</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">WM の Alt+R ＝ 回転</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Thunar の</text><text x=\"266\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+R ＝ 置き換え</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#ff7b72\" text-anchor=\"middle\">エラーは出ない。別の動作が起きるだけ</text></svg>"}, {"title": "設定が多すぎる？", "body": "バインドは69件あるんですけど…\n\nモモ：でも、そもそも私の設定、バインドが69件もあるんです。自作のスクリプトもあって、正直、全部は覚えていません。", "narration": "でも、そもそも私の設定、バインドが69件もあるんです。自作のスクリプトもあって、正直、全部は覚えていません。"}, {"title": "把握しきれていない設定", "body": "問題は数ではなく、地図がないこと\n\nクロ：69件を記憶だけで把握するのは無理があります。怖いのは、押す前に結果や副作用を予測できないことです。問題は数ではなく、地図が頭の中にしかないことなんです。", "narration": "69件を記憶だけで把握するのは無理があります。怖いのは、押す前に結果や副作用を予測できないことです。問題は数ではなく、地図が頭の中にしかないことなんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">把握の限界</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">バインド 69件 ＋ 自作スクリプト</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">副作用（回転の残り火＝フローティング）まで頭に無い</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">地図が頭の中だけにあるのが問題</text></svg>"}, {"title": "一覧は設定から作る", "body": "設定が正本、表はその写し\n\nクロ：まず、キーバインドの一覧表を作りましょう。ただし手で書いた表は設定とずれて腐ります。表は設定ファイルから生成するもの。設定が正本で、表は写しです。", "narration": "まず、キーバインドの一覧表を作りましょう。ただし手で書いた表は設定とずれて腐ります。表は設定ファイルから生成するもの。設定が正本で、表は写しです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">正本は設定、表は写し</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">設定ファイル</text><line x1=\"114\" y1=\"60\" x2=\"146\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"146,60 136,54 136,66\" fill=\"#7fb8a4\"/><rect x=\"146\" y=\"38\" width=\"90\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"191\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">生成する</text><line x1=\"236\" y1=\"60\" x2=\"258\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"258,60 248,54 248,66\" fill=\"#7fb8a4\"/><rect x=\"258\" y=\"38\" width=\"88\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"302\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">一覧表</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">表は手で直さない。作り直す</text></svg>"}, {"title": "衝突の洗い出し", "body": "同じキー・違う意味を、知っている衝突に\n\nクロ：次に衝突を洗い出します。ウィンドウマネージャとアプリの衝突、それに i3 と Tatami のように環境で意味が変わる衝突。知っている衝突に変えれば、押す前に一拍置けるようになります。", "narration": "次に衝突を洗い出します。ウィンドウマネージャとアプリの衝突、それに i3 と Tatami のように環境で意味が変わる衝突。知っている衝突に変えれば、押す前に一拍置けるようになります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">同じキー・違う意味</text><rect x=\"8\" y=\"38\" width=\"108\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"62\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+T</text><text x=\"62\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">端末／浮動</text><rect x=\"124\" y=\"38\" width=\"108\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"178\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+P rofi／</text><text x=\"178\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">擬似タイル</text><rect x=\"240\" y=\"38\" width=\"112\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+R</text><text x=\"296\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">回転／リロード</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">知っている衝突は、地雷ではない</text></svg>"}, {"title": "危ないキーの見分け方", "body": "どうやって格付けするの？\n\nモモ：表ができたら、どのキーが危ないかは、どうやって見分けるんですか？", "narration": "表ができたら、どのキーが危ないかは、どうやって見分けるんですか？"}, {"title": "格付け ― 頻度×副作用", "body": "まれで重い操作が、押しやすい場所にいないか\n\nクロ：物差しは、押す頻度と副作用の大きさです。回転は頻度が低いのに副作用が大きい。それが押しやすい素の Alt にいたのが、今回の配置の問題でした。", "narration": "物差しは、押す頻度と副作用の大きさです。回転は頻度が低いのに副作用が大きい。それが押しやすい素の Alt にいたのが、今回の配置の問題でした。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">格付け ＝ 頻度 × 副作用</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">頻繁 × 副作用なし</text><text x=\"94\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">＝ 安全級</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">まれ × 副作用大</text><text x=\"266\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">＝ 危険級</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#ff7b72\" text-anchor=\"middle\">危険級が押しやすい場所に居るのが問題</text></svg>"}, {"title": "層で分ける", "body": "素は安全、深い層は危険\n\nクロ：設計の原則は、修飾キーの層をそのまま危険度の層にすることです。素の Alt は日常の安全な操作だけ。危険な操作ほど、Shift や Ctrl を重ねた深い層へ置きます。", "narration": "設計の原則は、修飾キーの層をそのまま危険度の層にすることです。素の Alt は日常の安全な操作だけ。危険な操作ほど、Shift や Ctrl を重ねた深い層へ置きます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">層 ＝ 危険度</text><rect x=\"8\" y=\"38\" width=\"80\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"48\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt</text><text x=\"48\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">日常・安全</text><rect x=\"96\" y=\"38\" width=\"80\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"136\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+Shift</text><text x=\"136\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">窓操作</text><rect x=\"184\" y=\"38\" width=\"80\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"224\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+Ctrl</text><text x=\"224\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">まれ</text><rect x=\"272\" y=\"38\" width=\"80\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"312\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">モード 危険</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">指が層の深さで危険度を感じる</text></svg>"}, {"title": "アプリに返すキー", "body": "Thunar の Alt+R は、Thunar のもの\n\nクロ：毎日使うアプリの、毎日使うキーは、ウィンドウマネージャが譲ります。Alt+R は Thunar に返して、回転は深い層かモードへ引っ越しです。まれな操作は押しにくいのが正しい姿です。", "narration": "毎日使うアプリの、毎日使うキーは、ウィンドウマネージャが譲ります。Alt+R は Thunar に返して、回転は深い層かモードへ引っ越しです。まれな操作は押しにくいのが正しい姿です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">アプリに返すキー</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Alt+R は</text><text x=\"94\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">Thunar へ返す</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">回転はモード</text><text x=\"266\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">へ引っ越し</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">頻度の高い側がキーを持つ</text></svg>"}, {"title": "モードに閉じ込める", "body": "危険な操作の檻\n\nクロ：i3 のモードは、危険な操作の檻として使えます。入る動作そのものが自覚になって、檻の中では短いキーで速く操作できます。電源メニューを閉じ込めている、あの形です。", "narration": "i3 のモードは、危険な操作の檻として使えます。入る動作そのものが自覚になって、檻の中では短いキーで速く操作できます。電源メニューを閉じ込めている、あの形です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">モード ― 危険な操作の檻</text><rect x=\"44\" y=\"34\" width=\"272\" height=\"52\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">檻の中： 回転 ／ リロード</text><text x=\"180\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">／ 電源 ／ モニター変更</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">入る動作が自覚になる。中では短いキーでよい</text></svg>"}, {"title": "また増えたら？", "body": "直しても、設定は増えていくし…\n\nモモ：設計を直すのは分かりました。でも、設定ってまた増えていきますよね。同じことの繰り返しになりませんか？", "narration": "設計を直すのは分かりました。でも、設定ってまた増えていきますよね。同じことの繰り返しになりませんか？"}, {"title": "足す前に表を見る", "body": "手順が、記憶に勝つ\n\nクロ：新しいバインドを足すときの型を決めておきます。表で空きを見る、アプリと衝突しないか見る、足す、表を作り直す。30秒の手順が、数か月後の事故を防ぎます。", "narration": "新しいバインドを足すときの型を決めておきます。表で空きを見る、アプリと衝突しないか見る、足す、表を作り直す。30秒の手順が、数か月後の事故を防ぎます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">足すときの型</text><rect x=\"8\" y=\"38\" width=\"80\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"48\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">表で空</text><text x=\"48\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">き確認</text><line x1=\"88\" y1=\"60\" x2=\"100\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"100,60 90,54 90,66\" fill=\"#7fb8a4\"/><rect x=\"100\" y=\"38\" width=\"80\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"140\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">衝突チ</text><text x=\"140\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">ェック</text><line x1=\"180\" y1=\"60\" x2=\"192\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"192,60 182,54 182,66\" fill=\"#7fb8a4\"/><rect x=\"192\" y=\"38\" width=\"70\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"227\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">足す</text><line x1=\"262\" y1=\"60\" x2=\"274\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"274,60 264,54 264,66\" fill=\"#7fb8a4\"/><rect x=\"274\" y=\"38\" width=\"78\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"313\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">表を作</text><text x=\"313\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">り直す</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">30秒の手順が、数か月後の事故を防ぐ</text></svg>"}, {"title": "Nixで小さく試す", "body": "世代があるから、実験できる\n\nクロ：あなたの i3 は Nix 管理なので、世代を戻す保険があります。だから変更は1度に1つだけ、小さく試せます。世代と表を対にしておけば、いつ何を変えたかも追えます。", "narration": "あなたの i3 は Nix 管理なので、世代を戻す保険があります。だから変更は1度に1つだけ、小さく試せます。世代と表を対にしておけば、いつ何を変えたかも追えます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">Nix の世代 ＝ 実験の保険</text><rect x=\"24\" y=\"38\" width=\"90\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"69\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">世代 N（今）</text><line x1=\"114\" y1=\"60\" x2=\"140\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"140,60 130,54 130,66\" fill=\"#7fb8a4\"/><rect x=\"140\" y=\"38\" width=\"96\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"188\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">世代</text><text x=\"188\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">N+1（実験）</text><line x1=\"236\" y1=\"60\" x2=\"262\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"262,60 252,54 252,66\" fill=\"#7fb8a4\"/><rect x=\"262\" y=\"38\" width=\"74\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"299\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">戻せる</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">1度に1つだけ変える</text></svg>"}, {"title": "定期棚卸し", "body": "移行は、設定を若返らせる好機\n\nクロ：棚卸しは定期行事にします。表を開いて危ない一覧をなぞり、使わないものを消す。Tatami への移行も、ただの移植ではなく、この物差しを通す好機です。", "narration": "棚卸しは定期行事にします。表を開いて危ない一覧をなぞり、使わないものを消す。Tatami への移行も、ただの移植ではなく、この物差しを通す好機です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"14\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">棚卸しは定期行事</text><rect x=\"8\" y=\"38\" width=\"108\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"62\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">表を開く</text><rect x=\"124\" y=\"38\" width=\"108\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"178\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">危ない一覧</text><text x=\"178\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">をなぞる</text><rect x=\"240\" y=\"38\" width=\"112\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"296\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">消す・</text><text x=\"296\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">置き場を直す</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">移行は、設定を若返らせる好機</text></svg>"}, {"title": "地図がなかっただけ", "body": "設定が悪かったわけじゃなかったんだ\n\nモモ：聞いてみると、私の設定が悪かったわけじゃなくて、地図がなかっただけなんですね。表と手順があれば、69件あっても怖くない気がしてきました。", "narration": "聞いてみると、私の設定が悪かったわけじゃなくて、地図がなかっただけなんですね。表と手順があれば、69件あっても怖くない気がしてきました。"}, {"title": "まとめ", "body": "表で管理し、層で守り、手順で足す\n\nクロ：まとめです。キーは頭の中ではなく表で管理する。素の Alt は安全な日常だけ、危険なものは深い層か檻の中。足すときは手順で、変えるときは小さく。これで同じ型の事故は防げます。", "narration": "まとめです。キーは頭の中ではなく表で管理する。素の Alt は安全な日常だけ、危険なものは深い層か檻の中。足すときは手順で、変えるときは小さく。これで同じ型の事故は防げます。"}, {"title": "おわり", "body": "キーは表で管理 ／ 素は安全だけ ／ 危ないものは檻の中\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>キーバインドの改善</h3>
+<p>会話型講座</p>
+<p>Altの弊害と、自分の設定の棚卸し</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>事件発生</h3>
+<p>Thunarで Alt+R を押したら…</p>
+<p>モモ：クロ、大変です。Thunar でファイルの置き換えをしようと Alt+R を押したら、ウィンドウがぐるっと回転して、1つ浮いたままになっちゃいました。</p>
+<h3>WMはアプリより先に取る</h3>
+<p>アプリに届くのは、WMが通したキーだけ</p>
+<p>クロ：キーボードの入力は、まずウィンドウマネージャの i3 が受け取ります。i3 に Alt+R のバインドがあると、i3 が先取りして自分の仕事に使うので、Thunar には最初から届いていないんです。</p>
+<h3>素のAltの弊害</h3>
+<p>Alt+文字は、アプリ側の定番でもある</p>
+<p>クロ：Alt と文字の組み合わせは、アプリのダイアログのボタン操作にも昔から使われています。素の Alt をウィンドウマネージャの主キーにすると衝突が構造的に起きて、しかもエラーが出ずに、別の動作が起きてしまいます。</p>
+<h3>設定が多すぎる？</h3>
+<p>バインドは69件あるんですけど…</p>
+<p>モモ：でも、そもそも私の設定、バインドが69件もあるんです。自作のスクリプトもあって、正直、全部は覚えていません。</p>
+<h3>把握しきれていない設定</h3>
+<p>問題は数ではなく、地図がないこと</p>
+<p>クロ：69件を記憶だけで把握するのは無理があります。怖いのは、押す前に結果や副作用を予測できないことです。問題は数ではなく、地図が頭の中にしかないことなんです。</p>
+<h3>一覧は設定から作る</h3>
+<p>設定が正本、表はその写し</p>
+<p>クロ：まず、キーバインドの一覧表を作りましょう。ただし手で書いた表は設定とずれて腐ります。表は設定ファイルから生成するもの。設定が正本で、表は写しです。</p>
+<h3>衝突の洗い出し</h3>
+<p>同じキー・違う意味を、知っている衝突に</p>
+<p>クロ：次に衝突を洗い出します。ウィンドウマネージャとアプリの衝突、それに i3 と Tatami のように環境で意味が変わる衝突。知っている衝突に変えれば、押す前に一拍置けるようになります。</p>
+<h3>危ないキーの見分け方</h3>
+<p>どうやって格付けするの？</p>
+<p>モモ：表ができたら、どのキーが危ないかは、どうやって見分けるんですか？</p>
+<h3>格付け ― 頻度×副作用</h3>
+<p>まれで重い操作が、押しやすい場所にいないか</p>
+<p>クロ：物差しは、押す頻度と副作用の大きさです。回転は頻度が低いのに副作用が大きい。それが押しやすい素の Alt にいたのが、今回の配置の問題でした。</p>
+<h3>層で分ける</h3>
+<p>素は安全、深い層は危険</p>
+<p>クロ：設計の原則は、修飾キーの層をそのまま危険度の層にすることです。素の Alt は日常の安全な操作だけ。危険な操作ほど、Shift や Ctrl を重ねた深い層へ置きます。</p>
+<h3>アプリに返すキー</h3>
+<p>Thunar の Alt+R は、Thunar のもの</p>
+<p>クロ：毎日使うアプリの、毎日使うキーは、ウィンドウマネージャが譲ります。Alt+R は Thunar に返して、回転は深い層かモードへ引っ越しです。まれな操作は押しにくいのが正しい姿です。</p>
+<h3>モードに閉じ込める</h3>
+<p>危険な操作の檻</p>
+<p>クロ：i3 のモードは、危険な操作の檻として使えます。入る動作そのものが自覚になって、檻の中では短いキーで速く操作できます。電源メニューを閉じ込めている、あの形です。</p>
+<h3>また増えたら？</h3>
+<p>直しても、設定は増えていくし…</p>
+<p>モモ：設計を直すのは分かりました。でも、設定ってまた増えていきますよね。同じことの繰り返しになりませんか？</p>
+<h3>足す前に表を見る</h3>
+<p>手順が、記憶に勝つ</p>
+<p>クロ：新しいバインドを足すときの型を決めておきます。表で空きを見る、アプリと衝突しないか見る、足す、表を作り直す。30秒の手順が、数か月後の事故を防ぎます。</p>
+<h3>Nixで小さく試す</h3>
+<p>世代があるから、実験できる</p>
+<p>クロ：あなたの i3 は Nix 管理なので、世代を戻す保険があります。だから変更は1度に1つだけ、小さく試せます。世代と表を対にしておけば、いつ何を変えたかも追えます。</p>
+<h3>定期棚卸し</h3>
+<p>移行は、設定を若返らせる好機</p>
+<p>クロ：棚卸しは定期行事にします。表を開いて危ない一覧をなぞり、使わないものを消す。Tatami への移行も、ただの移植ではなく、この物差しを通す好機です。</p>
+<h3>地図がなかっただけ</h3>
+<p>設定が悪かったわけじゃなかったんだ</p>
+<p>モモ：聞いてみると、私の設定が悪かったわけじゃなくて、地図がなかっただけなんですね。表と手順があれば、69件あっても怖くない気がしてきました。</p>
+<h3>まとめ</h3>
+<p>表で管理し、層で守り、手順で足す</p>
+<p>クロ：まとめです。キーは頭の中ではなく表で管理する。素の Alt は安全な日常だけ、危険なものは深い層か檻の中。足すときは手順で、変えるときは小さく。これで同じ型の事故は防げます。</p>
+<h3>おわり</h3>
+<p>キーは表で管理 ／ 素は安全だけ ／ 危ないものは檻の中</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>

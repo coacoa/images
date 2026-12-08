@@ -1,233 +1,193 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- build: 2026-11-20 17:02:44 JST -->
+<!-- build: 2026-12-08 15:52:00 JST -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>キーバインド道場 ― i3×Tatami 8bit風ADV</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>キーバインド改善道場 ― Altの弊害と、自分の設定の棚卸し</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{
---tb:29%;
---ink:#dfe6ff; --dim:#8fa3d9; --blue:#3355ff; --panel:#0a0e24;
---win:#101736; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-body{margin:0;background:#05060f;color:var(--ink);
+body{margin:0;background:#04120d;color:var(--ink);
 font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
 -webkit-font-smoothing:none;font-smooth:never;
 display:flex;justify-content:center;padding:14px 10px 40px}
 .cab{width:100%;max-width:760px}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
-text-shadow:2px 2px 0 var(--blue), 4px 4px 0 #101736}
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
 .logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
 .btns{display:flex;gap:6px;flex-wrap:wrap}
 button{font:inherit;cursor:pointer}
 .sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
-padding:4px 10px;font-size:12px;border-radius:4px}
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
 .sbtn:hover{border-color:#fff;color:#fff}
 .params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
-padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap}
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
 .params b{color:var(--accent)}
-.bar{display:inline-block;width:74px;height:10px;background:#1a2148;vertical-align:middle;margin-left:4px;position:relative}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
 .screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
-aspect-ratio:16/10;background:#000;image-rendering:pixelated}
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
 background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
 .bg{position:absolute;inset:0;transition:opacity.4s}
-.bg-room{background:linear-gradient(#0d1440 0 55%, #182257 55% 100%)}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
 .bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
-background:linear-gradient(#1b2a63,#0d1440);border:6px solid #05081a;
-box-shadow:0 0 0 4px #26398a, inset 0 0 0 3px #26398a}
-.bg-term{background:radial-gradient(ellipse at 50% 40%, #06280f 0%, #02140a 70%)}
-.bg-term::before{content:"$ nixos-rebuild switch --flake.#endeavor ❄ building... ❄ $ doom sync ❄ $ nvim init.lua ❄";
-position:absolute;inset:6%;color:#2f9e44;font-size:13px;line-height:2.1;opacity:.55;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1Alt ❚ i3 ❚ バインド ❚ 横取り ❚ ニモニック ❚ 棚卸し ❚ 衝突 ❚ 格付け ❚ 層分け ❚ モード ❚ 世代 ❚ ローテーション ❚ Thunar ❚ Tatami ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
 font-family:ui-monospace,Menlo,monospace;word-break:break-all}
-.bg-router{background:linear-gradient(#070b1e,#0a1030)}
-.bg-router::before{content:"● ● ●";position:absolute;left:10%;bottom:24%;color:#51ff7a;
-font-size:22px;letter-spacing:26px;text-shadow:0 0 12px #51ff7a}
-.bg-router::after{content:"";position:absolute;left:6%;bottom:16%;width:280px;height:56px;
-background:#0d1440;border:4px solid #26398a}
-.bg-way{background:linear-gradient(#1b1040 0%, #4a2a7a 55%, #c65b8f 82%, #ffb36b 100%)}
-.bg-way::before{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;
-background:linear-gradient(transparent,#0a0618)}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
 .stars{position:absolute;inset:0;z-index:1;
 background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
-radial-gradient(2px 2px at 32% 8%, #cdd8ff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
 radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
-radial-gradient(2px 2px at 74% 10%, #cdd8ff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
 radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
-radial-gradient(2px 2px at 44% 30%, #9fb4ff 50%, transparent 51%)}
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
 .char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
-filter:drop-shadow(0 0 10px rgba(60,100,255,.75))}
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
 .char svg{display:block}
 .ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
-background:linear-gradient(transparent, rgba(3,5,16,.92) 30%)}
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
 .namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
 background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
 letter-spacing:.06em;text-shadow:2px 2px 0 #000}
 .textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
-background:rgba(4,6,20,.97);border-top:4px solid var(--dim);
-padding:12px 16px;font-size:18px;line-height:1.8;letter-spacing:.06em;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
 text-shadow:2px 2px 0 #000;
 cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
-scrollbar-width:thin;scrollbar-color:#3355ff #0a0e24}
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
 .textbox::-webkit-scrollbar{width:10px}
-.textbox::-webkit-scrollbar-track{background:#0a0e24}
-.textbox::-webkit-scrollbar-thumb{background:#3355ff;border:2px solid #04061a}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
 .textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
-align-items:center;justify-content:center;gap:12px;background:rgba(3,5,16,.78);padding:16px}
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
 .choices.show{display:flex}
-.choice{width:min(92%,520px);background:#05081f;color:#ffffff;font-weight:700;
-border:3px solid #d5ddff;padding:12px 16px;font-size:18px;letter-spacing:.08em;
-text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px}
-.choice:hover{border-color:var(--accent);color:#fff;background:#1b2a6e}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
 .choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
 .title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
-justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14205e 0%, #05060f 75%);text-align:center;padding:16px}
-.title h1{margin:0;font-size:clamp(26px,6vw,44px);letter-spacing:3px;color:#fff;
-text-shadow:3px 3px 0 var(--blue), 6px 6px 0 #101736}
-.title p{color:#d5ddff;font-size:14px;margin:0;line-height:1.9}
-.tbtn{background:#05081f;color:#fff;font-weight:700;border:3px solid #d5ddff;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px}
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
 .tbtn:hover{border-color:var(--accent)}
-.tbtn:disabled{opacity:.35;cursor:default}
-.endmark{position:absolute;top:12px;right:12px;z-index:8;background:#000a;border:2px solid var(--accent);
-color:var(--accent);padding:2px 10px;font-size:12px;display:none}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
 border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
 .toast.show{opacity:1}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:40;align-items:center;justify-content:center;padding:16px}
-.modal.show{display:flex}
-.modal.box{background:var(--panel);border:3px solid var(--dim);max-width:640px;width:100%;
-max-height:78vh;overflow:auto;padding:16px 20px;font-size:13px;line-height:1.9;white-space:pre-wrap}
-footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
-@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
-
-/* ===== スマホ縦長対応：画面を縦に取り、本文ボックスの割合を広げる ===== */
-@media (orientation:portrait) and (max-width:760px){
-:root{--tb:46%}
-.screen{aspect-ratio:auto;height:80vh;height:80dvh}
-.textbox{font-size:16px;line-height:1.75}
-.char svg{width:100px;height:127px}
-.choice{font-size:16px;padding:10px 14px}
-.choices{overflow-y:auto}
-.title h1{font-size:25px}
-.title p{font-size:13px}
-.params{gap:8px;font-size:11px}
-.bar{width:80px}
-}
-
-/* ===== 選択肢が上に隠れる問題の修正：中央寄せのまま、溢れたら先頭からスクロール ===== */
-.choices{justify-content:flex-start;overflow-y:auto}
-.choice:first-child{margin-top:auto}
-.choice:last-child{margin-bottom:auto}
-
-#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(3,4,16,.88);border:2px solid var(--dim);padding:6px;display:none}
-#diagram svg{width:100%;height:auto;display:block}
 #diagram{transition:width .25s}
 .screen.diagmenu #diagram{width:min(430px,74%)}
 .screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
 .screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
 </style>
 </head>
 <body>
 <div class="cab">
 <header>
-<div class="logo">キーバインド道場<small>― 8bit風ADV：i3×Tatami の試問 ―</small></div>
+<div class="logo">キーバインド改善道場<small>― Altの弊害と、自分の設定の棚卸し 全12課 ―</small></div>
 <div class="btns">
-<button class="sbtn" id="btnLog">📜 ログ</button>
 <button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
-<button class="sbtn" id="btnTitle">🏠 タイトル</button>
-<button class="sbtn" id="btnReset">🗑 セーブ消去</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
 </div>
 </header>
 
 <div class="params">
-<span>i3力 <b id="pEmacs">0</b><span class="bar"><i id="bEmacs" style="width:0%"></i></span></span>
-<span>Tatami力 <b id="pVim">0</b><span class="bar"><i id="bVim" style="width:0%"></i></span></span>
-<span>移行力 <b id="pNix">0</b><span class="bar"><i id="bNix" style="width:0%"></i></span></span>
-<span style="margin-left:auto;color:var(--dim)">💾 自動セーブ：localStorage</span>
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
 </div>
 
 <div class="screen" id="screen">
-<div class="bg bg-room" id="bg"></div>
+<div class="bg bg-city" id="bg"></div>
 <div class="stars"></div>
 <div class="ground"></div>
 <div class="char" id="char"></div>
-<div class="endmark" id="endmark">END</div>
 <div id="diagram"></div>
 <div class="namebox" id="namebox" style="display:none"></div>
 <div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
 <div class="choices" id="choices"></div>
 <div class="title" id="title">
-<h1>キーバインド道場</h1>
-<p>i3 の指と、Tatami の指。同じ Alt なのに、違う動作。<br>
-14の試問に答えて、移行初日の罠を<br>
-ゲームの中で踏んでおこう。</p>
-<button class="tbtn" id="btnNew">▶ はじめから</button>
-<button class="tbtn" id="btnContinue">▶ つづきから</button>
-<p>所要時間：約5分 ／ 全14問 ／ セーブはブラウザ内（localStorage）</p>
+<h1>キーバインド改善道場</h1>
+<p>Thunar でファイル置き換えの Alt+R を押したつもりが、i3 の自作ローテーションが発動した――その事件から始める。<br>
+素の Alt をウィンドウマネージャが横取りする弊害と、増え続けた自分のカスタマイズを把握しきれていない弊害を、棚卸し・層分け・手順で改善していく。<br>
+地図は頭の中ではなく表に、手順は記憶ではなく型に。全12課。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
 </div>
 </div>
 
 <footer>
-遊び方：本文をクリックすると文字表示を一気に進められます。選択肢で物語とパラメータが変わり、結末も変わります（エンディング複数）。
-セーブは Cookie ではなく localStorage を使っています（容量が大きく、GitHub Pages に置いてもそのまま動くため）。進捗はシーンごとに自動保存。
-キーバインド道場 v1.0：出典は i3-vs-tatami-keybinds.html（2026-11-16整理）。エンジンは「まよなかターミナル」と同じ（DotGothic16＋ピピピ音＋localStorageセーブ）。
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、i3 のキーバインド改善を扱う教材です。流れは「事件の分解（WM がアプリより先にキーを取る仕組み、素の Alt とアプリのニモニックの衝突、把握しきれていない自作カスタマイズ）→ 棚卸し（設定から生成する一覧表、衝突の洗い出し、頻度×副作用での格付け）→ 設計の改善（修飾キーの層分け、アプリに返すキー、モードへの封じ込め）→ 運用（足す前に表を見る手順、Nix の世代で小さく試す、定期棚卸し）」。キーを減らすことが目的ではなく、自分の設定の地図を頭の外に持ち、危険度に見合った置き場にキーを置くことを目指しました。
 </footer>
 <style>
 #galleryWrap{margin:16px 0 4px;text-align:center}
 #gallery{display:none;text-align:left;margin-top:12px}
-.gal-item{background:#070a1c;border:2px solid #2c3a75;padding:10px 12px;margin:0 0 12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
 .gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
 .gal-diag svg{width:100%;height:auto;display:block}
 </style>
 <div id="galleryWrap">
-<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全シーン読み上げ）</button>
-<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#070a1c;border:2px solid #2c3a75;padding:10px 12px">
-<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#9fb7ff"></span></div>
-<div style="height:8px;background:#1a2350;border:1px solid #2c3a75;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
-<div style="font-size:12px;color:#9fb7ff;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。全シーンを順に並べているので、分岐や結末のネタバレを含みます。</div>
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
 <div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
 </div></div>
 <button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
 <div id="gallery"></div>
 </div>
-<script>
-(function(){
-var btn = document.getElementById('btnGallery');
-var gal = document.getElementById('gallery');
-var built = false;
-function build(){
-var html = '';
-if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
-LEVELS.forEach(function(lv, li){
-lv.lessons.forEach(function(ls, i){
-if (DIAG[ls.id]) html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>';
-});
-});
-} else if (typeof DIAG !== 'undefined') {
-Object.keys(DIAG).forEach(function(k){
-var cap = k;
-if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
-html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
-});
-}
-gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
-}
-btn.onclick = function(){
-var show = gal.style.display !== 'block';
-if (show && !built) { build(); built = true; }
-gal.style.display = show ? 'block' : 'none';
-btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
-};
-})();
-</script>
 <script>
 (function(){
 var btnMain = document.getElementById('btnListen');
@@ -239,35 +199,36 @@ var fill = document.getElementById('listenFill');
 var lt = document.getElementById('listenText');
 if(!btnMain || !panel || !btn) return;
 var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
-function nodeLabel(id, nd){
-  if(nd.title) return nd.title;
-  if(nd.ending) return 'エンディング';
-  var t = String(nd.text || '').split('\n')[0];
-  return t.length > 22 ? t.slice(0, 22) + '…' : (t || id);
-}
 function buildItems(){
   var arr = [];
-  Object.keys(NODES).forEach(function(id){
-    var nd = NODES[id]; if(!nd) return;
-    arr.push(nodeLabel(id, nd));
-    var tx = String(nd.text || '');
-    if(nd.name) tx = nd.name + '。' + tx;
-    if(tx) arr.push(tx);
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
   });
   return arr;
 }
 function buildText(){
   lt.innerHTML = '';
-  Object.keys(NODES).forEach(function(id){
-    var nd = NODES[id]; if(!nd) return;
+  LEVELS.forEach(function(ch, ci){
     var h = document.createElement('div');
     h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
-    h.textContent = nodeLabel(id, nd);
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
     lt.appendChild(h);
-    var p = document.createElement('div');
-    p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
-    p.textContent = (nd.name ? '【' + nd.name + '】' : '') + String(nd.text || '');
-    lt.appendChild(p);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
   });
 }
 function pickVoice(){
@@ -332,7 +293,7 @@ if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました')
 btnMain.onclick = function(){
   if(panel.style.display !== 'none'){
     panel.style.display = 'none';
-    btnMain.textContent = '🎧 リスニング（全シーン読み上げ）';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
     if(playing) stop('停止しました');
     return;
   }
@@ -372,255 +333,336 @@ btn.onclick = function(){
 };
 })();
 </script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
 </div>
 
-<div class="modal" id="logModal"><div class="box" id="logBox"></div></div>
-<div class="toast" id="toast">💾 セーブしました</div>
+<div class="toast" id="toast">💾 保存しました</div>
 
 <script>
 "use strict";
-/* ============ キャラのシルエット（SVG） ============ */
-function sil(body, extra){
+/* ============ シルエット ============ */
+function sil(extra){
 return '<svg width="150" height="190" viewBox="0 0 120 150">'
-+ '<circle cx="60" cy="34" r="17" fill="#141f52"/>'
-+ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#141f52"/>'
-+ (extra || '') + (body || '') + '</svg>';
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
 }
 const CHARS = {
-ore: sil('', ''),
-sennin: sil('', '<path d="M28 26 L60 2 L92 26 L84 30 L60 14 L36 30 Z" fill="#141f52"/>'
-+ '<path d="M48 44 L72 44 L66 92 L54 92 Z" fill="#141f52"/>'),
-ninja: sil('', '<rect x="41" y="26" width="38" height="8" fill="#141f52"/>'
-+ '<path d="M79 28 L104 20 L100 30 L79 34 Z" fill="#141f52"/>'
-+ '<path d="M79 32 L102 38 L96 46 L79 38 Z" fill="#141f52"/>'),
-seirei: sil('', '<path d="M44 20 L52 4 L60 18 L68 4 L76 20 L68 26 L52 26 Z" fill="#141f52"/>'
-+ '<rect x="96" y="70" width="5" height="62" fill="#141f52"/>'
-+ '<circle cx="98" cy="64" r="8" fill="#141f52"/>'),
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
 none: ''
 };
 
-/* ============ シナリオ ============ */
-/* fx: パラメータ加算 {e:Emacs, v:Vim, n:Nix} */
-const NODES = {
-start: { bg:'bg-room', char:'seirei', name:'タタミの精霊',
-text:'ようこそ、キーバインド道場へ。\nここは i3 と Tatami のキーを「試問」で覚える道場だよ。\n間違えても大丈夫。間違えた分だけ、罠が体に刻まれるからね。',
-choices:[
-{ t:'第1課：i3 の復習から始める', to:'l1'},
-{ t:'第3課：罠と移行の話から先に聞く', to:'l3'}
-]},
-l1: { bg:'bg-term', char:'ore', name:'俺',
-text:'第1課：i3 の復習。\nmod は Alt。h/j/k/l × 修飾キーが基本だ。\n「なし＝フォーカス、+Shift＝ウィンドウ移動、+Ctrl＝リサイズ」\nこの3つの法則を、指で答えてみて。',
-choices:[ { t:'問1へ', to:'q1'}]},
-q1: { bg:'bg-term', char:'ore', name:'俺',
-text:'問1：i3 でフォーカスを「下」へ移すキーは？',
-choices:[
-{ t:'Alt+J', to:'q2', fx:{e:2}},
-{ t:'Alt+K', to:'g1a'},
-{ t:'Alt+Down（矢印キー）', to:'g1b'}
-]},
-g1a: { bg:'bg-term', char:'ore', name:'俺',
-text:'Alt+K はフォーカス「上」だ。\nh/j/k/l は Vim と同じ並び：下が J、上が K。\nもう一度。',
-choices:[ { t:'出直す', to:'q1'}]},
-g1b: { bg:'bg-term', char:'ore', name:'俺',
-text:'矢印キーは Tatami の既定だ。i3 では h/j/k/l が主役。\nTatami と混ざってるね。もう一度。',
-choices:[ { t:'出直す', to:'q1'}]},
-q2: { bg:'bg-term', char:'ore', name:'俺',
-text:'問2：i3 でウィンドウ自体を「下」へ移動させるキーは？',
-choices:[
-{ t:'Alt+Shift+J', to:'q3', fx:{e:2}},
-{ t:'Alt+J', to:'g2a'},
-{ t:'Alt+Ctrl+J', to:'g2b'}
-]},
-g2a: { bg:'bg-term', char:'ore', name:'俺',
-text:'Alt+J はフォーカス移動だけ。窓を動かすには Shift を足す。\n「なし＝フォーカス、+Shift＝移動」だよ。',
-choices:[ { t:'出直す', to:'q2'}]},
-g2b: { bg:'bg-term', char:'ore', name:'俺',
-text:'Alt+Ctrl+J はリサイズ（高さを伸ばす）だ。\n移動は +Shift、リサイズは +Ctrl。',
-choices:[ { t:'出直す', to:'q2'}]},
-q3: { bg:'bg-term', char:'ore', name:'俺',
-text:'問3：i3 でウィンドウの高さを「伸ばす」リサイズキーは？',
-choices:[
-{ t:'Alt+Ctrl+J', to:'q4', fx:{e:2}},
-{ t:'Alt+-（マイナスキー）', to:'g3a'},
-{ t:'Alt+Shift+J', to:'g3b'}
-]},
-g3a: { bg:'bg-term', char:'ore', name:'俺',
-text:'-/= キーのリサイズは Tatami 方式だ。\ni3 のリサイズは Ctrl+h/j/k/l の層。',
-choices:[ { t:'出直す', to:'q3'}]},
-g3b: { bg:'bg-term', char:'ore', name:'俺',
-text:'Alt+Shift+J はウィンドウ移動だ。\nリサイズは +Ctrl の層だよ。',
-choices:[ { t:'出直す', to:'q3'}]},
-q4: { bg:'bg-term', char:'ore', name:'俺',
-text:'問4：i3 でワークスペース 15 へ行くキーは？（1〜10 は Alt+数字）',
-choices:[
-{ t:'Alt+Ctrl+5', to:'q5', fx:{e:2}},
-{ t:'Alt+Shift+5', to:'g4a'},
-{ t:'Alt+15（そんなキーはない）', to:'g4b'}
-]},
-g4a: { bg:'bg-term', char:'ore', name:'俺',
-text:'Alt+Shift+5 は「窓を WS 5 へ送る」だ。\n+10 番へ行くのは +Ctrl。Alt+Ctrl+5 で 15 になる。',
-choices:[ { t:'出直す', to:'q4'}]},
-g4b: { bg:'bg-term', char:'ore', name:'俺',
-text:'数字キーに Ctrl を足すと +10 番。\nAlt+Ctrl+1〜0 で WS 11〜20 だよ。',
-choices:[ { t:'出直す', to:'q4'}]},
-q5: { bg:'bg-term', char:'ore', name:'俺',
-text:'問5：i3 の Alt+Tab は何をするキー？',
-choices:[
-{ t:'次のワークスペースへ', to:'l2', fx:{e:2}},
-{ t:'次のウィンドウへ切り替え', to:'g5a'}
-]},
-g5a: { bg:'bg-term', char:'ore', name:'俺',
-text:'それが一番の誤解ポイント。\nAlt+Tab は窓切り替えじゃなく「次のワークスペース」だ。\n窓切り替えは bindcode の Mod1+49（` の位置）側にある。',
-choices:[ { t:'出直す', to:'q5'}]},
-l2: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'第2課：Tatami の既定。\n主キーは i3 と同じ Alt。でも中身は別物だよ。\nフォーカスは h/j/k/l じゃなく矢印キー。\nAlt+J/K/L には、もう先客がいるんだ。',
-choices:[ { t:'問6へ', to:'q6'}]},
-q6: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問6：Tatami の既定でフォーカスを「左」へ移すキーは？',
-choices:[
-{ t:'Alt+Left（矢印キー）', to:'q7', fx:{v:2}},
-{ t:'Alt+H', to:'g6a'},
-{ t:'Alt+J', to:'g6b'}
-]},
-g6a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'Alt+H は Tatami では「空き」だ。\nだからこそ、h/j/k/l を足すときの入り口になる。\nでも既定のフォーカスは矢印キーだよ。',
-choices:[ { t:'出直す', to:'q6'}]},
-g6b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'Alt+J は i3 のフォーカス下。\nTatami では分割トグルだ。フォーカスは矢印キー側。',
-choices:[ { t:'出直す', to:'q6'}]},
-q7: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問7：Tatami で Alt+J は何をするキー？',
-choices:[
-{ t:'分割トグル（toggle-split）', to:'q8', fx:{v:2}},
-{ t:'フォーカスを下へ', to:'g7a'},
-{ t:'キーバインド一覧', to:'g7b'}
-]},
-g7a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'それは i3 の答え。\nこっちの Alt+J は分割トグルだよ。',
-choices:[ { t:'出直す', to:'q7'}]},
-g7b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'一覧は Alt+K の方だよ。\nAlt+J は分割トグル、Alt+K は一覧、Alt+L はレイアウト切替。',
-choices:[ { t:'出直す', to:'q7'}]},
-q8: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問8：Tatami でキーバインド一覧を出すコマンドは？',
-choices:[
-{ t:'tatami keybindings（Alt+K）', to:'q9', fx:{v:2}},
-{ t:'omarchy-menu-keybindings', to:'g8a'},
-{ t:'tatami menu', to:'g8b'}
-]},
-g8a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'それは上流 Omarchy の名前で、実物とは違ったんだ。\nTatami では tatami keybindings（Alt+K）で確定。\n前に伝えた案内の訂正ポイントだよ。',
-choices:[ { t:'出直す', to:'q8'}]},
-g8b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'tatami menu は Alt+Space のメニューだ。\n一覧は tatami keybindings、Alt+K の方。',
-choices:[ { t:'出直す', to:'q8'}]},
-q9: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問9：Tatami でウィンドウの幅を変えるリサイズキーは？',
-choices:[
-{ t:'Alt+- / Alt+=（code:20/21）', to:'q10', fx:{v:2}},
-{ t:'Alt+Ctrl+H / L', to:'g9a'},
-{ t:'Alt+Shift+H / L', to:'g9b'}
-]},
-g9a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'Alt+Ctrl+h/j/k/l は i3 のリサイズだ。\nTatami は -/= のキー×修飾キーで ±100 / ±25 / ±300 を切り替える。',
-choices:[ { t:'出直す', to:'q9'}]},
-g9b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'Alt+Shift+矢印はウィンドウのスワップ（入れ替え）だ。\nリサイズは -/= の方だよ。',
-choices:[ { t:'出直す', to:'q9'}]},
-q10: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問10：Tatami のワークスペースは何番まである？',
-choices:[
-{ t:'10 まで。11〜20 はない', to:'l3', fx:{v:2}},
-{ t:'20 まで（i3 と同じ）', to:'g10a'},
-{ t:'5 まで', to:'g10b'}
-]},
-g10a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'11〜20 は i3 だけの世界。\nTatami は 10 までで、代わりにスクラッチパッド（Alt+S）とグループがある。',
-choices:[ { t:'出直す', to:'q10'}]},
-g10b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'10 までだよ。Alt+1〜0 で 1〜10、Alt+Shift+1〜0 で窓を送る。',
-choices:[ { t:'出直す', to:'q10'}]},
-l3: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'第3課：罠と移行。\n同じキー・違う動作が4つある。\nここを知らずに移行すると、初日に必ず踏む。\nそして「足す前に外す」という、たった1つの鉄則。',
-choices:[ { t:'問11へ', to:'q11'}]},
-q11: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問11：Tatami で Alt+T は何をするキー？（i3 では ghostty 起動）',
-choices:[
-{ t:'フローティング切替', to:'q12', fx:{n:2}},
-{ t:'ターミナル起動', to:'g11a'},
-{ t:'タブ化（グループ）', to:'g11b'}
-]},
-g11a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'ターミナルは Alt+Enter の方。\nAlt+T を押すと窓がフロートして「あれ？」ってなる罠だよ。',
-choices:[ { t:'出直す', to:'q11'}]},
-g11b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'グループ化は Alt+G だ。\nAlt+T はフローティング切替。',
-choices:[ { t:'出直す', to:'q11'}]},
-q12: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問12：Tatami で Alt+R は何をするキー？（i3 では自作ローテーション）',
-choices:[
-{ t:'Tatami リロード', to:'q13', fx:{n:2}},
-{ t:'ウィンドウ・ローテーション', to:'g12a'},
-{ t:'画面録画メニュー', to:'g12b'}
-]},
-g12a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'ローテーションは i3-msg 前提の自作スクリプト。\nTatami の Alt+R はリロード（ログアウトなしで再読込）だよ。',
-choices:[ { t:'出直す', to:'q12'}]},
-g12b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'録画メニューは Super+Print の方。\nAlt+R は Tatami リロード。',
-choices:[ { t:'出直す', to:'q12'}]},
-q13: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'問13：Tatami で Alt+Shift+B は何をするキー？（i3 では輝度スライダー）',
-choices:[
-{ t:'ブラウザ起動', to:'q14', fx:{n:2}},
-{ t:'輝度スライダー', to:'g13a'},
-{ t:'Bluetooth 設定', to:'g13b'}
-]},
-g13a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'輝度スライダーは i3 の yad 製。\nTatami の Alt+Shift+B はブラウザ起動。輝度はメディアキー側にあるよ。',
-choices:[ { t:'出直す', to:'q13'}]},
-g13b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'Bluetooth 設定は Alt+Ctrl+B の方。\nAlt+Shift+B はブラウザ起動だよ。',
-choices:[ { t:'出直す', to:'q13'}]},
-q14: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'最終問：i3 の Alt+J（フォーカス下）を Tatami に足すとき、正しい手順は？',
-choices:[
-{ t:'hl.unbind("ALT + J") で外してから bind し、hyprctl binds で1件か確認', to:'final_gate', fx:{n:2}},
-{ t:'そのまま hl.bind で上書きすれば古い方は消える', to:'g14a'},
-{ t:'Alt+J は諦めて Super+J に逃がす', to:'g14b'}
-]},
-g14a: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'それが前に間違えて伝えた点だよ。\n同じキーのバインドは書かれた順に全部実行される。\n付け足すだけだと toggle-split と両方走る。先に unbind だよ。',
-choices:[ { t:'出直す', to:'q14'}]},
-g14b: { bg:'bg-way', char:'seirei', name:'タタミの精霊',
-text:'Super+J も Tatami の既定ではないけど、逃がす必要はない。\nAlt+J は unbind してから付け直せば、そのまま使えるよ。',
-choices:[ { t:'出直す', to:'q14'}]},
-final_gate: { bg:'bg-way', char:'ore', name:'俺',
-text:'14問、終わり。\n罠の場所も、足し方も、頭に入った。\nさて、移行の方針は――',
-choices:[
-{ t:'Alt+h/j/k/l を unbind して足す（指の記憶を残す）', to:'end_hjkl'},
-{ t:'Tatami 既定の矢印キーに慣れる', to:'end_arrows'},
-{ t:'いったん i3 に留まる', to:'end_i3'}
-]},
-end_hjkl: { bg:'bg-way', char:'seirei', name:'タタミの精霊', ending:true,
-text:'「決めたね。Alt+H は空き、J/K/L は unbind してから付け直す。\n一覧（Alt+K）の逃がし先だけ先に決めておいてね。候補は Alt+Shift+/。\nあとは ~/.config/tatami/hyprland.lua に書いて、ログアウト→ログインだよ」\n',
-choices:[]},
-end_arrows: { bg:'bg-way', char:'seirei', name:'タタミの精霊', ending:true,
-text:'「矢印キーに慣れるのも立派な選択だよ。\nリサイズは -/=、WS は 10 個＋スクラッチパッドとグループ。\n新しい指の記憶は、1週間もあれば育つよ」\n',
-choices:[]},
-end_i3: { bg:'bg-way', char:'ore', name:'俺', ending:true,
-text:'俺は静かに扉を閉めた。\nAlt+Tab でワークスペースを巡り、Ctrl+数字で 20 番まで行けるこの環境は、伊達に育ててきたわけじゃない。\nTatami の朝はいつでも逃げない。まずはこの城を、極めるまで使う。\n',
-choices:[]}
-};
-
-/* ============ エンジン ============ */
-const SAVE_KEY = 'keybindDojoSaveV1';
-let state = { node:'start', stats:{e:0,v:0,n:0}, log:[]};
-let typing = null, fullText = '', soundOn = true;
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 事件の分解",
+  "desc": "なぜ Alt+R で回転したのか",
+  "lessons": [
+   {
+    "id": "a1",
+    "title": "WMはアプリより先にキーを取る",
+    "teach": [
+     "ようこそ。わしは鍵仙人、キーの行き先ばかり見てきた者じゃ。今日の事件はこれじゃ。Thunar でファイル置き換えのつもりで Alt+R を押したら、ウィンドウが回転して、1つフローティングで残った。なぜか、から始めよう。",
+     "キーボードの入力は、まずウィンドウマネージャ（WM）が受け取る。i3 に Alt+R のバインドがあれば、i3 はそのキーを「先取り」して自分の仕事に使う。アプリに届くのは、WM が通したキーだけじゃ。Thunar は Alt+R を最初から受け取っていない。アプリが悪いのではない。届いていないのじゃ。",
+     "ここから大事な見方が1つ生まれる。「アプリのショートカットが効かない」と思ったら、まず WM のバインドを疑うことじゃ。原因はだいたいアプリ側ではなく、先取りしている側にある。"
+    ],
+    "retry": "キーは WM が先に受け取り、バインドがあれば先取りされる。アプリに届くのは WM が通したキーだけ。「効かない」と思ったら、まず WM 側を疑う。",
+    "quiz": {
+     "q": "Thunar の Alt+R が効かなかった理由はどれか？",
+     "choices": [
+      "Thunar の設定が壊れていた",
+      "i3 が Alt+R を先取りして、Thunar に届かなかった",
+      "キーボードの接触不良"
+     ],
+     "answer": 1,
+     "why": "WM のバインドはアプリより優先される。届いていないキーは、アプリ側ではどうにもならない。"
+    }
+   },
+   {
+    "id": "a2",
+    "title": "素のAltの弊害 ― アプリのキーと正面衝突",
+    "teach": [
+     "では、なぜ Alt が特に危ないのか。Alt+文字は、昔からアプリ側のキーの定番でもあるのじゃ。GTK のダイアログでは、ボタンのニモニック（頭文字のキー）に Alt+文字が使われる。Thunar の置き換え確認で Alt+R が効くのも、その系譜じゃ。",
+     "つまり素の Alt を WM の主キーにすると、アプリのニモニック全般と正面衝突する構造になる。しかも始末が悪いのは、衝突してもエラーが出ないことじゃ。「効かない」のではなく「別の動作が起きる」。今回で言えば、置き換えのつもりが回転になった。",
+     "Super や Ctrl+Alt のような組み合わせは、アプリ側があまり使わない。素の Alt は便利で押しやすいが、その分だけ「他人の庭」を踏んでいる。この性質を知ったうえで使うかどうかが、分かれ目じゃ。"
+    ],
+    "retry": "Alt+文字はアプリのニモニックの定番でもある。素の Alt を WM の主キーにすると衝突が構造的に起き、しかもエラーなく別の動作になる。",
+    "quiz": {
+     "q": "素の Alt を WM の主キーにする一番の弊害はどれか？",
+     "choices": [
+      "アプリのニモニックと衝突し、エラーなく別の動作が起きる",
+      "キーボードの電池を多く食う",
+      "画面が暗くなる"
+     ],
+     "answer": 0,
+     "why": "衝突自体より「無言で別の動作になる」のが危ない。本人は正しいキーを押したつもりでいるからじゃ。"
+    }
+   },
+   {
+    "id": "a3",
+    "title": "把握しきれていない設定 ― 69件と自作スクリプト",
+    "teach": [
+     "もう1つの弊害は、設定の側じゃ。あなたの i3 のバインドは 69 件ある。そこに自作のローテーションスクリプトのような、副作用のある仕掛けも混ざっている。これを全部、頭の中の記憶だけで把握するのは、人間には無理な相談じゃ。",
+     "把握できていないことの本当の怖さは、押す前に結果を予測できないことじゃ。Alt+R が「回転」で、しかも回転には「途中で止まるとフローティングが残る」という副作用があった。副作用の存在自体を忘れていると、事故は「なぜか分からない」で終わる。",
+     "数を減らせ、という話ではない。69 件あってもよい。問題は、地図が頭の中にしか無いことじゃ。地図を外に出せば、把握は記憶の仕事ではなく、見る仕事になる。次の章はその棚卸しじゃ。"
+    ],
+    "retry": "バインド69件＋自作スクリプトを記憶だけで把握するのは無理。問題は数ではなく、地図が頭の中にしか無いこと。把握は「見る仕事」に変える。",
+    "quiz": {
+     "q": "把握しきれていない設定の、本当の怖さはどれか？",
+     "choices": [
+      "バインドの数が多いこと",
+      "設定ファイルが長いこと",
+      "押す前に結果や副作用を予測できないこと"
+     ],
+     "answer": 2,
+     "why": "予測できないキーは、意図しない場面で押したときに事故になる。数は多くても、地図があれば予測できる。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 棚卸し",
+  "desc": "地図を頭の外に出す",
+  "lessons": [
+   {
+    "id": "a4",
+    "title": "一覧は設定から作る ― 正本は1つ",
+    "teach": [
+     "棚卸しの第一歩は、キーバインドの一覧表じゃ。ただし、手で書いた表は信用するな。設定を変えるたびに表も直す、という二重管理は必ず腐る。表は設定ファイルから生成するものじゃ。設定が正本、表はその写し。この順序を逆にしない。",
+     "あなたには既に下地がある。i3 と Tatami の比較表（i3-vs-tatami-keybinds.html）じゃ。あの表は「同じキー・違う動作」の一覧まで付いていて、移行の判断材料になっている。あれを、設定を変えるたびに作り直す運用にすれば、地図は常に新しい。",
+     "生成の手段は問わない。設定から grep で抜く、スクリプトで整形する、Nix の生成物から作る。続く形なら何でもよい。大事なのは「表を見れば、今の設定の全部が分かる」という状態を保つことじゃ。"
+    ],
+    "retry": "一覧表は設定ファイルから生成する。設定が正本、表は写し。手書きの表は二重管理で腐る。比較表の作り直しを、設定変更の手順に組み込む。",
+    "quiz": {
+     "q": "キーバインド一覧の作り方として正しいのはどれか？",
+     "choices": [
+      "覚えている範囲で手書きする",
+      "設定ファイルから生成する。設定が正本、表は写し",
+      "スクリーンショットを撮って眺める"
+     ],
+     "answer": 1,
+     "why": "手書きの表は設定とずれて腐る。生成すれば、表はいつも今の設定そのものになる。"
+    }
+   },
+   {
+    "id": "a5",
+    "title": "衝突の洗い出し ― 同じキー・違う意味",
+    "teach": [
+     "表ができたら、衝突を洗い出す。種類は2つある。1つは WM の中と外の衝突――今回の Alt+R のように、WM とアプリが同じキーを名乗っているもの。もう1つは、環境を移ったときの衝突――i3 と Tatami で同じキーの意味が違うものじゃ。",
+     "あなたの比較表の「同じキー・違う動作」の欄が、まさにその洗い出しじゃ。Alt+T（ターミナル／フローティング）、Alt+P（rofi／擬似タイリング）、Alt+R（回転／リロード）。移行初日に踏む地雷は、この欄に全部並んでいる。",
+     "衝突は、見つけた時点で半分無力化される。知らずに踏むから事故になるのであって、「このキーは文脈で意味が変わる」と知っていれば、押す前に一拍置ける。洗い出しの目的は、衝突をゼロにすることではなく、無自覚な衝突をゼロにすることじゃ。"
+    ],
+    "retry": "衝突は2種類（WM対アプリ、環境間の意味の違い）。表で洗い出して「知っている衝突」に変える。目的は衝突ゼロではなく、無自覚な衝突ゼロ。",
+    "quiz": {
+     "q": "衝突の洗い出しの目的はどれか？",
+     "choices": [
+      "知っている衝突に変えて、無自覚に踏むのを無くす",
+      "衝突するキーを全部削除する",
+      "アプリのショートカットを全部覚える"
+     ],
+     "answer": 0,
+     "why": "衝突そのものは避けきれない。知っていれば押す前に一拍置ける。それで事故はほぼ防げる。"
+    }
+   },
+   {
+    "id": "a6",
+    "title": "危ないキーの格付け ― 頻度×副作用",
+    "teach": [
+     "次に、バインドを格付けする。物差しは2つ。「どれくらい頻繁に押すか」と「押したときの副作用の大きさ」じゃ。フォーカス移動は頻繁で、副作用はほぼ無い。間違えても押し直せば済む。こういうキーは安全級じゃ。",
+     "逆にローテーションは、押す頻度は低いのに副作用が大きい。全ウィンドウの配置が変わり、自作スクリプトの都合でフローティングが残ることもある。頻度が低く副作用が大きいキーが、素の Alt+文字という「押しやすい場所」に居るのが、今回の事件の配置上の問題じゃ。",
+     "格付けの結果は、次の章の設計に直結する。安全級は素のまま、危険級は深い層かモードへ。まず全バインドに「頻度」と「副作用」の2つの印を付けることから始める。"
+    ],
+    "retry": "格付けの物差しは頻度×副作用。頻繁で副作用なし＝安全級。まれで副作用大＝危険級。危険級が押しやすい場所に居るのが配置の問題。",
+    "quiz": {
+     "q": "ローテーション（Alt+R）が配置上まずかった理由はどれか？",
+     "choices": [
+      "R のキーが遠いから",
+      "スクリプトが自作だから",
+      "頻度が低いのに副作用が大きく、それが押しやすい素の Alt に居たから"
+     ],
+     "answer": 2,
+     "why": "危険なのは自作かどうかではなく、格付けと置き場所の不一致。まれで重い操作ほど、押しにくい場所が正しい。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 設計の改善",
+  "desc": "危険度に見合った置き場へ",
+  "lessons": [
+   {
+    "id": "a7",
+    "title": "層で分ける ― 素は安全、深い層は危険",
+    "teach": [
+     "設計の原則は1つ。「修飾キーの層が、そのまま危険度の層になるようにする」ことじゃ。素の Alt は、毎日何十回も押す、間違えても無害な操作だけ――フォーカス移動、ワークスペース移動のようなものに限る。",
+     "Alt+Shift は窓の操作、Alt+Ctrl はまれな操作、Super 併用やモードの中は危険な操作、というように層を決める。こうしておくと、指が層の深さを覚える。「今から深い層を押す」という自覚が、押す前の一拍になる。",
+     "あなたの設定にも既に芽はある。電源メニューは Alt+Shift+P の System モードに入っている。あの形を、危険級の操作全部に広げるのがこの章の方向じゃ。新しい仕組みを足すのではなく、既にある形を原則に格上げする。"
+    ],
+    "retry": "層＝危険度。素の Alt は日常の安全な操作だけ、+Shift は窓操作、+Ctrl や Super は まれな操作、危険な操作はモードへ。指が層で危険度を感じるようにする。",
+    "quiz": {
+     "q": "層分けの原則として正しいのはどれか？",
+     "choices": [
+      "押しやすいキーから順に、好きな操作を割り当てる",
+      "素の Alt は安全な日常操作だけにし、危険な操作ほど深い層へ置く",
+      "全部の操作を素の Alt に集める"
+     ],
+     "answer": 1,
+     "why": "層が危険度と一致すると、押す前に指の側で自覚が生まれる。事故は「無自覚な一押し」で起きるからじゃ。"
+    }
+   },
+   {
+    "id": "a8",
+    "title": "アプリに返すキー ― ThunarのAlt+R",
+    "teach": [
+     "層分けと並んで大事なのが、「アプリに返すキー」を決めることじゃ。毎日使うアプリの、毎日使う操作のキーは、WM が譲る。Thunar のダイアログのニモニックがそうじゃ。ファイル管理の最中に Alt+R が要るなら、その Alt+R は Thunar のものじゃ。",
+     "返すと決めたら、WM 側の Alt+R は引っ越す。ローテーションは頻度の低い操作だから、引っ越し先は深い層かモードで十分足りる。「押しにくくなる」のは欠点ではない。まれな操作は、押しにくいのが正しい姿じゃ。",
+     "全部のアプリに譲る必要はない。基準は「そのアプリを毎日使うか」「そのキーを毎日使うか」の2つじゃ。両方に当てはまるキーだけを返す。返却リストは表に明記して、将来の自分が再び WM 側に割り当てないようにする。"
+    ],
+    "retry": "毎日使うアプリ×毎日使うキーは、WM がアプリに返す。WM 側の操作は深い層かモードへ引っ越す。返却リストは表に明記する。",
+    "quiz": {
+     "q": "Thunar の Alt+R への対処として正しいのはどれか？",
+     "choices": [
+      "Alt+R は Thunar に返し、回転は深い層かモードへ引っ越す",
+      "Thunar を使うときは i3 を終了する",
+      "ファイルの置き換えは諦める"
+     ],
+     "answer": 0,
+     "why": "頻度の高い側がキーを持ち、低い側が引っ越す。回転は まれな操作だから、押しにくい場所で困らない。"
+    }
+   },
+   {
+    "id": "a9",
+    "title": "モードに閉じ込める ― 危険な操作の檻",
+    "teach": [
+     "i3 のモードは、危険な操作の檻として使える。モードに入っている間だけ単キーや Alt+文字が別の意味を持ち、抜ければ元の世界に戻る。電源メニューを System モードに閉じ込めている、あなたの運用がその実例じゃ。",
+     "檻の良いところは2つある。1つ、モードに入るという「扉を開ける動作」が、危険な操作への自覚になる。2つ、檻の中ではキーを短くできる。回転もリロードも、檻の中なら1キーでよい。安全と速さが両立するのは、檻の中だけじゃ。",
+     "候補は、副作用が大きい操作の一式じゃ。回転、WM のリロード、電源系、モニター構成の変更。こういうものを「管理モード」のような1つの檻に集めると、危険なものの置き場が1か所になって、棚卸しも楽になる。"
+    ],
+    "retry": "モードは危険な操作の檻。入る動作が自覚になり、中では短いキーが使える。回転・リロード・電源・モニター変更は1つの檻に集める。",
+    "quiz": {
+     "q": "モードに閉じ込める利点はどれか？",
+     "choices": [
+      "キーの総数が減る",
+      "モードキーが増えて楽しい",
+      "入る動作が自覚になり、中では短いキーで速く操作できる"
+     ],
+     "answer": 2,
+     "why": "檻の外では安全、檻の中では速い。危険な操作の置き場が1か所になるのも、棚卸しを楽にする。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 運用",
+  "desc": "手順が記憶に勝つ",
+  "lessons": [
+   {
+    "id": "a10",
+    "title": "足す前に表を見る ― 手順が記憶に勝つ",
+    "teach": [
+     "設計を直しても、運用が記憶頼みだと、また同じ事故が起きる。新しいバインドを足すときの手順を、型として決めてしまうのじゃ。手順は4つだけ。表でそのキーが空いているか見る、アプリ側と衝突しないか見る、足す、表を作り直す。",
+     "この手順は30秒で終わる。対して、衝突に気づかずに足したキーは、数か月後に「なぜか分からない事故」として返ってくる。今回の Alt+R も、足した当時に Thunar との衝突を見る手順があれば、防げていた可能性が高い。",
+     "手順の価値は、注意力に頼らないことじゃ。疲れていても、急いでいても、手順は同じに働く。記憶と注意力は波があるが、型は波がない。長く使う設定ほど、型で守る。"
+    ],
+    "retry": "足すときの型： 表で空きを見る→アプリ衝突を見る→足す→表を作り直す。30秒の手順が、数か月後の事故を防ぐ。型は注意力の波に左右されない。",
+    "quiz": {
+     "q": "新しいバインドを足すときの正しい型はどれか？",
+     "choices": [
+      "空いていそうなキーに足して、問題が出たら直す",
+      "表で空きとアプリ衝突を確認してから足し、表を作り直す",
+      "まず全部のキーに割り当ててから考える"
+     ],
+     "answer": 1,
+     "why": "確認は足す前なら30秒、事故の後では原因究明から始まる。型にしておけば、疲れていても同じに働く。"
+    }
+   },
+   {
+    "id": "a11",
+    "title": "Nixで小さく試す ― 世代は保険",
+    "teach": [
+     "あなたの i3 は Nix で管理されている。これはキーバインド実験の強い味方じゃ。home-manager の世代（generation）が残るから、バインドの変更は「実験」として小さく試せる。おかしくなれば、前の世代に戻せばよい。",
+     "試し方のコツは、1度に1つだけ変えることじゃ。層分けの原則を決めたからといって、69件を一夜で組み替えるな。Alt+R の引っ越しだけ、モードの新設だけ、と小さく刻む。1つずつなら、指の慣れも追いつくし、問題の切り分けもできる。",
+     "実験の記録は表の作り直しで兼ねる。世代と表が対になっていれば、「あの変更はいつ・何のために」が後から追える。戻す判断も、勘ではなく記録でできるようになる。"
+    ],
+    "retry": "Nix の世代が保険になるから、バインド変更は小さな実験として試せる。1度に1つだけ変え、世代と表を対にして記録する。",
+    "quiz": {
+     "q": "Nix 管理の環境でバインドを変える正しい進め方はどれか？",
+     "choices": [
+      "1つずつ変えて試し、おかしければ世代で戻す",
+      "69件を一夜で組み替える",
+      "怖いので二度と変えない"
+     ],
+     "answer": 0,
+     "why": "戻せるからこそ小さく試せる。大きく変えると、指の慣れも切り分けも追いつかない。"
+    }
+   },
+   {
+    "id": "a12",
+    "title": "定期棚卸し ― 移行は棚卸しの好機",
+    "teach": [
+     "最後は、棚卸しを定期行事にすることじゃ。月に1回か、四半期に1回、表を開いて危ない一覧をなぞる。使わなくなったバインドは消す。格付けが変わったものは置き場を直す。設定は生き物で、棚卸しなしでは必ず実態とずれていく。",
+     "そして、環境の移行は棚卸しの好機じゃ。Tatami への移行では、177件のバインドと向き合うことになる。ただ移植するのではなく、この道場の物差し――頻度×副作用、層分け、アプリへの返却――で1件ずつ通す。移行は、設定を若返らせる数少ない機会じゃ。",
+     "まとめよう。キーは頭の中ではなく表で管理する。素の Alt は安全な日常だけ、危険なものは深い層か檻の中。足すときは手順、変えるときは小さく、見直しは定期行事。これで Alt+R 事件の同型事故は、二度と起きないはずじゃ。"
+    ],
+    "retry": "棚卸しは定期行事。使わないものは消し、格付けの変化に合わせて置き場を直す。Tatami 移行は、物差しを通して設定を若返らせる好機。",
+    "quiz": {
+     "q": "定期棚卸しのやり方として正しいのはどれか？",
+     "choices": [
+      "事故が起きたときだけ設定を見る",
+      "バインドを増やし続けて、数を誇る",
+      "表を開いて危ない一覧をなぞり、使わないものを消して置き場を直す"
+     ],
+     "answer": 2,
+     "why": "設定は実態とずれていくもの。定期的に表と突き合わせるから、地図が地図であり続けられる。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'keybindKaizenDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
 
 const $ = id => document.getElementById(id);
 const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
-boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark'), endEl=$('endmark');
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
 
 function beep(freq, dur, delay, vol){
 if(!soundOn) return;
@@ -636,136 +678,68 @@ o.start(t); o.stop(t + (dur||0.06));
 }catch(e){}
 }
 function save(){
-try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); toast();}catch(e){}
-}
-function loadSave(){
-try{ const s = localStorage.getItem(SAVE_KEY); return s? JSON.parse(s): null;}catch(e){ return null;}
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
 }
 function toast(){
 const t=$('toast'); t.classList.add('show');
 clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
 }
-function renderParams(){
-$('pEmacs').textContent = state.stats.e;
-$('pVim').textContent = state.stats.v;
-$('pNix').textContent = state.stats.n;
-$('bEmacs').style.width = Math.min(100, state.stats.e*16) + '%';
-$('bVim').style.width = Math.min(100, state.stats.v*16) + '%';
-$('bNix').style.width = Math.min(100, state.stats.n*14) + '%';
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
 }
-function typeText(txt, done){ speak(txt);
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
 clearInterval(typing);
-fullText = txt; textEl.textContent=''; nextEl.style.display='none';
+textEl.textContent=''; nextEl.style.display='none';
 boxEl.scrollTop = 0;
+advanceFn = null;
 let i=0;
 typing = setInterval(()=>{
 i++;
 textEl.textContent = txt.slice(0, i);
 boxEl.scrollTop = boxEl.scrollHeight;
 const ch = txt.charAt(i-1);
-if(ch && ch !== ' ' && ch !== '\n' && i % 2 === 1){
-beep(980 + Math.random()*520, 0.018, 0, 0.012);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
 }
-if(i >= txt.length){ clearInterval(typing); typing=null; nextEl.style.display=''; if(done) done();}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
 }, 26);
 boxEl.onclick = ()=>{
-if(typing){ clearInterval(typing); typing=null; textEl.textContent=txt; boxEl.scrollTop = boxEl.scrollHeight; nextEl.style.display=''; if(done) done();}
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
 };
 }
-
-/* ============ 図解（8bit風SVG・黒板） ============ */
-function _cm(x,y,ch,fill){ return '<rect x="'+(x+3)+'" y="'+(y+3)+'" width="30" height="30" fill="#000" opacity=".45"/><rect x="'+x+'" y="'+y+'" width="30" height="30" fill="'+fill+'" stroke="#dfe6ff" stroke-width="2"/><text x="'+(x+15)+'" y="'+(y+21)+'" font-size="14" fill="#05060f" text-anchor="middle" font-weight="bold">'+ch+'</text>'; }
-function _ar(x1,y1,x2,y2,col){ col=col||'#8fa3d9'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
-function _ln(x1,y1,x2,y2,col){ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(col||'#8fa3d9')+'" stroke-width="3"/>'; }
-function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#dfe6ff')+'" text-anchor="middle">'+str+'</text>'; }
-function _txl(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#dfe6ff')+'">'+str+'</text>'; }
-function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#8fa3d9" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
-function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#05060f" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
-function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
-function _key(x,y,w,label,fill){ var tc = (fill===YL||fill===GN)? '#05060f':'#fff'; return '<rect x="'+(x+3)+'" y="'+(y+3)+'" width="'+w+'" height="34" fill="#000" opacity=".45"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="34" fill="'+fill+'" stroke="#dfe6ff" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+22)+'" font-size="13" fill="'+tc+'" text-anchor="middle" font-weight="bold">'+label+'</text>'; }
-function _keysRow(items, capTop, capBot, y){
-y = y || 48;
-var ws = items.map(function(it){ return Math.max(40, it[0].length*10 + 22); });
-var total = ws.reduce(function(a,b){return a+b;},0) + (items.length-1)*22;
-var x = (360-total)/2, s = '';
-if(capTop) s += _tx(180, 26, capTop, DM, 12);
-items.forEach(function(it, i){ s += _key(x, y, ws[i], it[0], it[1]); if(i < items.length-1) s += _ar(x+ws[i]+3, y+17, x+ws[i]+19, y+17, DM); x += ws[i] + 22; });
-if(capBot) s += _tx(180, y+76, capBot, DM, 12);
-return _svg(s);
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
 }
-function _cross(cap, fill){
-return _svg(_key(163,6,34,'K',fill) + _key(113,46,34,'H',fill) + _key(163,46,34,'J',fill) + _key(213,46,34,'L',fill)
-+ _tx(180,112,cap,DM,12));
-}
-function _crossA(cap){
-return _svg(_key(163,6,34,'↑',GY) + _key(113,46,34,'←',GY) + _key(163,46,34,'↓',GY) + _key(213,46,34,'→',GY)
-+ _tx(180,112,cap,DM,12));
-}
-var BL='#4a6bff', YL='#ffd94a', GN='#7ee787', RD='#ff7b72', PU='#b18cff', GY='#5a6b9e', DM='#8fa3d9';
-
-const DIAG = {
-l1: _svg(_bx(45,12,270,30,'Alt ＝ フォーカス','#1b2a6e') + _bx(45,50,270,30,'Alt+Shift ＝ ウィンドウ移動','#1b2a6e')
- + _bx(45,88,270,30,'Alt+Ctrl ＝ リサイズ','#1b2a6e')),
-q1: _cross('i3：フォーカスは h/j/k/l（J＝下）', BL),
-q2: _cross('i3：+Shift で窓ごと移動（J＝下）', BL),
-q3: _cross('i3：+Ctrl でリサイズ（J＝高さを伸ばす）', BL),
-q4: _keysRow([['Alt',GY],['Ctrl',GY],['5',BL]], 'Alt+Ctrl+5 ＝ ワークスペース15', '数字だけ＝1〜10 ／ +Shift＝窓を送る'),
-q5: _keysRow([['Alt',GY],['Tab',BL]], 'i3 の Alt+Tab ＝ 次のワークスペース', '窓切り替えではない'),
-l2: _svg(_bx(45,12,270,30,'Tatami：主キーは Alt','#3a2a6e') + _bx(45,50,270,30,'フォーカスは矢印キー','#3a2a6e')
- + _bx(45,88,270,30,'一覧は Alt+K（tatami keybindings）','#3a2a6e')),
-q6: _crossA('Tatami：フォーカスは矢印キー'),
-q7: _keysRow([['Alt',GY],['J',PU]], 'Tatami の Alt+J ＝ 分割トグル', 'i3 のフォーカス下ではない'),
-q8: _keysRow([['Alt',GY],['K',BL]], '一覧コマンド：tatami keybindings', 'Alt+K で出す'),
-q9: _keysRow([['Alt',GY],['-',BL],['=',BL]], 'Tatami のリサイズは Alt ＋ － / ＝', '修飾で量が変わる'),
-q10: _keysRow([['Alt',GY],['1',BL],['0',BL]], 'Tatami の WS は 1〜10', 'スクラッチパッドは Alt+S'),
-l3: _svg(_bx(15,18,155,38,'Alt+T 罠','#3a2320') + _bx(190,18,155,38,'Alt+P 罠','#3a2320')
- + _bx(15,68,155,38,'Alt+R 罠','#3a2320') + _bx(190,68,155,38,'Alt+Shift+B 罠','#3a2320')
- + _tx(180,124,'同じキー・違う動作',RD,11)),
-q11: _keysRow([['Alt',GY],['T',PU]], 'Tatami：フローティング切替', 'i3 では ghostty 起動だった'),
-q12: _keysRow([['Alt',GY],['R',PU]], 'Tatami：リロード', 'i3 では自作ローテーションだった'),
-q13: _keysRow([['Alt',GY],['Shift',GY],['B',PU]], 'Tatami：ブラウザ起動', 'i3 では輝度スライダーだった'),
-q14: _svg(_bx(8,50,150,38,'hl.unbind で外す','#3a2320') + _ar(158,69,178,69,YL) + _bx(178,50,150,38,'hl.bind で足す','#1b2a6e')
- + _tx(180,112,'外してから足す（両方実行される）',DM,11) + _tx(180,26,'手順が大事',YL,12)),
-};
-function showDiagFor(id){
-const d = $('diagram');
-if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
-else { d.style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
-}
-
-function showNode(id){
-showDiagFor(id);
-const n = NODES[id];
-if(!n) return;
-state.node = id;
-bgEl.className = 'bg ' + n.bg;
-charEl.innerHTML = CHARS[n.char] || '';
-charEl.style.display = n.char && n.char!== 'none'? '': 'none';
-if(n.name){ nameEl.textContent = n.name; nameEl.style.display='';} else nameEl.style.display='none';
-endEl.style.display = n.ending? '': 'none';
-chEl.classList.remove('show'); chEl.innerHTML='';
-state.log.push((n.name? '': '') + n.text);
-renderParams();
-typeText(n.text, ()=>{
-if(n.ending){ showEnding();}
-else if(n.choices && n.choices.length){ showChoices(n.choices);}
 });
-save();
-}
-function showChoices(choices){
+function showChoices(items){
 chEl.innerHTML='';
-choices.forEach(c=>{
+items.forEach(it=>{
 const b=document.createElement('button');
-b.className='choice'; b.textContent=c.t;
-b.onclick=()=>{
-beep(520,.06); setTimeout(()=>beep(780,.07), 70);
-if(c.fx){
-state.stats.e += c.fx.e||0; state.stats.v += c.fx.v||0; state.stats.n += c.fx.n||0;
-}
-state.log.push('▶ ' + c.t);
-chEl.classList.remove('show');
-showNode(c.to);
-};
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
 chEl.appendChild(b);
 });
 chEl.classList.add('show');
@@ -779,51 +753,169 @@ chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
 });
 } else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
 }
-function showEnding(){
-const s = state.stats;
-const total = s.e + s.v + s.n;
-const rank = total >= 22? 'キーバインド道場主': total >= 14? '移行準備完了': total >= 7? '見習い道場生': 'まずは比較表から';
-const b=document.createElement('button');
-b.className='choice';
-b.textContent='結果を見る（称号：' + rank + ' / i3 ' + s.e + '・Tatami ' + s.v + '・移行 ' + s.n + '）→ タイトルへ';
-b.onclick=()=>{ beep(660,.07); setTimeout(()=>beep(880,.09),90); goTitle();};
-chEl.innerHTML=''; chEl.appendChild(b); chEl.classList.add('show');
-[523,659,784,1046].forEach((f,i)=>beep(f,.1,i*0.11));
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tw(str,size){ var w=0; for(var i=0;i<str.length;i++){ w += (str.charCodeAt(i)>0xFF ? size : size*0.58); } return w; }
+function _fit(str,w,size){ var s=size; while(s>8 && _tw(str,s)>w){ s-=0.5; } return s; }
+function _tx(x,y,str,col,size){ var s=_fit(str,344,size||12); return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ var cx=x+w/2, cy=y+h/2, avail=w-10, rect='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/>';
+  if(_tw(label,12)<=avail){ return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+  var brks='／・ \u3000、―→=＝', best=-1, i, ch, l1, l2;
+  for(i=1;i<label.length;i++){ if(brks.indexOf(label.charAt(i))>=0 && (best<0 || Math.abs(i-label.length/2)<Math.abs(best-label.length/2))){ best=i; } }
+  if(best>0){ ch=label.charAt(best); if(ch===' '||ch==='\u3000'){ l1=label.slice(0,best); l2=label.slice(best+1); } else { l1=label.slice(0,best+1); l2=label.slice(best+1); } }
+  else { var mid=Math.ceil(label.length/2); l1=label.slice(0,mid); l2=label.slice(mid); }
+  if(l1 && l2){ var fs=Math.min(_fit(l1,avail,12), _fit(l2,avail,12)); return rect+'<text x="'+cx+'" y="'+(cy-1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l1+'</text><text x="'+cx+'" y="'+(cy+fs+1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l2+'</text>'; }
+  var fs2=_fit(label,avail,12); return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+fs2+'" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+a1: _svg(_tx(180,14,'キーの行き先 ― WMが先取り',DM,12) + _bx(8,38,84,44,'キーボード','#173a5a') + _ar(92,60,118,60) + _bx(118,38,110,44,'i3 が先取り Alt+R＝回転','#5a1d1d') + _ar(228,60,254,60) + _bx(254,38,98,44,'Thunar 届かない','#14503a') + _tx(180,104,'アプリに届くのは、WMが通したキーだけ',GN,11)),
+a2: _svg(_tx(180,14,'素のAlt ― 奪い合い',DM,12) + _bx(24,38,140,44,'WM の Alt+R ＝ 回転','#5a1d1d') + _bx(196,38,140,44,'Thunar の Alt+R ＝ 置き換え','#173a5a') + _tx(180,104,'エラーは出ない。別の動作が起きるだけ',RD,11)),
+a3: _svg(_tx(180,16,'把握の限界',DM,12) + _tx(180,44,'バインド 69件 ＋ 自作スクリプト',YL,11) + _tx(180,66,'副作用（回転の残り火＝フローティング）まで頭に無い',YL,11) + _tx(180,98,'地図が頭の中だけにあるのが問題',GN,11)),
+a4: _svg(_tx(180,14,'正本は設定、表は写し',DM,12) + _bx(14,38,100,44,'設定ファイル','#14503a') + _ar(114,60,146,60) + _bx(146,38,90,44,'生成する','#173a5a') + _ar(236,60,258,60) + _bx(258,38,88,44,'一覧表','#5a3a12') + _tx(180,104,'表は手で直さない。作り直す',GN,11)),
+a5: _svg(_tx(180,14,'同じキー・違う意味',DM,12) + _bx(8,38,108,44,'Alt+T 端末／浮動','#5a3a12') + _bx(124,38,108,44,'Alt+P rofi／擬似タイル','#5a3a12') + _bx(240,38,112,44,'Alt+R 回転／リロード','#5a1d1d') + _tx(180,104,'知っている衝突は、地雷ではない',GN,11)),
+a6: _svg(_tx(180,14,'格付け ＝ 頻度 × 副作用',DM,12) + _bx(24,38,140,44,'頻繁 × 副作用なし ＝ 安全級','#14503a') + _bx(196,38,140,44,'まれ × 副作用大 ＝ 危険級','#5a1d1d') + _tx(180,104,'危険級が押しやすい場所に居るのが問題',RD,11)),
+a7: _svg(_tx(180,16,'層 ＝ 危険度',DM,12) + _bx(8,38,80,44,'Alt 日常・安全','#14503a') + _bx(96,38,80,44,'Alt+Shift 窓操作','#173a5a') + _bx(184,38,80,44,'Alt+Ctrl まれ','#5a3a12') + _bx(272,38,80,44,'モード 危険','#5a1d1d') + _tx(180,104,'指が層の深さで危険度を感じる',GN,11)),
+a8: _svg(_tx(180,14,'アプリに返すキー',DM,12) + _bx(24,38,140,44,'Alt+R は Thunar へ返す','#14503a') + _bx(196,38,140,44,'回転はモードへ引っ越し','#5a3a12') + _tx(180,104,'頻度の高い側がキーを持つ',GN,11)),
+a9: _svg(_tx(180,14,'モード ― 危険な操作の檻',DM,12) + _bx(44,34,272,52,'檻の中： 回転 ／ リロード ／ 電源 ／ モニター変更','#5a1d1d') + _tx(180,104,'入る動作が自覚になる。中では短いキーでよい',GN,11)),
+a10: _svg(_tx(180,14,'足すときの型',DM,12) + _bx(8,38,80,44,'表で空き確認','#173a5a') + _ar(88,60,100,60) + _bx(100,38,80,44,'衝突チェック','#173a5a') + _ar(180,60,192,60) + _bx(192,38,70,44,'足す','#14503a') + _ar(262,60,274,60) + _bx(274,38,78,44,'表を作り直す','#5a3a12') + _tx(180,104,'30秒の手順が、数か月後の事故を防ぐ',GN,11)),
+a11: _svg(_tx(180,14,'Nix の世代 ＝ 実験の保険',DM,12) + _bx(24,38,90,44,'世代 N（今）','#173a5a') + _ar(114,60,140,60) + _bx(140,38,96,44,'世代 N+1（実験）','#14503a') + _ar(236,60,262,60) + _bx(262,38,74,44,'戻せる','#5a3a12') + _tx(180,104,'1度に1つだけ変える',GN,11)),
+a12: _svg(_tx(180,14,'棚卸しは定期行事',DM,12) + _bx(8,38,108,44,'表を開く','#173a5a') + _bx(124,38,108,44,'危ない一覧をなぞる','#5a3a12') + _bx(240,38,112,44,'消す・置き場を直す','#14503a') + _tx(180,104,'移行は、設定を若返らせる好機',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
 }
-function goTitle(){
-$('title').style.display='flex';
-const sv = loadSave();
-$('btnContinue').disabled =!(sv && sv.node &&!NODES[sv.node].ending);
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが鍵仙人じゃ」\nテーマは「キーバインドの改善」——素のAltをウィンドウマネージャが横取りする弊害と、自分のカスタマイズを把握する棚卸しから、層分けと手順までを作っていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
 }
-function startGame(fromSave){
-$('title').style.display='none';
-if(fromSave){
-const sv = loadSave();
-if(sv && sv.node){ state = sv; showNode(state.node); return;}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','鍵仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
 }
-state = { node:'start', stats:{e:0,v:0,n:0}, log:[]};
-showNode('start');
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','鍵仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
 }
-$('btnNew').onclick = ()=>{ beep(660,.06); startGame(false);};
-$('btnContinue').onclick = ()=>{ beep(660,.06); startGame(true);};
-$('btnTitle').onclick = ()=>{ chEl.classList.remove('show'); goTitle();};
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','鍵仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','鍵仙人');
+msg += '\n\n――全課、修了じゃ！\nキーは、頭の中ではなく表で管理する。素の Alt は日常の安全な操作だけに、危ない操作は深い層かモードの中に。足すときは表を見て、試すときは Nix の世代で小さく。Thunar の Alt+R 事件は、設定が悪かったのではない。地図が無かっただけじゃ。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
 $('btnReset').onclick = ()=>{
-try{ localStorage.removeItem(SAVE_KEY);}catch(e){}
-state = { node:'start', stats:{e:0,v:0,n:0}, log:[]};
-renderParams(); goTitle();
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
 };
 $('btnSound').onclick = (e)=>{
 soundOn =!soundOn;
 e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
 if(soundOn) beep(700,.06);
 };
-$('btnLog').onclick = ()=>{
-$('logBox').textContent = state.log.length? state.log.join('\n\n'): '（まだログがありません）';
-$('logModal').classList.add('show');
-};
-$('logModal').onclick = ()=> $('logModal').classList.remove('show');
-renderParams();
-goTitle();
+renderProgress('タイトル');
 
 let ttsOn = false;
 try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
@@ -867,154 +959,58 @@ body{position:relative !important;overflow-y:auto !important}
 <hr>
 <h2>読み上げ用テキスト（eww + Piper 用）</h2>
 <p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
-<h3>タタミの精霊</h3>
-<p>ようこそ、キーバインド道場へ。</p>
-<p>ここは i3 と Tatami のキーを「試問」で覚える道場だよ。</p>
-<p>間違えても大丈夫。間違えた分だけ、罠が体に刻まれるからね。</p>
-<h3>俺</h3>
-<p>第1課：i3 の復習。</p>
-<p>mod は Alt。h/j/k/l × 修飾キーが基本だ。</p>
-<p>「なし＝フォーカス、+Shift＝ウィンドウ移動、+Ctrl＝リサイズ」</p>
-<p>この3つの法則を、指で答えてみて。</p>
-<h3>俺</h3>
-<p>問1：i3 でフォーカスを「下」へ移すキーは？</p>
-<h3>俺</h3>
-<p>Alt+K はフォーカス「上」だ。</p>
-<p>h/j/k/l は Vim と同じ並び：下が J、上が K。</p>
-<p>もう一度。</p>
-<h3>俺</h3>
-<p>矢印キーは Tatami の既定だ。i3 では h/j/k/l が主役。</p>
-<p>Tatami と混ざってるね。もう一度。</p>
-<h3>俺</h3>
-<p>問2：i3 でウィンドウ自体を「下」へ移動させるキーは？</p>
-<h3>俺</h3>
-<p>Alt+J はフォーカス移動だけ。窓を動かすには Shift を足す。</p>
-<p>「なし＝フォーカス、+Shift＝移動」だよ。</p>
-<h3>俺</h3>
-<p>Alt+Ctrl+J はリサイズ（高さを伸ばす）だ。</p>
-<p>移動は +Shift、リサイズは +Ctrl。</p>
-<h3>俺</h3>
-<p>問3：i3 でウィンドウの高さを「伸ばす」リサイズキーは？</p>
-<h3>俺</h3>
-<p>-/= キーのリサイズは Tatami 方式だ。</p>
-<p>i3 のリサイズは Ctrl+h/j/k/l の層。</p>
-<h3>俺</h3>
-<p>Alt+Shift+J はウィンドウ移動だ。</p>
-<p>リサイズは +Ctrl の層だよ。</p>
-<h3>俺</h3>
-<p>問4：i3 でワークスペース 15 へ行くキーは？（1〜10 は Alt+数字）</p>
-<h3>俺</h3>
-<p>Alt+Shift+5 は「窓を WS 5 へ送る」だ。</p>
-<p>+10 番へ行くのは +Ctrl。Alt+Ctrl+5 で 15 になる。</p>
-<h3>俺</h3>
-<p>数字キーに Ctrl を足すと +10 番。</p>
-<p>Alt+Ctrl+1〜0 で WS 11〜20 だよ。</p>
-<h3>俺</h3>
-<p>問5：i3 の Alt+Tab は何をするキー？</p>
-<h3>俺</h3>
-<p>それが一番の誤解ポイント。</p>
-<p>Alt+Tab は窓切り替えじゃなく「次のワークスペース」だ。</p>
-<p>窓切り替えは bindcode の Mod1+49（` の位置）側にある。</p>
-<h3>タタミの精霊</h3>
-<p>第2課：Tatami の既定。</p>
-<p>主キーは i3 と同じ Alt。でも中身は別物だよ。</p>
-<p>フォーカスは h/j/k/l じゃなく矢印キー。</p>
-<p>Alt+J/K/L には、もう先客がいるんだ。</p>
-<h3>タタミの精霊</h3>
-<p>問6：Tatami の既定でフォーカスを「左」へ移すキーは？</p>
-<h3>タタミの精霊</h3>
-<p>Alt+H は Tatami では「空き」だ。</p>
-<p>だからこそ、h/j/k/l を足すときの入り口になる。</p>
-<p>でも既定のフォーカスは矢印キーだよ。</p>
-<h3>タタミの精霊</h3>
-<p>Alt+J は i3 のフォーカス下。</p>
-<p>Tatami では分割トグルだ。フォーカスは矢印キー側。</p>
-<h3>タタミの精霊</h3>
-<p>問7：Tatami で Alt+J は何をするキー？</p>
-<h3>タタミの精霊</h3>
-<p>それは i3 の答え。</p>
-<p>こっちの Alt+J は分割トグルだよ。</p>
-<h3>タタミの精霊</h3>
-<p>一覧は Alt+K の方だよ。</p>
-<p>Alt+J は分割トグル、Alt+K は一覧、Alt+L はレイアウト切替。</p>
-<h3>タタミの精霊</h3>
-<p>問8：Tatami でキーバインド一覧を出すコマンドは？</p>
-<h3>タタミの精霊</h3>
-<p>それは上流 Omarchy の名前で、実物とは違ったんだ。</p>
-<p>Tatami では tatami keybindings（Alt+K）で確定。</p>
-<p>前に伝えた案内の訂正ポイントだよ。</p>
-<h3>タタミの精霊</h3>
-<p>tatami menu は Alt+Space のメニューだ。</p>
-<p>一覧は tatami keybindings、Alt+K の方。</p>
-<h3>タタミの精霊</h3>
-<p>問9：Tatami でウィンドウの幅を変えるリサイズキーは？</p>
-<h3>タタミの精霊</h3>
-<p>Alt+Ctrl+h/j/k/l は i3 のリサイズだ。</p>
-<p>Tatami は -/= のキー×修飾キーで ±100 / ±25 / ±300 を切り替える。</p>
-<h3>タタミの精霊</h3>
-<p>Alt+Shift+矢印はウィンドウのスワップ（入れ替え）だ。</p>
-<p>リサイズは -/= の方だよ。</p>
-<h3>タタミの精霊</h3>
-<p>問10：Tatami のワークスペースは何番まである？</p>
-<h3>タタミの精霊</h3>
-<p>11〜20 は i3 だけの世界。</p>
-<p>Tatami は 10 までで、代わりにスクラッチパッド（Alt+S）とグループがある。</p>
-<h3>タタミの精霊</h3>
-<p>10 までだよ。Alt+1〜0 で 1〜10、Alt+Shift+1〜0 で窓を送る。</p>
-<h3>タタミの精霊</h3>
-<p>第3課：罠と移行。</p>
-<p>同じキー・違う動作が4つある。</p>
-<p>ここを知らずに移行すると、初日に必ず踏む。</p>
-<p>そして「足す前に外す」という、たった1つの鉄則。</p>
-<h3>タタミの精霊</h3>
-<p>問11：Tatami で Alt+T は何をするキー？（i3 では ghostty 起動）</p>
-<h3>タタミの精霊</h3>
-<p>ターミナルは Alt+Enter の方。</p>
-<p>Alt+T を押すと窓がフロートして「あれ？」ってなる罠だよ。</p>
-<h3>タタミの精霊</h3>
-<p>グループ化は Alt+G だ。</p>
-<p>Alt+T はフローティング切替。</p>
-<h3>タタミの精霊</h3>
-<p>問12：Tatami で Alt+R は何をするキー？（i3 では自作ローテーション）</p>
-<h3>タタミの精霊</h3>
-<p>ローテーションは i3-msg 前提の自作スクリプト。</p>
-<p>Tatami の Alt+R はリロード（ログアウトなしで再読込）だよ。</p>
-<h3>タタミの精霊</h3>
-<p>録画メニューは Super+Print の方。</p>
-<p>Alt+R は Tatami リロード。</p>
-<h3>タタミの精霊</h3>
-<p>問13：Tatami で Alt+Shift+B は何をするキー？（i3 では輝度スライダー）</p>
-<h3>タタミの精霊</h3>
-<p>輝度スライダーは i3 の yad 製。</p>
-<p>Tatami の Alt+Shift+B はブラウザ起動。輝度はメディアキー側にあるよ。</p>
-<h3>タタミの精霊</h3>
-<p>Bluetooth 設定は Alt+Ctrl+B の方。</p>
-<p>Alt+Shift+B はブラウザ起動だよ。</p>
-<h3>タタミの精霊</h3>
-<p>最終問：i3 の Alt+J（フォーカス下）を Tatami に足すとき、正しい手順は？</p>
-<h3>タタミの精霊</h3>
-<p>それが前に間違えて伝えた点だよ。</p>
-<p>同じキーのバインドは書かれた順に全部実行される。</p>
-<p>付け足すだけだと toggle-split と両方走る。先に unbind だよ。</p>
-<h3>タタミの精霊</h3>
-<p>Super+J も Tatami の既定ではないけど、逃がす必要はない。</p>
-<p>Alt+J は unbind してから付け直せば、そのまま使えるよ。</p>
-<h3>俺</h3>
-<p>14問、終わり。</p>
-<p>罠の場所も、足し方も、頭に入った。</p>
-<p>さて、移行の方針は――</p>
-<h3>タタミの精霊</h3>
-<p>「決めたね。Alt+H は空き、J/K/L は unbind してから付け直す。</p>
-<p>一覧（Alt+K）の逃がし先だけ先に決めておいてね。候補は Alt+Shift+/。</p>
-<p>あとは ~/.config/tatami/hyprland.lua に書いて、ログアウト→ログインだよ」</p>
-<h3>タタミの精霊</h3>
-<p>「矢印キーに慣れるのも立派な選択だよ。</p>
-<p>リサイズは -/=、WS は 10 個＋スクラッチパッドとグループ。</p>
-<p>新しい指の記憶は、1週間もあれば育つよ」</p>
-<h3>俺</h3>
-<p>俺は静かに扉を閉めた。</p>
-<p>Alt+Tab でワークスペースを巡り、Ctrl+数字で 20 番まで行けるこの環境は、伊達に育ててきたわけじゃない。</p>
-<p>Tatami の朝はいつでも逃げない。まずはこの城を、極めるまで使う。</p>
+<h2>第1章 事件の分解</h2>
+<h3>WMはアプリより先にキーを取る</h3>
+<p>ようこそ。わしは鍵仙人、キーの行き先ばかり見てきた者じゃ。今日の事件はこれじゃ。Thunar でファイル置き換えのつもりで Alt+R を押したら、ウィンドウが回転して、1つフローティングで残った。なぜか、から始めよう。</p>
+<p>キーボードの入力は、まずウィンドウマネージャ（WM）が受け取る。i3 に Alt+R のバインドがあれば、i3 はそのキーを「先取り」して自分の仕事に使う。アプリに届くのは、WM が通したキーだけじゃ。Thunar は Alt+R を最初から受け取っていない。アプリが悪いのではない。届いていないのじゃ。</p>
+<p>ここから大事な見方が1つ生まれる。「アプリのショートカットが効かない」と思ったら、まず WM のバインドを疑うことじゃ。原因はだいたいアプリ側ではなく、先取りしている側にある。</p>
+<h3>素のAltの弊害 ― アプリのキーと正面衝突</h3>
+<p>では、なぜ Alt が特に危ないのか。Alt+文字は、昔からアプリ側のキーの定番でもあるのじゃ。GTK のダイアログでは、ボタンのニモニック（頭文字のキー）に Alt+文字が使われる。Thunar の置き換え確認で Alt+R が効くのも、その系譜じゃ。</p>
+<p>つまり素の Alt を WM の主キーにすると、アプリのニモニック全般と正面衝突する構造になる。しかも始末が悪いのは、衝突してもエラーが出ないことじゃ。「効かない」のではなく「別の動作が起きる」。今回で言えば、置き換えのつもりが回転になった。</p>
+<p>Super や Ctrl+Alt のような組み合わせは、アプリ側があまり使わない。素の Alt は便利で押しやすいが、その分だけ「他人の庭」を踏んでいる。この性質を知ったうえで使うかどうかが、分かれ目じゃ。</p>
+<h3>把握しきれていない設定 ― 69件と自作スクリプト</h3>
+<p>もう1つの弊害は、設定の側じゃ。あなたの i3 のバインドは 69 件ある。そこに自作のローテーションスクリプトのような、副作用のある仕掛けも混ざっている。これを全部、頭の中の記憶だけで把握するのは、人間には無理な相談じゃ。</p>
+<p>把握できていないことの本当の怖さは、押す前に結果を予測できないことじゃ。Alt+R が「回転」で、しかも回転には「途中で止まるとフローティングが残る」という副作用があった。副作用の存在自体を忘れていると、事故は「なぜか分からない」で終わる。</p>
+<p>数を減らせ、という話ではない。69 件あってもよい。問題は、地図が頭の中にしか無いことじゃ。地図を外に出せば、把握は記憶の仕事ではなく、見る仕事になる。次の章はその棚卸しじゃ。</p>
+<h2>第2章 棚卸し</h2>
+<h3>一覧は設定から作る ― 正本は1つ</h3>
+<p>棚卸しの第一歩は、キーバインドの一覧表じゃ。ただし、手で書いた表は信用するな。設定を変えるたびに表も直す、という二重管理は必ず腐る。表は設定ファイルから生成するものじゃ。設定が正本、表はその写し。この順序を逆にしない。</p>
+<p>あなたには既に下地がある。i3 と Tatami の比較表（i3-vs-tatami-keybinds.html）じゃ。あの表は「同じキー・違う動作」の一覧まで付いていて、移行の判断材料になっている。あれを、設定を変えるたびに作り直す運用にすれば、地図は常に新しい。</p>
+<p>生成の手段は問わない。設定から grep で抜く、スクリプトで整形する、Nix の生成物から作る。続く形なら何でもよい。大事なのは「表を見れば、今の設定の全部が分かる」という状態を保つことじゃ。</p>
+<h3>衝突の洗い出し ― 同じキー・違う意味</h3>
+<p>表ができたら、衝突を洗い出す。種類は2つある。1つは WM の中と外の衝突――今回の Alt+R のように、WM とアプリが同じキーを名乗っているもの。もう1つは、環境を移ったときの衝突――i3 と Tatami で同じキーの意味が違うものじゃ。</p>
+<p>あなたの比較表の「同じキー・違う動作」の欄が、まさにその洗い出しじゃ。Alt+T（ターミナル／フローティング）、Alt+P（rofi／擬似タイリング）、Alt+R（回転／リロード）。移行初日に踏む地雷は、この欄に全部並んでいる。</p>
+<p>衝突は、見つけた時点で半分無力化される。知らずに踏むから事故になるのであって、「このキーは文脈で意味が変わる」と知っていれば、押す前に一拍置ける。洗い出しの目的は、衝突をゼロにすることではなく、無自覚な衝突をゼロにすることじゃ。</p>
+<h3>危ないキーの格付け ― 頻度×副作用</h3>
+<p>次に、バインドを格付けする。物差しは2つ。「どれくらい頻繁に押すか」と「押したときの副作用の大きさ」じゃ。フォーカス移動は頻繁で、副作用はほぼ無い。間違えても押し直せば済む。こういうキーは安全級じゃ。</p>
+<p>逆にローテーションは、押す頻度は低いのに副作用が大きい。全ウィンドウの配置が変わり、自作スクリプトの都合でフローティングが残ることもある。頻度が低く副作用が大きいキーが、素の Alt+文字という「押しやすい場所」に居るのが、今回の事件の配置上の問題じゃ。</p>
+<p>格付けの結果は、次の章の設計に直結する。安全級は素のまま、危険級は深い層かモードへ。まず全バインドに「頻度」と「副作用」の2つの印を付けることから始める。</p>
+<h2>第3章 設計の改善</h2>
+<h3>層で分ける ― 素は安全、深い層は危険</h3>
+<p>設計の原則は1つ。「修飾キーの層が、そのまま危険度の層になるようにする」ことじゃ。素の Alt は、毎日何十回も押す、間違えても無害な操作だけ――フォーカス移動、ワークスペース移動のようなものに限る。</p>
+<p>Alt+Shift は窓の操作、Alt+Ctrl はまれな操作、Super 併用やモードの中は危険な操作、というように層を決める。こうしておくと、指が層の深さを覚える。「今から深い層を押す」という自覚が、押す前の一拍になる。</p>
+<p>あなたの設定にも既に芽はある。電源メニューは Alt+Shift+P の System モードに入っている。あの形を、危険級の操作全部に広げるのがこの章の方向じゃ。新しい仕組みを足すのではなく、既にある形を原則に格上げする。</p>
+<h3>アプリに返すキー ― ThunarのAlt+R</h3>
+<p>層分けと並んで大事なのが、「アプリに返すキー」を決めることじゃ。毎日使うアプリの、毎日使う操作のキーは、WM が譲る。Thunar のダイアログのニモニックがそうじゃ。ファイル管理の最中に Alt+R が要るなら、その Alt+R は Thunar のものじゃ。</p>
+<p>返すと決めたら、WM 側の Alt+R は引っ越す。ローテーションは頻度の低い操作だから、引っ越し先は深い層かモードで十分足りる。「押しにくくなる」のは欠点ではない。まれな操作は、押しにくいのが正しい姿じゃ。</p>
+<p>全部のアプリに譲る必要はない。基準は「そのアプリを毎日使うか」「そのキーを毎日使うか」の2つじゃ。両方に当てはまるキーだけを返す。返却リストは表に明記して、将来の自分が再び WM 側に割り当てないようにする。</p>
+<h3>モードに閉じ込める ― 危険な操作の檻</h3>
+<p>i3 のモードは、危険な操作の檻として使える。モードに入っている間だけ単キーや Alt+文字が別の意味を持ち、抜ければ元の世界に戻る。電源メニューを System モードに閉じ込めている、あなたの運用がその実例じゃ。</p>
+<p>檻の良いところは2つある。1つ、モードに入るという「扉を開ける動作」が、危険な操作への自覚になる。2つ、檻の中ではキーを短くできる。回転もリロードも、檻の中なら1キーでよい。安全と速さが両立するのは、檻の中だけじゃ。</p>
+<p>候補は、副作用が大きい操作の一式じゃ。回転、WM のリロード、電源系、モニター構成の変更。こういうものを「管理モード」のような1つの檻に集めると、危険なものの置き場が1か所になって、棚卸しも楽になる。</p>
+<h2>第4章 運用</h2>
+<h3>足す前に表を見る ― 手順が記憶に勝つ</h3>
+<p>設計を直しても、運用が記憶頼みだと、また同じ事故が起きる。新しいバインドを足すときの手順を、型として決めてしまうのじゃ。手順は4つだけ。表でそのキーが空いているか見る、アプリ側と衝突しないか見る、足す、表を作り直す。</p>
+<p>この手順は30秒で終わる。対して、衝突に気づかずに足したキーは、数か月後に「なぜか分からない事故」として返ってくる。今回の Alt+R も、足した当時に Thunar との衝突を見る手順があれば、防げていた可能性が高い。</p>
+<p>手順の価値は、注意力に頼らないことじゃ。疲れていても、急いでいても、手順は同じに働く。記憶と注意力は波があるが、型は波がない。長く使う設定ほど、型で守る。</p>
+<h3>Nixで小さく試す ― 世代は保険</h3>
+<p>あなたの i3 は Nix で管理されている。これはキーバインド実験の強い味方じゃ。home-manager の世代（generation）が残るから、バインドの変更は「実験」として小さく試せる。おかしくなれば、前の世代に戻せばよい。</p>
+<p>試し方のコツは、1度に1つだけ変えることじゃ。層分けの原則を決めたからといって、69件を一夜で組み替えるな。Alt+R の引っ越しだけ、モードの新設だけ、と小さく刻む。1つずつなら、指の慣れも追いつくし、問題の切り分けもできる。</p>
+<p>実験の記録は表の作り直しで兼ねる。世代と表が対になっていれば、「あの変更はいつ・何のために」が後から追える。戻す判断も、勘ではなく記録でできるようになる。</p>
+<h3>定期棚卸し ― 移行は棚卸しの好機</h3>
+<p>最後は、棚卸しを定期行事にすることじゃ。月に1回か、四半期に1回、表を開いて危ない一覧をなぞる。使わなくなったバインドは消す。格付けが変わったものは置き場を直す。設定は生き物で、棚卸しなしでは必ず実態とずれていく。</p>
+<p>そして、環境の移行は棚卸しの好機じゃ。Tatami への移行では、177件のバインドと向き合うことになる。ただ移植するのではなく、この道場の物差し――頻度×副作用、層分け、アプリへの返却――で1件ずつ通す。移行は、設定を若返らせる数少ない機会じゃ。</p>
+<p>まとめよう。キーは頭の中ではなく表で管理する。素の Alt は安全な日常だけ、危険なものは深い層か檻の中。足すときは手順、変えるときは小さく、見直しは定期行事。これで Alt+R 事件の同型事故は、二度と起きないはずじゃ。</p>
 </section>
 <!-- eww-text-end -->
 </body>
