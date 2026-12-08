@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON結合ツール（BlockTube / whitelist）</title>
+<style>
+  body { font-family: sans-serif; margin: 16px auto; max-width: 920px; padding: 0 12px; line-height: 1.6; }
+  h1 { font-size: 20px; }
+  textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 12px; }
+  .badge { display: inline-block; padding: 0 8px; border: 1px solid #888; border-radius: 8px; font-size: 12px; margin-left: 8px; }
+  button { font-size: 15px; padding: 8px 18px; margin: 6px 6px 6px 0; cursor: pointer; }
+  #summary { white-space: pre-wrap; border: 1px solid #888; border-radius: 6px; padding: 10px; margin: 10px 0; display: none; }
+  .note { font-size: 13px; opacity: 0.85; }
+</style>
+</head>
+<body>
+<h1>JSON結合ツール</h1>
+<p class="note">BlockTube の書き出し JSON と whitelist_all.json を結合します。2つの欄に貼るだけで、形式は自動で判別します。
+組み合わせは3通り： ① BlockTube＋whitelist → BTでブロックしたチャンネル名を whitelist の hide に取り込んだ whitelist_all.json、
+② BlockTube＋BlockTube → 重複を除いた結合バックアップ、③ whitelist＋whitelist → 和集合の結合。
+処理はすべてこのページの中だけで行い、データはどこにも送信されません。</p>
+
+<p><label for="in1"><b>JSON 1</b></label><span class="badge" id="badge1">未入力</span></p>
+<textarea id="in1" rows="10" placeholder="ここに JSON を貼り付け"></textarea>
+
+<p><label for="in2"><b>JSON 2</b></label><span class="badge" id="badge2">未入力</span></p>
+<textarea id="in2" rows="10" placeholder="ここに JSON を貼り付け"></textarea>
+
+<p><button id="mergeBtn">結合する</button></p>
+
+<div id="summary"></div>
+
+<p><label for="out"><b>結果</b></label></p>
+<textarea id="out" rows="14" readonly placeholder="結合結果がここに出ます"></textarea>
+<p>
+  <button id="copyBtn">結果をコピー</button>
+  <button id="dlBtn">結果をダウンロード</button>
+</p>
+
+<script>
+"use strict";
+// ===== 純粋な結合ロジック（UIから独立） =====
+function detectFormat(o) {
+  if (!o || typeof o !== "object") return "unknown";
+  if (o.filterData && typeof o.filterData === "object") return "blocktube";
+  if (Array.isArray(o.allow) && Array.isArray(o.hide)) return "whitelist";
+  return "unknown";
+}
+function keyOf(x) { return typeof x === "string" ? "s:" + x : "j:" + JSON.stringify(x); }
+function unionArr(a, b) {
+  var seen = {}, out = [], i, x, k;
+  var all = (a || []).concat(b || []);
+  for (i = 0; i < all.length; i++) { x = all[i]; k = keyOf(x); if (!seen[k]) { seen[k] = 1; out.push(x); } }
+  return out;
+}
+function mergeWhitelist(a, b) {
+  return {
+    allow: unionArr(a.allow, b.allow),
+    items: unionArr(a.items, b.items),
+    hide: unionArr(a.hide, b.hide),
+    hideOff: unionArr(a.hideOff, b.hideOff)
+  };
+}
+// BlockTube の channelId / videoId は「コメント行＋ID」の組が並ぶ。ID単位で重複除去し、壊れた断片は落とす
+function parsePairs(lst) {
+  var out = [], pending = null, dropped = 0, i, x;
+  lst = lst || [];
+  for (i = 0; i < lst.length; i++) {
+    x = lst[i];
+    if (typeof x !== "string" || x === "") continue;
+    if (x.indexOf("//") === 0) { pending = x; }
+    else if (x.indexOf("UC") === 0 || (x.length === 11 && x.indexOf(" ") < 0)) { out.push([pending, x]); pending = null; }
+    else { dropped++; }
+  }
+  return { pairs: out, dropped: dropped };
+}
+function mergeIdList(a, b) {
+  var seen = {}, out = [], frag = 0;
+  [a, b].forEach(function (src) {
+    var r = parsePairs(src); frag += r.dropped;
+    r.pairs.forEach(function (pr) {
+      var c = pr[0], id = pr[1];
+      if (seen[id]) return;
+      seen[id] = 1;
+      if (c) out.push(c);
+      out.push(id); out.push("");
+    });
+  });
+  return { list: out, frag: frag };
+}
+function mergeKw(a, b) {
+  var seen = {}, out = [];
+  [a, b].forEach(function (src) {
+    (src || []).forEach(function (x) {
+      if (typeof x !== "string" || x === "" || seen[x]) return;
+      seen[x] = 1; out.push(x); out.push("");
+    });
+  });
+  return out.length ? out : [""];
+}
+function countIds(lst) { return parsePairs(lst).pairs.length; }
+function countKw(lst) { return (lst || []).filter(function (x) { return typeof x === "string" && x !== ""; }).length; }
+function mergeBT(a, b) {
+  var fd = {}, frag = 0, r;
+  ["channelId", "videoId"].forEach(function (k) { r = mergeIdList(a.filterData[k], b.filterData[k]); fd[k] = r.list; frag += r.frag; });
+  ["channelName", "comment", "title"].forEach(function (k) { fd[k] = mergeKw(a.filterData[k], b.filterData[k]); });
+  fd.javascript = a.filterData.javascript || b.filterData.javascript || "";
+  fd.percentWatchedHide = (a.filterData.percentWatchedHide === undefined ? null : a.filterData.percentWatchedHide);
+  fd.vidLength = a.filterData.vidLength || [null, null];
+  var ordered = {}, order = ["channelId", "channelName", "comment", "javascript", "percentWatchedHide", "title", "vidLength", "videoId"];
+  order.forEach(function (k) { ordered[k] = fd[k]; });
+  return {
+    merged: { filterData: ordered, options: a.options, uiPass: a.uiPass || "", uiTheme: a.uiTheme || "dark" },
+    frag: frag
+  };
+}
+// BlockTube → whitelist: チャンネル名を取り出して hide へ。許可リストにある名前は競合として取り込まない
+function nameFromComment(c) {
+  var prefix = "// Blocked by context menu (";
+  if (!c || c.indexOf(prefix) !== 0) return null;
+  var rest = c.slice(prefix.length);
+  var m = rest.match(/^(.+)\)\s*\([^()]*\)\s*$/);
+  if (m) return m[1].trim();
+  if (rest.charAt(rest.length - 1) === ")") return rest.slice(0, -1).trim();
+  return null;
+}
+function btChannelNames(bt) {
+  var names = [];
+  parsePairs(bt.filterData.channelId).pairs.forEach(function (pr) {
+    var n = nameFromComment(pr[0]);
+    if (n) names.push(n);
+  });
+  return names;
+}
+function btChannelNameWords(bt) {
+  var words = [], skipped = 0;
+  (bt.filterData.channelName || []).forEach(function (x) {
+    if (typeof x !== "string" || x === "") return;
+    var w = x;
+    if (w.length > 2 && w.charAt(0) === "/" && w.charAt(w.length - 1) === "/") {
+      var inner = w.slice(1, -1);
+      if (/[\\.*+?\[\]{}()^$|]/.test(inner)) { skipped++; return; }
+      w = inner;
+    }
+    words.push(w);
+  });
+  return { words: words, skipped: skipped };
+}
+function mergeBTintoWL(bt, wl) {
+  var allowSet = {}, hideSet = {}, added = [], conflicts = [], dup = 0;
+  (wl.allow || []).forEach(function (x) { allowSet[x] = 1; });
+  (wl.hide || []).forEach(function (x) { hideSet[x] = 1; });
+  var w = btChannelNameWords(bt);
+  var candidates = btChannelNames(bt).concat(w.words);
+  candidates.forEach(function (name) {
+    if (!name) return;
+    if (allowSet[name]) { if (conflicts.indexOf(name) < 0) conflicts.push(name); return; }
+    if (hideSet[name]) { dup++; return; }
+    hideSet[name] = 1; added.push(name);
+  });
+  var out = {
+    allow: (wl.allow || []).slice(),
+    items: (wl.items || []).slice(),
+    hide: (wl.hide || []).concat(added),
+    hideOff: (wl.hideOff || []).slice()
+  };
+  return { out: out, added: added, conflicts: conflicts, dup: dup, regexSkipped: w.skipped };
+}
+function runMerge(o1, o2) {
+  var f1 = detectFormat(o1), f2 = detectFormat(o2);
+  if (f1 === "unknown" || f2 === "unknown") {
+    return { error: "形式を判別できませんでした（JSON 1: " + f1 + " / JSON 2: " + f2 + "）。BlockTube の書き出し、または whitelist_all.json を貼ってください。" };
+  }
+  if (f1 === "whitelist" && f2 === "whitelist") {
+    var m = mergeWhitelist(o1, o2);
+    return { data: m, filename: "whitelist_all.json",
+      summary: "whitelist 同士の結合（和集合）\nallow: " + m.allow.length + " / items: " + m.items.length + " / hide: " + m.hide.length + " / hideOff: " + m.hideOff.length };
+  }
+  if (f1 === "blocktube" && f2 === "blocktube") {
+    var r = mergeBT(o1, o2), fd = r.merged.filterData;
+    return { data: r.merged, filename: "blocktube_backup_merged.json",
+      summary: "BlockTube 同士の結合（設定は JSON 1 側を採用）\nchannelId: " + countIds(fd.channelId) + " 件 / channelName: " + countKw(fd.channelName) + " 件 / title: " + countKw(fd.title) + " 件 / videoId: " + countIds(fd.videoId) + " 件" + (r.frag ? "\n壊れた断片 " + r.frag + " 件を除去" : "") };
+  }
+  var bt = f1 === "blocktube" ? o1 : o2, wl = f1 === "whitelist" ? o1 : o2;
+  var res = mergeBTintoWL(bt, wl);
+  var s = "BlockTube のチャンネルを whitelist の hide に取り込んだ whitelist_all.json\n新規追加: " + res.added.length + " 件 / 既に hide にあった: " + res.dup + " 件\n結果 hide 合計: " + res.out.hide.length + " 件";
+  if (res.conflicts.length) s += "\n⚠ 許可リストと競合したため取り込まなかった: " + res.conflicts.length + " 件（" + res.conflicts.slice(0, 10).join("、") + (res.conflicts.length > 10 ? " ほか" : "") + "）";
+  if (res.regexSkipped) s += "\n※ 正規表現のチャンネル名ルール " + res.regexSkipped + " 件は名前として取り込めないため対象外";
+  s += "\n※ BlockTube のタイトルキーワード等は whitelist 側に対応先がないため取り込みません";
+  return { data: res.out, filename: "whitelist_all.json", summary: s };
+}
+</script>
+<script>
+"use strict";
+// ===== UI 配線 =====
+var lastFilename = "merged.json";
+function $(id) { return document.getElementById(id); }
+function badge(id, obj) {
+  var el = $(id);
+  if (!obj) { el.textContent = "未入力"; return; }
+  var f = detectFormat(obj);
+  el.textContent = f === "blocktube" ? "BlockTube形式" : f === "whitelist" ? "whitelist形式" : "形式不明";
+}
+function tryParse(text) { try { return JSON.parse(text); } catch (e) { return null; } }
+["in1", "in2"].forEach(function (id, i) {
+  $(id).addEventListener("input", function () { badge("badge" + (i + 1), tryParse($(id).value)); });
+});
+$("mergeBtn").addEventListener("click", function () {
+  var o1 = tryParse($("in1").value), o2 = tryParse($("in2").value);
+  var sum = $("summary");
+  if (!o1 || !o2) {
+    sum.style.display = "block";
+    sum.textContent = "JSON の読み取りに失敗しました。両方の欄に正しい JSON が貼られているか確認してください。";
+    return;
+  }
+  var r = runMerge(o1, o2);
+  if (r.error) { sum.style.display = "block"; sum.textContent = r.error; return; }
+  lastFilename = r.filename;
+  $("out").value = JSON.stringify(r.data, null, 2);
+  sum.style.display = "block";
+  sum.textContent = r.summary;
+});
+$("copyBtn").addEventListener("click", function () {
+  var out = $("out");
+  if (!out.value) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(out.value);
+  } else {
+    out.select(); document.execCommand("copy");
+  }
+  $("copyBtn").textContent = "コピーしました";
+  setTimeout(function () { $("copyBtn").textContent = "結果をコピー"; }, 1500);
+});
+$("dlBtn").addEventListener("click", function () {
+  if (!$("out").value) return;
+  var blob = new Blob([$("out").value], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = lastFilename;
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+});
+</script>
+</body>
+</html>
