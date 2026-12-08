@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-08 JST (nixlang koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― Nix言語入門</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "Nix言語入門", "body": "会話型講座\n式が値を返すだけの世界\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日のテーマは Nix 言語です。NixOS は使っているのに、言語そのものは霧の中。そんな人のための入門を、クロに聞いていきます。"}, {"title": "霧の中の設定ファイル", "body": "書けるのに、読めない\n\nモモ：設定ファイルって、見よう見まねで書いてきたんです。でも、なぜあの形なのかは分からなくて。記号の意味も、あいまいなままなんです。", "narration": "設定ファイルって、見よう見まねで書いてきたんです。でも、なぜあの形なのかは分からなくて。記号の意味も、あいまいなままなんです。"}, {"title": "全部が式", "body": "文はない。式と値だけ\n\nクロ：出発点は1つです。Nix には文がありません。代入も繰り返しもなく、あるのは式だけ。式を評価すると、必ず1つの値になります。ファイル全体も1つの式で、その値が設定になるんです。", "narration": "出発点は1つです。Nix には文がありません。代入も繰り返しもなく、あるのは式だけ。式を評価すると、必ず1つの値になります。ファイル全体も1つの式で、その値が設定になるんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">全部が式 ― 評価すると値になる</text><rect x=\"24\" y=\"38\" width=\"120\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"84\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">式（ファイル全体）</text><line x1=\"144\" y1=\"60\" x2=\"186\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"186,60 176,54 176,66\" fill=\"#7fb8a4\"/><rect x=\"186\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"256\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">値（例：属性集合）</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">文はない ／ 評価は遅延（必要になるまで計算しない）</text></svg>"}, {"title": "遅延評価", "body": "必要になるまで、計算しない\n\nクロ：もう1つ、評価は遅延です。値は必要になるまで計算されません。だから pkgs みたいな巨大な集合も、使う分だけ評価すれば済むんです。書いた順に動くと思っていると、裏切られます。", "narration": "もう1つ、評価は遅延です。値は必要になるまで計算されません。だから pkgs みたいな巨大な集合も、使う分だけ評価すれば済むんです。書いた順に動くと思っていると、裏切られます。"}, {"title": "リストの約束", "body": "空白区切り、カンマはなし\n\nクロ：基本の値は、数、文字列、真偽値です。リストは角括弧に空白区切りで、カンマは書きません。関数に値を渡すのも空白です。この統一感が、Nix の見た目の正体です。", "narration": "基本の値は、数、文字列、真偽値です。リストは角括弧に空白区切りで、カンマは書きません。関数に値を渡すのも空白です。この統一感が、Nix の見た目の正体です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">リストは空白区切り ― カンマなし</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">[ 1 2 3 ]</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a1d1d\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">[ 1, 2,</text><text x=\"266\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">3 ] はエラー</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">関数へ渡すのも空白： f x</text></svg>"}, {"title": "ドット記法の正体", "body": "services.openssh.enable って？\n\nモモ：設定でよく書く、ドットでつないだ長い名前。あれは何なんですか？", "narration": "設定でよく書く、ドットでつないだ長い名前。あれは何なんですか？"}, {"title": "属性集合", "body": "入れ子が、木になる\n\nクロ：あれは属性集合の入れ子の省略形です。名前と値の組を波括弧に詰めたものが属性集合で、ドットで掘る書き方と、入れ子で書く書き方は同じ値です。別々に書いた分は、評価のときに1つの木に合体します。", "narration": "あれは属性集合の入れ子の省略形です。名前と値の組を波括弧に詰めたものが属性集合で、ドットで掘る書き方と、入れ子で書く書き方は同じ値です。別々に書いた分は、評価のときに1つの木に合体します。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">属性集合 ― 入れ子が木になる</text><rect x=\"14\" y=\"30\" width=\"150\" height=\"24\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"89\" y=\"47\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">services</text><rect x=\"44\" y=\"58\" width=\"150\" height=\"24\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"119\" y=\"75\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">openssh</text><rect x=\"74\" y=\"86\" width=\"180\" height=\"24\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"164\" y=\"103\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">enable = true;</text><text x=\"283\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">ドット記法は</text><text x=\"283\" y=\"64\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">この入れ子の</text><text x=\"283\" y=\"84\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">省略形</text></svg>"}, {"title": "let の名前付け", "body": "式の中に、名前を持ち込む\n\nクロ：途中の値に名前を付けるのが let です。let、名前と式、in、本体。全体もまた1つの式になります。しかも束縛は再帰的で、名前同士を参照し合えます。順番は関係ありません。", "narration": "途中の値に名前を付けるのが let です。let、名前と式、in、本体。全体もまた1つの式になります。しかも束縛は再帰的で、名前同士を参照し合えます。順番は関係ありません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">let … in ― 全体も1つの式</text><rect x=\"14\" y=\"38\" width=\"150\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"89\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">let x = 1;</text><text x=\"89\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">y = x + 1;</text><line x1=\"164\" y1=\"60\" x2=\"200\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"200,60 190,54 190,66\" fill=\"#7fb8a4\"/><rect x=\"200\" y=\"38\" width=\"70\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"235\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">in y * 2</text><line x1=\"270\" y1=\"60\" x2=\"302\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"302,60 292,54 292,66\" fill=\"#7fb8a4\"/><rect x=\"302\" y=\"38\" width=\"44\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"324\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">4</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">束縛は再帰的 ― 順番は関係ない</text></svg>"}, {"title": "関数の引数は1つ", "body": "え、それで足りるの？\n\nモモ：関数は引数を1つだけ取るって聞いたんですけど、それで実用になるんですか？", "narration": "関数は引数を1つだけ取るって聞いたんですけど、それで実用になるんですか？"}, {"title": "カリー化", "body": "関数が、関数を返す\n\nクロ：なります。2つ目の引数は、関数が関数を返すことで受けます。add に 1 だけ渡すと、あと1つ待つ関数が返る。これがカリー化と部分適用です。", "narration": "なります。2つ目の引数は、関数が関数を返すことで受けます。add に 1 だけ渡すと、あと1つ待つ関数が返る。これがカリー化と部分適用です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">関数は1引数 ― 返すのも関数</text><rect x=\"14\" y=\"38\" width=\"120\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"74\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">add = a:</text><text x=\"74\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">b: a + b</text><line x1=\"134\" y1=\"60\" x2=\"168\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"168,60 158,54 158,66\" fill=\"#7fb8a4\"/><rect x=\"168\" y=\"38\" width=\"84\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"210\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">add 1</text><text x=\"210\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">→ 関数</text><line x1=\"252\" y1=\"60\" x2=\"286\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"286,60 276,54 276,66\" fill=\"#7fb8a4\"/><rect x=\"286\" y=\"38\" width=\"60\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"316\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">add 1</text><text x=\"316\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">2 = 3</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">部分適用 ＝ カリー化</text></svg>"}, {"title": "集合パターン", "body": "{ config, pkgs, ... }: の読み方\n\nクロ：モジュールの頭にある、あの形です。属性集合を1つ受け取って、名前で分解する関数です。名前は必須、疑問符は既定値、ドット3つは「余分は無視」の印。大量の引数を渡されても壊れないのは、このドット3つのおかげです。", "narration": "モジュールの頭にある、あの形です。属性集合を1つ受け取って、名前で分解する関数です。名前は必須、疑問符は既定値、ドット3つは「余分は無視」の印。大量の引数を渡されても壊れないのは、このドット3つのおかげです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">集合パターン ― 名前で分解する</text><rect x=\"14\" y=\"38\" width=\"160\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">{ config, pkgs,</text><text x=\"94\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">... } という集合</text><line x1=\"174\" y1=\"60\" x2=\"208\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"208,60 198,54 198,66\" fill=\"#7fb8a4\"/><rect x=\"208\" y=\"30\" width=\"138\" height=\"26\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"277\" y=\"42\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">config /</text><text x=\"277\" y=\"56\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">pkgs を取り出す</text><rect x=\"208\" y=\"62\" width=\"138\" height=\"26\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"277\" y=\"80\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">... ＝ 余分は無視</text><text x=\"180\" y=\"110\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">? 既定値 ／ @ で全体も受け取る</text></svg>"}, {"title": "文字列と補間", "body": "${ } で、値を埋め込む\n\nクロ：文字列の中の ${ } は補間です。式の値が埋め込まれます。複数行はシングルクォート2つのインデント文字列で、設定ファイルの中身を書くときに使う、あの形です。パスも値の一種で、文字列とは似て非なるものです。", "narration": "文字列の中の ${ } は補間です。式の値が埋め込まれます。複数行はシングルクォート2つのインデント文字列で、設定ファイルの中身を書くときに使う、あの形です。パスも値の一種で、文字列とは似て非なるものです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">補間 ${ } と、パス</text><rect x=\"14\" y=\"38\" width=\"160\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">\"hello ${name}\"</text><rect x=\"190\" y=\"38\" width=\"156\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"268\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">'' 複数行の文字列 ''</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">./foo や <nixpkgs> はパス型の値</text></svg>"}, {"title": "記号の読み方", "body": "// と ? と or\n\nモモ：スラッシュ2つとか、クエスチョンとか、演算子の記号が読めないんです。", "narration": "スラッシュ2つとか、クエスチョンとか、演算子の記号が読めないんです。"}, {"title": "演算子", "body": "// は上書き合体、? は有無の確認\n\nクロ：// は属性集合の合体で、右側が勝ちます。? は属性があるかどうかを確かめる道具、or は「無ければ既定値」です。存在しない属性を読むとエラーになる言語なので、この2つが安全弁なんです。", "narration": "// は属性集合の合体で、右側が勝ちます。? は属性があるかどうかを確かめる道具、or は「無ければ既定値」です。存在しない属性を読むとエラーになる言語なので、この2つが安全弁なんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">// は上書き合体 ― 右が勝つ</text><rect x=\"8\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"60\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">{ a=1; b=2; }</text><text x=\"128\" y=\"66\" font-size=\"12\" fill=\"#ffd94a\" text-anchor=\"middle\">//</text><rect x=\"146\" y=\"38\" width=\"90\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"191\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">{ b=3; }</text><line x1=\"236\" y1=\"60\" x2=\"262\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"262,60 252,54 252,66\" fill=\"#7fb8a4\"/><rect x=\"262\" y=\"38\" width=\"90\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"307\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">{ a=1;</text><text x=\"307\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">b=3; }</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">? は有無の確認 ／ or は既定値</text></svg>"}, {"title": "inherit と rec", "body": "省略記法と、自己参照\n\nクロ：inherit は「外の同名の値をそのまま入れる」省略記法です。rec は集合が自分自身を参照できるようにする印。ただし rec は循環すると無限再帰のエラーになるので、慎重に使う道具です。", "narration": "inherit は「外の同名の値をそのまま入れる」省略記法です。rec は集合が自分自身を参照できるようにする印。ただし rec は循環すると無限再帰のエラーになるので、慎重に使う道具です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">inherit ― 同名をそのまま入れる</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">{ inherit</text><text x=\"94\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">(pkgs) hello; }</text><line x1=\"164\" y1=\"60\" x2=\"200\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"200,60 190,54 190,66\" fill=\"#7fb8a4\"/><rect x=\"200\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"270\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">{ hello =</text><text x=\"270\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">pkgs.hello; }</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">rec は自己参照の印（循環に注意）</text></svg>"}, {"title": "with の罠", "body": "便利だけど、出所が見えない\n\nモモ：with pkgs; って書くと楽なんですけど、あれは大丈夫なんですか？", "narration": "with pkgs; って書くと楽なんですけど、あれは大丈夫なんですか？"}, {"title": "with は予備の探し先", "body": "束縛が、常に優先\n\nクロ：with は名前の予備の探し先です。let や引数で束縛された名前が常に優先されます。罠は、読み手に名前の出所が分からなくなること。使うなら範囲を小さく、が実践的な線引きです。", "narration": "with は名前の予備の探し先です。let や引数で束縛された名前が常に優先されます。罠は、読み手に名前の出所が分からなくなること。使うなら範囲を小さく、が実践的な線引きです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">with ― 名前の予備の探し先</text><rect x=\"24\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"94\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">with pkgs;</text><text x=\"94\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">[ git vim ]</text><rect x=\"196\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">git ＝ pkgs.git</text><text x=\"266\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">として解決</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">束縛された名前が優先 ／ 範囲は小さく</text></svg>"}, {"title": "derivation は値", "body": "評価とビルドは、別の仕事\n\nクロ：pkgs.hello を評価して得られるのは、derivation という「作り方の値」です。実物を作るビルドは、言語の外の仕組みの仕事。Nix は、巨大なビルド計画を値として組み立てる言語なんです。", "narration": "pkgs.hello を評価して得られるのは、derivation という「作り方の値」です。実物を作るビルドは、言語の外の仕組みの仕事。Nix は、巨大なビルド計画を値として組み立てる言語なんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">derivation は「作り方」の値</text><rect x=\"14\" y=\"38\" width=\"110\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"69\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">pkgs.hello</text><line x1=\"124\" y1=\"60\" x2=\"158\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"158,60 148,54 148,66\" fill=\"#7fb8a4\"/><rect x=\"158\" y=\"38\" width=\"90\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"203\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">derivation</text><line x1=\"248\" y1=\"60\" x2=\"282\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"282,60 272,54 272,66\" fill=\"#7fb8a4\"/><rect x=\"282\" y=\"38\" width=\"64\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"314\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">/nix/</text><text x=\"314\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">store</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">評価は言語の仕事 ／ ビルドは外の仕事</text></svg>"}, {"title": "flake.nix の正体", "body": "outputs は、関数だった\n\nモモ：じゃあ、毎日触っている flake.nix は、結局何者なんですか？", "narration": "じゃあ、毎日触っている flake.nix は、結局何者なんですか？"}, {"title": "flake と実験の道具", "body": "材料を渡すと、成果物が返る\n\nクロ：flake は、inputs と outputs を持つ属性集合で、outputs は関数です。材料を渡すと、成果物の集合が返ります。困ったら nix repl で小さく評価して、:p で展開して見る。エラーは下から読む。言語は小さいので、実験で確かめるのが一番の近道です。", "narration": "flake は、inputs と outputs を持つ属性集合で、outputs は関数です。材料を渡すと、成果物の集合が返ります。困ったら nix repl で小さく評価して、:p で展開して見る。エラーは下から読む。言語は小さいので、実験で確かめるのが一番の近道です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">flake.nix ― outputs は関数</text><rect x=\"14\" y=\"38\" width=\"100\" height=\"44\" fill=\"#5a3a12\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"64\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">inputs（材料）</text><line x1=\"114\" y1=\"60\" x2=\"148\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"148,60 138,54 138,66\" fill=\"#7fb8a4\"/><rect x=\"148\" y=\"38\" width=\"100\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"198\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">output</text><text x=\"198\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">s（関数）</text><line x1=\"248\" y1=\"60\" x2=\"282\" y2=\"60\" stroke=\"#7fb8a4\" stroke-width=\"4\"/><polygon points=\"282,60 272,54 272,66\" fill=\"#7fb8a4\"/><rect x=\"282\" y=\"38\" width=\"64\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"314\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">成果物</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">困ったら nix repl と :p ／ エラーは下から読む</text></svg>"}, {"title": "おわり", "body": "式 → 値 ／ 集合 → 木 ／ 関数 → 入口\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>Nix言語入門</h3>
+<p>会話型講座</p>
+<p>式が値を返すだけの世界</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>霧の中の設定ファイル</h3>
+<p>書けるのに、読めない</p>
+<p>モモ：設定ファイルって、見よう見まねで書いてきたんです。でも、なぜあの形なのかは分からなくて。記号の意味も、あいまいなままなんです。</p>
+<h3>全部が式</h3>
+<p>文はない。式と値だけ</p>
+<p>クロ：出発点は1つです。Nix には文がありません。代入も繰り返しもなく、あるのは式だけ。式を評価すると、必ず1つの値になります。ファイル全体も1つの式で、その値が設定になるんです。</p>
+<h3>遅延評価</h3>
+<p>必要になるまで、計算しない</p>
+<p>クロ：もう1つ、評価は遅延です。値は必要になるまで計算されません。だから pkgs みたいな巨大な集合も、使う分だけ評価すれば済むんです。書いた順に動くと思っていると、裏切られます。</p>
+<h3>リストの約束</h3>
+<p>空白区切り、カンマはなし</p>
+<p>クロ：基本の値は、数、文字列、真偽値です。リストは角括弧に空白区切りで、カンマは書きません。関数に値を渡すのも空白です。この統一感が、Nix の見た目の正体です。</p>
+<h3>ドット記法の正体</h3>
+<p>services.openssh.enable って？</p>
+<p>モモ：設定でよく書く、ドットでつないだ長い名前。あれは何なんですか？</p>
+<h3>属性集合</h3>
+<p>入れ子が、木になる</p>
+<p>クロ：あれは属性集合の入れ子の省略形です。名前と値の組を波括弧に詰めたものが属性集合で、ドットで掘る書き方と、入れ子で書く書き方は同じ値です。別々に書いた分は、評価のときに1つの木に合体します。</p>
+<h3>let の名前付け</h3>
+<p>式の中に、名前を持ち込む</p>
+<p>クロ：途中の値に名前を付けるのが let です。let、名前と式、in、本体。全体もまた1つの式になります。しかも束縛は再帰的で、名前同士を参照し合えます。順番は関係ありません。</p>
+<h3>関数の引数は1つ</h3>
+<p>え、それで足りるの？</p>
+<p>モモ：関数は引数を1つだけ取るって聞いたんですけど、それで実用になるんですか？</p>
+<h3>カリー化</h3>
+<p>関数が、関数を返す</p>
+<p>クロ：なります。2つ目の引数は、関数が関数を返すことで受けます。add に 1 だけ渡すと、あと1つ待つ関数が返る。これがカリー化と部分適用です。</p>
+<h3>集合パターン</h3>
+<p>{ config, pkgs, ... }: の読み方</p>
+<p>クロ：モジュールの頭にある、あの形です。属性集合を1つ受け取って、名前で分解する関数です。名前は必須、疑問符は既定値、ドット3つは「余分は無視」の印。大量の引数を渡されても壊れないのは、このドット3つのおかげです。</p>
+<h3>文字列と補間</h3>
+<p>${ } で、値を埋め込む</p>
+<p>クロ：文字列の中の ${ } は補間です。式の値が埋め込まれます。複数行はシングルクォート2つのインデント文字列で、設定ファイルの中身を書くときに使う、あの形です。パスも値の一種で、文字列とは似て非なるものです。</p>
+<h3>記号の読み方</h3>
+<p>// と ? と or</p>
+<p>モモ：スラッシュ2つとか、クエスチョンとか、演算子の記号が読めないんです。</p>
+<h3>演算子</h3>
+<p>// は上書き合体、? は有無の確認</p>
+<p>クロ：// は属性集合の合体で、右側が勝ちます。? は属性があるかどうかを確かめる道具、or は「無ければ既定値」です。存在しない属性を読むとエラーになる言語なので、この2つが安全弁なんです。</p>
+<h3>inherit と rec</h3>
+<p>省略記法と、自己参照</p>
+<p>クロ：inherit は「外の同名の値をそのまま入れる」省略記法です。rec は集合が自分自身を参照できるようにする印。ただし rec は循環すると無限再帰のエラーになるので、慎重に使う道具です。</p>
+<h3>with の罠</h3>
+<p>便利だけど、出所が見えない</p>
+<p>モモ：with pkgs; って書くと楽なんですけど、あれは大丈夫なんですか？</p>
+<h3>with は予備の探し先</h3>
+<p>束縛が、常に優先</p>
+<p>クロ：with は名前の予備の探し先です。let や引数で束縛された名前が常に優先されます。罠は、読み手に名前の出所が分からなくなること。使うなら範囲を小さく、が実践的な線引きです。</p>
+<h3>derivation は値</h3>
+<p>評価とビルドは、別の仕事</p>
+<p>クロ：pkgs.hello を評価して得られるのは、derivation という「作り方の値」です。実物を作るビルドは、言語の外の仕組みの仕事。Nix は、巨大なビルド計画を値として組み立てる言語なんです。</p>
+<h3>flake.nix の正体</h3>
+<p>outputs は、関数だった</p>
+<p>モモ：じゃあ、毎日触っている flake.nix は、結局何者なんですか？</p>
+<h3>flake と実験の道具</h3>
+<p>材料を渡すと、成果物が返る</p>
+<p>クロ：flake は、inputs と outputs を持つ属性集合で、outputs は関数です。材料を渡すと、成果物の集合が返ります。困ったら nix repl で小さく評価して、:p で展開して見る。エラーは下から読む。言語は小さいので、実験で確かめるのが一番の近道です。</p>
+<h3>おわり</h3>
+<p>式 → 値 ／ 集合 → 木 ／ 関数 → 入口</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
