@@ -1,1 +1,25 @@
-{"allow":[],"items":[],"hide":[],"hideOff":[]}
+{
+  "allow": [
+    "懲役太郎サブチャン",
+    "ZDNET Japan",
+    "ThinkIT",
+    "PC Watch",
+    "Linux Foundation",
+    "ITmedia",
+    "IPA 独立行政法人 情報処理推進機構",
+    "gihyo.jp",
+    "Gizmodo",
+    "GIGAZINE",
+    "Amazon Web Services (AWS)",
+    "EnterpriseZine"
+  ],
+  "items": [],
+  "hide": [
+    "gamebiz【ゲームビズ】",
+    "ファミ通",
+    "Yahoo!ニュース",
+    "ELLE",
+    "株式会社Cygames"
+  ],
+  "hideOff": []
+}
