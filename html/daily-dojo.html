@@ -462,11 +462,11 @@ const LEVELS = [
     "id": "d4",
     "title": "朝 ― agendaで今日を見る",
     "teach": [
-     "一日の始まりは、agenda（予定表）を開くことじゃ。SPC o a から日表示（day view）を出すと、今日やるはずのもの、締切が近いもの、繰り返しのものが一画面に集まる。書く場所ではなく「見る場所」が agenda の役目じゃ。",
+     "一日の始まりは、agenda（予定表）を開くことじゃ。SPC n a から日表示（day view）を出すと、今日やるはずのもの、締切が近いもの、繰り返しのものが一画面に集まる。書く場所ではなく「見る場所」が agenda の役目じゃ。",
      "朝に見るべきは、今日の分だけではない。昨日の残り――やり残して TODO のまま残っているものも一緒に見る。昨日の残りは、今日やるか、先へ送るかを朝のうちに決める。決めずに放置すると、残りが雪だるま式に増えて agenda が怖い場所になる。",
      "朝の儀式は5分でよい。見る、今日の分を確認する、昨日の残りの行き先を決める。それだけじゃ。agenda は審判の場ではなく、今日の景色を確認する窓だと思えばよい。"
     ],
-    "retry": "朝は SPC o a の日表示で、今日の分と昨日の残りを見る。残りは「今日やる／先へ送る」をその場で決める。5分の儀式じゃ。",
+    "retry": "朝は SPC n a の日表示で、今日の分と昨日の残りを見る。残りは「今日やる／先へ送る」をその場で決める。5分の儀式じゃ。",
     "quiz": {
      "q": "朝の agenda で見るべきものはどれか？",
      "choices": [
@@ -757,8 +757,17 @@ function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.s
 
 /* ============ 図解（8bit風SVG・黒板） ============ */
 function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
-function _tx(x,y,str,col,size){ return '<text x="'+x+'" y="'+y+'" font-size="'+(size||12)+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
-function _bx(x,y,w,h,label,fill){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tw(str,size){ var w=0; for(var i=0;i<str.length;i++){ w += (str.charCodeAt(i)>0xFF ? size : size*0.58); } return w; }
+function _fit(str,w,size){ var s=size; while(s>8 && _tw(str,s)>w){ s-=0.5; } return s; }
+function _tx(x,y,str,col,size){ var s=_fit(str,344,size||12); return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ var cx=x+w/2, cy=y+h/2, avail=w-10, rect='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/>';
+  if(_tw(label,12)<=avail){ return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+  var brks='／・ \u3000、―→=＝', best=-1, i, ch, l1, l2;
+  for(i=1;i<label.length;i++){ if(brks.indexOf(label.charAt(i))>=0 && (best<0 || Math.abs(i-label.length/2)<Math.abs(best-label.length/2))){ best=i; } }
+  if(best>0){ ch=label.charAt(best); if(ch===' '||ch==='\u3000'){ l1=label.slice(0,best); l2=label.slice(best+1); } else { l1=label.slice(0,best+1); l2=label.slice(best+1); } }
+  else { var mid=Math.ceil(label.length/2); l1=label.slice(0,mid); l2=label.slice(mid); }
+  if(l1 && l2){ var fs=Math.min(_fit(l1,avail,12), _fit(l2,avail,12)); return rect+'<text x="'+cx+'" y="'+(cy-1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l1+'</text><text x="'+cx+'" y="'+(cy+fs+1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l2+'</text>'; }
+  var fs2=_fit(label,avail,12); return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+fs2+'" fill="#fff" text-anchor="middle">'+label+'</text>'; }
 function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
 function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
 var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
@@ -766,7 +775,7 @@ const DIAG = {
 d1: _svg(_tx(180,14,'datetree ― 年・月・日の木',DM,12) + _bx(14,26,110,24,'* 2026（年）','#173a5a') + _bx(44,54,160,24,'** 2026-12 December','#173a5a') + _bx(74,82,250,24,'*** 2026-12-07 Monday → TODO','#14503a') + _tx(180,122,'ファイルは journal.org 1つだけ',GN,11)),
 d2: _svg(_tx(180,16,'capture ― 1キーで今日の枝へ',DM,12) + _bx(14,38,100,44,'SPC X → d','#173a5a') + _ar(114,60,146,60) + _bx(146,38,200,44,'(file+olp+datetree journal.org)','#14503a') + _tx(180,104,'探す・作る手間が消える ＝ 入口の摩擦ゼロ',GN,11)),
 d3: _svg(_tx(180,16,'状態と時刻',DM,12) + _bx(8,38,80,44,'TODO／DONE','#173a5a') + _bx(96,38,80,44,'SCHEDULED やる日','#14503a') + _bx(184,38,80,44,'DEADLINE 締切','#5a3a12') + _bx(272,38,80,44,'+1w 繰り返し','#14503a') + _tx(180,104,'繰り返しは DONE で次回へ自動でずれる',GN,11)),
-d4: _svg(_tx(180,16,'朝 ― agendaで今日を見る',DM,12) + _bx(24,38,140,44,'今日の分','#173a5a') + _bx(196,38,140,44,'昨日の残りの行き先','#5a3a12') + _tx(180,104,'SPC o a ・ 日表示 ・ 5分の儀式',GN,11)),
+d4: _svg(_tx(180,16,'朝 ― agendaで今日を見る',DM,12) + _bx(24,38,140,44,'今日の分','#173a5a') + _bx(196,38,140,44,'昨日の残りの行き先','#5a3a12') + _tx(180,104,'SPC n a ・ 日表示 ・ 5分の儀式',GN,11)),
 d5: _svg(_tx(180,16,'随時 ― 放り込んで、後で整理',DM,12) + _bx(24,38,140,44,'捕まえる（日中）','#14503a') + _bx(196,38,140,44,'整える（夜）','#173a5a') + _tx(180,104,'分けるから、キャプチャが続く',GN,11)),
 d6: _svg(_tx(180,16,'夜 ― 繰り越しは通常運転',DM,12) + _tx(180,44,'終わった → DONE',YL,11) + _tx(180,66,'残った → 翌日へ reschedule ／ refile',YL,11) + _tx(180,98,'繰り越し ＝ 明日の自分への配達',GN,11)),
 d7: _svg(_tx(180,16,'二重管理の死',DM,12) + _bx(24,38,140,44,'Org の datetree','#14503a') + _bx(196,38,140,44,'Obsidian Daily Notes','#5a1d1d') + _tx(180,104,'同じ役割の入口は、家に1つだけ',RD,11)),
@@ -965,7 +974,7 @@ body{position:relative !important;overflow-y:auto !important}
 <p>繰り返しは繰り返し記法で書く。ゴミの日なら +1w、月1の空気圧チェックなら +1m のように、予定や締切に足す。DONE にすると、Org が次の回へ自動でずらしてくれる。毎回思い出して書く仕事が、仕組み側に移るのじゃ。</p>
 <h2>第2章 一日の回し方</h2>
 <h3>朝 ― agendaで今日を見る</h3>
-<p>一日の始まりは、agenda（予定表）を開くことじゃ。SPC o a から日表示（day view）を出すと、今日やるはずのもの、締切が近いもの、繰り返しのものが一画面に集まる。書く場所ではなく「見る場所」が agenda の役目じゃ。</p>
+<p>一日の始まりは、agenda（予定表）を開くことじゃ。SPC n a から日表示（day view）を出すと、今日やるはずのもの、締切が近いもの、繰り返しのものが一画面に集まる。書く場所ではなく「見る場所」が agenda の役目じゃ。</p>
 <p>朝に見るべきは、今日の分だけではない。昨日の残り――やり残して TODO のまま残っているものも一緒に見る。昨日の残りは、今日やるか、先へ送るかを朝のうちに決める。決めずに放置すると、残りが雪だるま式に増えて agenda が怖い場所になる。</p>
 <p>朝の儀式は5分でよい。見る、今日の分を確認する、昨日の残りの行き先を決める。それだけじゃ。agenda は審判の場ではなく、今日の景色を確認する窓だと思えばよい。</p>
 <h3>随時 ― 放り込んで、後で整理</h3>
