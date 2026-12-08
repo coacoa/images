@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- build: 2026-12-08 13:54:55 JST -->
-<title>ホワイトリスト型フィルタ 使い方マニュアル ― v3.8</title>
+<!-- build: 2026-12-08 14:49:18 JST -->
+<title>ホワイトリスト型フィルタ 使い方マニュアル ― v3.9</title>
 <style>
   :root { color-scheme: light dark; }
   body { font-family: sans-serif; line-height: 1.8; max-width: 60em; margin: 0 auto; padding: 1em 1em 4em; }
@@ -24,7 +24,7 @@
 </head>
 <body>
 <h1>ホワイトリスト型フィルタ 使い方マニュアル</h1>
-<p>対象スクリプト： <code>whitelist-web-v32.user.js</code>（バージョン 3.8）／ Violentmonkey 用ユーザースクリプト<br>
+<p>対象スクリプト： <code>whitelist-web-v35.user.js</code>（バージョン 3.9）／ Violentmonkey 用ユーザースクリプト<br>
 このマニュアルは GitHub Pages に置いて、いつでも見返せるようにしたものです。</p>
 
 <ul class="toc">
@@ -199,11 +199,12 @@
 <tr><td>v3.6</td><td>カードのボタン群をボタン1個分（48px）上にずらして、タイトル文字に被らないように</td></tr>
 <tr><td>v3.7</td><td>🩹チャンネル状態ダイアログ（許可と非表示の競合チェック・チャンネル単位でまとめて戻す）</td></tr>
 <tr><td>v3.8</td><td>🩹に「データを初期化」を追加（同期停止つき）。データ読み込み時の整形と、集計エラーの画面表示で堅牢化</td></tr>
+<tr><td>v3.9</td><td>YouTube等の Trusted Types 制限で innerHTML が使えず、🩹と🕘の一覧が出なかった不具合を修正（innerHTML の使用を全廃）</td></tr>
 </table>
 <p class="small">設計の考え方は score-design.md（合い度スコア設計メモ）にあります。</p>
 
 <h2 id="spec">10. 仕様書（現行版の実際の仕様）</h2>
-<p>この章は使い方ではなく、<strong>現行スクリプト（v3.8）が実際にどう作られているか</strong>の仕様です。数値やキー名はソースコードそのままです。</p>
+<p>この章は使い方ではなく、<strong>現行スクリプト（v3.9）が実際にどう作られているか</strong>の仕様です。数値やキー名はソースコードそのままです。</p>
 
 <h3>10.1 概要・動作環境</h3>
 <table>
