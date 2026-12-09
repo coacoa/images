@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>センサーの家 ― 生活パターン制御シミュレータ</title>
+<style>
+  body { font-family: sans-serif; margin: 0; background: #1c2026; color: #e8e8e8; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 20px; margin: 6px 0; }
+  #scene { width: 100%; height: 560px; background: #10131a; border-radius: 8px; overflow: hidden; }
+  .panel { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+  .box { background: #262b33; border-radius: 8px; padding: 10px 12px; flex: 1 1 300px; }
+  .box h2 { font-size: 14px; margin: 0 0 8px; color: #ffd479; }
+  button { font-size: 14px; padding: 6px 14px; margin: 2px; cursor: pointer; }
+  label { display: block; margin: 5px 0; cursor: pointer; }
+  .stat { font-size: 15px; margin: 3px 0; }
+  .stat b { color: #ffd479; }
+  #gaugeOuter { background: #111; border-radius: 6px; height: 16px; margin-top: 4px; }
+  #gaugeInner { background: #c25e6e; height: 16px; border-radius: 6px; width: 0%; transition: width .3s; }
+  #log { font-size: 13px; line-height: 1.7; min-height: 120px; }
+  .legend span { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+  select { font-size: 14px; padding: 4px; }
+  .note { font-size: 13px; opacity: .85; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>センサーの家 ― 生活パターン制御シミュレータ</h1>
+<p class="note">感度の違う3台のロボットが暮らす家。タスク（洗濯など）を低感度ロボが取りこぼすと、過敏ロボが検知して放電し、緩衝役のあなたにヌメリが溜まります。仕組み（制御層）を置くと、変換のされ方がどう変わるかを見る実験場です。</p>
+<div id="scene"></div>
+<div class="panel">
+  <div class="box">
+    <h2>操作</h2>
+    <button id="startBtn">開始</button>
+    <button id="resetBtn">リセット</button>
+    <p>シナリオ：
+      <select id="scenario">
+        <option value="normal">ふつうの日</option>
+        <option value="rain">雨の日</option>
+      </select>
+    </p>
+    <p class="legend">
+      <span style="background:#4a6fa5"></span>父ロボ（低感度）　
+      <span style="background:#c25e6e"></span>母ロボ（過敏）　
+      <span style="background:#5da271"></span>あなた（緩衝）
+    </p>
+    <p class="note">床の円は各ロボットの検知範囲。父は狭く、母は広い（ノイズ級の小さいタスクまで拾う）。</p>
+  </div>
+  <div class="box">
+    <h2>仕組み（制御層）</h2>
+    <label><input type="checkbox" id="optRule"> 例外ルール ― 雨の日は父が全部干す（事前に決めた例外条項）</label>
+    <label><input type="checkbox" id="optSensor"> 外部センサー ― 天気カード等で父の検知を物が助ける（検知範囲2.2倍）</label>
+    <label><input type="checkbox" id="optBuffer"> バッファ ― 台帳・手順が放電を受ける（あなたの被曝が半分に）</label>
+  </div>
+  <div class="box">
+    <h2>記録</h2>
+    <div class="stat">父ロボの処理： <b id="stFather">0</b> 件</div>
+    <div class="stat">母ロボの処理（放電つき）： <b id="stMother">0</b> 件</div>
+    <div class="stat">放電回数： <b id="stDischarge">0</b> 回</div>
+    <div class="stat">あなたの被曝量： <b id="stExposure">0</b></div>
+    <div class="stat">あなたの爆発： <b id="stExplode">0</b> 回</div>
+    <div class="stat">あなたのヌメリ：
+      <div id="gaugeOuter"><div id="gaugeInner"></div></div>
+    </div>
+  </div>
+</div>
+<div class="panel">
+  <div class="box">
+    <h2>イベントログ</h2>
+    <div id="log"></div>
+  </div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+// ===== センサーの家 v1 =====
+// 父ロボ: 低感度（検知半径 小）。通常タスクは半径内でのみ処理。雨タスクは「例外ルール」が無いと担当外。
+// 母ロボ: 過敏（検知半径 大）。未処理タスクを検知し続けると放電し、自分で処理する。
+// あなた: 放電のたびに被曝し、ヌメリが溜まる。100で爆発。
+var W = 40, D = 28; // 床の大きさ
+var scene, camera, renderer, clock;
+var father, mother, userBot;
+var tasks = [];
+var running = false, spawnTimer = 0, statTimer = 0;
+var stats = { father: 0, mother: 0, discharge: 0, exposure: 0, explode: 0, gauge: 0 };
+var rainLines = null, flashTimer = 0;
+
+function makeLabel(text, color) {
+  var c = document.createElement("canvas"); c.width = 256; c.height = 64;
+  var g = c.getContext("2d");
+  g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = color || "#ffffff";
+  g.fillText(text, 128, 32);
+  var tex = new THREE.CanvasTexture(c);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sp.scale.set(6, 1.5, 1);
+  return sp;
+}
+function makeRobot(color, label, radius, opacity) {
+  var grp = new THREE.Group();
+  var body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 1.0),
+    new THREE.MeshLambertMaterial({ color: color }));
+  body.position.y = 0.9; grp.add(body);
+  var head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.8),
+    new THREE.MeshLambertMaterial({ color: 0xd8d8d8 }));
+  head.position.y = 2.05; grp.add(head);
+  var eye = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.05),
+    new THREE.MeshBasicMaterial({ color: 0x222222 }));
+  eye.position.set(0, 2.1, 0.43); grp.add(eye);
+  var circle = new THREE.Mesh(new THREE.CircleGeometry(1, 48),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: opacity, side: THREE.DoubleSide, depthWrite: false }));
+  circle.rotation.x = -Math.PI / 2; circle.position.y = 0.03;
+  circle.scale.set(radius, radius, 1);
+  grp.add(circle);
+  var lb = makeLabel(label, "#ffffff"); lb.position.y = 3.1; grp.add(lb);
+  grp.userData = { circle: circle, baseRadius: radius, speed: 0, target: null, wp: null, handleTimer: 0, handleTask: null };
+  scene.add(grp);
+  return grp;
+}
+function dist2d(a, b) { var dx = a.x - b.x, dz = a.z - b.z; return Math.sqrt(dx * dx + dz * dz); }
+function moveToward(bot, tx, tz, dt) {
+  var p = bot.position, dx = tx - p.x, dz = tz - p.z;
+  var d = Math.sqrt(dx * dx + dz * dz);
+  if (d < 0.15) return true;
+  var step = Math.min(d, bot.userData.speed * dt);
+  p.x += dx / d * step; p.z += dz / d * step;
+  bot.rotation.y = Math.atan2(dx, dz);
+  return d - step < 0.15;
+}
+var WAYPOINTS = [[-12, -6], [0, -9], [12, -4], [14, 7], [4, 10], [-8, 8], [-15, 4], [8, -11]];
+function pickWp(bot) {
+  var w = WAYPOINTS[Math.floor(Math.random() * WAYPOINTS.length)];
+  bot.userData.wp = { x: w[0], z: w[1] };
+}
+function log(msg) {
+  var el = document.getElementById("log");
+  var line = document.createElement("div");
+  line.textContent = msg;
+  el.insertBefore(line, el.firstChild);
+  while (el.children.length > 7) el.removeChild(el.lastChild);
+}
+function spawnTask() {
+  var rainScenario = document.getElementById("scenario").value === "rain";
+  var isRain = Math.random() < (rainScenario ? 0.55 : 0.15);
+  var x, z;
+  if (isRain) { x = -9 + Math.random() * 18; z = 11.5; }        // ベランダ（干し場）
+  else { x = -16 + Math.random() * 3; z = -10 + Math.random() * 3; } // 洗濯コーナー
+  var mesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1),
+    new THREE.MeshLambertMaterial({ color: isRain ? 0x5b4a9e : 0x7fb3d5 }));
+  mesh.position.set(x, 0.6, z);
+  scene.add(mesh);
+  var lb = makeLabel(isRain ? "雨の洗濯" : "洗濯", isRain ? "#c9b8ff" : "#bfe3ff");
+  lb.position.set(x, 2.0, z); scene.add(lb);
+  tasks.push({ mesh: mesh, label: lb, type: isRain ? "rain" : "normal", motherTimer: 0, state: "open" });
+  log((isRain ? "雨の洗濯" : "洗濯") + "タスクが発生");
+}
+function removeTask(t) {
+  scene.remove(t.mesh); scene.remove(t.label);
+  tasks.splice(tasks.indexOf(t), 1);
+}
+function discharge(t) {
+  stats.discharge++;
+  var buf = document.getElementById("optBuffer").checked;
+  var dose = buf ? 5 : 10;
+  stats.exposure += dose;
+  stats.gauge += dose;
+  flashTimer = 0.6;
+  log("母ロボが未処理タスクを検知し続けて 放電！（被曝 +" + dose + (buf ? "、バッファが半分受けた" : "") + "）");
+  t.state = "mother";
+  mother.userData.handleTask = t;
+  if (stats.gauge >= 100) {
+    stats.gauge = 0; stats.explode++;
+    log("あなたのヌメリが限界に達して 爆発！（我慢は培養だった）");
+  }
+}
+function fatherThink(dt) {
+  var u = father.userData;
+  var sensorOn = document.getElementById("optSensor").checked;
+  var ruleOn = document.getElementById("optRule").checked;
+  var effR = u.baseRadius * (sensorOn ? 2.2 : 1.0);
+  u.circle.scale.set(effR, effR, 1);
+  // 担当できるタスクを探す
+  var best = null, bestD = 1e9;
+  tasks.forEach(function (t) {
+    if (t.state !== "open") return;
+    var d = dist2d(father.position, t.mesh.position);
+    var seek = false;
+    if (t.type === "normal" && d < effR) seek = true;
+    if (t.type === "rain" && ruleOn) seek = true; // 例外ルール：担当として引き受ける
+    if (seek && d < bestD) { best = t; bestD = d; }
+  });
+  if (best) {
+    if (moveToward(father, best.mesh.position.x, best.mesh.position.z, dt)) {
+      u.handleTimer += dt;
+      if (u.handleTimer > 1.2) {
+        log("父ロボが「" + (best.type === "rain" ? "雨の洗濯" : "洗濯") + "」を処理");
+        stats.father++;
+        removeTask(best);
+        u.handleTimer = 0;
+      }
+    }
+  } else {
+    u.handleTimer = 0;
+    if (!u.wp || moveToward(father, u.wp.x, u.wp.z, dt)) pickWp(father);
+  }
+}
+function motherThink(dt) {
+  var u = mother.userData;
+  // 放電後の処理タスクがあれば向かう
+  if (u.handleTask && u.handleTask.state === "mother") {
+    var t = u.handleTask;
+    if (moveToward(mother, t.mesh.position.x, t.mesh.position.z, dt)) {
+      u.handleTimer += dt;
+      if (u.handleTimer > 0.8) {
+        log("母ロボが放電しながら処理した");
+        stats.mother++;
+        removeTask(t);
+        u.handleTask = null; u.handleTimer = 0;
+      }
+    }
+    return;
+  }
+  // 巡回しながら、検知範囲内の未処理タスクにタイマーを進める
+  if (!u.wp || moveToward(mother, u.wp.x, u.wp.z, dt)) pickWp(mother);
+  tasks.forEach(function (t) {
+    if (t.state !== "open") return;
+    var d = dist2d(mother.position, t.mesh.position);
+    if (d < u.baseRadius) {
+      t.motherTimer += dt;
+      if (t.motherTimer > 4) discharge(t);
+    } else {
+      t.motherTimer = Math.max(0, t.motherTimer - dt * 0.5);
+    }
+  });
+}
+function updateStats() {
+  document.getElementById("stFather").textContent = stats.father;
+  document.getElementById("stMother").textContent = stats.mother;
+  document.getElementById("stDischarge").textContent = stats.discharge;
+  document.getElementById("stExposure").textContent = stats.exposure;
+  document.getElementById("stExplode").textContent = stats.explode;
+  document.getElementById("gaugeInner").style.width = stats.gauge + "%";
+}
+function animate() {
+  requestAnimationFrame(animate);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  if (running) {
+    spawnTimer += dt;
+    if (spawnTimer > 4.5 && tasks.filter(function (t) { return t.state === "open"; }).length < 6) {
+      spawnTimer = 0; spawnTask();
+    }
+    fatherThink(dt);
+    motherThink(dt);
+    // あなたはリビングで小さく揺れるだけ（被曝は記録で受ける）
+    userBot.position.y = Math.sin(Date.now() / 600) * 0.05;
+    if (flashTimer > 0) {
+      flashTimer -= dt;
+      mother.userData.circle.material.color.setHex(0xff2222);
+      mother.userData.circle.material.opacity = 0.45;
+    } else {
+      mother.userData.circle.material.color.setHex(0xc25e6e);
+      mother.userData.circle.material.opacity = 0.13;
+    }
+    if (rainLines) {
+      rainLines.visible = document.getElementById("scenario").value === "rain";
+      if (rainLines.visible) rainLines.position.y = -((Date.now() / 90) % 6);
+    }
+    statTimer += dt;
+    if (statTimer > 0.2) { statTimer = 0; updateStats(); }
+  }
+  renderer.render(scene, camera);
+}
+function init() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x10131a);
+  camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
+  camera.position.set(0, 34, 30);
+  camera.lookAt(0, 0, 0);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  var holder = document.getElementById("scene");
+  renderer.setSize(holder.clientWidth, holder.clientHeight);
+  camera.aspect = holder.clientWidth / holder.clientHeight;
+  camera.updateProjectionMatrix();
+  holder.appendChild(renderer.domElement);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.5);
+  dl.position.set(10, 25, 10); scene.add(dl);
+  // 床
+  var floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.4, D),
+    new THREE.MeshLambertMaterial({ color: 0x3a4149 }));
+  floor.position.y = -0.2; scene.add(floor);
+  // 干し場（ベランダ）
+  var veranda = new THREE.Mesh(new THREE.BoxGeometry(22, 0.5, 3),
+    new THREE.MeshLambertMaterial({ color: 0x51606e }));
+  veranda.position.set(0, -0.15, 12.5); scene.add(veranda);
+  // 洗濯機
+  var wm = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 2.4),
+    new THREE.MeshLambertMaterial({ color: 0xcfd4d9 }));
+  wm.position.set(-17.5, 1.3, -11); scene.add(wm);
+  var wml = makeLabel("洗濯機", "#bfe3ff"); wml.position.set(-17.5, 3.6, -11); scene.add(wml);
+  // 壁（北側）と仕切り
+  var wallMat = new THREE.MeshLambertMaterial({ color: 0x596270 });
+  var wall1 = new THREE.Mesh(new THREE.BoxGeometry(W, 3, 0.6), wallMat);
+  wall1.position.set(0, 1.5, -D / 2); scene.add(wall1);
+  var wall2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3, 12), wallMat);
+  wall2.position.set(2, 1.5, -8); scene.add(wall2);
+  // 雨（線）
+  var rGeo = new THREE.BufferGeometry();
+  var pts = [];
+  for (var i = 0; i < 240; i++) {
+    var rx = -20 + Math.random() * 40, ry = Math.random() * 14, rz = -14 + Math.random() * 28;
+    pts.push(rx, ry, rz, rx, ry - 1.2, rz);
+  }
+  rGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  rainLines = new THREE.LineSegments(rGeo, new THREE.LineBasicMaterial({ color: 0x7fb3d5, transparent: true, opacity: 0.6 }));
+  rainLines.visible = false;
+  scene.add(rainLines);
+  // ロボット
+  father = makeRobot(0x4a6fa5, "父ロボ（低感度）", 3.0, 0.18);
+  father.position.set(-6, 0, -4); father.userData.speed = 2.4; pickWp(father);
+  mother = makeRobot(0xc25e6e, "母ロボ（過敏）", 8.0, 0.13);
+  mother.position.set(8, 0, 4); mother.userData.speed = 2.8; pickWp(mother);
+  userBot = makeRobot(0x5da271, "あなた（緩衝）", 1.6, 0.15);
+  userBot.position.set(13, 0, 9);
+  clock = new THREE.Clock();
+  animate();
+  log("シミュレーション準備完了。「開始」を押してください");
+}
+document.getElementById("startBtn").addEventListener("click", function () {
+  running = !running;
+  this.textContent = running ? "一時停止" : "開始";
+});
+document.getElementById("resetBtn").addEventListener("click", function () {
+  tasks.slice().forEach(removeTask);
+  stats = { father: 0, mother: 0, discharge: 0, exposure: 0, explode: 0, gauge: 0 };
+  updateStats();
+  document.getElementById("log").innerHTML = "";
+  log("リセットしました");
+});
+window.addEventListener("resize", function () {
+  var holder = document.getElementById("scene");
+  if (!renderer) return;
+  renderer.setSize(holder.clientWidth, holder.clientHeight);
+  camera.aspect = holder.clientWidth / holder.clientHeight;
+  camera.updateProjectionMatrix();
+});
+init();
+</script>
+<!-- eww-text-start -->
+センサーの家 ― 生活パターン制御シミュレータ（テキスト版）
+
+これは、感度の違う3台のロボットが暮らす家を Three.js で描く対話型シミュレータです。
+
+登場するロボット：
+・父ロボ（低感度）…検知半径が狭い。通常の洗濯タスクは半径に入ったときだけ処理する。雨の日の洗濯は「例外ルール」が無いと担当外として処理しない。
+・母ロボ（過敏）…検知半径が広い。未処理タスクを検知し続けると放電し、放電しながら自分で処理する。
+・あなた（緩衝）…放電のたびに被曝し、ヌメリが溜まる。ヌメリが100に達すると爆発する（我慢は培養）。
+
+仕組み（制御層）のスイッチ：
+・例外ルール ― 雨の日は父が全部干す、という例外条項を事前に決めておく。雨タスクを父が担当するようになる。
+・外部センサー ― 天気カードなど、検知を物が助ける仕組み。父の検知範囲が2.2倍になる。
+・バッファ ― 台帳や手順が放電を受ける。あなたの被曝が半分になる。
+
+読み方：仕組みが何も無いと、父の取りこぼしを母が検知して放電が繰り返され、あなたのヌメリが溜まっていきます。仕組みを1つずつ入れると、放電回数と被曝量がどう変わるかが見えます。性格を変えるのではなく、差と自分の間に制御層を挟む、という考え方の可視化です。
+
+シナリオは「ふつうの日」と「雨の日」が選べます。雨の日は例外処理が必要なタスクの割合が増えます。
+<!-- eww-text-end -->
+</body>
+</html>
