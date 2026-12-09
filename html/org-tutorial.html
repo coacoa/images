@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Org mode 毎日使うためのチュートリアル</title>
+<style>
+  body { font-family: sans-serif; line-height: 1.8; margin: 0; padding: 16px; max-width: 800px; margin-left: auto; margin-right: auto; color: #222; }
+  h1 { font-size: 1.5em; border-bottom: 3px solid #4a7; padding-bottom: 8px; }
+  h2 { font-size: 1.25em; margin-top: 2em; border-left: 6px solid #4a7; padding-left: 10px; }
+  h3 { font-size: 1.1em; margin-top: 1.5em; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+  pre { background: #f7f7f7; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.9em; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  th { background: #eef6f1; }
+  .note { background: #fff8e1; border-left: 6px solid #e6a817; padding: 10px 14px; margin: 1em 0; }
+  .point { background: #eef6f1; border-left: 6px solid #4a7; padding: 10px 14px; margin: 1em 0; }
+  ul, ol { padding-left: 1.4em; }
+</style>
+</head>
+<body>
+
+<h1>Org mode 毎日使うためのチュートリアル</h1>
+
+<p>これは、Org modeを「毎日の道具」にするための使い方ガイドです。覚えることは少なくていいです。<strong>朝・昼・夜の3つの習慣</strong>だけ回せば、予定とお金が少しずつ見えるようになります。</p>
+
+<h2>1. ファイルは3つだけ</h2>
+
+<table>
+<tr><th>ファイル</th><th>役割</th><th>開く頻度</th></tr>
+<tr><td><code>plan.org</code></td><td>予定とTODO。思いついたことはまずInboxへ</td><td>毎日</td></tr>
+<tr><td><code>money.org</code></td><td>収支と残高。「あと何か月もつか」を見る場所</td><td>毎日（夜）＋週1回</td></tr>
+<tr><td><code>learn.org</code></td><td>練習用。レッスン1〜8を手を動かして学ぶ</td><td>1日1レッスン</td></tr>
+</table>
+
+<p>全部 <code>~/org/</code> フォルダの中に置きます。書き方はローマ字でOKです。</p>
+
+<h2>2. 毎日の流れ（これが一番大事）</h2>
+
+<h3>朝：3分、アジェンダを見る</h3>
+<ol>
+<li>Doom Emacsを開く</li>
+<li><code>SPC o a a</code>（Emacs：<code>C-c a a</code>）でアジェンダを開く</li>
+<li>今日と今週の予定・TODOを眺める。やる順番をなんとなく決める</li>
+<li><code>q</code> で閉じる</li>
+</ol>
+<p>アジェンダは、plan.orgとmoney.orgの中にある日付つきの項目を自動で集めてくれる一覧です。自分で探し回らなくて大丈夫です。</p>
+
+<h3>昼：思いついたら、その場で書く（キャプチャ）</h3>
+<ol>
+<li>どこにいても <code>SPC X</code>（Emacs：<code>C-c c</code>）を押す</li>
+<li>テンプレート <code>t</code> を選ぶ</li>
+<li>思いついたことを1行書いて、<code>C-c C-c</code> で確定</li>
+</ol>
+<p>書いたものは plan.org の Inbox に入ります。整理は夜でいいです。<strong>「頭の中に置かない」がコツ</strong>です。</p>
+
+<h3>夜：3分、今日を閉じる</h3>
+<ol>
+<li>money.org を開いて、今日使ったお金を表に1行ずつ足す</li>
+<li>plan.org の Inbox を見て、それぞれに日付をつけるか、TODOにするか、消すか決める</li>
+<li>終わったTODOをDONEにする：<code>SPC m t</code>（Emacs：<code>C-c C-t</code>）</li>
+<li>保存：<code>SPC f s</code>（Emacs：<code>C-x C-s</code>）</li>
+</ol>
+
+<div class="point">
+<strong>ポイント：</strong>朝3分・昼は書くだけ・夜3分。合計10分もかかりません。これが回れば、Orgはもう「使えている」状態です。
+</div>
+
+<h2>3. 週1回：20分のふりかえり</h2>
+
+<p>決まった曜日に（例：土曜の朝）、これをやります。learn.org のレッスン8にも同じチェックリストがあります。</p>
+
+<ul>
+<li>Inboxを空にする</li>
+<li>money.org に今の残高を書く</li>
+<li>「残高 ÷ 1か月の平均支出 ＝ あと何か月もつか」を計算する</li>
+<li>今後2週間の予定をアジェンダで見る</li>
+<li>終わったTODOをDONEにそろえる</li>
+</ul>
+
+<p>この「あと何か月もつか」が、一番大事な数字です。毎週見ていると、減り方も、持ち直し方も見えてきます。</p>
+
+<h2>4. 書き方の基本</h2>
+
+<h3>TODO</h3>
+<pre>** TODO yakusyo no soudan madoguti wo siraberu
+SCHEDULED: &lt;2026-12-12 Sat&gt;</pre>
+<ul>
+<li>日付をつける：<code>SPC m d s</code>（Emacs：<code>C-c C-s</code>）</li>
+<li>締め切りをつける：<code>SPC m d d</code>（Emacs：<code>C-c C-d</code>）</li>
+<li>終わったらDONE：<code>SPC m t</code>（Emacs：<code>C-c C-t</code>）</li>
+</ul>
+
+<h3>時刻の決まった予定</h3>
+<pre>** kuruma check: dealer ni motteiku
+&lt;2026-12-04 Fri 17:00&gt;</pre>
+<p>TODOではなく、見出し＋時刻だけ。これでアジェンダに出ます。</p>
+
+<h3>お金の記録（money.org）</h3>
+<pre>| date  | naiyou        | syuunyuu | sisyutu | memo |
+|-------+---------------+----------+---------+------|
+| 12-08 | syokuhi       |          |    1500 |      |</pre>
+<ul>
+<li>表の中で <code>TAB</code> を押すと次のセルへ。最後のセルで <code>TAB</code> を押すと行が増えます</li>
+<li>合計は <code>#+TBLFM:</code> の行で <code>C-c C-c</code> を押すと再計算されます</li>
+</ul>
+
+<h2>5. キーバインド早見表</h2>
+
+<p>Vim（Doom leader）を先に、Emacsを後に書いてあります。まず上の4つだけ覚えれば十分です。</p>
+
+<table>
+<tr><th>やること</th><th>Vim / Doom</th><th>Emacs</th></tr>
+<tr><td>キャプチャ（思いついたら書く）</td><td><code>SPC X</code></td><td><code>C-c c</code></td></tr>
+<tr><td>アジェンダを開く</td><td><code>SPC o a a</code></td><td><code>C-c a a</code></td></tr>
+<tr><td>TODOの切り替え</td><td><code>SPC m t</code></td><td><code>C-c C-t</code></td></tr>
+<tr><td>保存</td><td><code>SPC f s</code></td><td><code>C-x C-s</code></td></tr>
+<tr><td>ファイルを開く</td><td><code>SPC f f</code></td><td><code>C-x C-f</code></td></tr>
+<tr><td>予定日をつける</td><td><code>SPC m d s</code></td><td><code>C-c C-s</code></td></tr>
+<tr><td>締め切りをつける</td><td><code>SPC m d d</code></td><td><code>C-c C-d</code></td></tr>
+<tr><td>見出しをたたむ／開く</td><td><code>TAB</code></td><td><code>TAB</code></td></tr>
+</table>
+
+<div class="note">
+<strong>覚え方：</strong>Doomのleaderキーは英語の頭文字です。o＝open、f＝file、m＝mode。最初の1文字だけ覚えて、あとは <code>SPC</code> の後に少し待つと候補が出てきます（which-key）。
+</div>
+
+<h2>6. 最初の1週間の進め方</h2>
+
+<ol>
+<li><strong>1日目：</strong>learn.org レッスン1（見出しと折りたたみ）＋ money.org に今の残高を1行書く</li>
+<li><strong>2日目：</strong>レッスン2（TODO）＋ plan.org のInboxに思いついたことを3つ書く</li>
+<li><strong>3日目：</strong>レッスン3（日付とアジェンダ）＋ 朝のアジェンダ確認をやってみる</li>
+<li><strong>4日目：</strong>レッスン4（リスト）＋ 夜に今日の支出を書く</li>
+<li><strong>5日目：</strong>レッスン5（表と計算）＋ money.org の合計を再計算してみる</li>
+<li><strong>6日目：</strong>レッスン6（キャプチャとタグ）＋ 昼のキャプチャを試す</li>
+<li><strong>7日目：</strong>レッスン7・8（クロックと週のふりかえり）＋ 最初の週次ふりかえり</li>
+</ol>
+
+<p>できなかった日があっても大丈夫です。次の日に、夜の3分だけやれば戻れます。</p>
+
+<h2>7. よくあるつまずき</h2>
+
+<ul>
+<li><strong>書く場所で迷う</strong> → 迷ったらInbox。整理は夜です。</li>
+<li><strong>きれいに書こうとして手が止まる</strong> → ローマ字の走り書きでOK。あとで直せます。</li>
+<li><strong>何日も開かない</strong> → 朝のアジェンダ3分だけ再開してください。全部やろうとしなくていいです。</li>
+<li><strong>表の合計が合わない</strong> → <code>#+TBLFM:</code> の行で <code>C-c C-c</code> を押して再計算してください。</li>
+</ul>
+
+<div class="point">
+<strong>最後に：</strong>Orgは「完璧な管理」ではなく、「見えるようにする」ための道具です。朝・昼・夜の小さな習慣が回れば十分です。困ったら、画面やエラーをそのまま見せてください。一緒に直しましょう。
+</div>
+
+</body>
+</html>
