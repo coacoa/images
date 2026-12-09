@@ -18,6 +18,7 @@
   .stat b { color: #ffd479; }
   #gaugeOuter { background: #111; border-radius: 6px; height: 16px; margin-top: 4px; }
   #gaugeInner { background: #c25e6e; height: 16px; border-radius: 6px; width: 0%; transition: width .3s; }
+  #fGaugeInner { background: #e0a458; height: 16px; border-radius: 6px; width: 0%; transition: width .3s; }
   #log { font-size: 13px; line-height: 1.7; min-height: 120px; }
   .legend span { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
   select { font-size: 14px; padding: 4px; }
@@ -34,6 +35,8 @@
     <h2>操作</h2>
     <button id="startBtn">開始</button>
     <button id="resetBtn">リセット</button>
+    <button id="explainBtn">解説を聞く</button>
+    <label><input type="checkbox" id="optVoice"> 音声解説（イベントを読み上げ）</label>
     <p>シナリオ：
       <select id="scenario">
         <option value="normal">ふつうの日</option>
@@ -60,6 +63,9 @@
     <div class="stat">放電回数： <b id="stDischarge">0</b> 回</div>
     <div class="stat">あなたの被曝量： <b id="stExposure">0</b></div>
     <div class="stat">あなたの爆発： <b id="stExplode">0</b> 回</div>
+    <div class="stat">父ロボのストレス： <b id="stFStress">0</b>（母・あなたが近づくと上昇）
+      <div id="gaugeOuter"><div id="fGaugeInner"></div></div>
+    </div>
     <div class="stat">あなたのヌメリ：
       <div id="gaugeOuter"><div id="gaugeInner"></div></div>
     </div>
@@ -84,7 +90,7 @@ var scene, camera, renderer, clock;
 var father, mother, userBot;
 var tasks = [];
 var running = false, spawnTimer = 0, statTimer = 0;
-var stats = { father: 0, mother: 0, discharge: 0, exposure: 0, explode: 0, gauge: 0 };
+var stats = { father: 0, mother: 0, discharge: 0, exposure: 0, explode: 0, gauge: 0, fStress: 0, flee: 0 };
 var rainLines = null, flashTimer = 0;
 
 function makeLabel(text, color) {
@@ -141,6 +147,24 @@ function log(msg) {
   el.insertBefore(line, el.firstChild);
   while (el.children.length > 7) el.removeChild(el.lastChild);
 }
+var lastSpeakAt = 0;
+function speak(text, force) {
+  var chk = document.getElementById("optVoice");
+  if (!chk || !chk.checked) return;
+  if (!("speechSynthesis" in window)) return;
+  var now = Date.now();
+  if (!force && now - lastSpeakAt < 8000) return;
+  lastSpeakAt = now;
+  if (force) speechSynthesis.cancel();
+  var ut = new SpeechSynthesisUtterance(text);
+  ut.lang = "ja-JP"; ut.rate = 1.05;
+  var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.indexOf("ja") === 0; });
+  if (vs.length) ut.voice = vs[0];
+  speechSynthesis.speak(ut);
+}
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = function () { speechSynthesis.getVoices(); };
+}
 function spawnTask() {
   var rainScenario = document.getElementById("scenario").value === "rain";
   var isRain = Math.random() < (rainScenario ? 0.55 : 0.15);
@@ -168,12 +192,40 @@ function discharge(t) {
   stats.gauge += dose;
   flashTimer = 0.6;
   log("母ロボが未処理タスクを検知し続けて 放電！（被曝 +" + dose + (buf ? "、バッファが半分受けた" : "") + "）");
+  speak("放電が発生しました");
   t.state = "mother";
   mother.userData.handleTask = t;
   if (stats.gauge >= 100) {
     stats.gauge = 0; stats.explode++;
     log("あなたのヌメリが限界に達して 爆発！（我慢は培養だった）");
+    speak("あなたのヌメリが限界に達して、爆発しました", true);
   }
+}
+function fatherStressStep(dt) {
+  var dM = dist2d(father.position, mother.position);
+  var dU = dist2d(father.position, userBot.position);
+  var up = 0;
+  if (dM < 6) up += (6 - dM) * 2.4;
+  if (dU < 5) up += (5 - dU) * 2.2;
+  if (up > 0) stats.fStress = Math.min(100, stats.fStress + up * dt);
+  else stats.fStress = Math.max(0, stats.fStress - 3.5 * dt);
+  var c = father.userData.circle;
+  if (stats.fStress >= 80) c.material.color.setHex(0xff5533);
+  else if (stats.fStress >= 40) c.material.color.setHex(0xe0a458);
+  else c.material.color.setHex(0x4a6fa5);
+  if (stats.fStress >= 80 && stats.flee <= 0) {
+    stats.flee = 3;
+    var best = null, bd = -1;
+    WAYPOINTS.forEach(function (w) {
+      var dd = Math.sqrt((w[0] - mother.position.x) * (w[0] - mother.position.x) + (w[1] - mother.position.z) * (w[1] - mother.position.z));
+      if (dd > bd) { bd = dd; best = w; }
+    });
+    father.userData.wp = { x: best[0], z: best[1] };
+    father.userData.handleTimer = 0;
+    log("父ロボのストレスが限界、母ロボから離れます");
+    speak("父ロボのストレスが限界です。距離を取ります", true);
+  }
+  if (stats.flee > 0) stats.flee -= dt;
 }
 function fatherThink(dt) {
   var u = father.userData;
@@ -181,6 +233,10 @@ function fatherThink(dt) {
   var ruleOn = document.getElementById("optRule").checked;
   var effR = u.baseRadius * (sensorOn ? 2.2 : 1.0);
   u.circle.scale.set(effR, effR, 1);
+  if (stats.flee > 0) { // ストレス限界で距離を取っている間は処理しない
+    if (u.wp) moveToward(father, u.wp.x, u.wp.z, dt);
+    return;
+  }
   // 担当できるタスクを探す
   var best = null, bestD = 1e9;
   tasks.forEach(function (t) {
@@ -242,6 +298,8 @@ function updateStats() {
   document.getElementById("stExposure").textContent = stats.exposure;
   document.getElementById("stExplode").textContent = stats.explode;
   document.getElementById("gaugeInner").style.width = stats.gauge + "%";
+  document.getElementById("stFStress").textContent = Math.round(stats.fStress);
+  document.getElementById("fGaugeInner").style.width = stats.fStress + "%";
 }
 function animate() {
   requestAnimationFrame(animate);
@@ -253,6 +311,7 @@ function animate() {
     }
     fatherThink(dt);
     motherThink(dt);
+    fatherStressStep(dt);
     // あなたはリビングで小さく揺れるだけ（被曝は記録で受ける）
     userBot.position.y = Math.sin(Date.now() / 600) * 0.05;
     if (flashTimer > 0) {
@@ -331,10 +390,11 @@ function init() {
 document.getElementById("startBtn").addEventListener("click", function () {
   running = !running;
   this.textContent = running ? "一時停止" : "開始";
+  if (running) speak("センサーの家を開始します。父ロボは検知範囲が狭く、母ロボは過敏です。仕組みを入れると放電がどう変わるか、見てください", true);
 });
 document.getElementById("resetBtn").addEventListener("click", function () {
   tasks.slice().forEach(removeTask);
-  stats = { father: 0, mother: 0, discharge: 0, exposure: 0, explode: 0, gauge: 0 };
+  stats = { father: 0, mother: 0, discharge: 0, exposure: 0, explode: 0, gauge: 0, fStress: 0, flee: 0 };
   updateStats();
   document.getElementById("log").innerHTML = "";
   log("リセットしました");
@@ -345,6 +405,16 @@ window.addEventListener("resize", function () {
   renderer.setSize(holder.clientWidth, holder.clientHeight);
   camera.aspect = holder.clientWidth / holder.clientHeight;
   camera.updateProjectionMatrix();
+});
+document.getElementById("explainBtn").addEventListener("click", function () {
+  var chk = document.getElementById("optVoice");
+  if (!chk.checked) chk.checked = true;
+  speak("解説します。この家には、感度の違うロボットがいます。父ロボは検知範囲が狭く、タスクを取りこぼします。母ロボは過敏で、未処理のタスクを見続けると放電します。放電のたびに、あなたのヌメリが溜まります。仕組みのスイッチは、その変換を変える制御層です。現在の放電は" + stats.discharge + "回、あなたの被曝は" + stats.exposure + "、父ロボのストレスは" + Math.round(stats.fStress) + "です", true);
+});
+[["optRule", "例外ルール"], ["optSensor", "外部センサー"], ["optBuffer", "バッファ"]].forEach(function (pair) {
+  document.getElementById(pair[0]).addEventListener("change", function () {
+    speak(pair[1] + (this.checked ? "を入れました" : "を外しました"));
+  });
 });
 init();
 </script>
@@ -366,6 +436,10 @@ init();
 読み方：仕組みが何も無いと、父の取りこぼしを母が検知して放電が繰り返され、あなたのヌメリが溜まっていきます。仕組みを1つずつ入れると、放電回数と被曝量がどう変わるかが見えます。性格を変えるのではなく、差と自分の間に制御層を挟む、という考え方の可視化です。
 
 シナリオは「ふつうの日」と「雨の日」が選べます。雨の日は例外処理が必要なタスクの割合が増えます。
+
+音声解説：チェックを入れると、放電や爆発などのイベントをブラウザの音声合成が読み上げます。「解説を聞く」ボタンでは、仕組みの説明と現在の記録を読み上げます。
+
+父ロボのストレス：母ロボやあなたが父ロボに近づくと、父ロボのストレスが上がります（検知円が橙→赤に変化）。限界に達すると、父ロボは母ロボから一番遠い場所へ離れます。離れている間は下がっていきます。
 <!-- eww-text-end -->
 </body>
 </html>
