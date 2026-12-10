@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毎日チェックシート — Emacs × Neovim 継続チェック</title>
+<style>
+  body { font-family: sans-serif; line-height: 1.8; margin: 0; padding: 16px; max-width: 800px; margin-left: auto; margin-right: auto; color: #222; }
+  h1 { font-size: 1.45em; border-bottom: 3px solid #4a7; padding-bottom: 8px; }
+  h2 { font-size: 1.25em; margin-top: 2em; background: #eef6f1; padding: 8px 12px; border-left: 8px solid #4a7; }
+  h3 { font-size: 1.1em; margin-top: 1.4em; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #eef6f1; }
+  .note { background: #fff8e1; border-left: 6px solid #e6a817; padding: 10px 14px; margin: 1em 0; }
+  .point { background: #eef6f1; border-left: 6px solid #4a7; padding: 10px 14px; margin: 1em 0; }
+  .check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; }
+  .check input { width: 22px; height: 22px; margin-top: 4px; flex-shrink: 0; }
+  .check.done { background: #eef6f1; border-color: #4a7; }
+  .check .sub { display: block; font-size: 0.88em; color: #666; }
+  #progress-wrap { background: #eee; border-radius: 8px; height: 22px; margin: 12px 0; overflow: hidden; }
+  #progress { background: #4a7; height: 100%; width: 0%; transition: width 0.3s; }
+  #score { font-size: 1.1em; font-weight: bold; }
+  #verdict { margin: 10px 0; padding: 12px; border-radius: 8px; background: #f7f7f7; }
+  button { font-size: 1em; padding: 8px 16px; border-radius: 8px; border: 1px solid #4a7; background: #fff; cursor: pointer; margin-right: 8px; }
+  .history { font-size: 0.95em; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>毎日チェックシート</h1>
+<p>Emacs（Org）とNeovim（Obsidian）を日々使うための継続チェックです。できたものにチェックを入れてください。チェックはこの端末のブラウザに保存され、日付が変わると新しいシートになります。</p>
+
+<p id="today"></p>
+<div id="progress-wrap"><div id="progress"></div></div>
+<p id="score"></p>
+<div id="verdict">まず1つチェックしてみてください。</div>
+<p class="history" id="history"></p>
+
+<h2>朝（3分）</h2>
+<label class="check"><input type="checkbox" data-id="morning-agenda"><span>アジェンダを開いて今日の予定を見た<span class="sub">Doom：<code>SPC o a a</code>（Emacs：<code>C-c a a</code>）。眺めるだけでOK</span></span></label>
+<label class="check"><input type="checkbox" data-id="morning-daily"><span>デイリーノートを開いた（Neovim）<span class="sub"><code>~/vault/daily/</code> の今日のノート。1行でもいい</span></span></label>
+
+<h2>昼（思いついたとき）</h2>
+<label class="check"><input type="checkbox" data-id="day-capture"><span>思いついたことをキャプチャした<span class="sub"><code>SPC X</code>（Emacs：<code>C-c c</code>）→ <code>t</code> でInboxへ。0件の日はチェックなしでOK</span></span></label>
+<label class="check"><input type="checkbox" data-id="day-link"><span>メモにwikilinkを1つ作った<span class="sub"><code>[[言葉]]</code>。リンク先がまだ無くてもOK</span></span></label>
+
+<h2>夜（3分）</h2>
+<label class="check"><input type="checkbox" data-id="night-money"><span>今日の支出をmoney.orgに書いた<span class="sub">金額だけでもいい。使っていない日は「0」と書いてチェック</span></span></label>
+<label class="check"><input type="checkbox" data-id="night-inbox"><span>Inboxを見て振り分けた<span class="sub">日付をつける／TODOにする／消す。全部終わらなくても、見たらチェック</span></span></label>
+<label class="check"><input type="checkbox" data-id="night-done"><span>終わったTODOをDONEにした<span class="sub"><code>SPC m t</code>（Emacs：<code>C-c C-t</code>）</span></span></label>
+<label class="check"><input type="checkbox" data-id="night-daily"><span>デイリーノートに今日のことを書いた<span class="sub">出来事・考えたこと・読んだもの。3行で十分</span></span></label>
+<label class="check"><input type="checkbox" data-id="night-git"><span>git commit / push した<span class="sub"><code>~/org</code> と <code>~/vault</code>。1日の終わりの合図</span></span></label>
+
+<h2>週1回（20分）</h2>
+<p>週のチェックは、その週の間ずっと残ります。</p>
+<label class="check"><input type="checkbox" data-id="week-review" data-week="1"><span>週のふりかえりをした<span class="sub">Inboxを空に、残高を記録、「あと何か月もつか」を計算</span></span></label>
+<label class="check"><input type="checkbox" data-id="week-notes" data-week="1"><span>今週のデイリーノートを読み返して、メモを切り出した<span class="sub">大事なものだけ独立メモにして、wikilinkでつなぐ</span></span></label>
+<label class="check"><input type="checkbox" data-id="week-learn" data-week="1"><span>learn.orgを1レッスン進めた<span class="sub">進んでいなくても、開いて眺めたらチェックでOK</span></span></label>
+
+<p>
+<button id="reset">今日のチェックをリセット</button>
+</p>
+
+<h2>チェックできないとき：何が問題か</h2>
+
+<p>チェックが付かない項目には、だいたい決まった原因があります。自分を責める材料ではなく、仕組みを直す材料にしてください。</p>
+
+<table>
+<tr><th>症状</th><th>よくある問題</th><th>対策</th></tr>
+<tr><td>朝アジェンダを開けない</td><td>開くきっかけがない／Emacsの起動が重い</td><td>朝の決まった動作（お茶を入れる等）にくっつける。Emacsは開きっぱなしでOK</td></tr>
+<tr><td>キャプチャしない</td><td>キーを忘れる／「あとで書こう」と思う</td><td>覚えるのは <code>SPC X</code>（Emacs：<code>C-c c</code>）1つだけ。頭に置かないのが目的</td></tr>
+<tr><td>Inboxが溜まる</td><td>夜の整理を飛ばしている／全部やろうとして重い</td><td>3分だけ見る。終わらなくていい。「見た」だけで前進</td></tr>
+<tr><td>支出を書けない</td><td>正確に書こうとして面倒になる</td><td>金額だけ1行でいい。正確さより継続。使っていない日は0と書く</td></tr>
+<tr><td>デイリーノートが空</td><td>「書くことがない」と思っている</td><td>1行でいい。天気、体調、読んだ記事の題名でもいい</td></tr>
+<tr><td>wikilinkを作らない</td><td>完成したメモを目指している</td><td>リンク先が無くてもOK。リンクは「あとで書く」印</td></tr>
+<tr><td>git commitを忘れる</td><td>1日の終わりの合図がない</td><td>夜チェックの最後に固定する。忘れても翌日まとめてでOK</td></tr>
+<tr><td>両方開くのが面倒</td><td>役割が曖昧で迷っている</td><td>基準に戻る：行動はOrg、知識はObsidian。迷ったらInbox</td></tr>
+<tr><td>何日も開いていない</td><td>全部やろうとして重くなっている</td><td>最低限モード（下記）に戻る。再開は朝のアジェンダ3分だけ</td></tr>
+</table>
+
+<h2>最低限モード</h2>
+
+<div class="point">
+<strong>調子が悪い日は、この3つだけで十分です。</strong>
+<ol>
+<li>朝：アジェンダを開く（眺めるだけ）</li>
+<li>夜：支出を1行書く（0でもいい）</li>
+<li>夜：git commitする</li>
+</ol>
+これができれば「継続できている」状態です。全部チェックを目指すより、最低限を切らさない方が大事です。
+</div>
+
+<h2>結果の見方</h2>
+<ul>
+<li><strong>ほとんどチェックできた</strong>：仕組みが回っています。週のふりかえりで少しずつ育ててください。</li>
+<li><strong>半分くらい</strong>：普通です。チェックできない項目を上の表で見て、対策を1つだけ試してください。</li>
+<li><strong>ほとんどできない</strong>：やることが多すぎるサインです。最低限モードに戻って、1週間それだけ回してください。</li>
+</ul>
+
+<script>
+(function () {
+  var now = new Date();
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var todayKey = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  // ISO week key
+  var d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  var dayNum = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dayNum + 3);
+  var firstThu = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  var week = 1 + Math.round(((d - firstThu) / 86400000 - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
+  var weekKey = d.getUTCFullYear() + '-W' + pad(week);
+
+  document.getElementById('today').textContent = '今日：' + todayKey;
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox]'));
+  function storageKey(box) {
+    return 'checksheet:' + (box.dataset.week ? weekKey : todayKey) + ':' + box.dataset.id;
+  }
+  function load() {
+    boxes.forEach(function (box) {
+      try { box.checked = localStorage.getItem(storageKey(box)) === '1'; } catch (e) {}
+      box.closest('.check').classList.toggle('done', box.checked);
+    });
+    update();
+  }
+  function save(box) {
+    try { localStorage.setItem(storageKey(box), box.checked ? '1' : '0'); } catch (e) {}
+    box.closest('.check').classList.toggle('done', box.checked);
+    update();
+  }
+  function update() {
+    var daily = boxes.filter(function (b) { return !b.dataset.week; });
+    var done = daily.filter(function (b) { return b.checked; }).length;
+    var total = daily.length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById('progress').style.width = pct + '%';
+    document.getElementById('score').textContent = '今日：' + done + ' / ' + total + '（' + pct + '%）';
+    var v = document.getElementById('verdict');
+    if (done === 0) v.textContent = 'まず1つチェックしてみてください。朝のアジェンダを開くだけで1つ目です。';
+    else if (done <= 3) v.textContent = '最低限モード達成です。これで継続できています。余裕があれば夜の項目を1つ足してみてください。';
+    else if (done < total) v.textContent = 'いい流れです。チェックできない項目があれば、下の「何が問題か」の表で原因を見てみてください。';
+    else v.textContent = '全部チェックできました。仕組みが回っています。この調子で大丈夫です。';
+    // history: last 7 days completion
+    var hist = [];
+    for (var i = 6; i >= 0; i--) {
+      var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var k = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+      var c = 0;
+      daily.forEach(function (b) {
+        try { if (localStorage.getItem('checksheet:' + k + ':' + b.dataset.id) === '1') c++; } catch (e) {}
+      });
+      hist.push((dt.getMonth() + 1) + '/' + dt.getDate() + '：' + c + '/' + total);
+    }
+    document.getElementById('history').textContent = '直近7日：' + hist.join('　');
+  }
+  boxes.forEach(function (box) {
+    box.addEventListener('change', function () { save(box); });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    boxes.forEach(function (box) {
+      if (!box.dataset.week) {
+        box.checked = false;
+        try { localStorage.removeItem(storageKey(box)); } catch (e) {}
+        box.closest('.check').classList.remove('done');
+      }
+    });
+    update();
+  });
+  load();
+})();
+</script>
+
+</body>
+</html>
