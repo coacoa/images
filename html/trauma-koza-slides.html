@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-10 12:54:00 JST (trauma koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― プチトラウマの消化 ― 昔の行いが返ってきたとき</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "プチトラウマの消化", "body": "会話型講座\n昔の行いが返ってきたとき\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日は、昔の自分の行いがあとで自分に返ってきて、たまに思い出してしまう小さな心の引っかかりを、どう消化するかという話です。"}, {"title": "デジカメを手に入れた頃", "body": "飲み会で、パシャパシャ撮りまくった\n\nモモ：昔、デジカメを手に入れたばかりの頃、職場の飲み会で、断りもなく同僚をパシャパシャ撮りまくってたんです。まだスマホもない時代で。", "narration": "昔、デジカメを手に入れたばかりの頃、職場の飲み会で、断りもなく同僚をパシャパシャ撮りまくってたんです。まだスマホもない時代で。"}, {"title": "まず時代の条件", "body": "作法自体が、まだ社会になかった\n\nクロ：まず事実を並べましょう。当時は「撮る前に断る」という作法自体が社会になくて、写真が拡散する経路もほぼありませんでした。悪意ではなく、時代の条件と道具の目新しさです。", "narration": "まず事実を並べましょう。当時は「撮る前に断る」という作法自体が社会になくて、写真が拡散する経路もほぼありませんでした。悪意ではなく、時代の条件と道具の目新しさです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">デジカメを手に入れた頃</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">スマホもSNSもない時代、作法自体が社会になかった</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">写真はカメラの中に留まり、拡散経路はほぼなし</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">悪意ではなく、時代の条件と道具の目新しさ</text></svg>"}, {"title": "撮られる側になった", "body": "勝手に撮られるの、すごく嫌だった\n\nモモ：それがスマホの時代になって、自分が撮られる側になったら、勝手に撮られるのがすごく嫌で。ああ、昔の同僚はこういう気持ちだったんだ、って。", "narration": "それがスマホの時代になって、自分が撮られる側になったら、勝手に撮られるのがすごく嫌で。ああ、昔の同僚はこういう気持ちだったんだ、って。"}, {"title": "それは成長の記録", "body": "体で分かった理解は、一番深い\n\nクロ：その経験は、失敗の続きではなく理解の完成です。頭で思うのと、体で不快さを味わうのとでは深さが違う。この記憶は、成長の記録でもあるんですよ。", "narration": "その経験は、失敗の続きではなく理解の完成です。頭で思うのと、体で不快さを味わうのとでは深さが違う。この記憶は、成長の記録でもあるんですよ。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">撮られる側になって分かった</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">スマホ時代、自分が勝手に撮られるのが嫌だった</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">頭の理解ではなく、体で味わった理解</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">この記憶は、成長の記録でもある</text></svg>"}, {"title": "なぜ今も思い出す", "body": "反省は済んでいるはずなのに\n\nモモ：でも、たまに思い出して「悪いことしたな」ってモヤッとするんです。もう反省はしたつもりなのに。", "narration": "でも、たまに思い出して「悪いことしたな」ってモヤッとするんです。もう反省はしたつもりなのに。"}, {"title": "閉じていないループ", "body": "足りないのは、反省ではなく閉じ方\n\nクロ：理由は、謝る相手も機会もなくて、完了の印が押されていないからです。未完了の用事は繰り返し顔を出すのが、頭の仕様なんです。足りないのは反省ではなく、閉じ方です。", "narration": "理由は、謝る相手も機会もなくて、完了の印が押されていないからです。未完了の用事は繰り返し顔を出すのが、頭の仕様なんです。足りないのは反省ではなく、閉じ方です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">閉じていないループ</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">謝る相手も機会もなく、完了の印が押されていない</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">未完了の用事は、繰り返し顔を出すのが頭の仕様</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">足りないのは反省ではなく、閉じ方</text></svg>"}, {"title": "反省と自罰の違い", "body": "行動が変わった時点で、反省は完了\n\nクロ：反省は「次から行動を変える」作業です。今は撮る前に気づけるようになっているなら、反省は完了しています。思い出して責めるのは自罰のほうで、それは行動を何も変えません。", "narration": "反省は「次から行動を変える」作業です。今は撮る前に気づけるようになっているなら、反省は完了しています。思い出して責めるのは自罰のほうで、それは行動を何も変えません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">反省と自罰は違う</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">反省：行動</text><text x=\"68\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">を変える</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">自罰：責</text><text x=\"180\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">めるだけ</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">今は：変</text><text x=\"292\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">わり済み</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">反省は完了、自罰は不要、が線引き</text></svg>"}, {"title": "重さを見積もり直す", "body": "拡散の怖さは、当時なかった\n\nクロ：今の無断撮影の怖さの半分は、エスエヌエスへの拡散です。当時の写真にその経路はなかった分、損害の重さは今より軽い。無かったことにはせず、重さだけ正確に見積もるんです。", "narration": "今の無断撮影の怖さの半分は、エスエヌエスへの拡散です。当時の写真にその経路はなかった分、損害の重さは今より軽い。無かったことにはせず、重さだけ正確に見積もるんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">時代の条件を差し引く</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">今の怖さの半分は、SNSへの拡散の怖さ</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">当時の写真に、その経路はなかった</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">無かったことにはせず、重さを見積もり直す</text></svg>"}, {"title": "授業料は払い済み", "body": "払い済み請求書の再送\n\nクロ：撮られる不快さを味わったのは、実習つきの授業料です。今の「撮る前に考える癖」が卒業証書。思い出してモヤッとするのは、払い済みの請求書がたまに再送されてくるようなものです。", "narration": "撮られる不快さを味わったのは、実習つきの授業料です。今の「撮る前に考える癖」が卒業証書。思い出してモヤッとするのは、払い済みの請求書がたまに再送されてくるようなものです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">授業料は払い済み</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">撮られる不快さを味わった ＝ 実習つきの授業料</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">今の「撮る前に考える癖」が卒業証書</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">思い出は、払い済み請求書の再送</text></svg>"}, {"title": "恩送りという返し方", "body": "本人に返せなくても、世の中に返せる\n\nクロ：昔の同僚には謝れなくても、今の周りの人には返せます。撮る前に聞く、嫌だという意思を尊重する、頼まれたら消す。それが恩送りという返し方です。", "narration": "昔の同僚には謝れなくても、今の周りの人には返せます。撮る前に聞く、嫌だという意思を尊重する、頼まれたら消す。それが恩送りという返し方です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">謝れない分は、恩送り</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">撮る前に「撮っていい？」と聞く</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">意思を尊重する ／ 頼まれたら消す</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">借りは、別の相手へ返すことができる</text></svg>"}, {"title": "過去の自分との距離", "body": "条件の違う時代の自分\n\nクロ：当時の自分は、道具も作法も情報も違う時代の人です。1場面だけ切り取って裁くのではなく、「あの経験の上に今の自分がいる」という流れで見ると、だいぶ楽になります。", "narration": "当時の自分は、道具も作法も情報も違う時代の人です。1場面だけ切り取って裁くのではなく、「あの経験の上に今の自分がいる」という流れで見ると、だいぶ楽になります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">過去の自分との距離</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">当時は、道具も作法も情報も違った時代の自分</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">今の理解は、当時の経験の上に立っている</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">1場面で裁かず、流れの中で見る</text></svg>"}, {"title": "浮かんだら棚に戻す", "body": "名札・確認・棚戻しの3手\n\nクロ：実践の型です。浮かんだら「デジカメの件か」と名札を付けて、「反省は済んでいる、払い済みだ」と確認して、今やっていることに戻る。目標は思い出さないことではなく、短く閉じることです。", "narration": "実践の型です。浮かんだら「デジカメの件か」と名札を付けて、「反省は済んでいる、払い済みだ」と確認して、今やっていることに戻る。目標は思い出さないことではなく、短く閉じることです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">浮かんだら、棚に戻す</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">1. 名札を付ける</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">2.</text><text x=\"180\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">払い済みを確認</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">3. 棚に戻す</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">目標は「思い出さない」ではなく「短く閉じる」</text></svg>"}, {"title": "一度だけ書き出す", "body": "紙に書いたら、完了の印\n\nクロ：何をして、何を学んで、今どうしているか。紙に1回だけ書いて、完了の印としてしまっておくのも効きます。繰り返し書くのは反芻になるので、1回だけです。", "narration": "何をして、何を学んで、今どうしているか。紙に1回だけ書いて、完了の印としてしまっておくのも効きます。繰り返し書くのは反芻になるので、1回だけです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">一度だけ書き出して、閉じる</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">何をして ・ 何を学んで ・ 今どうしているか</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">書いた紙は、完了の印としてしまう</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">繰り返し書くのは、反芻になる</text></svg>"}, {"title": "答えは今の行動に", "body": "思い出は、確認のリマインダ\n\nクロ：この件への答えは過去の中ではなく、今の行動の中にあります。思い出は「ちゃんと実践できているか」の確認リマインダで、用が済めば消してよい通知です。", "narration": "この件への答えは過去の中ではなく、今の行動の中にあります。思い出は「ちゃんと実践できているか」の確認リマインダで、用が済めば消してよい通知です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">今の行動が答え</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">撮る前に気づく ／ 意思を尊重する ／ 気持ちを忘れない</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">思い出は「確認のリマインダ」、用が済めば消してよい</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">行いの意味は、今の行いで書き換え続ける</text></svg>"}, {"title": "残るのは教訓だけ", "body": "消すのは、苦さと自罰のほう\n\nクロ：消化が進むと、思い出したときの苦さが薄れていきます。教訓は残してよくて、消えていくのは苦さと自罰のほうだけ。それで十分、完了と言えます。", "narration": "消化が進むと、思い出したときの苦さが薄れていきます。教訓は残してよくて、消えていくのは苦さと自罰のほうだけ。それで十分、完了と言えます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">残るのは教訓だけ</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">消化のサインは、苦さが薄れていくこと</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">「また来たか」と軽く受けて、棚に戻せる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">消すのは苦さと自罰、教訓は残してよい</text></svg>"}, {"title": "まとめ", "body": "分かった人生のほうが、よい\n\nクロ：まとめです。昔の行いが返ってきたからこそ、分かったことがある。分からないまま撮り続けるより、分かった今のほうがいい。その結論で、棚に戻して終わりにしましょう。", "narration": "まとめです。昔の行いが返ってきたからこそ、分かったことがある。分からないまま撮り続けるより、分かった今のほうがいい。その結論で、棚に戻して終わりにしましょう。"}, {"title": "おわり", "body": "反省は完了 ／ 授業料は払い済み ／ あとは恩送り\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>プチトラウマの消化</h3>
+<p>会話型講座</p>
+<p>昔の行いが返ってきたとき</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>デジカメを手に入れた頃</h3>
+<p>飲み会で、パシャパシャ撮りまくった</p>
+<p>モモ：昔、デジカメを手に入れたばかりの頃、職場の飲み会で、断りもなく同僚をパシャパシャ撮りまくってたんです。まだスマホもない時代で。</p>
+<h3>まず時代の条件</h3>
+<p>作法自体が、まだ社会になかった</p>
+<p>クロ：まず事実を並べましょう。当時は「撮る前に断る」という作法自体が社会になくて、写真が拡散する経路もほぼありませんでした。悪意ではなく、時代の条件と道具の目新しさです。</p>
+<h3>撮られる側になった</h3>
+<p>勝手に撮られるの、すごく嫌だった</p>
+<p>モモ：それがスマホの時代になって、自分が撮られる側になったら、勝手に撮られるのがすごく嫌で。ああ、昔の同僚はこういう気持ちだったんだ、って。</p>
+<h3>それは成長の記録</h3>
+<p>体で分かった理解は、一番深い</p>
+<p>クロ：その経験は、失敗の続きではなく理解の完成です。頭で思うのと、体で不快さを味わうのとでは深さが違う。この記憶は、成長の記録でもあるんですよ。</p>
+<h3>なぜ今も思い出す</h3>
+<p>反省は済んでいるはずなのに</p>
+<p>モモ：でも、たまに思い出して「悪いことしたな」ってモヤッとするんです。もう反省はしたつもりなのに。</p>
+<h3>閉じていないループ</h3>
+<p>足りないのは、反省ではなく閉じ方</p>
+<p>クロ：理由は、謝る相手も機会もなくて、完了の印が押されていないからです。未完了の用事は繰り返し顔を出すのが、頭の仕様なんです。足りないのは反省ではなく、閉じ方です。</p>
+<h3>反省と自罰の違い</h3>
+<p>行動が変わった時点で、反省は完了</p>
+<p>クロ：反省は「次から行動を変える」作業です。今は撮る前に気づけるようになっているなら、反省は完了しています。思い出して責めるのは自罰のほうで、それは行動を何も変えません。</p>
+<h3>重さを見積もり直す</h3>
+<p>拡散の怖さは、当時なかった</p>
+<p>クロ：今の無断撮影の怖さの半分は、エスエヌエスへの拡散です。当時の写真にその経路はなかった分、損害の重さは今より軽い。無かったことにはせず、重さだけ正確に見積もるんです。</p>
+<h3>授業料は払い済み</h3>
+<p>払い済み請求書の再送</p>
+<p>クロ：撮られる不快さを味わったのは、実習つきの授業料です。今の「撮る前に考える癖」が卒業証書。思い出してモヤッとするのは、払い済みの請求書がたまに再送されてくるようなものです。</p>
+<h3>恩送りという返し方</h3>
+<p>本人に返せなくても、世の中に返せる</p>
+<p>クロ：昔の同僚には謝れなくても、今の周りの人には返せます。撮る前に聞く、嫌だという意思を尊重する、頼まれたら消す。それが恩送りという返し方です。</p>
+<h3>過去の自分との距離</h3>
+<p>条件の違う時代の自分</p>
+<p>クロ：当時の自分は、道具も作法も情報も違う時代の人です。1場面だけ切り取って裁くのではなく、「あの経験の上に今の自分がいる」という流れで見ると、だいぶ楽になります。</p>
+<h3>浮かんだら棚に戻す</h3>
+<p>名札・確認・棚戻しの3手</p>
+<p>クロ：実践の型です。浮かんだら「デジカメの件か」と名札を付けて、「反省は済んでいる、払い済みだ」と確認して、今やっていることに戻る。目標は思い出さないことではなく、短く閉じることです。</p>
+<h3>一度だけ書き出す</h3>
+<p>紙に書いたら、完了の印</p>
+<p>クロ：何をして、何を学んで、今どうしているか。紙に1回だけ書いて、完了の印としてしまっておくのも効きます。繰り返し書くのは反芻になるので、1回だけです。</p>
+<h3>答えは今の行動に</h3>
+<p>思い出は、確認のリマインダ</p>
+<p>クロ：この件への答えは過去の中ではなく、今の行動の中にあります。思い出は「ちゃんと実践できているか」の確認リマインダで、用が済めば消してよい通知です。</p>
+<h3>残るのは教訓だけ</h3>
+<p>消すのは、苦さと自罰のほう</p>
+<p>クロ：消化が進むと、思い出したときの苦さが薄れていきます。教訓は残してよくて、消えていくのは苦さと自罰のほうだけ。それで十分、完了と言えます。</p>
+<h3>まとめ</h3>
+<p>分かった人生のほうが、よい</p>
+<p>クロ：まとめです。昔の行いが返ってきたからこそ、分かったことがある。分からないまま撮り続けるより、分かった今のほうがいい。その結論で、棚に戻して終わりにしましょう。</p>
+<h3>おわり</h3>
+<p>反省は完了 ／ 授業料は払い済み ／ あとは恩送り</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
