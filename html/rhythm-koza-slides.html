@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-10 18:10:00 JST (rhythm koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― 生活リズムの直し方 ― 起きる時刻で直す</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "生活リズムの直し方", "body": "会話型講座\n起きる時刻で直す\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日は、崩れた生活リズムの直し方です。寝る時刻ではなく、起きる時刻で直す話を聞きます。"}, {"title": "今日の相談", "body": "眠れない夜でも、アラームは固定？\n\nモモ：昨日たっぷり寝て回復した日って、夜になっても眠くないんです。早めに布団に入っても眠れない。そういう夜でも、朝のアラームは同じ時刻にしておくべきなんですか？", "narration": "昨日たっぷり寝て回復した日って、夜になっても眠くないんです。早めに布団に入っても眠れない。そういう夜でも、朝のアラームは同じ時刻にしておくべきなんですか？"}, {"title": "答えは「はい」", "body": "アラームこそ固定する\n\nクロ：はい、固定してください。直すのは寝る時刻ではなく起きる時刻のほうです。理由を順に話します。", "narration": "はい、固定してください。直すのは寝る時刻ではなく起きる時刻のほうです。理由を順に話します。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">錨は起床時刻</text><rect x=\"30\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"100\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">起床 入力（固定する）</text><rect x=\"190\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"260\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">就寝</text><text x=\"260\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">結果（付いてくる）</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">眠れない夜でもアラームは固定する</text></svg>"}, {"title": "眠気の正体", "body": "睡眠圧と体内時計\n\nクロ：眠気には2つの力が関わります。起きている時間で溜まる睡眠圧と、時刻の波である体内時計。たっぷり寝て回復した日は睡眠圧が低いので、夜に眠くないのは当然で、異常ではありません。", "narration": "眠気には2つの力が関わります。起きている時間で溜まる睡眠圧と、時刻の波である体内時計。たっぷり寝て回復した日は睡眠圧が低いので、夜に眠くないのは当然で、異常ではありません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">眠気の2つの力</text><rect x=\"30\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"100\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">睡眠圧</text><text x=\"100\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">起きてる時間で溜まる</text><rect x=\"190\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"260\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">体内時計 時刻の波</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">回復した日は圧が低く、眠くないのは当然</text></svg>"}, {"title": "錨は起床", "body": "寝る時刻は結果\n\nクロ：寝る時刻は、眠気が来て初めて成立する結果です。直接は操作できません。操作できるのは起きる時刻だけ。起床を錨にすると、そこから睡眠圧が溜まり、夜の眠気の時刻が決まってきます。", "narration": "寝る時刻は、眠気が来て初めて成立する結果です。直接は操作できません。操作できるのは起きる時刻だけ。起床を錨にすると、そこから睡眠圧が溜まり、夜の眠気の時刻が決まってきます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">錨は起床時刻</text><rect x=\"30\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"100\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">起床 入力（固定する）</text><rect x=\"190\" y=\"38\" width=\"140\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"260\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">就寝</text><text x=\"260\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">結果（付いてくる）</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">眠れない夜でもアラームは固定する</text></svg>"}, {"title": "時計の癖", "body": "後ろ倒しは楽、前倒しは少しずつ\n\nクロ：体内時計は、後ろへずらすのは簡単で、前へ戻すのは苦手です。だから一気に早寝しようとせず、起床時刻を30分ずつ、数日かけて前へ寄せていきます。", "narration": "体内時計は、後ろへずらすのは簡単で、前へ戻すのは苦手です。だから一気に早寝しようとせず、起床時刻を30分ずつ、数日かけて前へ寄せていきます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">前倒しは少しずつ</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">後ろ倒し：数日で滑り込む（楽）</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">前倒し：抵抗が大きい（苦手）</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">起床を30分ずつ、数日かけて前へ寄せる</text></svg>"}, {"title": "眠れない夜", "body": "布団で粘らない\n\nモモ：じゃあ今夜みたいに、眠くないのに布団に入ったときは、どうすればいいんですか？", "narration": "じゃあ今夜みたいに、眠くないのに布団に入ったときは、どうすればいいんですか？"}, {"title": "刺激制御の型", "body": "20〜30分で一度出る\n\nクロ：布団に入って20分から30分眠れなければ、一度出てください。薄暗いところで静かに過ごして、眠気が来たら戻る。粘ると、布団と悶々が結びついてしまいます。", "narration": "布団に入って20分から30分眠れなければ、一度出てください。薄暗いところで静かに過ごして、眠気が来たら戻る。粘ると、布団と悶々が結びついてしまいます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">布団で粘らない</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">入る 眠気がある</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">20〜30分で出る</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">眠気が来</text><text x=\"292\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">たら戻る</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">布団＝眠る場所、の結びつきを守る</text></svg>"}, {"title": "眠りの密度", "body": "床上時間を絞る\n\nクロ：もう1つ、布団にいる時間と実際に眠る時間の差が大きいと、眠りは浅くなります。眠気が弱い夜は、無理に早くから入るより、眠気が来る見込みの時刻に合わせるほうが密度は上がります。", "narration": "もう1つ、布団にいる時間と実際に眠る時間の差が大きいと、眠りは浅くなります。眠気が弱い夜は、無理に早くから入るより、眠気が来る見込みの時刻に合わせるほうが密度は上がります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">眠りの密度</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">床上時間 − 睡眠時間 ＝ 悶々の時間</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">差が大きいほど、眠りは浅くなる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">眠気のある時間に絞って布団を使う</text></svg>"}, {"title": "昼寝の型", "body": "15時まで、20〜30分\n\nクロ：昼寝は15時までに、20分から30分まで。夕方の長い仮眠は、その日に溜めた睡眠圧を食べてしまい、夜の眠気を奪います。", "narration": "昼寝は15時までに、20分から30分まで。夕方の長い仮眠は、その日に溜めた睡眠圧を食べてしまい、夜の眠気を奪います。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">昼寝の型</text><rect x=\"30\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"100\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">15時まで</text><rect x=\"190\" y=\"38\" width=\"140\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"260\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">20〜30分まで</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">夕方の仮眠は、夜の睡眠圧を食う</text></svg>"}, {"title": "朝の光", "body": "時計のリセット信号\n\nクロ：起きたらまず光を浴びてください。曇りの日でも屋外は室内よりずっと明るくて、体内時計のリセット信号になります。朝の光が、その夜の眠気の時刻を決めます。", "narration": "起きたらまず光を浴びてください。曇りの日でも屋外は室内よりずっと明るくて、体内時計のリセット信号になります。朝の光が、その夜の眠気の時刻を決めます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">朝の光</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">起床直後の光 ＝ 時計のリセット信号</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">曇りでも屋外は室内よりずっと明るい</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">朝の光が、その夜の眠気の時刻を決める</text></svg>"}, {"title": "アラームの意味", "body": "時計への宣言\n\nクロ：アラームは目覚ましであると同時に、体内時計への宣言です。眠れなかったからと翌朝を遅らせると、時計まで後ろへずれて、翌夜も眠くならない悪循環に入ります。", "narration": "アラームは目覚ましであると同時に、体内時計への宣言です。眠れなかったからと翌朝を遅らせると、時計まで後ろへずれて、翌夜も眠くならない悪循環に入ります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">アラームは固定</text><rect x=\"30\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"100\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">眠れた日 同じ時刻</text><rect x=\"190\" y=\"38\" width=\"140\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"260\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">眠れない夜 同じ時刻</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">動かしてよいのは例外日だけ</text></svg>"}, {"title": "夜の下準備", "body": "カフェインは昼まで\n\nクロ：下準備も3つ。カフェインは昼まで、風呂は寝る1時間半ほど前、夜の光は控えめに。そして毎晩同じ時刻の仕舞い時の合図が、就寝への移行を体に覚えさせます。", "narration": "下準備も3つ。カフェインは昼まで、風呂は寝る1時間半ほど前、夜の光は控えめに。そして毎晩同じ時刻の仕舞い時の合図が、就寝への移行を体に覚えさせます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">夜の下準備</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">カフェイン</text><text x=\"68\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">昼まで</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">風呂 1時間半前</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">夜の光 控えめに</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">仕舞い時の合図は、毎日同じ時刻に短く</text></svg>"}, {"title": "例外日", "body": "明日のような早起きの日\n\nモモ：明日みたいに、9時に出る用事がある日はどうすればいいんですか？", "narration": "明日みたいに、9時に出る用事がある日はどうすればいいんですか？"}, {"title": "例外は1日だけ", "body": "前夜は普段通り、当日だけ前倒し\n\nクロ：前夜は無理に早めないでください。やるのは当日の起床だけを早めること。普段8時半なら、明日は8時。そして翌日はすぐ通常の時刻に戻す。例外は1日で閉じるのが鉄則です。", "narration": "前夜は無理に早めないでください。やるのは当日の起床だけを早めること。普段8時半なら、明日は8時。そして翌日はすぐ通常の時刻に戻す。例外は1日で閉じるのが鉄則です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">例外日の捌き方</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">前夜：無理に早めない（普段通り）</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">当日：起床だけ前倒し（8時半→8時）</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">翌日：通常の錨へすぐ戻す。例外は1日だけ</text></svg>"}, {"title": "記録と校正", "body": "1行ずつ、週1で眺める\n\nクロ：就寝と起床を、ジャーナルに1行ずつ記録して、週に1回眺めます。崩れた条件が分かれば、次の設計に使えます。記録は反省のためではなく、設計のためです。", "narration": "就寝と起床を、ジャーナルに1行ずつ記録して、週に1回眺めます。崩れた条件が分かれば、次の設計に使えます。記録は反省のためではなく、設計のためです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">記録は1行</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">journal.org に就寝・起床を1行ずつ</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">週1で眺めて、起床のそろい具合を見る</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">記録は反省のためではなく、設計のため</text></svg>"}, {"title": "まとめ", "body": "直すのは意志ではなく設計\n\nクロ：まとめです。眠れないのは努力不足ではなく、仕組みの結果。錨、光、夜の作法、例外日の割り切り。この設計があれば、崩れた夜があっても数日で戻ってこられます。", "narration": "まとめです。眠れないのは努力不足ではなく、仕組みの結果。錨、光、夜の作法、例外日の割り切り。この設計があれば、崩れた夜があっても数日で戻ってこられます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">直すのは設計</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">錨 起床固定</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">光と夜の作法</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">例外日と校正</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">崩れても数日で戻ってくる体にする</text></svg>"}, {"title": "おわり", "body": "今夜から、錨を1本\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>生活リズムの直し方</h3>
+<p>会話型講座</p>
+<p>起きる時刻で直す</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>今日の相談</h3>
+<p>眠れない夜でも、アラームは固定？</p>
+<p>モモ：昨日たっぷり寝て回復した日って、夜になっても眠くないんです。早めに布団に入っても眠れない。そういう夜でも、朝のアラームは同じ時刻にしておくべきなんですか？</p>
+<h3>答えは「はい」</h3>
+<p>アラームこそ固定する</p>
+<p>クロ：はい、固定してください。直すのは寝る時刻ではなく起きる時刻のほうです。理由を順に話します。</p>
+<h3>眠気の正体</h3>
+<p>睡眠圧と体内時計</p>
+<p>クロ：眠気には2つの力が関わります。起きている時間で溜まる睡眠圧と、時刻の波である体内時計。たっぷり寝て回復した日は睡眠圧が低いので、夜に眠くないのは当然で、異常ではありません。</p>
+<h3>錨は起床</h3>
+<p>寝る時刻は結果</p>
+<p>クロ：寝る時刻は、眠気が来て初めて成立する結果です。直接は操作できません。操作できるのは起きる時刻だけ。起床を錨にすると、そこから睡眠圧が溜まり、夜の眠気の時刻が決まってきます。</p>
+<h3>時計の癖</h3>
+<p>後ろ倒しは楽、前倒しは少しずつ</p>
+<p>クロ：体内時計は、後ろへずらすのは簡単で、前へ戻すのは苦手です。だから一気に早寝しようとせず、起床時刻を30分ずつ、数日かけて前へ寄せていきます。</p>
+<h3>眠れない夜</h3>
+<p>布団で粘らない</p>
+<p>モモ：じゃあ今夜みたいに、眠くないのに布団に入ったときは、どうすればいいんですか？</p>
+<h3>刺激制御の型</h3>
+<p>20〜30分で一度出る</p>
+<p>クロ：布団に入って20分から30分眠れなければ、一度出てください。薄暗いところで静かに過ごして、眠気が来たら戻る。粘ると、布団と悶々が結びついてしまいます。</p>
+<h3>眠りの密度</h3>
+<p>床上時間を絞る</p>
+<p>クロ：もう1つ、布団にいる時間と実際に眠る時間の差が大きいと、眠りは浅くなります。眠気が弱い夜は、無理に早くから入るより、眠気が来る見込みの時刻に合わせるほうが密度は上がります。</p>
+<h3>昼寝の型</h3>
+<p>15時まで、20〜30分</p>
+<p>クロ：昼寝は15時までに、20分から30分まで。夕方の長い仮眠は、その日に溜めた睡眠圧を食べてしまい、夜の眠気を奪います。</p>
+<h3>朝の光</h3>
+<p>時計のリセット信号</p>
+<p>クロ：起きたらまず光を浴びてください。曇りの日でも屋外は室内よりずっと明るくて、体内時計のリセット信号になります。朝の光が、その夜の眠気の時刻を決めます。</p>
+<h3>アラームの意味</h3>
+<p>時計への宣言</p>
+<p>クロ：アラームは目覚ましであると同時に、体内時計への宣言です。眠れなかったからと翌朝を遅らせると、時計まで後ろへずれて、翌夜も眠くならない悪循環に入ります。</p>
+<h3>夜の下準備</h3>
+<p>カフェインは昼まで</p>
+<p>クロ：下準備も3つ。カフェインは昼まで、風呂は寝る1時間半ほど前、夜の光は控えめに。そして毎晩同じ時刻の仕舞い時の合図が、就寝への移行を体に覚えさせます。</p>
+<h3>例外日</h3>
+<p>明日のような早起きの日</p>
+<p>モモ：明日みたいに、9時に出る用事がある日はどうすればいいんですか？</p>
+<h3>例外は1日だけ</h3>
+<p>前夜は普段通り、当日だけ前倒し</p>
+<p>クロ：前夜は無理に早めないでください。やるのは当日の起床だけを早めること。普段8時半なら、明日は8時。そして翌日はすぐ通常の時刻に戻す。例外は1日で閉じるのが鉄則です。</p>
+<h3>記録と校正</h3>
+<p>1行ずつ、週1で眺める</p>
+<p>クロ：就寝と起床を、ジャーナルに1行ずつ記録して、週に1回眺めます。崩れた条件が分かれば、次の設計に使えます。記録は反省のためではなく、設計のためです。</p>
+<h3>まとめ</h3>
+<p>直すのは意志ではなく設計</p>
+<p>クロ：まとめです。眠れないのは努力不足ではなく、仕組みの結果。錨、光、夜の作法、例外日の割り切り。この設計があれば、崩れた夜があっても数日で戻ってこられます。</p>
+<h3>おわり</h3>
+<p>今夜から、錨を1本</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
