@@ -17,7 +17,11 @@
     "ダメ自慢",
     "萌えキャラ",
     "自動生成系",
-    "顔いらない"
+    "顔いらない",
+    "意味不明",
+    "散財自慢",
+    "時事ニュース系煽り",
+    "金煽り系"
   ],
   "samples": [
     {
@@ -74,6 +78,15 @@
       "added": "2026-12-10"
     },
     {
+      "videoId": "tKtzPAczx3o",
+      "phash": "a967733d67dbdd7a",
+      "reasons": [
+        "萌えキャラ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
       "videoId": "oN13K9cmpT4",
       "phash": "bb27bd3990339812",
       "reasons": [
@@ -107,6 +120,52 @@
       "phash": "9ae21d2f2d3df796",
       "reasons": [
         "顔ドアップ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "phN_jBh2M2I",
+      "phash": "c4fc5a21d42b37e4",
+      "reasons": [
+        "萌えキャラ",
+        "意味不明"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "PswICnSE5ho",
+      "phash": "a496c0291ed16ba4",
+      "reasons": [
+        "散財自慢"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "WnJw8tNXvNg",
+      "phash": "879768d6542bb379",
+      "reasons": [
+        "時事ニュース系煽り"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "B2PJKzQjLXA",
+      "phash": "d46b2c5a65a73cf7",
+      "reasons": [
+        "金煽り系"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "R4j1h71xVG4",
+      "phash": "d89e60a80eb2372b",
+      "reasons": [
+        "意味不明"
       ],
       "note": "",
       "added": "2026-12-10"
