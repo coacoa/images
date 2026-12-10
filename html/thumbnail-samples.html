@@ -133,6 +133,8 @@ function sampleReasons(s) {
 }
 function renderReasons() {
   var el = document.getElementById('reasonChecks');
+  var checked = {};
+  el.querySelectorAll('.reasonCb:checked').forEach(function (cb) { checked[cb.value] = true; });
   el.innerHTML = '';
   reasonOptions.forEach(function (r) {
     var label = document.createElement('label');
@@ -140,6 +142,7 @@ function renderReasons() {
     label.style.whiteSpace = 'nowrap';
     var cb = document.createElement('input');
     cb.type = 'checkbox'; cb.value = r; cb.className = 'reasonCb';
+    if (checked[r]) cb.checked = true;
     label.appendChild(cb);
     label.appendChild(document.createTextNode(' ' + r));
     el.appendChild(label);
@@ -256,8 +259,9 @@ document.getElementById('addReasonBtn').addEventListener('click', function () {
   }
   reasonOptions.push(v);
   renderReasons();
+  document.querySelectorAll('.reasonCb').forEach(function (cb) { if (cb.value === v) cb.checked = true; });
   document.getElementById('newReasonInput').value = '';
-  document.getElementById('registerResult').textContent = '理由リストに「' + v + '」を足しました（書き出しで samples.json の reasonOptions に保存されます）。';
+  document.getElementById('registerResult').textContent = '理由リストに「' + v + '」を足してチェックも入れました（書き出しで samples.json の reasonOptions に保存されます）。';
 });
 
 document.getElementById('registerBtn').addEventListener('click', function () {
