@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>サムネイル・サンプル集 ― 不快サムネの型を貯める道具（v0.2）</title>
+<!-- build: 2026-12-10 19:30 JST (v0.2: 理由をチェック式にし、理由リスト自体を samples.json の reasonOptions で管理) -->
+<style>
+body{font-family:sans-serif;max-width:900px;margin:24px auto;padding:0 16px;line-height:1.7}
+h1{font-size:20px} h2{font-size:16px;margin-top:28px;border-bottom:1px solid #ccc}
+button{padding:6px 12px;margin:4px 4px 4px 0;cursor:pointer}
+input[type=text]{width:420px;max-width:90%;padding:5px}
+code{background:#f0f0f0;padding:1px 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+.card{border:1px solid #ccc;padding:8px;font-size:13px}
+.card img{width:100%;display:block}
+.card .d{font-weight:bold}
+.note{font-size:13px;color:#555}
+table{border-collapse:collapse;font-size:14px}
+td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}
+.hit{color:#c00;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>サムネイル・サンプル集（v0.2）</h1>
+<p>不快なサムネイルを「画像のコピー」ではなく<strong>知覚ハッシュ（pHash 64bit）＋動画ID</strong>で貯める道具。貯めたものは <code>samples.json</code> として書き出し、GitHub Pages の正本を差し替える（filterlist.json / whitelist_all.json と同じ静的JSONマスター型）。表示はその場で <code>i.ytimg.com</code> を参照するだけで、画像ファイルはどこにも置かない。</p>
+<p class="note">判定の目安：ハミング距離 0＝同じ画像、10以下＝かなり似ている（暫定の閾値。実データで要校正）。顔の面積率・OCRは段階3の後続項目として samples.json の1件に足せる余地を残してある。</p>
+
+<h2>1. サンプル集を読み込む</h2>
+<p><button id="loadPages">Pages の samples.json を読む</button>
+<input type="file" id="loadFile" accept=".json">
+<span id="loadStatus" class="note">未読込（0件）</span></p>
+
+<h2>2. サムネイルのハッシュを計算する</h2>
+<p>動画ID（11文字）かサムネイルURLを入れる：<br>
+<input type="text" id="videoInput" placeholder="例： dQw4w9WgXcQ">
+<button id="calcBtn">ハッシュを計算</button></p>
+<p>または画像ファイルを直接選ぶ（CORSを避けられる確実な経路）：<br>
+<input type="file" id="imgFile" accept="image/*"></p>
+<p id="calcResult" class="note">まだ計算していません。</p>
+<p id="matchResult"></p>
+
+<h2>3. サンプルとして登録する</h2>
+<p class="note">手順：上の「2」でハッシュを計算 → 理由にチェック → 「このサムネを登録」→「samples.json を書き出す」。チェックだけでは登録されません。</p>
+<p>理由（当てはまるものにチェック。理由リスト自体も <code>samples.json</code> の <code>reasonOptions</code> で管理され、読み込み・書き出しの対象になります）：</p>
+<p id="reasonChecks"></p>
+<p>理由を足す：<input type="text" id="newReasonInput" placeholder="例： サムネだけ別物">
+<button id="addReasonBtn">リストに追加</button></p>
+<p>補足メモ（任意）：<input type="text" id="noteInput" placeholder="チェックで足りないときだけ">
+<button id="registerBtn">このサムネを登録</button>
+<button id="exportBtn">samples.json を書き出す</button></p>
+<p id="registerResult" class="note"></p>
+
+<h2>4. 貯まったサンプルを眺める（ヌメリの可視化）</h2>
+<p class="note">画像は i.ytimg.com からの参照表示のみ。クリックで YouTube の動画ページへ。</p>
+<div class="grid" id="gallery"><p class="note">サンプルがありません。</p></div>
+
+<script>
+// ---- pHash (DCT 32x32 -> 8x8 low-frequency, median threshold) ----
+// Pure functions: no DOM dependency, testable in node.
+function dct2d(gray, n) {
+  // gray: Float array n*n, row-major. Returns n*n DCT-II coefficients.
+  var out = new Float64Array(n * n);
+  for (var u = 0; u < n; u++) {
+    for (var v = 0; v < n; v++) {
+      var s = 0;
+      for (var y = 0; y < n; y++) {
+        for (var x = 0; x < n; x++) {
+          s += gray[y * n + x]
+            * Math.cos(((2 * x + 1) * u * Math.PI) / (2 * n))
+            * Math.cos(((2 * y + 1) * v * Math.PI) / (2 * n));
+        }
+      }
+      var cu = u === 0 ? Math.SQRT1_2 : 1, cv = v === 0 ? Math.SQRT1_2 : 1;
+      out[v * n + u] = (2 / n) * cu * cv * s;
+    }
+  }
+  return out;
+}
+function phashFromGray32(gray) {
+  // gray: 1024 numbers (32x32). Returns 16-char hex (64 bits).
+  // 閾値は低周波64係数のうち DC を除く63係数の平均。中央値だと滑らかな画像で
+  // 0付近の係数が半分ずつ反転してしまい、輝度+8だけで距離24になることを確認済み。
+  // 平均値方式では同条件で距離0〜2、別画像で35、反転で63（合成画像で検証）。
+  var d = dct2d(gray, 32);
+  var low = [];
+  for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) low.push(d[y * 32 + x]);
+  var sum = 0;
+  for (var i = 1; i < 64; i++) sum += low[i];
+  var mean = sum / 63;
+  var bits = '';
+  for (var j = 0; j < 64; j++) bits += low[j] >= mean ? '1' : '0';
+  var hex = '';
+  for (var k = 0; k < 64; k += 4) hex += parseInt(bits.slice(k, k + 4), 2).toString(16);
+  return hex;
+}
+function hammingHex(a, b) {
+  var d = 0;
+  for (var i = 0; i < 16; i++) {
+    var x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (x) { d += x & 1; x >>= 1; }
+  }
+  return d;
+}
+function videoIdFrom(input) {
+  input = (input || '').trim();
+  var m = input.match(/[?&]v=([A-Za-z0-9_-]{11})/) || input.match(/youtu\.be\/([A-Za-z0-9_-]{11})/)
+    || input.match(/\/vi\/([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(input)) return input;
+  return null;
+}
+
+// ---- state ----
+var samples = []; // {videoId, phash, reasons[], note, added}
+var current = null; // {videoId, phash}
+var THRESHOLD = 10;
+var PAGES_URL = 'https://coacoa.github.io/images/html/thumbnail-samples.json';
+
+// ---- 理由リスト（samples.json の reasonOptions で管理） ----
+var DEFAULT_REASONS = ['顔ドアップ', '叫び・驚き顔', '大きな煽り文字', '赤い矢印・赤丸',
+  '死・事故・病気を匂わせる', 'グロテスク・流血', '下品・性的', 'タイトルと中身が違う', 'その他'];
+var reasonOptions = DEFAULT_REASONS.slice();
+
+function esc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function sampleReasons(s) {
+  if (Array.isArray(s.reasons)) return s.reasons;
+  if (s.reason) return [s.reason]; // v0.1 形式（reason 文字列）との互換
+  return [];
+}
+function renderReasons() {
+  var el = document.getElementById('reasonChecks');
+  el.innerHTML = '';
+  reasonOptions.forEach(function (r) {
+    var label = document.createElement('label');
+    label.style.marginRight = '12px';
+    label.style.whiteSpace = 'nowrap';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = r; cb.className = 'reasonCb';
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(' ' + r));
+    el.appendChild(label);
+  });
+}
+
+function renderGallery() {
+  var g = document.getElementById('gallery');
+  if (!samples.length) { g.innerHTML = '<p class="note">サンプルがありません。</p>'; return; }
+  g.innerHTML = '';
+  samples.forEach(function (s) {
+    var div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = '<a href="https://www.youtube.com/watch?v=' + s.videoId + '" target="_blank" rel="noopener">'
+      + '<img src="https://i.ytimg.com/vi/' + s.videoId + '/mqdefault.jpg" alt=""></a>'
+      + '<div>' + (sampleReasons(s).map(esc).join('、') || '（理由なし）') + (s.note ? '<br>' + esc(s.note) : '') + '</div>'
+      + '<div class="note"><code>' + s.phash + '</code><br>' + (s.added || '') + '</div>';
+    g.appendChild(div);
+  });
+}
+function setStatus(msg) { document.getElementById('loadStatus').textContent = msg; }
+
+function loadSamplesData(data) {
+  if (!data || !Array.isArray(data.samples)) throw new Error('samples.json の形ではありません（samples 配列がありません）');
+  if (typeof data.threshold === 'number') THRESHOLD = data.threshold;
+  if (Array.isArray(data.reasonOptions)) {
+    data.reasonOptions.forEach(function (r) { if (r && reasonOptions.indexOf(r) < 0) reasonOptions.push(r); });
+    renderReasons();
+  }
+  var seen = {};
+  samples.forEach(function (s) { seen[s.videoId] = true; });
+  var added = 0;
+  data.samples.forEach(function (s) {
+    if (s && s.videoId && s.phash && !seen[s.videoId]) {
+      if (!Array.isArray(s.reasons)) { s.reasons = sampleReasons(s); delete s.reason; }
+      samples.push(s); seen[s.videoId] = true; added++;
+    }
+  });
+  renderGallery();
+  setStatus('読込済み：' + samples.length + '件（今回 +' + added + '件）／閾値 ' + THRESHOLD);
+}
+
+document.getElementById('loadPages').addEventListener('click', function () {
+  fetch(PAGES_URL).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status + '（まだ Pages に上がっていない可能性があります）');
+    return r.json();
+  }).then(loadSamplesData).catch(function (e) { setStatus('読めませんでした：' + e.message + ' ― ファイル選択で手元の samples.json を読んでください。'); });
+});
+document.getElementById('loadFile').addEventListener('change', function (ev) {
+  var f = ev.target.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try { loadSamplesData(JSON.parse(rd.result)); }
+    catch (e) { setStatus('読めませんでした：' + e.message); }
+  };
+  rd.readAsText(f);
+});
+
+function hashFromImage(img, videoId) {
+  var cv = document.createElement('canvas');
+  cv.width = 32; cv.height = 32;
+  var ctx = cv.getContext('2d');
+  ctx.drawImage(img, 0, 0, 32, 32);
+  var data = ctx.getImageData(0, 0, 32, 32).data;
+  var gray = new Float64Array(1024);
+  for (var i = 0; i < 1024; i++) gray[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+  var ph = phashFromGray32(gray);
+  current = { videoId: videoId || '', phash: ph };
+  document.getElementById('calcResult').innerHTML = 'pHash: <code>' + ph + '</code>'
+    + (videoId ? '（動画ID: <code>' + videoId + '</code>）' : '');
+  showMatches(ph);
+}
+function showMatches(ph) {
+  var el = document.getElementById('matchResult');
+  if (!samples.length) { el.innerHTML = '<span class="note">サンプル集が未読込のため、照合はしていません。</span>'; return; }
+  var rows = samples.map(function (s) { return { s: s, d: hammingHex(ph, s.phash) }; })
+    .sort(function (a, b) { return a.d - b.d; }).slice(0, 5);
+  var html = '<table><tr><th>距離</th><th>動画ID</th><th>理由</th><th>判定</th></tr>';
+  rows.forEach(function (r) {
+    html += '<tr><td>' + r.d + '</td><td><code>' + r.s.videoId + '</code></td><td>' + sampleReasons(r.s).map(esc).join('、') + '</td><td class="' + (r.d <= THRESHOLD ? 'hit' : '') + '">' + (r.d <= THRESHOLD ? '似ている（閾値内）' : '―') + '</td></tr>';
+  });
+  el.innerHTML = html + '</table>';
+}
+
+document.getElementById('calcBtn').addEventListener('click', function () {
+  var input = document.getElementById('videoInput').value;
+  var vid = videoIdFrom(input);
+  if (!vid) { document.getElementById('calcResult').textContent = '動画ID（11文字）か、YouTube / i.ytimg.com のURLを入れてください。'; return; }
+  var img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function () { hashFromImage(img, vid); };
+  img.onerror = function () {
+    document.getElementById('calcResult').textContent = 'サムネイル画像を読み込めませんでした（CORSで弾かれた可能性があります）。画像ファイルを直接選ぶ方法を使ってください。';
+  };
+  img.src = 'https://i.ytimg.com/vi/' + vid + '/mqdefault.jpg';
+});
+document.getElementById('imgFile').addEventListener('change', function (ev) {
+  var f = ev.target.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    var img = new Image();
+    img.onload = function () { hashFromImage(img, videoIdFrom(document.getElementById('videoInput').value)); };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+
+document.getElementById('addReasonBtn').addEventListener('click', function () {
+  var v = document.getElementById('newReasonInput').value.trim();
+  if (!v) return;
+  if (reasonOptions.indexOf(v) >= 0) {
+    document.getElementById('registerResult').textContent = 'その理由は既にリストにあります。';
+    return;
+  }
+  reasonOptions.push(v);
+  renderReasons();
+  document.getElementById('newReasonInput').value = '';
+  document.getElementById('registerResult').textContent = '理由リストに「' + v + '」を足しました（書き出しで samples.json の reasonOptions に保存されます）。';
+});
+
+document.getElementById('registerBtn').addEventListener('click', function () {
+  if (!current || !current.videoId) {
+    document.getElementById('registerResult').textContent = '先にハッシュを計算してください（動画IDが必要です）。';
+    return;
+  }
+  if (samples.some(function (s) { return s.videoId === current.videoId; })) {
+    document.getElementById('registerResult').textContent = 'この動画は登録済みです。';
+    return;
+  }
+  var reasons = [];
+  document.querySelectorAll('.reasonCb:checked').forEach(function (cb) { reasons.push(cb.value); });
+  samples.push({
+    videoId: current.videoId, phash: current.phash,
+    reasons: reasons,
+    note: document.getElementById('noteInput').value.trim(),
+    added: new Date().toISOString().slice(0, 10)
+  });
+  document.querySelectorAll('.reasonCb:checked').forEach(function (cb) { cb.checked = false; });
+  document.getElementById('noteInput').value = '';
+  renderGallery();
+  setStatus('読込済み：' + samples.length + '件／閾値 ' + THRESHOLD);
+  document.getElementById('registerResult').textContent = '登録しました（まだ手元だけです）。「samples.json を書き出す」で書き出して Pages の正本を差し替えてください。';
+});
+document.getElementById('exportBtn').addEventListener('click', function () {
+  if (!samples.length) {
+    document.getElementById('registerResult').textContent = 'サンプルが0件です。先に「2」でハッシュを計算し、理由にチェックして「このサムネを登録」を押してください（チェックだけでは登録されません）。';
+    return;
+  }
+  var out = {
+    comment: '不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。',
+    version: 2, updated: new Date().toISOString().slice(0, 10),
+    hash: 'phash-dct-32', threshold: THRESHOLD, reasonOptions: reasonOptions, samples: samples
+  };
+  var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'thumbnail-samples.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+renderReasons();
+</script>
+</body>
+</html>
