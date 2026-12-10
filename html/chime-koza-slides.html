@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-10 12:40:00 JST (chime koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― 玄関チャイム ― 音を光に変える</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "玄関チャイム ― 音を光に変える", "body": "会話型講座\n聞こえない家への、届け方の設計\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日は、耳の聞こえにくい家族のいる家で、玄関チャイムを音ではなく光と画面で届ける仕組みの話です。"}, {"title": "鳴っても届いていない", "body": "チャイムは父の部屋で鳴るのに\n\nモモ：実家のチャイム、父の部屋で鳴るようにしてあるんです。でも父は耳がほぼ聞こえなくて、鳴っても動作が遅くて間に合わないんです。", "narration": "実家のチャイム、父の部屋で鳴るようにしてあるんです。でも父は耳がほぼ聞こえなくて、鳴っても動作が遅くて間に合わないんです。"}, {"title": "鳴らす装置、伝える装置", "body": "音を出すことと、伝わることは別\n\nクロ：チャイムは「音を出す」装置で、「伝える」装置ではありません。問題は2つに分けられます。気づけないことと、気づいても間に合わないことです。", "narration": "チャイムは「音を出す」装置で、「伝える」装置ではありません。問題は2つに分けられます。気づけないことと、気づいても間に合わないことです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">鳴っても、届いていない</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">チャイムは「鳴らす」装置、「伝える」装置ではない</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">聞こえない人にも、間に合わない人にも届かない</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">問題は「気づけない」と「間に合わない」の2つ</text></svg>"}, {"title": "高い音から落ちる", "body": "チャイムは一番聞きにくい音\n\nクロ：難聴は高い音から落ちていきます。チャイムの電子音は、その一番落ちやすい高い音です。音量の問題ではなく、音の高さと耳の条件の組み合わせなんです。", "narration": "難聴は高い音から落ちていきます。チャイムの電子音は、その一番落ちやすい高い音です。音量の問題ではなく、音の高さと耳の条件の組み合わせなんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">父の条件 ― 聞こえと動作</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">難聴は高い音から落ちる／チャイムは高い電子音</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">聞こえても、玄関まで行く間に期限が切れる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">努力では埋まらない、条件の重なり</text></svg>"}, {"title": "自分の部屋も問題", "body": "かすかに聞こえる、が消える\n\nモモ：私の部屋にも、チャイムがかすかにしか聞こえないんです。無音で作業してると、まったく気づけなくて。", "narration": "私の部屋にも、チャイムがかすかにしか聞こえないんです。無音で作業してると、まったく気づけなくて。"}, {"title": "音で戦わない", "body": "視界の端の光で届ける\n\nクロ：かすかな音は、集中すると意識の外に消えます。音量を上げて戦うと家全体の負担になるので、自分の部屋には視界の端で光る表示を置くのが正解です。", "narration": "かすかな音は、集中すると意識の外に消えます。音量を上げて戦うと家全体の負担になるので、自分の部屋には視界の端で光る表示を置くのが正解です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">自分の部屋の条件</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">かすかな音は、集中すると意識の外へ消える</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">音量で戦うと、家全体と集中の負担になる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">自分の部屋は、視界の端の光と画面で届ける</text></svg>"}, {"title": "3段に分ける", "body": "検知・配信・表示\n\nクロ：仕組みは3段に分けます。玄関で拾う検知、家の中へ飛ばす配信、各部屋で気づかせる表示。分けておけば、部品ごとに後から替えられます。", "narration": "仕組みは3段に分けます。玄関で拾う検知、家の中へ飛ばす配信、各部屋で気づかせる表示。分けておけば、部品ごとに後から替えられます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">設計の転換 ― 3段に分ける</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">検知：拾う</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">配信：飛ばす</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">表示：気</text><text x=\"292\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">づかせる</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">部品ごとに替えられる形にする</text></svg>"}, {"title": "検知の選択肢", "body": "まず費用ゼロから\n\nクロ：検知は、音検知、振動検知、光や電流を拾う方法、市販の光るチャイム、の4択です。まずは余ったスマホの音検知から試して、ダメなら検知の段だけ差し替えます。", "narration": "検知は、音検知、振動検知、光や電流を拾う方法、市販の光るチャイム、の4択です。まずは余ったスマホの音検知から試して、ダメなら検知の段だけ差し替えます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">検知の選択肢</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">音検知 ／ 振動検知 ／ 光や電流 ／ 市販の光るチャイム</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">まず費用ゼロの、余りスマホの音検知から</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">ダメなら検知段だけ差し替える</text></svg>"}, {"title": "音声通知という機能", "body": "余りスマホが検知役になる\n\nクロ：アンドロイドには「音声通知」という機能があって、ドアベルの音を検知して画面を光らせることができます。インターホンの近くに置いて、電源をつなぎっぱなしにするのが基本です。", "narration": "アンドロイドには「音声通知」という機能があって、ドアベルの音を検知して画面を光らせることができます。インターホンの近くに置いて、電源をつなぎっぱなしにするのが基本です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">スマホ音検知の実際</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">Androidの「音声通知」はドアベルを検知できる</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">音源の近く ・ マイクを塞がない ・ 常時給電</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">まず検知役自身の画面が光ることを確認</text></svg>"}, {"title": "配信は家の中で閉じる", "body": "ネットが切れても届く形\n\nクロ：検知したら、家庭内ランで各部屋へ飛ばします。常時起動している小さなパソコンや、検知役のスマホ自身が中継役になれます。外のサービスが止まっても届く形が強いんです。", "narration": "検知したら、家庭内ランで各部屋へ飛ばします。常時起動している小さなパソコンや、検知役のスマホ自身が中継役になれます。外のサービスが止まっても届く形が強いんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">配信 ― 家の中で飛ばす</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">中継役は常時起動PCや、検知役自身でも務まる</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">外が止まっても、家庭内LANが生きていれば届く</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">宛先は「表示役の端末」として登録する</text></svg>"}, {"title": "表示は部屋ごとに", "body": "大きく光る部屋と、静かに光る部屋\n\nクロ：父の部屋は、大きく光る画面と大きな文字、それに振動です。自分の部屋は逆に、卓上の画面が静かに点滅するくらいが、作業の邪魔になりません。", "narration": "父の部屋は、大きく光る画面と大きな文字、それに振動です。自分の部屋は逆に、卓上の画面が静かに点滅するくらいが、作業の邪魔になりません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">表示 ― 部屋ごとに変える</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">父の部屋：</text><text x=\"68\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">大きく光る</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">父の部屋：大</text><text x=\"180\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">文字＋振動</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">自分の部屋：</text><text x=\"292\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">静かな点滅</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">余り端末に「玄関の番人」の仕事を与える</text></svg>"}, {"title": "間に合わせる設計", "body": "気づけても、間に合わなければ\n\nモモ：でも、気づけても父が玄関まで行くのに時間がかかったら、不在票になっちゃいますよね？", "narration": "でも、気づけても父が玄関まで行くのに時間がかかったら、不在票になっちゃいますよね？"}, {"title": "猶予を作る", "body": "相手の待ち時間を延ばす\n\nクロ：そこで「応答の猶予」もセットで設計します。宅配は置き配を基本にして、玄関には「少々お待ちください」と貼っておく。本人の速さは変えずに、相手の待ち時間を延ばすんです。", "narration": "そこで「応答の猶予」もセットで設計します。宅配は置き配を基本にして、玄関には「少々お待ちください」と貼っておく。本人の速さは変えずに、相手の待ち時間を延ばすんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">応答の猶予を作る</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">置き配の指定 ／「少々お待ちください」の表示</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">本人の速さは変えず、相手の待ち時間を延ばす</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">気づく仕組み＋猶予で、取りこぼさない</text></svg>"}, {"title": "カメラで見分ける", "body": "誰が来たか分かれば、慌てない\n\nクロ：玄関カメラがあれば、誰が来たか見てから動けます。宅配なら急ぐ、知らない営業なら出ない。余ったスマホが、そのカメラ役にもなります。", "narration": "玄関カメラがあれば、誰が来たか見てから動けます。宅配なら急ぐ、知らない営業なら出ない。余ったスマホが、そのカメラ役にもなります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">カメラの役割</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">誰が来たか見えれば、出るべき相手か判断できる</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">玄関カメラも、余ったスマホで始められる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">急がなくていい相手を見分ける道具</text></svg>"}, {"title": "誤検知との付き合い", "body": "拾いすぎは、信用を落とす\n\nクロ：音検知はテレビの音などにも反応します。1週間ほど記録を見て、感度と置き場所を調整してください。拾いすぎると、光っても誰も見なくなります。", "narration": "音検知はテレビの音などにも反応します。1週間ほど記録を見て、感度と置き場所を調整してください。拾いすぎると、光っても誰も見なくなります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">誤検知と電源</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">テレビの音・雷・食器の音が、誤検知の相手</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">記録を見て特定し、感度と置き場所を調整</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">発熱と画面焼き付きにも手を打つ</text></svg>"}, {"title": "まず自分の部屋から", "body": "置いたら勝手に光るのが完成形\n\nクロ：導入は、まず自分の部屋で確かめてから、父の部屋へ。父に覚えてもらう操作はゼロが目標です。置いたら勝手に光って、見たら来客だと分かる、それが完成形です。", "narration": "導入は、まず自分の部屋で確かめてから、父の部屋へ。父に覚えてもらう操作はゼロが目標です。置いたら勝手に光って、見たら来客だと分かる、それが完成形です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">段階導入</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">自分の部屋で確かめる → 父の部屋へ置く</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">覚えてもらう操作はゼロが目標</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">置いたら勝手に光る形が、完成形</text></svg>"}, {"title": "まとめ", "body": "音を、光と画面に変える\n\nクロ：まとめです。聞こえないなら音を大きくするのではなく、光と画面に変える。検知、配信、表示の3段を、余ったスマホで組んで、応答の猶予まで含めて設計する。それが取りこぼさない形です。", "narration": "まとめです。聞こえないなら音を大きくするのではなく、光と画面に変える。検知、配信、表示の3段を、余ったスマホで組んで、応答の猶予まで含めて設計する。それが取りこぼさない形です。"}, {"title": "おわり", "body": "検知 ／ 配信 ／ 表示 ／ 猶予\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>玄関チャイム ― 音を光に変える</h3>
+<p>会話型講座</p>
+<p>聞こえない家への、届け方の設計</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>鳴っても届いていない</h3>
+<p>チャイムは父の部屋で鳴るのに</p>
+<p>モモ：実家のチャイム、父の部屋で鳴るようにしてあるんです。でも父は耳がほぼ聞こえなくて、鳴っても動作が遅くて間に合わないんです。</p>
+<h3>鳴らす装置、伝える装置</h3>
+<p>音を出すことと、伝わることは別</p>
+<p>クロ：チャイムは「音を出す」装置で、「伝える」装置ではありません。問題は2つに分けられます。気づけないことと、気づいても間に合わないことです。</p>
+<h3>高い音から落ちる</h3>
+<p>チャイムは一番聞きにくい音</p>
+<p>クロ：難聴は高い音から落ちていきます。チャイムの電子音は、その一番落ちやすい高い音です。音量の問題ではなく、音の高さと耳の条件の組み合わせなんです。</p>
+<h3>自分の部屋も問題</h3>
+<p>かすかに聞こえる、が消える</p>
+<p>モモ：私の部屋にも、チャイムがかすかにしか聞こえないんです。無音で作業してると、まったく気づけなくて。</p>
+<h3>音で戦わない</h3>
+<p>視界の端の光で届ける</p>
+<p>クロ：かすかな音は、集中すると意識の外に消えます。音量を上げて戦うと家全体の負担になるので、自分の部屋には視界の端で光る表示を置くのが正解です。</p>
+<h3>3段に分ける</h3>
+<p>検知・配信・表示</p>
+<p>クロ：仕組みは3段に分けます。玄関で拾う検知、家の中へ飛ばす配信、各部屋で気づかせる表示。分けておけば、部品ごとに後から替えられます。</p>
+<h3>検知の選択肢</h3>
+<p>まず費用ゼロから</p>
+<p>クロ：検知は、音検知、振動検知、光や電流を拾う方法、市販の光るチャイム、の4択です。まずは余ったスマホの音検知から試して、ダメなら検知の段だけ差し替えます。</p>
+<h3>音声通知という機能</h3>
+<p>余りスマホが検知役になる</p>
+<p>クロ：アンドロイドには「音声通知」という機能があって、ドアベルの音を検知して画面を光らせることができます。インターホンの近くに置いて、電源をつなぎっぱなしにするのが基本です。</p>
+<h3>配信は家の中で閉じる</h3>
+<p>ネットが切れても届く形</p>
+<p>クロ：検知したら、家庭内ランで各部屋へ飛ばします。常時起動している小さなパソコンや、検知役のスマホ自身が中継役になれます。外のサービスが止まっても届く形が強いんです。</p>
+<h3>表示は部屋ごとに</h3>
+<p>大きく光る部屋と、静かに光る部屋</p>
+<p>クロ：父の部屋は、大きく光る画面と大きな文字、それに振動です。自分の部屋は逆に、卓上の画面が静かに点滅するくらいが、作業の邪魔になりません。</p>
+<h3>間に合わせる設計</h3>
+<p>気づけても、間に合わなければ</p>
+<p>モモ：でも、気づけても父が玄関まで行くのに時間がかかったら、不在票になっちゃいますよね？</p>
+<h3>猶予を作る</h3>
+<p>相手の待ち時間を延ばす</p>
+<p>クロ：そこで「応答の猶予」もセットで設計します。宅配は置き配を基本にして、玄関には「少々お待ちください」と貼っておく。本人の速さは変えずに、相手の待ち時間を延ばすんです。</p>
+<h3>カメラで見分ける</h3>
+<p>誰が来たか分かれば、慌てない</p>
+<p>クロ：玄関カメラがあれば、誰が来たか見てから動けます。宅配なら急ぐ、知らない営業なら出ない。余ったスマホが、そのカメラ役にもなります。</p>
+<h3>誤検知との付き合い</h3>
+<p>拾いすぎは、信用を落とす</p>
+<p>クロ：音検知はテレビの音などにも反応します。1週間ほど記録を見て、感度と置き場所を調整してください。拾いすぎると、光っても誰も見なくなります。</p>
+<h3>まず自分の部屋から</h3>
+<p>置いたら勝手に光るのが完成形</p>
+<p>クロ：導入は、まず自分の部屋で確かめてから、父の部屋へ。父に覚えてもらう操作はゼロが目標です。置いたら勝手に光って、見たら来客だと分かる、それが完成形です。</p>
+<h3>まとめ</h3>
+<p>音を、光と画面に変える</p>
+<p>クロ：まとめです。聞こえないなら音を大きくするのではなく、光と画面に変える。検知、配信、表示の3段を、余ったスマホで組んで、応答の猶予まで含めて設計する。それが取りこぼさない形です。</p>
+<h3>おわり</h3>
+<p>検知 ／ 配信 ／ 表示 ／ 猶予</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
