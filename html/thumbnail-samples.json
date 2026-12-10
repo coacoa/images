@@ -1,0 +1,77 @@
+{
+  "comment": "不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。",
+  "version": 2,
+  "updated": "2026-12-10",
+  "hash": "phash-dct-32",
+  "threshold": 10,
+  "reasonOptions": [
+    "顔ドアップ",
+    "叫び・驚き顔",
+    "大きな煽り文字",
+    "赤い矢印・赤丸",
+    "死・事故・病気を匂わせる",
+    "グロテスク・流血",
+    "下品・性的",
+    "タイトルと中身が違う",
+    "その他",
+    "ダメ自慢",
+    "萌えキャラ",
+    "自動生成系",
+    "顔いらない"
+  ],
+  "samples": [
+    {
+      "videoId": "Z_YpMYTw7mM",
+      "phash": "f2b7cf6024155849",
+      "reasons": [
+        "大きな煽り文字",
+        "ダメ自慢"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "H2cEMTr8adE",
+      "phash": "937bcc2c802e4dd8",
+      "reasons": [
+        "ダメ自慢"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "ZdeoJrfxvQ8",
+      "phash": "cab6cd95a02c344a",
+      "reasons": [
+        "萌えキャラ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "cCi8Iporte8",
+      "phash": "ba75e51c482322e5",
+      "reasons": [
+        "自動生成系"
+      ],
+      "note": "似たようなサムネ多数",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "h68ABnGgvIE",
+      "phash": "a5991f773adef31f",
+      "reasons": [
+        "顔いらない"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "jTl4GBObeKw",
+      "phash": "81ce5ee54b8668cd",
+      "reasons": [],
+      "note": "",
+      "added": "2026-12-10"
+    }
+  ]
+}
