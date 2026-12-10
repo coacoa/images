@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-10 16:09:44 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Elfeed仕分け道場 ― フィルタとスコアでRSSを育てる</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1仕分け ❚ elfeed ❚ RSS ❚ タグ ❚ スコア ❚ 例外 ❚ お断り ❚ 育てる ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">Elfeed仕分け道場<small>― フィルタとスコアでRSSを育てる 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>Elfeed仕分け道場</h1>
+<p>Doom Emacs の RSS リーダー Elfeed を、自分の窓に育てる術をまとめる。<br>
+カギは3層じゃ。タグで仕分ける「フィルタ」、点数で並べる「スコア」、そして例外とお断りの優先順位。<br>
+feed ごとに自動でタグを付け、読むたびに点数を教え込み、週に1回だけ見直す。その運用まで、全12課で見ていく。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、Doom Emacs の Elfeed（elfeed-org で ~/org/elfeed.org から購読リストを管理）について、「RSS ごとにフィルタリングや、おすすめの反映をしていくには、どういうやり方があるか」という相談から生まれた教材です。答えは「elfeed-make-tagger で feed 別にタグを自動付与し、フィルタで出し分ける」「elfeed-score で点数制にして、読むときに教え込む」「例外＞お断り＞パターンの優先順位を点数設計に写す」。医療や金銭の話ではなく、情報の仕分けの型として扱います。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 Elfeedの地図",
+  "desc": "画面とフィルタ言語の基本",
+  "lessons": [
+   {
+    "id": "e1",
+    "title": "Elfeedの流れ ― 集めて、仕分けて、読む",
+    "teach": [
+     "ようこそ。わしは仕分け仙人。今日の題は、Doom Emacs の RSS リーダー Elfeed を「自分の窓」に育てる術じゃ。",
+     "Elfeed の流れは単純じゃ。購読している feed から新着がデータベースに入り、一覧画面（elfeed-search）に並ぶ。記事を開けば本文画面（elfeed-show）。この「並ぶ」ところに手を入れるのが、今日の話の全部じゃ。",
+     "大事なのは、Elfeed は「全部読む」道具ではなく「仕分けてから読む」道具として設計されておることじゃ。タグ、フィルタ、スコア。この3つの仕組みが最初から用意されておる。使いこなす順番に学んでいくぞ。"
+    ],
+    "retry": "Elfeed は集める→仕分ける→読むの流れ。手を入れるのは「並ぶ」ところで、道具はタグ・フィルタ・スコアの3つ。",
+    "quiz": {
+     "q": "Elfeed で「自分の窓」にするために手を入れる場所はどこか？",
+     "choices": [
+      "記事が一覧に並ぶところ（仕分け）",
+      "feed の配信元のサーバー",
+      "Emacs の起動速度"
+     ],
+     "answer": 0,
+     "why": "収集は向こうの仕事、読むのは最後の仕事。自分の都合を反映できるのは、その間の仕分けの層だけじゃ。"
+    }
+   },
+   {
+    "id": "e2",
+    "title": "フィルタ言語の基本 ― @ と + と -",
+    "teach": [
+     "一覧の絞り込みは、フィルタという短い文で書く。基本の部品は3つじゃ。@2-weeks-ago は「2週間以内」、+unread は「未読タグあり」、-junk は「junk タグなし」。これらを空白で並べれば、全部に当てはまる記事だけが残る。",
+     "残りの部品も覚えておくとよい。#50 は「最大50件まで」、そして裸の言葉や正規表現は、タイトルと feed 名に当たる。たとえば「@6-months-ago +unread Linux」と書けば、半年以内の未読で、題か feed 名に Linux を含むものだけになる。",
+     "フィルタは一覧画面で s を押して書き換える。今のあなたの既定が @2-weeks-ago +unread なら、それは「2週間以内の未読だけ出す」という立派な仕分けの第一歩になっておる。"
+    ],
+    "retry": "@期間、+タグ、-タグ、#件数、裸の語はタイトルと feed 名に当たる。空白で並べると全部に一致するものだけ残る。",
+    "quiz": {
+     "q": "「2週間以内の未読だけ、junk を除く」を表すフィルタはどれか？",
+     "choices": [
+      "@2-weeks-ago +unread -junk",
+      "2weeks unread junk",
+      "@unread +2-weeks -ago"
+     ],
+     "answer": 0,
+     "why": "期間は @、タグの必須は +、除外は -。部品の頭文字が、そのまま意味になっておる。"
+    }
+   },
+   {
+    "id": "e3",
+    "title": "feed別フィルタ ― 窓を使い分ける",
+    "teach": [
+     "フィルタの正規表現は feed 名にも当たる。これが feed 別フィルタの入口じゃ。「NHK」と書けば NHK の feed の記事だけ、「ITmedia|gigazine」のように | で並べれば複数 feed をまとめて出せる。",
+     "つまり feed ごとに窓を分けるのに、特別な機能は要らん。よく見る feed は名前で呼び出すフィルタを、たまに見る feed は期間を長くしたフィルタを用意しておけばよい。",
+     "フィルタの文はブックマークやキーに割り当てて保存できる。毎回手で打つのではなく、「いつもの窓」を何枚か用意しておくのが、続く運用じゃ。"
+    ],
+    "retry": "フィルタの語は feed 名にも当たる。よく見る feed は名前指定のフィルタを保存して、窓を使い分ける。",
+    "quiz": {
+     "q": "特定の feed の記事だけを出す方法はどれか？",
+     "choices": [
+      "feed を一度全部削除して入れ直す",
+      "フィルタに feed 名（正規表現）を書く",
+      "記事を1件ずつ手で選ぶしかない"
+     ],
+     "answer": 1,
+     "why": "フィルタの語はタイトルだけでなく feed 名にも一致する。名前で呼ぶのが feed 別フィルタの基本形じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 タグと自動仕分け",
+  "desc": "elfeed-make-tagger で機械に仕分けさせる",
+  "lessons": [
+   {
+    "id": "e4",
+    "title": "タグは分類の札 ― まず手で付けてみる",
+    "teach": [
+     "タグは記事に付ける分類の札じゃ。未読も実は unread というタグで、既読とは「その札が外れた状態」のこと。つまり Elfeed の中では、既読管理すらタグの付け外しで回っておる。",
+     "最初は手で付けてみるのがよい。気に入った記事に star、後で読みたいものに later、ノイズだと思ったものに junk。札の名前は自分で決めてよい。日本語でも動くが、フィルタで打つ手間を考えると短い英語が楽じゃ。",
+     "手で付ける時期は長くなくてよい。目的は、自分の分類の癖を知ることじゃ。どんな札が増えるかが見えたら、次の課の自動化に進む。"
+    ],
+    "retry": "タグは分類の札で、未読も unread タグのこと。まず手で付けて、自分の分類の癖を知るのが先。",
+    "quiz": {
+     "q": "Elfeed で「既読」とは、内部的にはどういう状態か？",
+     "choices": [
+      "記事ファイルが削除された状態",
+      "unread タグが外れた状態",
+      "別のデータベースに移動した状態"
+     ],
+     "answer": 1,
+     "why": "既読もタグの付け外し。だから自動で既読化する仕組みも、タグ操作で作れるのじゃ。"
+    }
+   },
+   {
+    "id": "e5",
+    "title": "elfeed-make-tagger ― feed別に自動で札を付ける",
+    "teach": [
+     "自動仕分けの主役が elfeed-make-tagger じゃ。新着が入るたびに呼ばれるフック（elfeed-new-entry-hook）に登録すると、条件に合う記事へ自動でタグを付けてくれる。",
+     "条件は feed の URL、feed 名、記事のタイトル、リンクなどで書ける。たとえば「feed 名に Linux を含むものには tech を付ける」「この feed には noisy を付ける」という具合じゃ。設定は init の elisp に数行書くだけで、購読リスト側（elfeed.org）を汚さないのも良いところじゃ。",
+     "応用として、unread タグを外す指定もできる。つまり「この feed は自動で既読にする」が作れる。量だけ多くて質の薄い feed は、存在は知らせつつ一覧の主役にはしない、という調整ができるのじゃ。"
+    ],
+    "retry": "elfeed-make-tagger を新規フックに登録すると、feed名やタイトルで自動タグ付け。unread を外せば自動既読も作れる。",
+    "quiz": {
+     "q": "feed 別に自動でタグを付ける仕組みはどれか？",
+     "choices": [
+      "elfeed-make-tagger を elfeed-new-entry-hook に登録する",
+      "elfeed.org の見出しに色を付ける",
+      "feed の配信側に頼んで付けてもらう"
+     ],
+     "answer": 0,
+     "why": "新着が入る瞬間に条件判定して札を付ける。それが tagger の仕事で、設定は elisp 側に置く。"
+    }
+   },
+   {
+    "id": "e6",
+    "title": "お断りタグ ― ノイズは隔離して残す",
+    "teach": [
+     "ノイズ記事の扱いは、あなたの他の仕組みと同じ型でよい。消すのではなく、junk タグを付けて隔離する。フィルタに -junk と書けば普段の窓からは消えるが、ゴミ箱を見たくなれば +junk でいつでも一覧できる。",
+     "お断りの条件は tagger で自動化できる。タイトルに特定の語を含むもの、特定の feed の特定の連載、といった形じゃ。人の目で「またこれか」と思ったパターンが、自動化の候補になる。",
+     "大事なのは、お断りは「型」であって「人」ではないことじゃ。feed 丸ごとではなく、うるさい連載や釣りタイトルだけを落とす。例外の作り方は第4章で扱うぞ。"
+    ],
+    "retry": "ノイズは削除ではなく junk タグで隔離。-junk で普段は隠し、+junk でいつでも見返せる。お断りは型で指定する。",
+    "quiz": {
+     "q": "ノイズ記事の扱いとして、この道場の型に合うものはどれか？",
+     "choices": [
+      "見つけ次第データベースから消す",
+      "junk タグを付けて隔離し、普段のフィルタで隠す",
+      "feed の購読自体をやめるしかない"
+     ],
+     "answer": 1,
+     "why": "隔離なら誤判定でも戻せる。購読をやめるのは最後の手段で、型のお断りが先じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 スコアでおすすめを育てる",
+  "desc": "elfeed-score の点数制",
+  "lessons": [
+   {
+    "id": "e7",
+    "title": "elfeed-score入門 ― 並び順は点数で決める",
+    "teach": [
+     "タグとフィルタが「出すか出さないか」の二値なら、スコアは「どれから読むか」の順序じゃ。その道具が、Elfeed 作者自身の手による拡張 elfeed-score じゃ。",
+     "仕組みは単純で、記事ごとに点数が付き、一覧を点数の高い順に並べられる。点数はルールの合計じゃ。タイトルにこの語があれば +15、この feed は +20、この語は -30、という具合に足し引きする。",
+     "点数が低い記事は、並びの後ろに行くだけで消えはしない。ただし閾値を決めて「この点以下は畳む」こともできる。二値のフィルタと違い、グラデーションで扱えるのがスコアの強みじゃ。"
+    ],
+    "retry": "elfeed-score は記事ごとの点数で並べる仕組み。点数はルールの足し引きで、低いものは後ろに行く（消えはしない）。",
+    "quiz": {
+     "q": "フィルタとスコアの違いはどれか？",
+     "choices": [
+      "フィルタは順序、スコアは二値の出し分け",
+      "フィルタは出す/出さないの二値、スコアは読む順序のグラデーション",
+      "違いはない"
+     ],
+     "answer": 1,
+     "why": "二値で切る層と、点数で並べる層。この2層に分けるのが、仕分け設計の基本じゃ。"
+    }
+   },
+   {
+    "id": "e8",
+    "title": "スコアルールの書き方 ― スコアファイルの形",
+    "teach": [
+     "ルールはスコアファイルという1つのファイルに、S式で書く。形は「対象の種類ごとに、条件と点数の組を並べる」だけじゃ。対象は title（タイトル）、feed（feed名）、content（本文）、tag（タグ）、link、date（日付）など。",
+     "書き方の例じゃ。（title（:text \"Linux\" :value 15）（:text \"炎上\" :value -30））（feed（:regex \"NHK\" :value -10））（tag（:tags（tech）:value 10））――意味はそのまま、Linux の語に +15、炎上に -30、といった足し引きの表じゃ。",
+     "点の大きさに正解はないが、目安はある。例外級の信頼は大きく（+100）、好みの語は中くらい（+10〜20）、お断り級は大きく負に（-100）。合計で競うので、桁の設計が優先順位の設計になる。"
+    ],
+    "retry": "スコアファイルに「対象（title/feed/tag等）×条件×点数」を S式で書く。桁の大きさが、そのまま優先順位になる。",
+    "quiz": {
+     "q": "スコアルールの桁の設計として適切なものはどれか？",
+     "choices": [
+      "全部同じ点数にする",
+      "例外級は大きく、好みの語は中くらい、お断り級は大きく負に",
+      "点数は小さいほど優先される"
+     ],
+     "answer": 1,
+     "why": "点数は合計で競う。信頼とお断りを大きな桁に置くから、細かい好みに埋もれず効くのじゃ。"
+    }
+   },
+   {
+    "id": "e9",
+    "title": "その場で教える ― 読むときの一手間",
+    "teach": [
+     "スコア表を最初から完璧に書く必要はない。育てるのが前提じゃ。elfeed-score には対話コマンドがあり、読んでいる記事やその feed に対して、その場で点数を足すルールをスコアファイルへ追記できる。",
+     "運用はこうじゃ。読んでいて「この feed は当たりが多い」と思ったら、その場で feed に加点。「この連載は毎回釣りだ」と思ったら、タイトルの語に減点。1回の操作は数秒で、それが全部の未来の記事に効く。",
+     "これは郵便の仕分けと同じじゃ。最初から完璧なルール表を作るのではなく、届いたものを見て「この差出人は机へ」「この手のチラシは箱へ」と、その場で決めて表に残す。判断の蓄積が、そのままおすすめの精度になる。"
+    ],
+    "retry": "スコアは作るものではなく育てるもの。読むときに「当たり/外れ」をその場でルール化して追記するのが運用の中心。",
+    "quiz": {
+     "q": "スコア表の育て方として正しいものはどれか？",
+     "choices": [
+      "最初に完璧なルールを書き上げて、二度と触らない",
+      "読むたびに当たり外れをその場でルール化して追記する",
+      "点数は自動で学習されるので何もしなくてよい"
+     ],
+     "answer": 1,
+     "why": "elfeed-score は自動学習ではなく、判断の蓄積で育つ。その場の一手間が、未来の全記事に効くのじゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 運用と共有",
+  "desc": "優先順位と、他の仕組みとの接続",
+  "lessons": [
+   {
+    "id": "e10",
+    "title": "例外＞お断り＞パターン ― 優先順位を点数に写す",
+    "teach": [
+     "あなたの仕分けの原則は、例外＞お断り＞パターンじゃったな。例外は「この人・この feed は信頼する」、お断りは「この型は要らない」、パターンは「語の足し引き」。この順序を、そのまま点数の桁に写す。",
+     "写し方はこうじゃ。贔屓の feed には +100 級の加点、お断りの語には -100 級の減点、好みの語のパターンは ±10〜20。桁が違えば、合計しても順序が崩れない。たとえば贔屓 feed の記事に釣りっぽい語があっても、例外が勝って表に出る。",
+     "タグ側でも同じ順序が作れる。例外 feed には star を自動付与し、フィルタで +star を優先表示する。点数とタグ、どちらでも「型は同じ」にしておくと、他の道具へ移すときも迷わない。"
+    ],
+    "retry": "例外は ±100級、お断りも大きな桁、パターンは ±10〜20。桁の差が、合計計算でも優先順位を保つ。",
+    "quiz": {
+     "q": "例外＞お断り＞パターンをスコアで実現するコツはどれか？",
+     "choices": [
+      "例外とパターンを同じ点数にする",
+      "例外とお断りに大きな桁、パターンに小さな桁を割り当てる",
+      "例外はルールに書かず、毎回手で探す"
+     ],
+     "answer": 1,
+     "why": "合計で競う仕組みでは、桁の差が優先順位そのものになる。これが写し方じゃ。"
+    }
+   },
+   {
+    "id": "e11",
+    "title": "filterlist.jsonと共有する ― お断りは1か所で管理",
+    "teach": [
+     "あなたは既に、ブラウザと mini-net で filterlist.json（お断り・例外・関心キーワード）を共有しておる。Elfeed もその輪に入れられる。",
+     "やり方は、静的JSONマスターの流儀そのままじゃ。Elfeed 側は読み手になる。スコアファイルや tagger のルールを、filterlist.json から生成する小さな仕組みを用意すれば、お断りの語を直す場所は1か所のままになる。",
+     "逆向き、つまり Elfeed で育てた判断を JSON 側へ書き戻すのは、手作業の輸出に留めるのが安全じゃ。書き手は1か所、読み手は多数。この原則は、ホワイトリストのマスター運用と同じじゃな。"
+    ],
+    "retry": "お断り・例外は filterlist.json が親。Elfeed は読み手としてルールを生成し、書き戻しは手作業の輸出だけにする。",
+    "quiz": {
+     "q": "filterlist.json と Elfeed の関係として正しいものはどれか？",
+     "choices": [
+      "Elfeed が自動で JSON を書き換える",
+      "JSON が親で、Elfeed は読んでルールを生成する側",
+      "共有はできないので二重管理が必須"
+     ],
+     "answer": 1,
+     "why": "書き手は1か所、読み手は多数。静的JSONマスターの原則を、ここでも守るのじゃ。"
+    }
+   },
+   {
+    "id": "e12",
+    "title": "週1の見直し ― ゴミ箱とスコア表を眺める",
+    "teach": [
+     "最後は運用の型じゃ。仕分けは放っておくと、ルールのほうが古くなる。週に1回、短い見直しの時間を取る。見るのは2つだけ。junk に落ちた記事（誤判定がないか）と、スコア表（最近足したルールが効いているか）。",
+     "誤判定を見つけたら、その場で直す。贔屓の記事が junk に落ちていたら例外の加点が足りない証拠だし、釣り記事が表に出続けていたら、お断りの語が足りない。見直しは「表の修理」ではなく「センサーの校正」じゃ。",
+     "これで卒業じゃ。フィルタで仕分け、スコアで並べ、例外とお断りを優先順位どおりに効かせ、週1で校正する。RSS の洪水は、仕分けの型があれば、毎朝の楽しみに変わる。"
+    ],
+    "retry": "週1で junk の誤判定とスコア表を眺める。見直しは表の修理ではなく、センサーの校正。",
+    "quiz": {
+     "q": "週1の見直しで見るべきものはどれか？",
+     "choices": [
+      "全記事を読み直すこと",
+      "junk の誤判定と、スコア表の効き具合",
+      "feed の購読数を増やすこと"
+     ],
+     "answer": 1,
+     "why": "仕分けの精度は校正で保つ。誤判定の発見が、次のルール改善の材料になるのじゃ。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'elfeedShiwakeDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tw(str,size){ var w=0; for(var i=0;i<str.length;i++){ w += (str.charCodeAt(i)>0xFF ? size : size*0.58); } return w; }
+function _fit(str,w,size){ var s=size; while(s>8 && _tw(str,s)>w){ s-=0.5; } return s; }
+function _tx(x,y,str,col,size){ var s=_fit(str,344,size||12); return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ var cx=x+w/2, cy=y+h/2, avail=w-10, rect='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/>';
+  if(_tw(label,12)<=avail){ return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+  var brks='／・ \u3000、―→=＝', best=-1, i, ch, l1, l2;
+  for(i=1;i<label.length;i++){ if(brks.indexOf(label.charAt(i))>=0 && (best<0 || Math.abs(i-label.length/2)<Math.abs(best-label.length/2))){ best=i; } }
+  if(best>0){ ch=label.charAt(best); if(ch===' '||ch==='\u3000'){ l1=label.slice(0,best); l2=label.slice(best+1); } else { l1=label.slice(0,best+1); l2=label.slice(best+1); } }
+  else { var mid=Math.ceil(label.length/2); l1=label.slice(0,mid); l2=label.slice(mid); }
+  if(l1 && l2){ var fs=Math.min(_fit(l1,avail,12), _fit(l2,avail,12)); return rect+'<text x="'+cx+'" y="'+(cy-1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l1+'</text><text x="'+cx+'" y="'+(cy+fs+1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l2+'</text>'; }
+  var fs2=_fit(label,avail,12); return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+fs2+'" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+e1: _svg(_tx(180,16,'Elfeedの流れ',DM,12) + _bx(16,38,104,44,'集める（feed）','#173a5a') + _bx(128,38,104,44,'仕分ける','#14503a') + _bx(240,38,104,44,'読む','#5a3a17') + _tx(180,104,'手を入れるのは「並ぶ」ところ',GN,11)),
+e2: _svg(_tx(180,16,'フィルタの部品',DM,12) + _tx(180,44,'@2-weeks-ago（期間） +unread（必須タグ） -junk（除外）',YL,11) + _tx(180,66,'#50（件数）／裸の語はタイトルと feed 名に当たる',YL,11) + _tx(180,98,'空白で並べると、全部に一致したものだけ残る',GN,11)),
+e3: _svg(_tx(180,16,'feed別フィルタ',DM,12) + _tx(180,44,'フィルタの語は feed 名にも当たる',YL,11) + _tx(180,66,'「NHK」「ITmedia|gigazine」のように名前で呼ぶ',YL,11) + _tx(180,98,'いつもの窓を保存して使い分ける',GN,11)),
+e4: _svg(_tx(180,16,'タグは分類の札',DM,12) + _bx(16,38,104,44,'star 気に入った','#14503a') + _bx(128,38,104,44,'later 後で読む','#173a5a') + _bx(240,38,104,44,'junk ノイズ','#5a3a17') + _tx(180,104,'未読も unread という札。まず手で付けて癖を知る',GN,11)),
+e5: _svg(_tx(180,16,'elfeed-make-tagger',DM,12) + _tx(180,44,'新規フックで、新着の入る瞬間に条件判定',YL,11) + _tx(180,66,'feed名・タイトル・URLで自動タグ付け',YL,11) + _tx(180,98,'unread を外せば「自動で既読」も作れる',GN,11)),
+e6: _svg(_tx(180,16,'お断りは隔離',DM,12) + _bx(16,38,104,44,'普段の窓 -junk','#173a5a') + _bx(128,38,104,44,'ゴミ箱 +junk','#5a3a17') + _bx(240,38,104,44,'戻す 札を外す','#14503a') + _tx(180,104,'消さずに隔離。お断りは「型」であって「人」ではない',GN,11)),
+e7: _svg(_tx(180,16,'スコアは順序の仕組み',DM,12) + _tx(180,44,'フィルタ＝出す/出さないの二値',YL,11) + _tx(180,66,'スコア＝点数の合計で、読む順序を決める',YL,11) + _tx(180,98,'低い記事は後ろに行くだけで、消えはしない',GN,11)),
+e8: _svg(_tx(180,16,'スコアファイルの形',DM,12) + _tx(180,44,'対象（title / feed / tag / date）× 条件 × 点数',YL,11) + _tx(180,66,'例：Linux +15、炎上 -30、贔屓feed +100',YL,11) + _tx(180,98,'桁の大きさが、優先順位の設計になる',GN,11)),
+e9: _svg(_tx(180,16,'その場で教える',DM,12) + _bx(16,38,104,44,'読む','#173a5a') + _bx(128,38,104,44,'当たり/外れを判定','#14503a') + _bx(240,38,104,44,'ルールに追記','#5a3a17') + _tx(180,104,'判断の蓄積が、そのままおすすめの精度になる',GN,11)),
+e10: _svg(_tx(180,16,'優先順位を点数に写す',DM,12) + _bx(16,38,104,44,'例外 ±100級','#14503a') + _bx(128,38,104,44,'お断り 大きな桁','#5a3a17') + _bx(240,38,104,44,'パターン ±10〜20','#173a5a') + _tx(180,104,'桁が違えば、合計しても順序は崩れない',GN,11)),
+e11: _svg(_tx(180,16,'お断りは1か所で管理',DM,12) + _tx(180,44,'filterlist.json が親（お断り・例外・関心）',YL,11) + _tx(180,66,'Elfeed は読み手：ルールを生成して取り込む',YL,11) + _tx(180,98,'書き手は1か所、読み手は多数',GN,11)),
+e12: _svg(_tx(180,16,'週1の見直し',DM,12) + _bx(16,38,104,44,'junk の誤判定','#5a3a17') + _bx(128,38,104,44,'スコア表の効き','#173a5a') + _bx(240,38,104,44,'その場で校正','#14503a') + _tx(180,104,'見直しは表の修理ではなく、センサーの校正',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが仕分け仙人じゃ」\nテーマは「お断りは仕組み、点数はおすすめ」——Elfeed のフィルタとスコアで、RSS を自分の窓に仕分ける術を見ていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','仕分け仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','仕分け仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','仕分け仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','仕分け仙人');
+msg += '\n\n――全課、修了じゃ！\nフィルタで仕分け、スコアで並べ、例外とお断りを優先順位どおりに効かせる。教えるのは読むときの一手間、見直すのは週に1回だけ。RSS は放っておくと洪水になるが、仕分けの型があれば自分の窓になる。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 Elfeedの地図</h2>
+<h3>Elfeedの流れ ― 集めて、仕分けて、読む</h3>
+<p>ようこそ。わしは仕分け仙人。今日の題は、Doom Emacs の RSS リーダー Elfeed を「自分の窓」に育てる術じゃ。</p>
+<p>Elfeed の流れは単純じゃ。購読している feed から新着がデータベースに入り、一覧画面（elfeed-search）に並ぶ。記事を開けば本文画面（elfeed-show）。この「並ぶ」ところに手を入れるのが、今日の話の全部じゃ。</p>
+<p>大事なのは、Elfeed は「全部読む」道具ではなく「仕分けてから読む」道具として設計されておることじゃ。タグ、フィルタ、スコア。この3つの仕組みが最初から用意されておる。使いこなす順番に学んでいくぞ。</p>
+<h3>フィルタ言語の基本 ― @ と + と -</h3>
+<p>一覧の絞り込みは、フィルタという短い文で書く。基本の部品は3つじゃ。@2-weeks-ago は「2週間以内」、+unread は「未読タグあり」、-junk は「junk タグなし」。これらを空白で並べれば、全部に当てはまる記事だけが残る。</p>
+<p>残りの部品も覚えておくとよい。#50 は「最大50件まで」、そして裸の言葉や正規表現は、タイトルと feed 名に当たる。たとえば「@6-months-ago +unread Linux」と書けば、半年以内の未読で、題か feed 名に Linux を含むものだけになる。</p>
+<p>フィルタは一覧画面で s を押して書き換える。今のあなたの既定が @2-weeks-ago +unread なら、それは「2週間以内の未読だけ出す」という立派な仕分けの第一歩になっておる。</p>
+<h3>feed別フィルタ ― 窓を使い分ける</h3>
+<p>フィルタの正規表現は feed 名にも当たる。これが feed 別フィルタの入口じゃ。「NHK」と書けば NHK の feed の記事だけ、「ITmedia|gigazine」のように | で並べれば複数 feed をまとめて出せる。</p>
+<p>つまり feed ごとに窓を分けるのに、特別な機能は要らん。よく見る feed は名前で呼び出すフィルタを、たまに見る feed は期間を長くしたフィルタを用意しておけばよい。</p>
+<p>フィルタの文はブックマークやキーに割り当てて保存できる。毎回手で打つのではなく、「いつもの窓」を何枚か用意しておくのが、続く運用じゃ。</p>
+<h2>第2章 タグと自動仕分け</h2>
+<h3>タグは分類の札 ― まず手で付けてみる</h3>
+<p>タグは記事に付ける分類の札じゃ。未読も実は unread というタグで、既読とは「その札が外れた状態」のこと。つまり Elfeed の中では、既読管理すらタグの付け外しで回っておる。</p>
+<p>最初は手で付けてみるのがよい。気に入った記事に star、後で読みたいものに later、ノイズだと思ったものに junk。札の名前は自分で決めてよい。日本語でも動くが、フィルタで打つ手間を考えると短い英語が楽じゃ。</p>
+<p>手で付ける時期は長くなくてよい。目的は、自分の分類の癖を知ることじゃ。どんな札が増えるかが見えたら、次の課の自動化に進む。</p>
+<h3>elfeed-make-tagger ― feed別に自動で札を付ける</h3>
+<p>自動仕分けの主役が elfeed-make-tagger じゃ。新着が入るたびに呼ばれるフック（elfeed-new-entry-hook）に登録すると、条件に合う記事へ自動でタグを付けてくれる。</p>
+<p>条件は feed の URL、feed 名、記事のタイトル、リンクなどで書ける。たとえば「feed 名に Linux を含むものには tech を付ける」「この feed には noisy を付ける」という具合じゃ。設定は init の elisp に数行書くだけで、購読リスト側（elfeed.org）を汚さないのも良いところじゃ。</p>
+<p>応用として、unread タグを外す指定もできる。つまり「この feed は自動で既読にする」が作れる。量だけ多くて質の薄い feed は、存在は知らせつつ一覧の主役にはしない、という調整ができるのじゃ。</p>
+<h3>お断りタグ ― ノイズは隔離して残す</h3>
+<p>ノイズ記事の扱いは、あなたの他の仕組みと同じ型でよい。消すのではなく、junk タグを付けて隔離する。フィルタに -junk と書けば普段の窓からは消えるが、ゴミ箱を見たくなれば +junk でいつでも一覧できる。</p>
+<p>お断りの条件は tagger で自動化できる。タイトルに特定の語を含むもの、特定の feed の特定の連載、といった形じゃ。人の目で「またこれか」と思ったパターンが、自動化の候補になる。</p>
+<p>大事なのは、お断りは「型」であって「人」ではないことじゃ。feed 丸ごとではなく、うるさい連載や釣りタイトルだけを落とす。例外の作り方は第4章で扱うぞ。</p>
+<h2>第3章 スコアでおすすめを育てる</h2>
+<h3>elfeed-score入門 ― 並び順は点数で決める</h3>
+<p>タグとフィルタが「出すか出さないか」の二値なら、スコアは「どれから読むか」の順序じゃ。その道具が、Elfeed 作者自身の手による拡張 elfeed-score じゃ。</p>
+<p>仕組みは単純で、記事ごとに点数が付き、一覧を点数の高い順に並べられる。点数はルールの合計じゃ。タイトルにこの語があれば +15、この feed は +20、この語は -30、という具合に足し引きする。</p>
+<p>点数が低い記事は、並びの後ろに行くだけで消えはしない。ただし閾値を決めて「この点以下は畳む」こともできる。二値のフィルタと違い、グラデーションで扱えるのがスコアの強みじゃ。</p>
+<h3>スコアルールの書き方 ― スコアファイルの形</h3>
+<p>ルールはスコアファイルという1つのファイルに、S式で書く。形は「対象の種類ごとに、条件と点数の組を並べる」だけじゃ。対象は title（タイトル）、feed（feed名）、content（本文）、tag（タグ）、link、date（日付）など。</p>
+<p>書き方の例じゃ。（title（:text "Linux" :value 15）（:text "炎上" :value -30））（feed（:regex "NHK" :value -10））（tag（:tags（tech）:value 10））――意味はそのまま、Linux の語に +15、炎上に -30、といった足し引きの表じゃ。</p>
+<p>点の大きさに正解はないが、目安はある。例外級の信頼は大きく（+100）、好みの語は中くらい（+10〜20）、お断り級は大きく負に（-100）。合計で競うので、桁の設計が優先順位の設計になる。</p>
+<h3>その場で教える ― 読むときの一手間</h3>
+<p>スコア表を最初から完璧に書く必要はない。育てるのが前提じゃ。elfeed-score には対話コマンドがあり、読んでいる記事やその feed に対して、その場で点数を足すルールをスコアファイルへ追記できる。</p>
+<p>運用はこうじゃ。読んでいて「この feed は当たりが多い」と思ったら、その場で feed に加点。「この連載は毎回釣りだ」と思ったら、タイトルの語に減点。1回の操作は数秒で、それが全部の未来の記事に効く。</p>
+<p>これは郵便の仕分けと同じじゃ。最初から完璧なルール表を作るのではなく、届いたものを見て「この差出人は机へ」「この手のチラシは箱へ」と、その場で決めて表に残す。判断の蓄積が、そのままおすすめの精度になる。</p>
+<h2>第4章 運用と共有</h2>
+<h3>例外＞お断り＞パターン ― 優先順位を点数に写す</h3>
+<p>あなたの仕分けの原則は、例外＞お断り＞パターンじゃったな。例外は「この人・この feed は信頼する」、お断りは「この型は要らない」、パターンは「語の足し引き」。この順序を、そのまま点数の桁に写す。</p>
+<p>写し方はこうじゃ。贔屓の feed には +100 級の加点、お断りの語には -100 級の減点、好みの語のパターンは ±10〜20。桁が違えば、合計しても順序が崩れない。たとえば贔屓 feed の記事に釣りっぽい語があっても、例外が勝って表に出る。</p>
+<p>タグ側でも同じ順序が作れる。例外 feed には star を自動付与し、フィルタで +star を優先表示する。点数とタグ、どちらでも「型は同じ」にしておくと、他の道具へ移すときも迷わない。</p>
+<h3>filterlist.jsonと共有する ― お断りは1か所で管理</h3>
+<p>あなたは既に、ブラウザと mini-net で filterlist.json（お断り・例外・関心キーワード）を共有しておる。Elfeed もその輪に入れられる。</p>
+<p>やり方は、静的JSONマスターの流儀そのままじゃ。Elfeed 側は読み手になる。スコアファイルや tagger のルールを、filterlist.json から生成する小さな仕組みを用意すれば、お断りの語を直す場所は1か所のままになる。</p>
+<p>逆向き、つまり Elfeed で育てた判断を JSON 側へ書き戻すのは、手作業の輸出に留めるのが安全じゃ。書き手は1か所、読み手は多数。この原則は、ホワイトリストのマスター運用と同じじゃな。</p>
+<h3>週1の見直し ― ゴミ箱とスコア表を眺める</h3>
+<p>最後は運用の型じゃ。仕分けは放っておくと、ルールのほうが古くなる。週に1回、短い見直しの時間を取る。見るのは2つだけ。junk に落ちた記事（誤判定がないか）と、スコア表（最近足したルールが効いているか）。</p>
+<p>誤判定を見つけたら、その場で直す。贔屓の記事が junk に落ちていたら例外の加点が足りない証拠だし、釣り記事が表に出続けていたら、お断りの語が足りない。見直しは「表の修理」ではなく「センサーの校正」じゃ。</p>
+<p>これで卒業じゃ。フィルタで仕分け、スコアで並べ、例外とお断りを優先順位どおりに効かせ、週1で校正する。RSS の洪水は、仕分けの型があれば、毎朝の楽しみに変わる。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>

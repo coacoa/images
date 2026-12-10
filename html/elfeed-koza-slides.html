@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-10 16:10:00 JST (elfeed koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― Elfeed仕分け術 ― フィルタとスコアでRSSを育てる</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "Elfeed仕分け術", "body": "会話型講座\nフィルタとスコアでRSSを育てる\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日は、ドゥームイーマックスのアールエスエスリーダー、エルフィードの仕分けの話です。"}, {"title": "まず地図から", "body": "集めて、仕分けて、読む\n\nモモ：エルフィードって、集めた記事を全部読むものだと思ってました。どこに手を入れれば、自分の窓になるんですか？", "narration": "エルフィードって、集めた記事を全部読むものだと思ってました。どこに手を入れれば、自分の窓になるんですか？"}, {"title": "手を入れるのは真ん中", "body": "「並ぶ」ところが仕分けの層\n\nクロ：流れは、集める、仕分ける、読む、の3つです。自分の都合を反映できるのは真ん中の仕分けの層だけ。道具はタグ、フィルタ、スコアの3つです。", "narration": "流れは、集める、仕分ける、読む、の3つです。自分の都合を反映できるのは真ん中の仕分けの層だけ。道具はタグ、フィルタ、スコアの3つです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">Elfeedの流れ</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">集める（feed）</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">仕分ける</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">読む</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">手を入れるのは「並ぶ」ところ</text></svg>"}, {"title": "フィルタの部品", "body": "アット、プラス、マイナス\n\nクロ：フィルタは短い文で書きます。アット2ウィークスアゴーで2週間以内、プラスアンレッドで未読、マイナスジャンクで除外。この3つの部品が基本です。", "narration": "フィルタは短い文で書きます。アット2ウィークスアゴーで2週間以内、プラスアンレッドで未読、マイナスジャンクで除外。この3つの部品が基本です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">フィルタの部品</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">@2-weeks-ago（期間） +unread（必須タグ） -junk（除外）</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">#50（件数）／裸の語はタイトルと feed 名に当たる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">空白で並べると、全部に一致したものだけ残る</text></svg>"}, {"title": "feed別フィルタ", "body": "名前で呼べば、窓が分かれる\n\nクロ：フィルタの言葉は、記事のタイトルだけでなくフィードの名前にも当たります。だから、よく見るフィードは名前で呼び出すフィルタを保存しておけば、窓を使い分けられます。", "narration": "フィルタの言葉は、記事のタイトルだけでなくフィードの名前にも当たります。だから、よく見るフィードは名前で呼び出すフィルタを保存しておけば、窓を使い分けられます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">feed別フィルタ</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">フィルタの語は feed 名にも当たる</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">「NHK」「ITmedia|gigazine」のように名前で呼ぶ</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">いつもの窓を保存して使い分ける</text></svg>"}, {"title": "タグは札", "body": "未読も、実はタグ\n\nモモ：タグって、記事に付ける分類の札ですよね。未読もタグなんですか？", "narration": "タグって、記事に付ける分類の札ですよね。未読もタグなんですか？"}, {"title": "その通り", "body": "既読とは、札が外れた状態\n\nクロ：その通りです。未読はアンレッドというタグで、既読はそれが外れた状態。だから自動で既読にする仕組みも、タグの操作で作れるんです。", "narration": "その通りです。未読はアンレッドというタグで、既読はそれが外れた状態。だから自動で既読にする仕組みも、タグの操作で作れるんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">タグは分類の札</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">star</text><text x=\"68\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">気に入った</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">later 後で読む</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">junk ノイズ</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">未読も unread という札。まず手で付けて癖を知る</text></svg>"}, {"title": "自動仕分け", "body": "タガーが新着に札を付ける\n\nクロ：エルフィードメイクタガーという仕組みを新規フックに入れると、新着が入る瞬間に、フィード名やタイトルで自動的にタグを付けられます。量の多いフィードは、自動で既読にすることもできます。", "narration": "エルフィードメイクタガーという仕組みを新規フックに入れると、新着が入る瞬間に、フィード名やタイトルで自動的にタグを付けられます。量の多いフィードは、自動で既読にすることもできます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">elfeed-make-tagger</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">新規フックで、新着の入る瞬間に条件判定</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">feed名・タイトル・URLで自動タグ付け</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">unread を外せば「自動で既読」も作れる</text></svg>"}, {"title": "お断りは隔離", "body": "消さずに、ゴミ箱へ\n\nクロ：ノイズ記事は消しません。ジャンクタグを付けて隔離します。普段の窓では隠れて、見たくなればゴミ箱だけを一覧できる。お断りは人が対象ではなく、型が対象です。", "narration": "ノイズ記事は消しません。ジャンクタグを付けて隔離します。普段の窓では隠れて、見たくなればゴミ箱だけを一覧できる。お断りは人が対象ではなく、型が対象です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">お断りは隔離</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">普段の窓 -junk</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">ゴミ箱 +junk</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">戻す 札を外す</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">消さずに隔離。お断りは「型」であって「人」ではない</text></svg>"}, {"title": "スコアの出番", "body": "出すか出さないか、から順序へ\n\nモモ：フィルタでだいぶ絞れそうです。スコアは、さらに何をするものなんですか？", "narration": "フィルタでだいぶ絞れそうです。スコアは、さらに何をするものなんですか？"}, {"title": "点数で並べる", "body": "低い記事は後ろに行くだけ\n\nクロ：スコアは、記事ごとの点数で読む順序を決める仕組みです。タイトルにこの語があればプラス15、このフィードはプラス20、という足し引き。低い記事は消えずに後ろに行くだけなのが、二値のフィルタとの違いです。", "narration": "スコアは、記事ごとの点数で読む順序を決める仕組みです。タイトルにこの語があればプラス15、このフィードはプラス20、という足し引き。低い記事は消えずに後ろに行くだけなのが、二値のフィルタとの違いです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">スコアは順序の仕組み</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">フィルタ＝出す/出さないの二値</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">スコア＝点数の合計で、読む順序を決める</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">低い記事は後ろに行くだけで、消えはしない</text></svg>"}, {"title": "スコアファイル", "body": "桁の大きさが優先順位\n\nクロ：ルールはスコアファイルに書きます。対象はタイトル、フィード、タグ、日付など。例外級はプラス100、お断り級はマイナス100、好みの語はプラス10から20くらい。桁の設計が、そのまま優先順位の設計になります。", "narration": "ルールはスコアファイルに書きます。対象はタイトル、フィード、タグ、日付など。例外級はプラス100、お断り級はマイナス100、好みの語はプラス10から20くらい。桁の設計が、そのまま優先順位の設計になります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">スコアファイルの形</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">対象（title / feed / tag / date）× 条件 × 点数</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">例：Linux +15、炎上 -30、贔屓feed +100</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">桁の大きさが、優先順位の設計になる</text></svg>"}, {"title": "その場で教える", "body": "スコアは育てるもの\n\nクロ：最初から完璧な表は要りません。読んでいて当たりの多いフィードにはその場で加点、釣りの連載には減点。その一手間が、未来の全部の記事に効きます。", "narration": "最初から完璧な表は要りません。読んでいて当たりの多いフィードにはその場で加点、釣りの連載には減点。その一手間が、未来の全部の記事に効きます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">その場で教える</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">読む</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">当たり/外</text><text x=\"180\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">れを判定</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">ルールに追記</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">判断の蓄積が、そのままおすすめの精度になる</text></svg>"}, {"title": "優先順位", "body": "例外、お断り、パターンの順\n\nクロ：あなたの原則、例外はお断りより上、パターンは一番下、という順序も、点数の桁にそのまま写せます。贔屓のフィードに大きな加点があれば、釣りっぽい語があっても例外が勝ちます。", "narration": "あなたの原則、例外はお断りより上、パターンは一番下、という順序も、点数の桁にそのまま写せます。贔屓のフィードに大きな加点があれば、釣りっぽい語があっても例外が勝ちます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">優先順位を点数に写す</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">例外 ±100級</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">お断り 大きな桁</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">パターン</text><text x=\"292\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">±10〜20</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">桁が違えば、合計しても順序は崩れない</text></svg>"}, {"title": "共有の輪", "body": "お断りリストは1か所で管理\n\nクロ：ブラウザとミニネットで共有しているフィルタリストジェイソンが親です。エルフィードは読み手になって、そこからルールを生成する。書き手は1か所、読み手は多数、という原則はここでも同じです。", "narration": "ブラウザとミニネットで共有しているフィルタリストジェイソンが親です。エルフィードは読み手になって、そこからルールを生成する。書き手は1か所、読み手は多数、という原則はここでも同じです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">お断りは1か所で管理</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">filterlist.json が親（お断り・例外・関心）</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">Elfeed は読み手：ルールを生成して取り込む</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">書き手は1か所、読み手は多数</text></svg>"}, {"title": "週1の見直し", "body": "校正が精度を保つ\n\nクロ：最後は運用です。週に1回、ジャンクに落ちた記事の誤判定と、スコア表の効き具合を眺める。見直しは表の修理ではなく、センサーの校正です。", "narration": "最後は運用です。週に1回、ジャンクに落ちた記事の誤判定と、スコア表の効き具合を眺める。見直しは表の修理ではなく、センサーの校正です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">週1の見直し</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">junk の誤判定</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">スコア表の効き</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">その場で校正</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">見直しは表の修理ではなく、センサーの校正</text></svg>"}, {"title": "まとめ", "body": "仕分けて、並べて、週1で校正\n\nクロ：まとめです。フィルタで仕分け、スコアで並べ、例外とお断りを優先順位どおりに効かせて、週に1回校正する。それでアールエスエスの洪水が、毎朝の楽しみに変わります。", "narration": "まとめです。フィルタで仕分け、スコアで並べ、例外とお断りを優先順位どおりに効かせて、週に1回校正する。それでアールエスエスの洪水が、毎朝の楽しみに変わります。"}, {"title": "おわり", "body": "次は実機でタガーを1つ\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>Elfeed仕分け術</h3>
+<p>会話型講座</p>
+<p>フィルタとスコアでRSSを育てる</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>まず地図から</h3>
+<p>集めて、仕分けて、読む</p>
+<p>モモ：エルフィードって、集めた記事を全部読むものだと思ってました。どこに手を入れれば、自分の窓になるんですか？</p>
+<h3>手を入れるのは真ん中</h3>
+<p>「並ぶ」ところが仕分けの層</p>
+<p>クロ：流れは、集める、仕分ける、読む、の3つです。自分の都合を反映できるのは真ん中の仕分けの層だけ。道具はタグ、フィルタ、スコアの3つです。</p>
+<h3>フィルタの部品</h3>
+<p>アット、プラス、マイナス</p>
+<p>クロ：フィルタは短い文で書きます。アット2ウィークスアゴーで2週間以内、プラスアンレッドで未読、マイナスジャンクで除外。この3つの部品が基本です。</p>
+<h3>feed別フィルタ</h3>
+<p>名前で呼べば、窓が分かれる</p>
+<p>クロ：フィルタの言葉は、記事のタイトルだけでなくフィードの名前にも当たります。だから、よく見るフィードは名前で呼び出すフィルタを保存しておけば、窓を使い分けられます。</p>
+<h3>タグは札</h3>
+<p>未読も、実はタグ</p>
+<p>モモ：タグって、記事に付ける分類の札ですよね。未読もタグなんですか？</p>
+<h3>その通り</h3>
+<p>既読とは、札が外れた状態</p>
+<p>クロ：その通りです。未読はアンレッドというタグで、既読はそれが外れた状態。だから自動で既読にする仕組みも、タグの操作で作れるんです。</p>
+<h3>自動仕分け</h3>
+<p>タガーが新着に札を付ける</p>
+<p>クロ：エルフィードメイクタガーという仕組みを新規フックに入れると、新着が入る瞬間に、フィード名やタイトルで自動的にタグを付けられます。量の多いフィードは、自動で既読にすることもできます。</p>
+<h3>お断りは隔離</h3>
+<p>消さずに、ゴミ箱へ</p>
+<p>クロ：ノイズ記事は消しません。ジャンクタグを付けて隔離します。普段の窓では隠れて、見たくなればゴミ箱だけを一覧できる。お断りは人が対象ではなく、型が対象です。</p>
+<h3>スコアの出番</h3>
+<p>出すか出さないか、から順序へ</p>
+<p>モモ：フィルタでだいぶ絞れそうです。スコアは、さらに何をするものなんですか？</p>
+<h3>点数で並べる</h3>
+<p>低い記事は後ろに行くだけ</p>
+<p>クロ：スコアは、記事ごとの点数で読む順序を決める仕組みです。タイトルにこの語があればプラス15、このフィードはプラス20、という足し引き。低い記事は消えずに後ろに行くだけなのが、二値のフィルタとの違いです。</p>
+<h3>スコアファイル</h3>
+<p>桁の大きさが優先順位</p>
+<p>クロ：ルールはスコアファイルに書きます。対象はタイトル、フィード、タグ、日付など。例外級はプラス100、お断り級はマイナス100、好みの語はプラス10から20くらい。桁の設計が、そのまま優先順位の設計になります。</p>
+<h3>その場で教える</h3>
+<p>スコアは育てるもの</p>
+<p>クロ：最初から完璧な表は要りません。読んでいて当たりの多いフィードにはその場で加点、釣りの連載には減点。その一手間が、未来の全部の記事に効きます。</p>
+<h3>優先順位</h3>
+<p>例外、お断り、パターンの順</p>
+<p>クロ：あなたの原則、例外はお断りより上、パターンは一番下、という順序も、点数の桁にそのまま写せます。贔屓のフィードに大きな加点があれば、釣りっぽい語があっても例外が勝ちます。</p>
+<h3>共有の輪</h3>
+<p>お断りリストは1か所で管理</p>
+<p>クロ：ブラウザとミニネットで共有しているフィルタリストジェイソンが親です。エルフィードは読み手になって、そこからルールを生成する。書き手は1か所、読み手は多数、という原則はここでも同じです。</p>
+<h3>週1の見直し</h3>
+<p>校正が精度を保つ</p>
+<p>クロ：最後は運用です。週に1回、ジャンクに落ちた記事の誤判定と、スコア表の効き具合を眺める。見直しは表の修理ではなく、センサーの校正です。</p>
+<h3>まとめ</h3>
+<p>仕分けて、並べて、週1で校正</p>
+<p>クロ：まとめです。フィルタで仕分け、スコアで並べ、例外とお断りを優先順位どおりに効かせて、週に1回校正する。それでアールエスエスの洪水が、毎朝の楽しみに変わります。</p>
+<h3>おわり</h3>
+<p>次は実機でタガーを1つ</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
