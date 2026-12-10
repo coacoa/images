@@ -72,6 +72,44 @@
       "reasons": [],
       "note": "",
       "added": "2026-12-10"
+    },
+    {
+      "videoId": "oN13K9cmpT4",
+      "phash": "bb27bd3990339812",
+      "reasons": [
+        "顔ドアップ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "yqbHd6GjGkM",
+      "phash": "e21cc79f4e71bd6f",
+      "reasons": [
+        "顔ドアップ",
+        "大きな煽り文字",
+        "顔いらない"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "3ZwK4jdbOZQ",
+      "phash": "baf712cd6390b2c0",
+      "reasons": [
+        "顔ドアップ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "HdPc9b2NWnU",
+      "phash": "9ae21d2f2d3df796",
+      "reasons": [
+        "顔ドアップ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
     }
   ]
 }
