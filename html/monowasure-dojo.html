@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-10 11:56:31 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>物忘れ対策道場 ― 覚える努力より、置き場の設計</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1定位置 ❚ 玄関チェック ❚ 指差し ❚ 傘 ❚ 紙メモ ❚ 手順 ❚ 環境 ❚ 仕組み ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">物忘れ対策道場<small>― 覚える努力より、置き場の設計 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>物忘れ対策道場</h1>
+<p>バスや電車で自分で出かけられるのに、物忘れが激しい。<br>
+今日は傘を郵便局に忘れて、取りに戻るところだという。<br>
+「覚える努力」ではなく、置き場と手順の設計で支える方法を、全12課で見ていく。<br>
+「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、「母親はバスや電車を使って自分で行動できるが、物忘れが激しい。今日は傘を郵便局に忘れて取りに行くと言っている」という実感から生まれた教材です。流れは「物忘れの正体（記憶の仕様、忘れやすい場面、不安への対処）→ 置き場の設計（定位置、玄関チェック、傘の設計、外出先の型）→ 仕組みで回す（紙メモ、忘れた時の手順、家族の側の型、続けるコツ）」。一貫して、物忘れを「属性」ではなく「条件」で扱い、本人の努力ではなく環境と手順で支える、という型で進みます。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 物忘れの正体",
+  "desc": "属性ではなく、仕様で見る",
+  "lessons": [
+   {
+    "id": "w1",
+    "title": "傘を郵便局に忘れた日",
+    "teach": [
+     "ようこそ。わしは定位置仙人。今日は「傘を郵便局に忘れたから、取りに行く」という話から始めるぞ。",
+     "先に言っておく。傘を忘れるのは、だらしがないからでも、ボケたからでもない。郵便局で手続きをして、お金や書類に注意が全部向いたら、傘のことは頭から落ちる。これは若い者でも起きる、注意の仕様じゃ。",
+     "この道場では、物忘れを本人の属性では扱わない。記憶の仕様、忘れやすい場面の条件、そして置き場と手順の設計。その3つで分解していく。"
+    ],
+    "retry": "傘を忘れるのは性格の問題ではない。注意が他へ向いたときに起きる、記憶の仕様の問題として扱う。",
+    "quiz": {
+     "q": "外出先で物を忘れたとき、この道場ではまず何として扱うか？",
+     "choices": [
+      "本人がだらしない証拠",
+      "注意の切り替えで起きる「仕様」の問題",
+      "家族が注意しなかった証拠"
+     ],
+     "answer": 1,
+     "why": "属性で責めても物は戻らない。仕様なら、置き場と手順という対策が立てられる。"
+    }
+   },
+   {
+    "id": "w2",
+    "title": "記憶の仕組み ― 「覚える」は一番弱い部品",
+    "teach": [
+     "人の記憶には「あとで思い出すはずの予定」を置いておく棚がある。ところがこの棚は小さくて、別のことに注意が向くと、中身がこぼれ落ちる。",
+     "年を取ると、この棚はさらに小さくなる。傘を持ったまま手続きをすれば覚えていられるが、傘立てに置いて、用紙を書いて、窓口で話して、と注意が移るたびに、傘の記憶は薄れていく。",
+     "つまり「ちゃんと覚える」は、部品として一番弱いところに頼るやり方じゃ。弱い部品に頼るのではなく、覚えなくて済む形に周りを変える。それがこの道場の基本設計じゃ。"
+    ],
+    "retry": "「あとで思い出す」棚は小さく、注意が移るとこぼれる。覚える努力に頼らず、覚えなくて済む形に変える。",
+    "quiz": {
+     "q": "物忘れ対策で、一番頼りにしてはいけないものはどれか？",
+     "choices": [
+      "本人の「覚えておく」という努力",
+      "物の置き場所を決めること",
+      "紙に書いて見える所に置くこと"
+     ],
+     "answer": 0,
+     "why": "覚える棚は誰でも小さい。努力の問題にすると、失敗するたびに本人を責める形になってしまう。"
+    }
+   },
+   {
+    "id": "w3",
+    "title": "忘れやすい場面 ― 注意の切り替え点",
+    "teach": [
+     "置き忘れが起きる場所には型がある。支払いの直後、乗り換えの直後、人と話した直後。注意が次の対象へ切り替わった瞬間に、前の持ち物が落ちる。",
+     "郵便局の傘なら、手続きと支払いに注意が向き、終わった開放感で出口へ向かう。その「終わった」という切り替えが、傘を置いてきたことを消してしまう。",
+     "逆に言えば、切り替え点さえ分かれば、対策はそこに置ける。席を立つ前、レジを離れる前、乗り物を降りる前。その一瞬に振り返る型を作れば、置き忘れの大半はそこで拾える。"
+    ],
+    "retry": "置き忘れは支払い・乗り換え・会話の直後など、注意の切り替え点で起きる。対策はその一瞬に置く。",
+    "quiz": {
+     "q": "置き忘れが一番起きやすいのは、どの瞬間か？",
+     "choices": [
+      "じっと座っているとき",
+      "支払いや乗り換えなど、注意が次へ切り替わった直後",
+      "家でくつろいでいるとき"
+     ],
+     "answer": 1,
+     "why": "前の持ち物の記憶は、注意が移った瞬間に落ちる。だから振り返りの型は、切り替え点に置くのが効く。"
+    }
+   },
+   {
+    "id": "w4",
+    "title": "「1日しか保管しない」の不安",
+    "teach": [
+     "「郵便局は1日しか保管しないと言っている」——こういう言葉の裏には、期限への不安がある。無くなるかもしれない、と思えば、今日すぐ取りに行かねばと焦る。",
+     "実際の保管期間は、施設ごとの決まりで、本人の記憶の期限とは限らない。分からない期限に振り回されるより、電話を1本入れて「いつまで保管してもらえますか」と聞けば、期限は数字になって返ってくる。",
+     "焦って飛び出す前に、電話で確認する。これも手順の1つじゃ。不安は、確認という作業に置き換えると小さくなる。取りに行く日も、その場で決めればよい。"
+    ],
+    "retry": "保管期間は施設のルール。焦る前に電話で確認すれば、期限は数字になり、行く日を決められる。",
+    "quiz": {
+     "q": "「1日しか保管しない」と聞いて不安なとき、最初にすることは？",
+     "choices": [
+      "すぐ飛び出して取りに行く",
+      "忘れた本人を責める",
+      "電話で保管期間を確認する"
+     ],
+     "answer": 2,
+     "why": "確認すれば期限は数字になる。不安のまま動くより、手順で動く方が確実で、体も楽じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 置き場の設計",
+  "desc": "物の住所と、出発の型を決める",
+  "lessons": [
+   {
+    "id": "w5",
+    "title": "定位置の原則 ― 物は住所を持つ",
+    "teach": [
+     "対策の土台は、物の住所を決めることじゃ。鍵は玄関のあの皿、財布はバッグのあのポケット、眼鏡は枕元のあの箱、傘は玄関の傘立てのあの位置。",
+     "住所が決まっていれば、置くときに考える必要がない。考えないから、注意が他へ向いていても手が勝手に置く。帰ってきたら住所へ、使うときは住所から。これが自動で回り始めると、探し物が激減する。",
+     "大事なのは、住所を本人の動線の上に置くことじゃ。帰ってきて最初に通る場所、座る場所の手の届く範囲。立派な収納より、本人の動きに合った住所が勝つ。"
+    ],
+    "retry": "鍵・財布・眼鏡・傘に住所を決め、本人の動線の上に置く。考えずに置ける形が、探し物を消す。",
+    "quiz": {
+     "q": "物の「定位置」を決めるとき、一番大事なことは？",
+     "choices": [
+      "見た目がきれいに整うこと",
+      "本人の動線の上にあり、考えずに置けること",
+      "家族全員が同じ場所を使うこと"
+     ],
+     "answer": 1,
+     "why": "使うのは本人じゃ。本人の動きに合った住所だけが、毎日の運用に耐える。"
+    }
+   },
+   {
+    "id": "w6",
+    "title": "玄関チェック ― 出発前の指差し確認",
+    "teach": [
+     "出発の瞬間は、最大の切り替え点じゃ。家の鍵をかける前に、持ち物を1つずつ指差して声に出す。「鍵、財布、携帯、ハンカチ、薬」。鉄道の運転士がやる指差し確認と同じで、目と口と耳を使うと、頭の棚に頼らずに済む。",
+     "リストは紙にして、玄関のドアの内側に貼る。本人の持ち物に合わせて、5〜7項目までに絞る。多すぎるリストは読まれなくなる。",
+     "家族の側は「持った？」と聞く役ではなく、リストが古くなったら一緒に直す役じゃ。確認の実行者は本人、リストの保守は共同作業。それが長続きする分担じゃ。"
+    ],
+    "retry": "出発前に、ドアに貼った紙のリストを指差し＋声出しで確認する。リストの保守は家族と共同で。",
+    "quiz": {
+     "q": "玄関チェックのリストで、項目数はどうするのがよいか？",
+     "choices": [
+      "思いつく限り全部書く",
+      "本人の持ち物に合わせて5〜7項目に絞る",
+      "書かずに頭で思い出す"
+     ],
+     "answer": 1,
+     "why": "長いリストは読まれなくなる。絞ったリストを指差しで読む方が、確実に効く。"
+    }
+   },
+   {
+    "id": "w7",
+    "title": "傘の設計 ― 一番忘れられる物の対策",
+    "teach": [
+     "傘は物忘れの王様じゃ。手から離す時間が長く、置く場所が毎回違い、帰りには雨が止んでいることもある。忘れる条件が全部そろっている。",
+     "対策は3つ。1つ、傘バンドや持ち手に目立つ色のテープと名前を付ける。自分の物だと目に入りやすくなる。2つ、外出先では傘立てに入れたら、その位置を声に出す。「入口の右端に入れた」。声は記憶の補助線になる。3つ、濡れた傘を手首にかけたまま用事を済ませられる場面では、そもそも手から離さない。",
+     "それでも忘れたら、それは設計の負けであって本人の負けではない。どの場面で忘れたかを聞いて、設計の側を直す。それを繰り返すのが運用じゃ。"
+    ],
+    "retry": "傘は名前と目印、置いた位置を声に出す、手から離さない選択肢。この3点で設計する。忘れたら設計を直す。",
+    "quiz": {
+     "q": "外出先で傘立てに傘を入れたら、効く一手はどれか？",
+     "choices": [
+      "忘れないよう強く心に誓う",
+      "「入口の右端に入れた」と声に出す",
+      "傘のことは考えないようにする"
+     ],
+     "answer": 1,
+     "why": "声に出すと耳にも残る。二重の記録は、頭の棚だけよりずっと強い。"
+    }
+   },
+   {
+    "id": "w8",
+    "title": "外出先の型 ― 立つ前に振り返る",
+    "teach": [
+     "外出先では住所が使えない。代わりに使うのが「立つ前に振り返る」という型じゃ。席を立つ、レジを離れる、車両を降りる。その前に、座っていた場所と置いた場所を目で1回なぞる。",
+     "コツは、置いたときに置き場所を決めること。バッグは足元、傘は傘立て、帽子は膝の上。置き場所が毎回バラバラだと、振り返っても探す範囲が広すぎる。",
+     "もう1つの補助は写真じゃ。大きな荷物や預けた物は、置いた場所をスマホで1枚撮っておく。撮る行為そのものが記憶の補助線になり、あとで見返す証拠にもなる。"
+    ],
+    "retry": "外出先では「立つ前に振り返る」型を使う。置き場所を決めて置き、必要なら写真で補助する。",
+    "quiz": {
+     "q": "外出先で席を立つときの型はどれか？",
+     "choices": [
+      "急いで次の場所へ向かう",
+      "座っていた場所と置いた場所を、目で1回なぞる",
+      "忘れたら誰かが教えてくれるのを待つ"
+     ],
+     "answer": 1,
+     "why": "振り返りの数秒が、往復の数十分を消してくれる。切り替え点に置く型の代表じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 仕組みで回す",
+  "desc": "忘れた後と、家族の側の型",
+  "lessons": [
+   {
+    "id": "w9",
+    "title": "紙メモと持ち物リスト",
+    "teach": [
+     "スマホのメモは、開く手順が多い。高齢の本人には、紙の方が速いことが多い。用事は紙に書き、終わったら線を引く。書く場所は、バッグに入る小さなメモ帳1冊に決める。",
+     "外出の用事が複数ある日は、出かける前に「今日の用事」を3行で書く。郵便局、買い物、薬局。終わるごとに線を引けば、残りが目に見える。",
+     "紙の良さは、電池も操作も要らないことじゃ。本人が自分で書いて自分で消せる形が、依存ではなく自立の道具になる。"
+    ],
+    "retry": "用事は紙のメモ帳1冊に集約し、終わったら線を引く。開く手順の少なさが、紙の強さ。",
+    "quiz": {
+     "q": "紙メモの運用で大事な型はどれか？",
+     "choices": [
+      "メモ帳を何冊も使い分ける",
+      "書く場所は1冊に決め、終わったら線を引く",
+      "家族が代わりに書いて管理する"
+     ],
+     "answer": 1,
+     "why": "1冊に集め、消し込みで残りが見える。本人が回せる形が長続きする。"
+    }
+   },
+   {
+    "id": "w10",
+    "title": "忘れた時の手順 ― 焦らない取り戻し方",
+    "teach": [
+     "忘れ物は、ゼロにはならない。前提として、忘れた後の手順を先に決めておく。気づいたら、まず場所に電話する。保管の有無と期限を聞く。取りに行く日と行き方を決める。それだけじゃ。",
+     "手順があると、忘れ物は「事件」から「作業」に格下げされる。本人も家族も、責める材料が減る。電話番号は、よく行く場所（郵便局、駅、かかりつけの店）を紙に書いて電話のそばに置いておくと速い。",
+     "取りに行くのは、本人の足で大丈夫なら本人が行くのがよい。自分の用事として往復できることが、自信の側の栄養になる。家族は、手順が回っているかを見守る役で十分じゃ。"
+    ],
+    "retry": "忘れたら電話で保管と期限を確認し、行く日を決める。手順があれば、忘れ物は事件ではなく作業になる。",
+    "quiz": {
+     "q": "忘れ物に気づいたときの、決めておくべき手順の最初は？",
+     "choices": [
+      "場所へ電話して、保管の有無と期限を聞く",
+      "本人がなぜ忘れたか反省する",
+      "家族がすぐ取りに走る"
+     ],
+     "answer": 0,
+     "why": "まず確認。期限と有無が数字になれば、あとは日程の話だけになる。"
+    }
+   },
+   {
+    "id": "w11",
+    "title": "家族の側の型 ― 指摘せず、環境を直す",
+    "teach": [
+     "家族がやりがちなのは「だから言ったのに」という指摘じゃ。指摘は、その場の腹いせにはなっても、次の忘れ物を1つも減らさない。減らすのは環境の変更だけじゃ。",
+     "忘れ物が起きたら、聞くのは「どの場面で、どこに置いたか」だけ。理由や反省は聞かない。場面が分かれば、定位置、リスト、目印のどれを直すかが決まる。",
+     "本人は自分で出かけて、自分で用事を済ませている。その自立は大きな財産じゃ。家族の仕事は、その自立の足場を整えることであって、本人の代わりに覚えることではない。"
+    ],
+    "retry": "指摘は忘れ物を減らさない。場面を聞いて、定位置・リスト・目印のどれかを直すのが家族の仕事。",
+    "quiz": {
+     "q": "忘れ物が起きたとき、家族が聞くべきことは？",
+     "choices": [
+      "なぜ忘れたのか、理由",
+      "どの場面で、どこに置いたか",
+      "次は忘れないと約束できるか"
+     ],
+     "answer": 1,
+     "why": "場面が分かれば直す場所が決まる。理由と約束は、仕組みを何も変えない。"
+    }
+   },
+   {
+    "id": "w12",
+    "title": "続けるコツ ― 失敗したら仕組みを直す",
+    "teach": [
+     "最後に、運用の心構えじゃ。対策を入れても、忘れ物はゼロにはならない。そのとき「やっぱりダメだ」と投げるか、「設計のどこを直すか」と見るかで、その後が分かれる。",
+     "直すのは1回に1か所だけにする。傘を忘れたら傘の目印を強くする。鍵を探したら鍵の住所を動線に寄せる。小さい修正の積み重ねが、半年後の大きな差になる。",
+     "本人を直そうとすると、家の中の空気が悪くなる。仕組みを直す話は、誰も悪者にならない。この道場の一貫した型は、それじゃ。環境を直して、本人の自立を長く保つ。それが物忘れ対策の完成形じゃ。"
+    ],
+    "retry": "忘れ物が起きたら、直すのは仕組みを1か所だけ。人を直そうとせず、環境を直し続ける。",
+    "quiz": {
+     "q": "対策を入れても忘れ物が起きたとき、正しい見方は？",
+     "choices": [
+      "本人の努力が足りない",
+      "対策は全部無駄だった",
+      "設計の直しどころが1つ見つかった"
+     ],
+     "answer": 2,
+     "why": "失敗はデータじゃ。1か所ずつ直す積み重ねが、仕組みを本人の生活に合わせて育てていく。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'monowasureDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tw(str,size){ var w=0; for(var i=0;i<str.length;i++){ w += (str.charCodeAt(i)>0xFF ? size : size*0.58); } return w; }
+function _fit(str,w,size){ var s=size; while(s>8 && _tw(str,s)>w){ s-=0.5; } return s; }
+function _tx(x,y,str,col,size){ var s=_fit(str,344,size||12); return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ var cx=x+w/2, cy=y+h/2, avail=w-10, rect='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/>';
+  if(_tw(label,12)<=avail){ return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+  var brks='／・ \u3000、―→=＝', best=-1, i, ch, l1, l2;
+  for(i=1;i<label.length;i++){ if(brks.indexOf(label.charAt(i))>=0 && (best<0 || Math.abs(i-label.length/2)<Math.abs(best-label.length/2))){ best=i; } }
+  if(best>0){ ch=label.charAt(best); if(ch===' '||ch==='\u3000'){ l1=label.slice(0,best); l2=label.slice(best+1); } else { l1=label.slice(0,best+1); l2=label.slice(best+1); } }
+  else { var mid=Math.ceil(label.length/2); l1=label.slice(0,mid); l2=label.slice(mid); }
+  if(l1 && l2){ var fs=Math.min(_fit(l1,avail,12), _fit(l2,avail,12)); return rect+'<text x="'+cx+'" y="'+(cy-1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l1+'</text><text x="'+cx+'" y="'+(cy+fs+1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l2+'</text>'; }
+  var fs2=_fit(label,avail,12); return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+fs2+'" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+w1: _svg(_tx(180,16,'傘を郵便局に忘れた日',DM,12) + _tx(180,44,'手続きに注意が向くと、傘は頭から落ちる',YL,11) + _tx(180,66,'若い者でも起きる、注意の仕様',YL,11) + _tx(180,98,'性格ではなく、仕様の問題として扱う',GN,11)),
+w2: _svg(_tx(180,16,'「覚える」は一番弱い部品',DM,12) + _tx(180,44,'思い出す予定の棚は小さく、注意でこぼれる',YL,11) + _tx(180,66,'年とともに、棚はさらに小さくなる',YL,11) + _tx(180,98,'覚えなくて済む形に、周りを変える',GN,11)),
+w3: _svg(_tx(180,16,'忘れやすい場面',DM,12) + _tx(180,44,'支払いの直後 ／ 乗り換えの直後 ／ 会話の直後',YL,11) + _tx(180,66,'注意が切り替わった瞬間に、持ち物が落ちる',YL,11) + _tx(180,98,'対策は、切り替え点に置く',GN,11)),
+w4: _svg(_tx(180,16,'「1日しか保管しない」の不安',DM,12) + _tx(180,44,'保管期間は、施設ごとの決まり',YL,11) + _tx(180,66,'電話1本で、期限は数字になって返る',YL,11) + _tx(180,98,'不安は、確認という作業に置き換える',GN,11)),
+w5: _svg(_tx(180,16,'定位置の原則 ― 物の住所',DM,12) + _bx(16,38,104,44,'鍵は玄関の皿','#173a5a') + _bx(128,38,104,44,'財布は決めたポケット','#14503a') + _bx(240,38,104,44,'傘は傘立ての位置','#5a3a17') + _tx(180,104,'住所は本人の動線の上に置く',GN,11)),
+w6: _svg(_tx(180,16,'玄関チェック ― 指差し確認',DM,12) + _tx(180,44,'鍵 ・ 財布 ・ 携帯 ・ ハンカチ ・ 薬',YL,11) + _tx(180,66,'リストは紙で、ドアの内側に貼る（5〜7項目）',YL,11) + _tx(180,98,'確認は本人、リストの保守は共同作業',GN,11)),
+w7: _svg(_tx(180,16,'傘の設計',DM,12) + _tx(180,44,'目立つテープと名前 ／ 置いた位置を声に出す',YL,11) + _tx(180,66,'離さずに済む場面では、手首にかけたまま',YL,11) + _tx(180,98,'忘れたら、本人の負けではなく設計の負け',GN,11)),
+w8: _svg(_tx(180,16,'外出先の型 ― 立つ前に振り返る',DM,12) + _tx(180,44,'席を立つ ・ レジを離れる ・ 降りる、その前に',YL,11) + _tx(180,66,'座った場所と置いた場所を、目で1回なぞる',YL,11) + _tx(180,98,'置き場所を決めて置き、写真も補助になる',GN,11)),
+w9: _svg(_tx(180,16,'紙メモと持ち物リスト',DM,12) + _tx(180,44,'用事はメモ帳1冊に集め、終わったら線を引く',YL,11) + _tx(180,66,'今日の用事は、出発前に3行で書く',YL,11) + _tx(180,98,'開く手順の少なさが、紙の強さ',GN,11)),
+w10: _svg(_tx(180,16,'忘れた時の手順',DM,12) + _tx(180,44,'電話で保管と期限を確認 → 行く日を決める',YL,11) + _tx(180,66,'よく行く場所の電話番号は、紙で電話のそばに',YL,11) + _tx(180,98,'手順があれば、忘れ物は事件ではなく作業',GN,11)),
+w11: _svg(_tx(180,16,'家族の側の型',DM,12) + _tx(180,44,'「だから言ったのに」は、次の忘れ物を減らさない',YL,11) + _tx(180,66,'聞くのは、どの場面で・どこに置いたかだけ',YL,11) + _tx(180,98,'仕事は自立の足場づくり、代わりに覚えることではない',GN,11)),
+w12: _svg(_tx(180,16,'続けるコツ ― 直すのは仕組み',DM,12) + _tx(180,44,'忘れ物ゼロは前提にしない、起きたら1か所直す',YL,11) + _tx(180,66,'小さい修正の積み重ねが、半年後の差になる',YL,11) + _tx(180,98,'人を直そうとせず、環境を直し続ける',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが定位置仙人じゃ」\nテーマは「覚える努力より、置き場の設計」——物忘れの正体と、環境で支える方法を見ていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','定位置仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','定位置仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','定位置仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','定位置仙人');
+msg += '\n\n――全課、修了じゃ！\n忘れるのは人の仕様。覚える努力に頼らず、物の住所を決め、出発は指差しで確かめ、忘れたら手順で戻る。本人を直そうとせず、仕組みを直す。それが物忘れとの付き合い方じゃ。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 物忘れの正体</h2>
+<h3>傘を郵便局に忘れた日</h3>
+<p>ようこそ。わしは定位置仙人。今日は「傘を郵便局に忘れたから、取りに行く」という話から始めるぞ。</p>
+<p>先に言っておく。傘を忘れるのは、だらしがないからでも、ボケたからでもない。郵便局で手続きをして、お金や書類に注意が全部向いたら、傘のことは頭から落ちる。これは若い者でも起きる、注意の仕様じゃ。</p>
+<p>この道場では、物忘れを本人の属性では扱わない。記憶の仕様、忘れやすい場面の条件、そして置き場と手順の設計。その3つで分解していく。</p>
+<h3>記憶の仕組み ― 「覚える」は一番弱い部品</h3>
+<p>人の記憶には「あとで思い出すはずの予定」を置いておく棚がある。ところがこの棚は小さくて、別のことに注意が向くと、中身がこぼれ落ちる。</p>
+<p>年を取ると、この棚はさらに小さくなる。傘を持ったまま手続きをすれば覚えていられるが、傘立てに置いて、用紙を書いて、窓口で話して、と注意が移るたびに、傘の記憶は薄れていく。</p>
+<p>つまり「ちゃんと覚える」は、部品として一番弱いところに頼るやり方じゃ。弱い部品に頼るのではなく、覚えなくて済む形に周りを変える。それがこの道場の基本設計じゃ。</p>
+<h3>忘れやすい場面 ― 注意の切り替え点</h3>
+<p>置き忘れが起きる場所には型がある。支払いの直後、乗り換えの直後、人と話した直後。注意が次の対象へ切り替わった瞬間に、前の持ち物が落ちる。</p>
+<p>郵便局の傘なら、手続きと支払いに注意が向き、終わった開放感で出口へ向かう。その「終わった」という切り替えが、傘を置いてきたことを消してしまう。</p>
+<p>逆に言えば、切り替え点さえ分かれば、対策はそこに置ける。席を立つ前、レジを離れる前、乗り物を降りる前。その一瞬に振り返る型を作れば、置き忘れの大半はそこで拾える。</p>
+<h3>「1日しか保管しない」の不安</h3>
+<p>「郵便局は1日しか保管しないと言っている」——こういう言葉の裏には、期限への不安がある。無くなるかもしれない、と思えば、今日すぐ取りに行かねばと焦る。</p>
+<p>実際の保管期間は、施設ごとの決まりで、本人の記憶の期限とは限らない。分からない期限に振り回されるより、電話を1本入れて「いつまで保管してもらえますか」と聞けば、期限は数字になって返ってくる。</p>
+<p>焦って飛び出す前に、電話で確認する。これも手順の1つじゃ。不安は、確認という作業に置き換えると小さくなる。取りに行く日も、その場で決めればよい。</p>
+<h2>第2章 置き場の設計</h2>
+<h3>定位置の原則 ― 物は住所を持つ</h3>
+<p>対策の土台は、物の住所を決めることじゃ。鍵は玄関のあの皿、財布はバッグのあのポケット、眼鏡は枕元のあの箱、傘は玄関の傘立てのあの位置。</p>
+<p>住所が決まっていれば、置くときに考える必要がない。考えないから、注意が他へ向いていても手が勝手に置く。帰ってきたら住所へ、使うときは住所から。これが自動で回り始めると、探し物が激減する。</p>
+<p>大事なのは、住所を本人の動線の上に置くことじゃ。帰ってきて最初に通る場所、座る場所の手の届く範囲。立派な収納より、本人の動きに合った住所が勝つ。</p>
+<h3>玄関チェック ― 出発前の指差し確認</h3>
+<p>出発の瞬間は、最大の切り替え点じゃ。家の鍵をかける前に、持ち物を1つずつ指差して声に出す。「鍵、財布、携帯、ハンカチ、薬」。鉄道の運転士がやる指差し確認と同じで、目と口と耳を使うと、頭の棚に頼らずに済む。</p>
+<p>リストは紙にして、玄関のドアの内側に貼る。本人の持ち物に合わせて、5〜7項目までに絞る。多すぎるリストは読まれなくなる。</p>
+<p>家族の側は「持った？」と聞く役ではなく、リストが古くなったら一緒に直す役じゃ。確認の実行者は本人、リストの保守は共同作業。それが長続きする分担じゃ。</p>
+<h3>傘の設計 ― 一番忘れられる物の対策</h3>
+<p>傘は物忘れの王様じゃ。手から離す時間が長く、置く場所が毎回違い、帰りには雨が止んでいることもある。忘れる条件が全部そろっている。</p>
+<p>対策は3つ。1つ、傘バンドや持ち手に目立つ色のテープと名前を付ける。自分の物だと目に入りやすくなる。2つ、外出先では傘立てに入れたら、その位置を声に出す。「入口の右端に入れた」。声は記憶の補助線になる。3つ、濡れた傘を手首にかけたまま用事を済ませられる場面では、そもそも手から離さない。</p>
+<p>それでも忘れたら、それは設計の負けであって本人の負けではない。どの場面で忘れたかを聞いて、設計の側を直す。それを繰り返すのが運用じゃ。</p>
+<h3>外出先の型 ― 立つ前に振り返る</h3>
+<p>外出先では住所が使えない。代わりに使うのが「立つ前に振り返る」という型じゃ。席を立つ、レジを離れる、車両を降りる。その前に、座っていた場所と置いた場所を目で1回なぞる。</p>
+<p>コツは、置いたときに置き場所を決めること。バッグは足元、傘は傘立て、帽子は膝の上。置き場所が毎回バラバラだと、振り返っても探す範囲が広すぎる。</p>
+<p>もう1つの補助は写真じゃ。大きな荷物や預けた物は、置いた場所をスマホで1枚撮っておく。撮る行為そのものが記憶の補助線になり、あとで見返す証拠にもなる。</p>
+<h2>第3章 仕組みで回す</h2>
+<h3>紙メモと持ち物リスト</h3>
+<p>スマホのメモは、開く手順が多い。高齢の本人には、紙の方が速いことが多い。用事は紙に書き、終わったら線を引く。書く場所は、バッグに入る小さなメモ帳1冊に決める。</p>
+<p>外出の用事が複数ある日は、出かける前に「今日の用事」を3行で書く。郵便局、買い物、薬局。終わるごとに線を引けば、残りが目に見える。</p>
+<p>紙の良さは、電池も操作も要らないことじゃ。本人が自分で書いて自分で消せる形が、依存ではなく自立の道具になる。</p>
+<h3>忘れた時の手順 ― 焦らない取り戻し方</h3>
+<p>忘れ物は、ゼロにはならない。前提として、忘れた後の手順を先に決めておく。気づいたら、まず場所に電話する。保管の有無と期限を聞く。取りに行く日と行き方を決める。それだけじゃ。</p>
+<p>手順があると、忘れ物は「事件」から「作業」に格下げされる。本人も家族も、責める材料が減る。電話番号は、よく行く場所（郵便局、駅、かかりつけの店）を紙に書いて電話のそばに置いておくと速い。</p>
+<p>取りに行くのは、本人の足で大丈夫なら本人が行くのがよい。自分の用事として往復できることが、自信の側の栄養になる。家族は、手順が回っているかを見守る役で十分じゃ。</p>
+<h3>家族の側の型 ― 指摘せず、環境を直す</h3>
+<p>家族がやりがちなのは「だから言ったのに」という指摘じゃ。指摘は、その場の腹いせにはなっても、次の忘れ物を1つも減らさない。減らすのは環境の変更だけじゃ。</p>
+<p>忘れ物が起きたら、聞くのは「どの場面で、どこに置いたか」だけ。理由や反省は聞かない。場面が分かれば、定位置、リスト、目印のどれを直すかが決まる。</p>
+<p>本人は自分で出かけて、自分で用事を済ませている。その自立は大きな財産じゃ。家族の仕事は、その自立の足場を整えることであって、本人の代わりに覚えることではない。</p>
+<h3>続けるコツ ― 失敗したら仕組みを直す</h3>
+<p>最後に、運用の心構えじゃ。対策を入れても、忘れ物はゼロにはならない。そのとき「やっぱりダメだ」と投げるか、「設計のどこを直すか」と見るかで、その後が分かれる。</p>
+<p>直すのは1回に1か所だけにする。傘を忘れたら傘の目印を強くする。鍵を探したら鍵の住所を動線に寄せる。小さい修正の積み重ねが、半年後の大きな差になる。</p>
+<p>本人を直そうとすると、家の中の空気が悪くなる。仕組みを直す話は、誰も悪者にならない。この道場の一貫した型は、それじゃ。環境を直して、本人の自立を長く保つ。それが物忘れ対策の完成形じゃ。</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
