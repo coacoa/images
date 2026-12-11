@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+<!-- build: 2026-12-11 11:45:00 JST (junkfood koza; engine from singapore deck, voice-split + icons + diagrams) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>会話型講座スライド ― ジャンクフードなネット ― 食わされるな、選べ</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1216;
+        --bg-stage: #131a21;
+        --panel: #1a232e;
+        --panel-edge: #2c3947;
+        --ink: #f4f1e8;
+        --ink-dim: #b9c2cc;
+        --accent: #f0a832;
+        --accent-ink: #1a1206;
+        --teal: #57c7b8;
+        --bar-bg: #0a0e12;
+        --btn-bg: #232f3d;
+        --btn-bg-hover: #2e3e50;
+        --focus: #ffd166;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* ---------- stage ---------- */
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background: var(--bg-stage);
+        padding: clamp(14px, 3vh, 30px) clamp(18px, 5vw, 64px) 12px;
+        cursor: pointer;
+      }
+      .slide-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 44px);
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .slide-progress {
+        margin: 6px 0 0;
+        font-size: clamp(15px, 1.8vw, 19px);
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .progress-track {
+        margin-top: 8px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--panel-edge);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+      }
+      .slide-body {
+        margin-top: clamp(12px, 2.4vh, 24px);
+        font-size: clamp(19px, 2.7vw, 30px);
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 0;
+        color: var(--ink);
+      }
+        .slide-diag { margin: clamp(6px, 1.2vh, 12px) auto 0; width: min(98%, 1200px); flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .slide-diag svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- subtitle bar ---------- */
+      .subtitle-bar {
+        flex: 0 0 auto;
+        min-height: 14vh;
+        max-height: 33vh;
+        overflow-y: auto;
+        background: var(--bar-bg);
+        border-top: 2px solid var(--panel-edge);
+        padding: 14px clamp(18px, 5vw, 64px);
+        font-size: clamp(20px, 2.5vw, 27px);
+        line-height: 1.75;
+        color: var(--ink-dim);
+      }
+      .subtitle-bar .seg { border-radius: 4px; padding: 0 1px; }
+      .subtitle-bar .seg.active {
+        color: var(--ink);
+        background: rgba(240, 168, 50, 0.22);
+        box-shadow: 0 0 0 1px rgba(240, 168, 50, 0.35);
+      }
+      .subtitle-label {
+        display: block;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--teal);
+        margin-bottom: 4px;
+        font-weight: 700;
+      }
+      .sp-badge { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+      .sp-badge .sp-icon { flex: 0 0 auto; line-height: 0; }
+      .sp-badge .sp-icon svg { width: 37px; height: 37px; display: block; }
+      .sp-badge .sp-name { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+
+      /* ---------- controls ---------- */
+      .controls {
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--panel-edge);
+      }
+      .controls button {
+        min-height: 48px;
+        min-width: 48px;
+        padding: 10px 18px;
+        font-size: 17px;
+        font-family: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--btn-bg);
+        border: 1px solid var(--panel-edge);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .controls button:hover { background: var(--btn-bg-hover); }
+      .controls button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      .controls button.primary {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .controls button[aria-pressed="true"] {
+        background: var(--teal);
+        color: #06231f;
+        border-color: var(--teal);
+      }
+      .controls .spacer { flex: 1 1 auto; }
+
+      /* ---------- fullscreen: hide controls, keep the slide ---------- */
+      :fullscreen .controls { display: none; }
+      :fullscreen .stage { padding-top: clamp(18px, 4vh, 40px); }
+      :fullscreen .subtitle-bar { min-height: 15vh; }
+
+      @media (max-width: 640px) {
+        .controls button { padding: 10px 13px; font-size: 16px; }
+        .controls .spacer { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage" aria-label="スライド表示エリア（クリックで次へ）">
+      <h1 class="slide-title" id="slideTitle"></h1>
+      <p class="slide-progress" id="slideProgress"></p>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="slide-diag" id="slideDiag" style="display:none"></div>
+      <div class="slide-body" id="slideBody"></div>
+    </main>
+
+    <section class="subtitle-bar" id="subtitleBar" aria-label="読み上げテキスト">
+      <span class="sp-badge"><span class="sp-icon" id="spIcon"></span><span class="sp-name" id="spName">モモ</span></span>
+      <span id="subtitleText"></span>
+    </section>
+
+    <nav class="controls" aria-label="スライド操作">
+      <button type="button" id="btnPrev">← 前へ</button>
+      <button type="button" id="btnNext">次へ →</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnTts" aria-pressed="true">読み上げ ON</button>
+      <button type="button" id="btnAuto" class="primary" aria-pressed="false">▶ 自動再生</button>
+      <button type="button" id="btnFull">全画面</button>
+    </nav>
+
+    <script>
+      "use strict";
+      var SLIDES = [{"title": "ジャンクフードなネット", "body": "会話型講座\n食わされるな、選べ\nモモ（聞き手）× クロ（解説）", "narration": "こんにちは、モモです。今日は、脂まみれのジャンクフードを食べさせられるネットの話です。"}, {"title": "知りたい気持ち", "body": "食欲は本物です\n\nモモ：社会で起きていることは知りたいんです。でも、ネットを開くと疲れるんですよね。", "narration": "社会で起きていることは知りたいんです。でも、ネットを開くと疲れるんですよね。"}, {"title": "拒否しているのは供され方", "body": "情報そのものではありません\n\nクロ：そこが核心です。拒否しているのは情報ではなく、煽りと金儲けの脂でコーティングされた供され方なんです。", "narration": "そこが核心です。拒否しているのは情報ではなく、煽りと金儲けの脂でコーティングされた供され方なんです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">知りたい気持ちは本物</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">社会の動きを知るのは健全な食欲</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">拒否しているのは情報ではなく供され方</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">二択ではなく、第三の道がある</text></svg>"}, {"title": "脂の正体", "body": "煽り、金儲け、他人の感情\n\nクロ：脂は3種類あります。大きな文字と驚いた顔の煽り、再生数で金になる構造、そして他人の怒りや自慢という他人の感情です。どれも中身とは別のところで付いてきます。", "narration": "脂は3種類あります。大きな文字と驚いた顔の煽り、再生数で金になる構造、そして他人の怒りや自慢という他人の感情です。どれも中身とは別のところで付いてきます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">脂の正体は3種類</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">煽りの演出</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">金儲けの構造</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">他人の感情</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">どれも中身とは別のところで付いてくる</text></svg>"}, {"title": "ベルトコンベア", "body": "止まる場所が設計されていない\n\nクロ：供し方の形はベルトコンベアです。おすすめ、自動再生、無限スクロール。次々と皿が流れてきて、止まる場所がありません。回しているのはアルゴリズムという大ボスで、こちらからは変えられません。", "narration": "供し方の形はベルトコンベアです。おすすめ、自動再生、無限スクロール。次々と皿が流れてきて、止まる場所がありません。回しているのはアルゴリズムという大ボスで、こちらからは変えられません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">ベルトコンベアと大ボス</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">次々と皿が流れてくる。止まる場所がない</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">回すのはアルゴリズム。こちらからは変えられない</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">付き合うには、まず法則を知ること</text></svg>"}, {"title": "なぜ出てくるのか", "body": "多数派の好みが出てきます\n\nモモ：興味のないジャンルが繰り返し出てくるのは、なぜなんですか？", "narration": "興味のないジャンルが繰り返し出てくるのは、なぜなんですか？"}, {"title": "大ボスの法則", "body": "似た人々が見続けるもの\n\nクロ：大ボスが最適化しているのは、あなたが見たいものではなく、あなたに統計的に似た人々が見続けてしまうものです。視聴母数の大きなジャンルは、事前分布として常に出てきます。嫌がらせでも故障でもありません。", "narration": "大ボスが最適化しているのは、あなたが見たいものではなく、あなたに統計的に似た人々が見続けてしまうものです。視聴母数の大きなジャンルは、事前分布として常に出てきます。嫌がらせでも故障でもありません。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">大ボスの法則</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">最適化対象は「似た人々が見続けるもの」</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">母数の大きなジャンルは常に出てくる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">嫌がらせでも故障でもなく、法則の出力</text></svg>"}, {"title": "興味なしが効かない理由", "body": "否定信号は弱いんです\n\nクロ：興味なしボタンが効きにくいのも法則どおりです。嫌悪は滞在時間の予測にほとんど寄与しないので、大ボスにとってはほぼ無情報なんです。確認のために開く行為は、むしろ興味と読まれます。", "narration": "興味なしボタンが効きにくいのも法則どおりです。嫌悪は滞在時間の予測にほとんど寄与しないので、大ボスにとってはほぼ無情報なんです。確認のために開く行為は、むしろ興味と読まれます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">否定信号は弱い</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">嫌悪は滞在時間の予測に寄与しない</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">確認で開く行為は興味と読まれやすい</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">大ボスの道具では、自分の窓は作れない</text></svg>"}, {"title": "天気として扱う", "body": "予報できれば傘が差せます\n\nクロ：変えられないものは天気として扱います。情報にも雨雲があって、大きな出来事の後はそのジャンルが洪水になります。接近が予報できれば、事前にフィルタを強める判断ができます。鍵は制御ではなく、判読できることです。", "narration": "変えられないものは天気として扱います。情報にも雨雲があって、大きな出来事の後はそのジャンルが洪水になります。接近が予報できれば、事前にフィルタを強める判断ができます。鍵は制御ではなく、判読できることです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">天気として扱う</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">情報にも雨雲がある。接近が予報できる</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">予報が見えれば、傘の判断ができる</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">鍵は制御可能性ではなく判読可能性</text></svg>"}, {"title": "自動販売機", "body": "自分で選ぶ形\n\nモモ：理想は、自動販売機で好きな飲み物を選ぶ感じですよね。", "narration": "理想は、自動販売機で好きな飲み物を選ぶ感じですよね。"}, {"title": "主導権の違い", "body": "渇きが起点になります\n\nクロ：その通りです。並んでいるものが見えて、値段が表示されていて、渇いたときに自分で選ぶ。選ばなかったものは静かに棚に残るだけ。ベルトコンベアとの決定的な違いは、主導権がこちらにあることです。", "narration": "その通りです。並んでいるものが見えて、値段が表示されていて、渇いたときに自分で選ぶ。選ばなかったものは静かに棚に残るだけ。ベルトコンベアとの決定的な違いは、主導権がこちらにあることです。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">自動販売機の比喩</text><rect x=\"16\" y=\"38\" width=\"164\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"98\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">ベルトコンベア</text><text x=\"98\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">：向こうの都合</text><rect x=\"188\" y=\"38\" width=\"156\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"266\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">自動販売機：自分の渇き</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">主導権がこちらにあるかどうかが分かれ目</text></svg>"}, {"title": "仕入れる", "body": "自分の棚は自分で作ります\n\nクロ：自動販売機には仕入れが要ります。アールエスエスや夜間の収集で、自分の関心に沿って集めて棚に並べる。基準は大ボスの事前分布ではなく、自分の好みです。朝は棚を眺めて選ぶだけ、という運用が作れます。", "narration": "自動販売機には仕入れが要ります。アールエスエスや夜間の収集で、自分の関心に沿って集めて棚に並べる。基準は大ボスの事前分布ではなく、自分の好みです。朝は棚を眺めて選ぶだけ、という運用が作れます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">仕入れる</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">RSS・収集・夜間バッチで棚を作る</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">基準は関心・信頼・お断りの型</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">朝は棚を眺めて選ぶだけ</text></svg>"}, {"title": "深さで選ぶ", "body": "見出しだけでもよい\n\nクロ：選ぶ物差しは深さです。深さ2は全文、深さ1は見出しだけ、深さ0は隔離。一般ニュースは見出しだけで動きが知れることが多い。脂を食べずに、世の中の動きだけを摂取できます。", "narration": "選ぶ物差しは深さです。深さ2は全文、深さ1は見出しだけ、深さ0は隔離。一般ニュースは見出しだけで動きが知れることが多い。脂を食べずに、世の中の動きだけを摂取できます。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">深さで選ぶ</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">深さ2 全文</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"59\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">深さ1</text><text x=\"180\" y=\"73\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">見出しだけ</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">深さ0 隔離</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">一般ニュースは深さ1で動きが知れる</text></svg>"}, {"title": "隔離と例外", "body": "消さずに仕分けます\n\nクロ：仕分けの型も決まっています。お断りは消さずに隔離、例外はお断りより上、パターンの点数判定は一番下。人への信頼、型の拒否、点数判定。この優先順位が、自分の窓の憲法です。", "narration": "仕分けの型も決まっています。お断りは消さずに隔離、例外はお断りより上、パターンの点数判定は一番下。人への信頼、型の拒否、点数判定。この優先順位が、自分の窓の憲法です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">隔離と例外</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">例外 人への信頼</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">お断り 型の拒否</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">パターン 点数</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">消さずに隔離。優先順位が窓の憲法</text></svg>"}, {"title": "計器を持つ", "body": "大ボスの動きを見える化\n\nクロ：行動ログ、サンプル集、興味と快適さの2軸マトリクス。計器があれば大ボスの動きが判読可能になって、モヤモヤが設計の対象に変わります。", "narration": "行動ログ、サンプル集、興味と快適さの2軸マトリクス。計器があれば大ボスの動きが判読可能になって、モヤモヤが設計の対象に変わります。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">計器を持つ</text><rect x=\"16\" y=\"38\" width=\"104\" height=\"44\" fill=\"#173a5a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"68\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">行動ログ</text><rect x=\"128\" y=\"38\" width=\"104\" height=\"44\" fill=\"#14503a\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"180\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">サンプル集</text><rect x=\"240\" y=\"38\" width=\"104\" height=\"44\" fill=\"#5a3a17\" stroke=\"#7fb8a4\" stroke-width=\"2\"/><text x=\"292\" y=\"65\" font-size=\"12\" fill=\"#fff\" text-anchor=\"middle\">2軸マトリクス</text><text x=\"180\" y=\"104\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">測れるものは、設計の対象になる</text></svg>"}, {"title": "だから作らざるを得ない", "body": "オチです\n\nクロ：まとめると、大ボスの道具では自分の窓は作れません。だからフィルタツールを作らざるを得ない状況になっているんです。でもこれは敗北ではなく、自分の自動販売機を持つということ。食わされる側から、選ぶ側への工事です。", "narration": "まとめると、大ボスの道具では自分の窓は作れません。だからフィルタツールを作らざるを得ない状況になっているんです。でもこれは敗北ではなく、自分の自動販売機を持つということ。食わされる側から、選ぶ側への工事です。", "svg": "<svg viewBox=\"0 0 360 130\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\"><text x=\"180\" y=\"16\" font-size=\"12\" fill=\"#7fb8a4\" text-anchor=\"middle\">だから作らざるを得ない</text><text x=\"180\" y=\"44\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">大ボスの道具では自分の窓は作れない</text><text x=\"180\" y=\"66\" font-size=\"11\" fill=\"#ffd94a\" text-anchor=\"middle\">フィルタ作り＝自分の自動販売機を持つこと</text><text x=\"180\" y=\"98\" font-size=\"11\" fill=\"#7ee787\" text-anchor=\"middle\">食わされる側から、選ぶ側へ</text></svg>"}, {"title": "まとめ", "body": "食わされるな、選べ\n\nモモ：渇いたときに、好きな飲み物を自分で選ぶ。その当たり前を取り戻すんですね。", "narration": "渇いたときに、好きな飲み物を自分で選ぶ。その当たり前を取り戻すんですね。"}, {"title": "おわり", "body": "次は自分の棚を眺めましょう\n\nモモ：それでは、また次回！", "narration": "それでは、また次回！"}];
+      var TOTAL = SLIDES.length;
+
+      var elTitle = document.getElementById("slideTitle");
+      var elProgress = document.getElementById("slideProgress");
+      var elFill = document.getElementById("progressFill");
+      var elBody = document.getElementById("slideBody");
+      var elSubtitle = document.getElementById("subtitleText");
+      var elStage = document.getElementById("stage");
+      var btnPrev = document.getElementById("btnPrev");
+      var btnNext = document.getElementById("btnNext");
+      var btnTts = document.getElementById("btnTts");
+      var btnAuto = document.getElementById("btnAuto");
+      var btnFull = document.getElementById("btnFull");
+
+      var idx = 0;
+      var ttsOn = true;
+      var autoplay = false;
+
+      /* ============ speech engine ============ */
+      var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+      var playSeq = 0;          // session token: bumping it kills the old session
+      var watchdogTimer = null;
+      var resumeTimer = null;
+      var pendingTimers = [];
+
+      function later(fn, ms) { var t = setTimeout(fn, ms); pendingTimers.push(t); return t; }
+      function clearPending() {
+        pendingTimers.forEach(function (t) { clearTimeout(t); });
+        pendingTimers = [];
+        if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+      }
+
+      function splitSentences(text) {
+        var m = String(text).match(/[^。！？…]+[。！？…]?/g);
+        if (!m) return [String(text)];
+        return m.map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      /* rough speaking time for Japanese at rate 1.0: ~6 chars/sec */
+      function estMs(text) { return Math.max(900, (text.length / 6.0) * 1000); }
+
+      function pickVoice() {
+        if (!synth) return null;
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        for (var i = 0; i < vs.length; i++) {
+          if (/^ja([-_]|$)/i.test(vs[i].lang || "")) return vs[i];
+        }
+        return null;
+      }
+      /* --- voice split (2026-12-07): momo / kuro --- */
+      function slideSpeaker() {
+        var b = (SLIDES[idx] && SLIDES[idx].body) || "";
+        if (/\nクロ：/.test(b)) return "kuro";
+        return "momo";
+      }
+      var ICON_MOMO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#ffc4b2"/><path d="M24 12c1-5 5-8 10-8 0 5-4 9-10 8z" fill="#69b469"/><ellipse cx="17.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><ellipse cx="30.5" cy="27" rx="1.9" ry="2.7" fill="#402a24"/><path d="M21 33.5q3 2.8 6 0" stroke="#402a24" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="12.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/><ellipse cx="35.5" cy="32" rx="3" ry="1.8" fill="#ff8f7a" opacity="0.55"/></svg>';
+      var ICON_KURO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 21L13.5 6l10.5 7z" fill="#2b2f36"/><path d="M37 21L34.5 6 24 13z" fill="#2b2f36"/><path d="M13.5 17l1.2-6.5 5 3.7z" fill="#57606a"/><path d="M34.5 17l-1.2-6.5-5 3.7z" fill="#57606a"/><circle cx="24" cy="27" r="16" fill="#2b2f36"/><ellipse cx="17.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><ellipse cx="30.5" cy="26" rx="2" ry="3" fill="#ffcf4d"/><circle cx="17.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><circle cx="30.5" cy="26" r="6.2" fill="none" stroke="#cfd8dc" stroke-width="1.5"/><path d="M23.4 25.6h1.2" stroke="#cfd8dc" stroke-width="1.5"/><path d="M24 32.5v1.6M24 34.1q-1.8 1.9-3.8.4M24 34.1q1.8 1.9 3.8.4" stroke="#cfd8dc" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M4 29l7 1.4M5 35l6.5-.8M44 29l-7 1.4M43 35l-6.5-.8" stroke="#8a939c" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      function renderSpeaker() {
+        var sp = slideSpeaker();
+        var ic = document.getElementById("spIcon");
+        var nm = document.getElementById("spName");
+        if (ic) ic.innerHTML = (sp === "kuro") ? ICON_KURO : ICON_MOMO;
+        if (nm) { nm.textContent = (sp === "kuro") ? "クロ" : "モモ"; nm.style.color = (sp === "kuro") ? "#9fb6c9" : "#ffab9e"; }
+      }
+      function jaVoicesSorted() {
+        if (!synth) return [];
+        var vs = [];
+        try { vs = synth.getVoices() || []; } catch (e) { vs = []; }
+        var ja = vs.filter(function (v) { return /^ja([-_]|$)/i.test(v.lang || ""); });
+        ja.sort(function (a, b) {
+          var ga = /google/i.test(a.name || "") ? 0 : 1;
+          var gb = /google/i.test(b.name || "") ? 0 : 1;
+          return ga - gb;
+        });
+        return ja;
+      }
+      function voiceFor(sp) {
+        var ja = jaVoicesSorted();
+        if (ja.length >= 2) {
+          return sp === "kuro"
+            ? { voice: ja[1], pitch: 0.8, rate: 0.97 }
+            : { voice: ja[0], pitch: 1.05, rate: 1.0 };
+        }
+        var v = ja.length ? ja[0] : null;
+        return sp === "kuro"
+          ? { voice: v, pitch: 0.6, rate: 0.95 }
+          : { voice: v, pitch: 1.18, rate: 1.0 };
+      }
+      function hasAnyVoice() {
+        if (!synth) return false;
+        try { return (synth.getVoices() || []).length > 0; } catch (e) { return false; }
+      }
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = function () { /* voices warm up lazily; nothing to store */ };
+      }
+
+      function renderSubtitle(sentences, activeIdx) {
+        elSubtitle.textContent = "";
+        sentences.forEach(function (s, i) {
+          var span = document.createElement("span");
+          span.className = "seg" + (i === activeIdx ? " active" : "");
+          span.textContent = s;
+          elSubtitle.appendChild(span);
+        });
+      }
+
+      function stopSpeech() {
+        playSeq++;
+        clearPending();
+        if (synth) { try { synth.cancel(); } catch (e) {} }
+      }
+
+      /* Speak the current slide's narration sentence by sentence.
+         onFinish fires exactly once, only if this session is still current. */
+      function speakCurrent(onFinish) {
+        stopSpeech();
+        var seq = playSeq;
+        var sentences = splitSentences(SLIDES[idx].narration);
+        renderSubtitle(sentences, -1);
+        var finished = false;
+        function finish() {
+          if (finished || seq !== playSeq) return;
+          finished = true;
+          clearPending();
+          if (typeof onFinish === "function") onFinish();
+        }
+
+        /* No voice at all -> fall back to estimated durations. */
+        function fallbackPlay() {
+          var i = 0;
+          function step() {
+            if (seq !== playSeq || finished) return;
+            if (i >= sentences.length) { later(finish, 500); return; }
+            renderSubtitle(sentences, i);
+            var wait = estMs(sentences[i]);
+            i++;
+            later(step, wait);
+          }
+          step();
+        }
+
+        if (!synth) { fallbackPlay(); return; }
+
+        /* Give voices a brief chance to load, then decide. */
+        later(function () {
+          if (seq !== playSeq || finished) return;
+          if (!hasAnyVoice() && !pickVoice()) { fallbackPlay(); return; }
+          startUtterances();
+        }, 60);
+
+        function startUtterances() {
+          /* keep long utterances alive on Chrome/Android */
+          resumeTimer = setInterval(function () {
+            if (seq !== playSeq) return;
+            try { if (synth.speaking) synth.resume(); } catch (e) {}
+          }, 2500);
+
+          /* after cancel(), wait ~140ms before speaking (first-syllable clipping) */
+          later(function () { playSentence(0); }, 140);
+        }
+
+        function playSentence(i) {
+          if (seq !== playSeq || finished) return;
+          if (i >= sentences.length) { finalConfirm(); return; }
+          renderSubtitle(sentences, i);
+          var text = sentences[i];
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          var vp = voiceFor(slideSpeaker());
+          if (vp.voice) u.voice = vp.voice;
+          u.pitch = vp.pitch;
+          u.rate = vp.rate;
+          var advanced = false;
+          function advance(withDelay) {
+            if (advanced) return;
+            advanced = true;
+            if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+            if (withDelay) later(function () { playSentence(i + 1); }, 140);
+            else playSentence(i + 1);
+          }
+          u.onend = function () { advance(false); };
+          u.onerror = function () { advance(false); };
+          /* watchdog: est x1.8, extra capped at +2800ms; cuts a stuck sentence */
+          var est = estMs(text);
+          var wd = Math.min(est * 1.8, est + 2800);
+          watchdogTimer = setTimeout(function () {
+            if (seq !== playSeq || finished || advanced) return;
+            try { synth.cancel(); } catch (e) {}
+            advance(true);
+          }, wd);
+          try { synth.speak(u); } catch (e) { advance(false); }
+        }
+
+        /* final idle confirmation: poll up to ~2s, then +0.5s buffer */
+        function finalConfirm() {
+          var waited = 0;
+          function poll() {
+            if (seq !== playSeq || finished) return;
+            var idle = true;
+            try { idle = !synth.speaking && !synth.pending; } catch (e) { idle = true; }
+            if (idle || waited >= 2000) { later(finish, 500); return; }
+            waited += 200;
+            later(poll, 200);
+          }
+          poll();
+        }
+      }
+
+      /* ============ slide rendering / navigation ============ */
+      function render() {
+        var s = SLIDES[idx];
+        elTitle.textContent = s.title;
+        renderSpeaker();
+        elBody.textContent = s.body;
+        var elDiag = document.getElementById("slideDiag");
+        if (elDiag) { if (s.svg) { elDiag.innerHTML = s.svg; elDiag.style.display = "flex"; elBody.style.display = "none"; } else { elDiag.innerHTML = ""; elDiag.style.display = "none"; elBody.style.display = ""; } }
+        elProgress.textContent = (idx + 1) + " / " + TOTAL;
+        elFill.style.width = ((idx + 1) / TOTAL * 100) + "%";
+        btnPrev.disabled = (idx === 0);
+        btnNext.disabled = (idx === TOTAL - 1);
+        if (!autoplay) renderSubtitle(splitSentences(s.narration), -1);
+      }
+
+      function goTo(n, fromAutoplay) {
+        idx = Math.max(0, Math.min(TOTAL - 1, n));
+        render();
+        if (autoplay) {
+          speakCurrent(function () {
+            if (!autoplay) return;
+            if (idx < TOTAL - 1) goTo(idx + 1, true);
+            else stopAutoplay();
+          });
+        } else if (ttsOn) {
+          speakCurrent(null);
+        } else {
+          stopSpeech();
+          renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+        }
+      }
+
+      function next() { if (idx < TOTAL - 1) goTo(idx + 1, false); }
+      function prev() { if (idx > 0) goTo(idx - 1, false); }
+
+      /* ============ autoplay / toggles ============ */
+      function startAutoplay() {
+        autoplay = true;
+        btnAuto.textContent = "■ 自動再生を止める";
+        btnAuto.setAttribute("aria-pressed", "true");
+        if (idx >= TOTAL - 1) idx = 0;
+        goTo(idx, true);
+      }
+      function stopAutoplay() {
+        autoplay = false;
+        btnAuto.textContent = "▶ 自動再生";
+        btnAuto.setAttribute("aria-pressed", "false");
+        stopSpeech();
+        renderSubtitle(splitSentences(SLIDES[idx].narration), -1);
+      }
+
+      btnNext.addEventListener("click", function () { next(); });
+      btnPrev.addEventListener("click", function () { prev(); });
+      btnAuto.addEventListener("click", function () { autoplay ? stopAutoplay() : startAutoplay(); });
+      btnTts.addEventListener("click", function () {
+        ttsOn = !ttsOn;
+        btnTts.textContent = ttsOn ? "読み上げ ON" : "読み上げ OFF";
+        btnTts.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+        if (!ttsOn) {
+          if (autoplay) stopAutoplay();
+          else { stopSpeech(); renderSubtitle(splitSentences(SLIDES[idx].narration), -1); }
+        } else {
+          speakCurrent(null);
+        }
+      });
+      btnFull.addEventListener("click", function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        btnFull.textContent = document.fullscreenElement ? "全画面を終わる" : "全画面";
+      });
+
+      elStage.addEventListener("click", function () { next(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+        else if (e.key === " " && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); next(); }
+        else if (e.key === "Home") { e.preventDefault(); goTo(0, false); }
+        else if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1, false); }
+      });
+
+      render();
+    </script>
+  <style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<h3>ジャンクフードなネット</h3>
+<p>会話型講座</p>
+<p>食わされるな、選べ</p>
+<p>モモ（聞き手）× クロ（解説）</p>
+<h3>知りたい気持ち</h3>
+<p>食欲は本物です</p>
+<p>モモ：社会で起きていることは知りたいんです。でも、ネットを開くと疲れるんですよね。</p>
+<h3>拒否しているのは供され方</h3>
+<p>情報そのものではありません</p>
+<p>クロ：そこが核心です。拒否しているのは情報ではなく、煽りと金儲けの脂でコーティングされた供され方なんです。</p>
+<h3>脂の正体</h3>
+<p>煽り、金儲け、他人の感情</p>
+<p>クロ：脂は3種類あります。大きな文字と驚いた顔の煽り、再生数で金になる構造、そして他人の怒りや自慢という他人の感情です。どれも中身とは別のところで付いてきます。</p>
+<h3>ベルトコンベア</h3>
+<p>止まる場所が設計されていない</p>
+<p>クロ：供し方の形はベルトコンベアです。おすすめ、自動再生、無限スクロール。次々と皿が流れてきて、止まる場所がありません。回しているのはアルゴリズムという大ボスで、こちらからは変えられません。</p>
+<h3>なぜ出てくるのか</h3>
+<p>多数派の好みが出てきます</p>
+<p>モモ：興味のないジャンルが繰り返し出てくるのは、なぜなんですか？</p>
+<h3>大ボスの法則</h3>
+<p>似た人々が見続けるもの</p>
+<p>クロ：大ボスが最適化しているのは、あなたが見たいものではなく、あなたに統計的に似た人々が見続けてしまうものです。視聴母数の大きなジャンルは、事前分布として常に出てきます。嫌がらせでも故障でもありません。</p>
+<h3>興味なしが効かない理由</h3>
+<p>否定信号は弱いんです</p>
+<p>クロ：興味なしボタンが効きにくいのも法則どおりです。嫌悪は滞在時間の予測にほとんど寄与しないので、大ボスにとってはほぼ無情報なんです。確認のために開く行為は、むしろ興味と読まれます。</p>
+<h3>天気として扱う</h3>
+<p>予報できれば傘が差せます</p>
+<p>クロ：変えられないものは天気として扱います。情報にも雨雲があって、大きな出来事の後はそのジャンルが洪水になります。接近が予報できれば、事前にフィルタを強める判断ができます。鍵は制御ではなく、判読できることです。</p>
+<h3>自動販売機</h3>
+<p>自分で選ぶ形</p>
+<p>モモ：理想は、自動販売機で好きな飲み物を選ぶ感じですよね。</p>
+<h3>主導権の違い</h3>
+<p>渇きが起点になります</p>
+<p>クロ：その通りです。並んでいるものが見えて、値段が表示されていて、渇いたときに自分で選ぶ。選ばなかったものは静かに棚に残るだけ。ベルトコンベアとの決定的な違いは、主導権がこちらにあることです。</p>
+<h3>仕入れる</h3>
+<p>自分の棚は自分で作ります</p>
+<p>クロ：自動販売機には仕入れが要ります。アールエスエスや夜間の収集で、自分の関心に沿って集めて棚に並べる。基準は大ボスの事前分布ではなく、自分の好みです。朝は棚を眺めて選ぶだけ、という運用が作れます。</p>
+<h3>深さで選ぶ</h3>
+<p>見出しだけでもよい</p>
+<p>クロ：選ぶ物差しは深さです。深さ2は全文、深さ1は見出しだけ、深さ0は隔離。一般ニュースは見出しだけで動きが知れることが多い。脂を食べずに、世の中の動きだけを摂取できます。</p>
+<h3>隔離と例外</h3>
+<p>消さずに仕分けます</p>
+<p>クロ：仕分けの型も決まっています。お断りは消さずに隔離、例外はお断りより上、パターンの点数判定は一番下。人への信頼、型の拒否、点数判定。この優先順位が、自分の窓の憲法です。</p>
+<h3>計器を持つ</h3>
+<p>大ボスの動きを見える化</p>
+<p>クロ：行動ログ、サンプル集、興味と快適さの2軸マトリクス。計器があれば大ボスの動きが判読可能になって、モヤモヤが設計の対象に変わります。</p>
+<h3>だから作らざるを得ない</h3>
+<p>オチです</p>
+<p>クロ：まとめると、大ボスの道具では自分の窓は作れません。だからフィルタツールを作らざるを得ない状況になっているんです。でもこれは敗北ではなく、自分の自動販売機を持つということ。食わされる側から、選ぶ側への工事です。</p>
+<h3>まとめ</h3>
+<p>食わされるな、選べ</p>
+<p>モモ：渇いたときに、好きな飲み物を自分で選ぶ。その当たり前を取り戻すんですね。</p>
+<h3>おわり</h3>
+<p>次は自分の棚を眺めましょう</p>
+<p>モモ：それでは、また次回！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
