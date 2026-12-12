@@ -1,7 +1,7 @@
 {
   "comment": "不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。",
   "version": 2,
-  "updated": "2026-12-10",
+  "updated": "2026-12-12",
   "hash": "phash-dct-32",
   "threshold": 10,
   "reasonOptions": [
@@ -18,10 +18,12 @@
     "萌えキャラ",
     "自動生成系",
     "顔いらない",
+    "興味ないゲーム",
     "意味不明",
     "散財自慢",
     "時事ニュース系煽り",
-    "金煽り系"
+    "金煽り系",
+    "windows"
   ],
   "samples": [
     {
@@ -74,6 +76,15 @@
       "videoId": "jTl4GBObeKw",
       "phash": "81ce5ee54b8668cd",
       "reasons": [],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "dCBYfkGxHmE",
+      "phash": "9532441f2ce96ff4",
+      "reasons": [
+        "興味ないゲーム"
+      ],
       "note": "",
       "added": "2026-12-10"
     },
@@ -169,6 +180,15 @@
       ],
       "note": "",
       "added": "2026-12-10"
+    },
+    {
+      "videoId": "Id6T3Bv5BKc",
+      "phash": "dba4641f2e1b67c3",
+      "reasons": [
+        "windows"
+      ],
+      "note": "",
+      "added": "2026-12-12"
     }
   ]
 }
