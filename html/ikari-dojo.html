@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- build: 2026-12-12 15:26:38 JST -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>怒り回避道場 ― 嫌な集団と遭遇した時の怒りを仕組みで受け止める</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+--tb:40%;
+--ink:#e6f5ee; --dim:#7fb8a4; --blue:#2dd4bf; --panel:#0a1f18;
+--win:#123528; --accent:#ffd94a; --good:#7ee787; --bad:#ff7b72;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#04120d;color:var(--ink);
+font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+-webkit-font-smoothing:none;font-smooth:never;
+display:flex;justify-content:center;padding:14px 10px 40px}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+text-shadow:2px 2px 0 #0e7a5f, 4px 4px 0 #123528}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+padding:4px 10px;font-size:12px;border-radius:4px;min-height:36px}
+.sbtn:hover{border-color:#fff;color:#fff}
+.params{display:flex;gap:14px;background:var(--panel);border:2px solid var(--dim);
+padding:6px 12px;font-size:12px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:120px;height:10px;background:#1d4033;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+aspect-ratio:16/13;background:#000;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+background:repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity.4s}
+.bg-room{background:linear-gradient(#0a2e22 0 55%, #14503a 55% 100%)}
+.bg-room::before{content:"";position:absolute;right:8%;top:8%;width:110px;height:130px;
+background:linear-gradient(#1a5c44,#0a2e22);border:6px solid #03130c;
+box-shadow:0 0 0 4px #2e8a68, inset 0 0 0 3px #2e8a68}
+.bg-term{background:radial-gradient(ellipse at 50% 40%, #0d3325 0%, #04120d 70%)}
+\1遭遇 ❚ 怒り ❚ 回避 ❚ 距離 ❚ 呼吸 ❚ 記録 ❚ 心の平穏 ❚";
+position:absolute;inset:6%;color:#2dd4bf;font-size:13px;line-height:2.1;opacity:.5;
+font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.bg-way{background:linear-gradient(#0b2540 0%, #14503a 55%, #c98a3f 82%, #ffd94a 100%)}
+.bg-city{background:linear-gradient(#04120d 0%, #0a2e22 60%, #14503a 100%)}
+.bg-city::before{content:"";position:absolute;left:0;right:0;bottom:29%;height:46%;
+background:
+linear-gradient(#0000 78%, #020a07 78%) ,
+repeating-linear-gradient(90deg, #020a07 0 34px, #0000 34px 46px, #071a12 46px 78px, #0000 78px 92px);
+box-shadow:inset 0 0 60px rgba(45,212,191,.22)}
+.stars{position:absolute;inset:0;z-index:1;
+background-image:radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 32% 8%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 55% 22%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 74% 10%, #d8fff2 50%, transparent 51%),
+radial-gradient(2px 2px at 88% 26%, #fff 50%, transparent 51%),
+radial-gradient(2px 2px at 44% 30%, #a0ffd8 50%, transparent 51%)}
+.char{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);z-index:2;
+filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.char svg{display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+background:linear-gradient(transparent, rgba(2,10,7,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#ffffff;
+background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;font-size:16px;
+letter-spacing:.06em;text-shadow:2px 2px 0 #000}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#ffffff;
+background:rgba(3,16,11,.97);border-top:4px solid var(--dim);
+padding:12px 16px;font-size:18px;line-height:1.5;letter-spacing:.06em;
+text-shadow:2px 2px 0 #000;
+cursor:pointer;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;
+scrollbar-width:thin;scrollbar-color:#2dd4bf #0a1f18}
+.textbox::-webkit-scrollbar{width:10px}
+.textbox::-webkit-scrollbar-track{background:#0a1f18}
+.textbox::-webkit-scrollbar-thumb{background:#2dd4bf;border:2px solid #03100b}
+.textbox.next{position:absolute;right:12px;bottom:6px;color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.choices{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tb) + 46px);z-index:9;display:none;flex-direction:column;
+align-items:center;justify-content:center;gap:12px;background:rgba(2,10,7,.80);padding:16px;overflow-y:auto}
+.choices.show{display:flex}
+.choice{width:min(92%,520px);background:#061a12;color:#ffffff;font-weight:700;
+border:3px solid #d8fff2;padding:12px 16px;font-size:18px;letter-spacing:.08em;
+text-shadow:2px 2px 0 #000;text-align:left;border-radius:4px;min-height:44px}
+.choice:hover{border-color:var(--accent);color:#fff;background:#14503a}
+.choice::before{content:"▶ ";color:var(--accent)}
+.choice.done{border-color:var(--good)}
+.choice.done::before{content:"✔ ";color:var(--good)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 35%, #14503a 0%, #04120d 75%);text-align:center;padding:16px}
+.title h1{margin:0;font-size:clamp(24px,6vw,42px);letter-spacing:3px;color:#fff;
+text-shadow:3px 3px 0 #0e7a5f, 6px 6px 0 #123528}
+.title p{color:#d8fff2;font-size:14px;margin:0;line-height:1.9}
+.tbtn{background:#061a12;color:#fff;font-weight:700;border:3px solid #d8fff2;padding:10px 26px;font-size:17px;letter-spacing:.08em;border-radius:4px;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;
+border:2px solid var(--dim);padding:6px 16px;font-size:12px;border-radius:4px;opacity:0;transition:opacity.3s;z-index:50;pointer-events:none}
+.toast.show{opacity:1}
+#diagram{transition:width .25s}
+.screen.diagmenu #diagram{width:min(430px,74%)}
+.screen.diagmenu .choices{bottom:calc(var(--tb) + 8px);flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:8px}
+.screen.diagmenu .choice{flex:1 1 28%;width:auto;margin:0;text-align:center;font-size:14px;padding:10px 8px;line-height:1.5}
+#diagram{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(560px,94%);z-index:5;background:rgba(2,10,7,.88);border:2px solid var(--dim);padding:6px;display:none}
+#diagram svg{width:100%;height:auto;display:block}
+footer{margin-top:12px;color:var(--dim);font-size:12px;line-height:1.9}
+kbd{display:inline-block;background:#123528;border:1px solid var(--dim);border-bottom-width:2px;
+border-radius:6px;padding:0 7px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:560px){.textbox{font-size:15px}.char{bottom:var(--tb)}}
+@media (orientation:portrait) and (max-width:760px){
+:root{--tb:52%}
+.screen{aspect-ratio:auto;height:80vh;height:80dvh}
+.textbox{font-size:16px;line-height:1.45}
+.char svg{width:100px;height:127px}
+.choice{font-size:16px;padding:10px 14px}
+.choices{overflow-y:auto}
+.title h1{font-size:24px}
+.title p{font-size:13px}
+.params{gap:8px;font-size:11px}
+.bar{width:80px}
+}
+.choices{justify-content:flex-start;overflow-y:auto}
+.choice:first-child{margin-top:auto}
+.choice:last-child{margin-bottom:auto}
+</style>
+</head>
+<body>
+<div class="cab">
+<header>
+<div class="logo">怒り回避道場<small>― 遭遇の怒りを心の平穏へ戻す 全12課 ―</small></div>
+<div class="btns">
+<button class="sbtn" id="btnSound">🔊 音ON</button><button class="sbtn" id="btnTts">🗣 読上OFF</button>
+<button class="sbtn" id="btnLevels">🏠 レベル選択</button>
+<button class="sbtn" id="btnReset">🗑 進捗リセット</button>
+</div>
+</header>
+
+<div class="params">
+<span>理解済み <b id="pDone">0</b> / 12 課<span class="bar"><i id="bDone" style="width:0%"></i></span></span>
+<span style="color:var(--dim)">現在：<span id="pNow">タイトル</span></span>
+<span style="margin-left:auto;color:var(--dim)">💾 進捗は自動保存（localStorage）</span>
+</div>
+
+<div class="screen" id="screen">
+<div class="bg bg-city" id="bg"></div>
+<div class="stars"></div>
+<div class="ground"></div>
+<div class="char" id="char"></div>
+<div id="diagram"></div>
+<div class="namebox" id="namebox" style="display:none"></div>
+<div class="textbox" id="textbox"><span id="text"></span><span class="next" id="nextmark" style="display:none">▼</span></div>
+<div class="choices" id="choices"></div>
+<div class="title" id="title">
+<h1>怒り回避道場</h1>
+<p>中年になって、嫌な集団に会うことは減った。繁華街や人混みを自然と避けるようになったからじゃ。<br>
+だが親をゴルフ練習に送って待つ間、久々に学生の集団と遭遇した。7、8人で駐車場を堂々と歩き、1人はボクシングの真似をしてパンチしている。子供だと分かっていても、本当に嫌で、避けて通った。それでもすごい怒りと苛立ちが残った。<br>
+また遭遇した時、自分の怒りをどう回避するか。全12課で見ていく。「分かった！」で次へ、「分からない」で何度でもやり直し。</p>
+<button class="tbtn" id="btnEnter">▶ 道場に入る</button>
+<p>進捗（理解済み ✔）はブラウザに自動保存されます</p>
+</div>
+</div>
+
+<footer>
+遊び方：説明を読んだら「これは分かった！」か「分からない」を選ぶだけ。分かったら確認問題が1問出て、正解でその課は理解済み ✔。
+間違えてもペナルティなし、補足説明を読んで何度でも挑めます。本文クリックで文字送り、長い文は自動スクロール＋手動スクロール可。
+この道場は、中年になってチンピラ集団に会うことは減り、嫌だから繁華街や人混みに自然と行かなくなったこと、親を車でゴルフ練習に送って待っている間に久々に学生のチンピラ集団（7、8人でショッピングモールの駐車場を堂々と歩き、1人はボクシングの真似をしてパンチしていた）と遭遇し、子供だと分かっていても本当に嫌で避けて通ったがすごい怒りと苛立ちを感じたこと、また遭遇した時に自分の怒りをどう回避できるかという相談から生まれた教材です。人に負の感情を向けるのではなく、自分のモヤモヤを溶かし心の平穏を守る、という本人の原則で扱います。
+</footer>
+<style>
+#galleryWrap{margin:16px 0 4px;text-align:center}
+#gallery{display:none;text-align:left;margin-top:12px}
+.gal-item{background:#071a12;border:2px solid #2e8a68;padding:10px 12px;margin:0 0 12px}
+.gal-cap{color:#ffd94a;font-size:14px;margin-bottom:8px}
+.gal-diag svg{width:100%;height:auto;display:block}
+</style>
+<div id="galleryWrap">
+<div style="margin-bottom:10px"><button class="sbtn" id="btnListen">🎧 リスニング（全レッスン読み上げ）</button>
+<div id="listenPanel" style="display:none;text-align:left;margin-top:10px;background:#071a12;border:2px solid #2e8a68;padding:10px 12px">
+<div style="margin-bottom:8px"><button class="sbtn" id="btnPlay">▶ ブラウザ音声で再生</button> <button class="sbtn" id="btnStop">⏹ 停止</button> <span id="listenStatus" style="font-size:12px;color:#a0ffd8"></span></div>
+<div style="height:8px;background:#1d4033;border:1px solid #2e8a68;margin-bottom:8px"><div id="listenFill" style="height:100%;width:0%;background:#ffd94a"></div></div>
+<div style="font-size:12px;color:#a0ffd8;margin-bottom:8px">PCでは Read Aloud 拡張機能で、この下のテキストをそのまま読み上げられます。</div>
+<div id="listenText" style="color:#fff;font-size:15px;line-height:1.7"></div>
+</div></div>
+<button class="sbtn" id="btnGallery">🖼 図解一覧（復習用）を表示</button>
+<div id="gallery"></div>
+</div>
+<script>
+(function(){
+var btnMain = document.getElementById('btnListen');
+var panel = document.getElementById('listenPanel');
+var btn = document.getElementById('btnPlay');
+var btnStop = document.getElementById('btnStop');
+var st = document.getElementById('listenStatus');
+var fill = document.getElementById('listenFill');
+var lt = document.getElementById('listenText');
+if(!btnMain || !panel || !btn) return;
+var playing = false, items = [], idx = 0, curId = 0, watchdog = null, tickTimer = null, itemStart = 0, started = false, attempts = 0, built = false, paused = false;
+function buildItems(){
+  var arr = [];
+  LEVELS.forEach(function(ch, ci){
+    arr.push('第' + (ci + 1) + '章。' + ch.name);
+    ch.lessons.forEach(function(ls){
+      arr.push(ls.title);
+      (ls.teach || []).forEach(function(t){ arr.push(t); });
+    });
+  });
+  return arr;
+}
+function buildText(){
+  lt.innerHTML = '';
+  LEVELS.forEach(function(ch, ci){
+    var h = document.createElement('div');
+    h.style.cssText = 'color:#ffd94a;font-weight:bold;margin:14px 0 6px';
+    h.textContent = '第' + (ci + 1) + '章 ' + ch.name;
+    lt.appendChild(h);
+    ch.lessons.forEach(function(ls){
+      var t = document.createElement('div');
+      t.style.cssText = 'font-weight:bold;margin:10px 0 4px';
+      t.textContent = ls.title;
+      lt.appendChild(t);
+      (ls.teach || []).forEach(function(tx){
+        var p = document.createElement('div');
+        p.style.cssText = 'margin:0 0 8px;white-space:pre-wrap';
+        p.textContent = tx;
+        lt.appendChild(p);
+      });
+    });
+  });
+}
+function pickVoice(){
+  var vs = speechSynthesis.getVoices();
+  for(var i = 0; i < vs.length; i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+  return vs[0] || null;
+}
+function fmt(sec){ var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+function setBar(){ if(fill && items.length) fill.style.width = Math.round(idx / items.length * 100) + '%'; }
+function status(){
+  if(!st || !playing) return;
+  var el = Math.floor((Date.now() - itemStart) / 1000);
+  st.textContent = (started ? '再生中 ' : '準備中… ') + (idx + 1) + '/' + items.length + '（' + fmt(el) + '）' + (items[idx] || '').slice(0, 18);
+}
+function clearTimers(){
+  if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+function stop(msg){
+  playing = false; paused = false; curId++; clearTimers();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  btn.textContent = '▶ ブラウザ音声で再生';
+  if(st) st.textContent = msg || '';
+  if(fill) fill.style.width = '0%';
+}
+function armWatchdog(text){
+  if(watchdog) clearTimeout(watchdog);
+  var est = Math.min(45000, Math.max(7000, text.length * 260 + 4000));
+  watchdog = setTimeout(function(){
+    if(!playing) return;
+    curId++;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    idx++; next();
+  }, est);
+}
+function trySpeak(text, useVoice){
+  var my = ++curId;
+  started = false; itemStart = Date.now(); setBar(); status();
+  try{ speechSynthesis.resume(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(text).replace(/\n+/g, ' '));
+  u.lang = 'ja-JP'; u.rate = 1.0;
+  var v = useVoice ? pickVoice() : null;
+  if(v) u.voice = v;
+  u.onstart = function(){ if(my === curId){ started = true; status(); } };
+  u.onend = function(){ if(my === curId && playing){ idx++; next(); } };
+  u.onerror = function(){
+    if(my !== curId || !playing) return;
+    if(speechSynthesis.getVoices().length === 0){ stop('音声が見つかりません（この端末では読み上げできません）'); return; }
+    if(useVoice && attempts === 0){ attempts++; trySpeak(text, false); return; }
+    idx++; next();
+  };
+  armWatchdog(text);
+  try{ speechSynthesis.speak(u); }catch(e){ setTimeout(function(){ if(my === curId && playing){ idx++; next(); } }, 300); }
+}
+function next(){
+  if(!playing || paused) return;
+  if(idx >= items.length){ stop('読み上げ終了（全' + items.length + '項目）'); if(fill) fill.style.width = '100%'; return; }
+  attempts = 0;
+  trySpeak(items[idx], true);
+}
+if(btnStop) btnStop.onclick = function(){ if(playing) stop('停止しました'); };
+btnMain.onclick = function(){
+  if(panel.style.display !== 'none'){
+    panel.style.display = 'none';
+    btnMain.textContent = '🎧 リスニング（全レッスン読み上げ）';
+    if(playing) stop('停止しました');
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ return; }
+  if(!built){ buildText(); built = true; }
+  panel.style.display = 'block';
+  btnMain.textContent = '🎧 リスニングを閉じる';
+};
+btn.onclick = function(){
+  if(!('speechSynthesis' in window)){ if(st) st.textContent = 'このブラウザは読み上げに未対応です'; return; }
+  if(playing && !paused){
+    paused = true; curId++; clearTimers();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    btn.textContent = '▶ 再開';
+    if(st) st.textContent = '一時停止中 ' + (idx + 1) + '/' + items.length + '（再開はこの項目の頭から）';
+    return;
+  }
+  if(playing && paused){
+    paused = false;
+    btn.textContent = '⏸ 一時停止';
+    if(st) st.textContent = '再開します';
+    attempts = 0;
+    clearTimers();
+    tickTimer = setInterval(status, 500);
+    trySpeak(items[idx], true);
+    return;
+  }
+  if((typeof LEVELS === 'undefined' && typeof NODES === 'undefined')){ if(st) st.textContent = 'データ読み込みに失敗しました'; return; }
+  items = buildItems(); idx = 0; playing = true; itemStart = Date.now();
+  btn.textContent = '⏸ 一時停止';
+  if(st) st.textContent = '準備中…';
+  if(fill) fill.style.width = '0%';
+  try{ speechSynthesis.cancel(); }catch(e){}
+  clearTimers();
+  tickTimer = setInterval(status, 500);
+  setTimeout(next, 200);
+};
+})();
+</script>
+<script>
+(function(){
+var btn = document.getElementById('btnGallery');
+var gal = document.getElementById('gallery');
+var built = false;
+function build(){
+var html = '';
+if (typeof LEVELS !== 'undefined' && typeof DIAG !== 'undefined') {
+LEVELS.forEach(function(lv, li){
+lv.lessons.forEach(function(ls, i){
+if (DIAG[ls.id]) { html += '<div class="gal-item"><div class="gal-cap">第' + (li+1) + '章 第' + (i+1) + '課：' + ls.title + '</div><div class="gal-diag">' + DIAG[ls.id] + '</div></div>'; }
+});
+});
+} else if (typeof DIAG !== 'undefined') {
+Object.keys(DIAG).forEach(function(k){
+var cap = k;
+if (typeof NODES !== 'undefined' && NODES[k] && NODES[k].title) cap = NODES[k].title;
+html += '<div class="gal-item"><div class="gal-cap">' + cap + '</div><div class="gal-diag">' + DIAG[k] + '</div></div>';
+});
+}
+gal.innerHTML = html || '<div class="gal-cap">図解はありません</div>';
+}
+btn.onclick = function(){
+var show = gal.style.display !== 'block';
+if (show && !built) { build(); built = true; }
+gal.style.display = show ? 'block' : 'none';
+btn.textContent = show ? '🖼 図解一覧（復習用）を隠す' : '🖼 図解一覧（復習用）を表示';
+};
+})();
+</script>
+</div>
+
+<div class="toast" id="toast">💾 保存しました</div>
+
+<script>
+"use strict";
+/* ============ シルエット ============ */
+function sil(extra){
+return '<svg width="150" height="190" viewBox="0 0 120 150">'
++ '<circle cx="60" cy="34" r="17" fill="#0a2e22"/>'
++ '<path d="M22 150 C22 96 40 66 60 66 C80 66 98 96 98 150 Z" fill="#0a2e22"/>'
++ (extra || '') + '</svg>';
+}
+const CHARS = {
+sennin: sil('<path d="M28 22 L60 4 L92 22 L84 28 L60 14 L36 28 Z" fill="#ffd94a"/>'
++ '<rect x="40" y="52" width="40" height="7" fill="#e6f5ee"/>'
++ '<rect x="86" y="60" width="5" height="76" fill="#c98a3f"/>'
++ '<circle cx="88" cy="56" r="6" fill="#2dd4bf"/>'
++ '<path d="M46 118 L74 118 L68 132 L52 132 Z" fill="#2dd4bf"/>'),
+ore: sil(''),
+none: ''
+};
+
+/* ============ カリキュラム ============ */
+const LEVELS = [
+ {
+  "name": "第1章 怒りの正体",
+  "desc": "センサーの仕事、避けた判断の正しさ、怒りが残る理由",
+  "lessons": [
+   {
+    "id": "ik1",
+    "title": "怒りはセンサーの仕事じゃ",
+    "teach": [
+     "ようこそ。わしは静心仙人。まず怒りの正体じゃ。集団の威圧的な振る舞いを見て怒りが湧くのは、危険を察知するセンサーが働いた証拠じゃ。",
+     "センサーが細かい人は、粗い人より早く危険に気づく。それは欠陥ではなく、身を守る装備じゃ。",
+     "問題はセンサーが鳴ることではなく、鳴り続けて自分の平穏を削ることじゃ。止め方を設計するのがこの道場じゃな。"
+    ],
+    "retry": "怒りはセンサーの仕事。止め方を設計する。",
+    "quiz": {
+     "q": "怒りが湧いたこと自体の評価はどれか？",
+     "choices": [
+      "心が狭い証拠",
+      "危険察知センサーが働いた証拠",
+      "性格の欠陥"
+     ],
+     "answer": 1,
+     "why": "センサーは装備じゃ。問題は鳴り続けること。"
+    }
+   },
+   {
+    "id": "ik2",
+    "title": "避けて通ったのは勝ちじゃ",
+    "teach": [
+     "大事な確認じゃ。避けて通った判断は正しかった。相手は7、8人の集団で、こちらは1人。距離を取るのが唯一の正解じゃ。",
+     "関わらないことは負けではない。自分の時間と平穏を守って帰れたことが勝ちじゃ。",
+     "怒りが残ったからといって判断が間違っていたわけではない。判断と感情は、別々に扱うのじゃ。"
+    ],
+    "retry": "避けた判断は正解。判断と感情は別々に扱う。",
+    "quiz": {
+     "q": "避けて通った判断の評価はどれか？",
+     "choices": [
+      "情けない",
+      "距離を取る唯一の正解",
+      "次は言い返すべき"
+     ],
+     "answer": 1,
+     "why": "平穏を守って帰れたことが勝ちじゃ。"
+    }
+   },
+   {
+    "id": "ik3",
+    "title": "怒りが残る理由",
+    "teach": [
+     "なぜ怒りが残るのか。一般論じゃが、体は危険を察知すると戦う準備をし、その準備は使われないまま残る。",
+     "さらに「あの振る舞いが許されている」という理不尽さが、頭の中で再生され続ける。再生が怒りを再点火するのじゃ。",
+     "だから対策は2つ。体の準備を下ろすことと、再生を止める置き直しをすることじゃ。"
+    ],
+    "retry": "体の準備と頭の再生が怒りを残す。両方に手当てする。",
+    "quiz": {
+     "q": "怒りが長引く仕組みはどれか？",
+     "choices": [
+      "体力不足",
+      "戦う準備が残り、頭で再生され続ける",
+      "記憶力が良すぎる"
+     ],
+     "answer": 1,
+     "why": "体と頭の両方に手当てが要るのじゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第2章 遭遇の瞬間",
+  "desc": "距離の取り方、視線と体の使い方、その場の手順",
+  "lessons": [
+   {
+    "id": "ik4",
+    "title": "距離が最優先じゃ",
+    "teach": [
+     "遭遇の瞬間の手順じゃ。まず距離。進路を変え、車や建物を盾にし、相手の進路と交わらない線を選ぶ。",
+     "駐車場なら、車の列の反対側、店舗の入口近く、人のいる場所へ寄る。明るく人の目がある場所は安全じゃ。",
+     "距離が取れれば、事件は起きない。怒りの処理は、距離が取れてからでよい。"
+    ],
+    "retry": "まず距離、人の目がある場所へ。怒りの処理は後でよい。",
+    "quiz": {
+     "q": "遭遇した瞬間に最優先なのはどれか？",
+     "choices": [
+      "にらみ返す",
+      "距離を取り人の目がある場所へ寄る",
+      "写真を撮る"
+     ],
+     "answer": 1,
+     "why": "距離が取れれば事件は起きないのじゃ。"
+    }
+   },
+   {
+    "id": "ik5",
+    "title": "視線は流し、体は緩める",
+    "teach": [
+     "視線の扱いじゃ。見つめると相手のセンサーにも引っかかる。視界の端で位置だけ把握し、視線は流す。",
+     "肩の力を抜き、歩く速度を一定に保つ。急に速くも遅くもしない。体の緊張が下がれば、怒りの燃料も減る。",
+     "スマホを見る、車の鍵を確認するなど、手と目に小さな仕事を与えるのも効く。注意の置き場所を作るのじゃ。"
+    ],
+    "retry": "視線は流し、肩を緩め、速度は一定。注意の置き場所を作る。",
+    "quiz": {
+     "q": "遭遇時の視線と体の使い方として正しいのはどれか？",
+     "choices": [
+      "見つめて牽制する",
+      "視線を流し肩の力を抜く",
+      "走って逃げる"
+     ],
+     "answer": 1,
+     "why": "体の緊張を下げることが怒りの燃料を減らすのじゃ。"
+    }
+   },
+   {
+    "id": "ik6",
+    "title": "呼吸で体の準備を下ろす",
+    "teach": [
+     "距離が取れたら、体の手当てじゃ。長く吐く呼吸を数回。吐く息が長いと、体の戦闘準備が下がりやすいとされる。",
+     "歩きながらでよい。4つ数えて吸い、6つ数えて吐く。数えること自体が、頭の再生を止める仕事にもなる。",
+     "怒りを消そうと力まないことじゃ。下ろすのは体の準備で、感情は後からついてくる。"
+    ],
+    "retry": "長く吐く呼吸で体の準備を下ろす。感情は後からついてくる。",
+    "quiz": {
+     "q": "怒りの体の手当てとして効くのはどれか？",
+     "choices": [
+      "息を止める",
+      "長く吐く呼吸を数回する",
+      "大声を出す"
+     ],
+     "answer": 1,
+     "why": "体が下がれば感情も下がりやすいのじゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第3章 置き直し",
+  "desc": "相手の置き直し、自分の生活圏、原則への接続",
+  "lessons": [
+   {
+    "id": "ik7",
+    "title": "相手は数年で消える存在じゃ",
+    "teach": [
+     "頭の再生を止める置き直しじゃ。相手は学生で、その集団の形は数年で消える。卒業、就職、散り散りになるのが常じゃ。",
+     "こちらは中年で、自分の生活圏と役割を持っておる。時間の長さで見れば、相手は通り過ぎる天候のようなものじゃ。",
+     "天候に怒り続けても空は変わらない。雨宿りして、自分の用事に戻る。それで十分じゃな。"
+    ],
+    "retry": "相手は数年で消える天候。雨宿りして用事に戻る。",
+    "quiz": {
+     "q": "相手の置き直しとして効くのはどれか？",
+     "choices": [
+      "社会の敵とみなす",
+      "数年で消える天候とみなす",
+      "自分より上とみなす"
+     ],
+     "answer": 1,
+     "why": "時間の長さで見れば通り過ぎる存在じゃ。"
+    }
+   },
+   {
+    "id": "ik8",
+    "title": "自分の生活圏は守れている",
+    "teach": [
+     "事実の確認じゃ。繁華街や人混みを避けるようになって、遭遇は減った。生活圏の設計は、すでに効いておる。",
+     "今回の遭遇は、親の送迎という役割の中で起きた例外じゃ。設計が破れたのではなく、例外が来ただけじゃな。",
+     "例外はゼロにはならない。ゼロを目指すと生活が狭くなる。例外の受け止め方を持つ方が、生活は広いままじゃ。"
+    ],
+    "retry": "生活圏の設計は効いている。例外の受け止め方を持つ。",
+    "quiz": {
+     "q": "今回の遭遇の位置づけはどれか？",
+     "choices": [
+      "設計の失敗",
+      "役割の中で起きた例外",
+      "運命"
+     ],
+     "answer": 1,
+     "why": "例外はゼロにならない。受け止め方が要るのじゃ。"
+    }
+   },
+   {
+    "id": "ik9",
+    "title": "怒りを人に向けない原則",
+    "teach": [
+     "原則の確認じゃ。人に負の感情を向け続けると、自分自身が荒れていく。守りたいのは自分の心の平穏じゃ。",
+     "怒りのエネルギーは、相手への攻撃ではなく、自分の環境設計へ回す。駐車場所、待つ場所、時間帯の工夫じゃな。",
+     "モヤモヤを溶かすことが一番の目的で、相手を変えることは目的ではない。ここを取り違えないことじゃ。"
+    ],
+    "retry": "怒りは環境設計へ回す。目的は自分の平穏じゃ。",
+    "quiz": {
+     "q": "怒りのエネルギーの回し先として正しいのはどれか？",
+     "choices": [
+      "相手への攻撃",
+      "自分の環境設計",
+      "家族への八つ当たり"
+     ],
+     "answer": 1,
+     "why": "守りたいのは自分の心の平穏じゃ。"
+    }
+   }
+  ]
+ },
+ {
+  "name": "第4章 次の遭遇に備える",
+  "desc": "待つ場所の設計、記録して溶かす、平穏への帰還",
+  "lessons": [
+   {
+    "id": "ik10",
+    "title": "待つ場所を設計する",
+    "teach": [
+     "送迎の待ち時間の設計じゃ。車の中で待つ、店舗の入口近くに停める、集団の通り道になる場所を避ける。",
+     "待ち時間を読み物や音声の時間に変えれば、注意の置き場所ができて、周囲の刺激が入りにくくなる。",
+     "環境が判断の代わりをする。目覚ましの配置と同じで、置き場所の設計じゃな。"
+    ],
+    "retry": "待つ場所と注意の置き場所を設計する。",
+    "quiz": {
+     "q": "待ち時間の設計として効くのはどれか？",
+     "choices": [
+      "駐車場の真ん中で立つ",
+      "車内や入口近くで、注意の置き場所を作る",
+      "集団を観察する"
+     ],
+     "answer": 1,
+     "why": "環境が刺激を減らすのじゃ。"
+    }
+   },
+   {
+    "id": "ik11",
+    "title": "記録して溶かす",
+    "teach": [
+     "帰宅後の手当てじゃ。遭遇を一行記録する。場所、相手の様子、自分の対応、怒りの強さ。",
+     "書くことで、頭の再生は紙の上の出来事になる。再生が止まれば、怒りは燃料を失う。",
+     "記録が溜まれば法則も見える。どの場所、どの時間帯が多いか。次の設計に使えるのじゃ。"
+    ],
+    "retry": "一行記録で再生を止める。法則は次の設計に使う。",
+    "quiz": {
+     "q": "記録の効果はどれか？",
+     "choices": [
+      "怒りが増える",
+      "頭の再生が止まり、法則が見える",
+      "相手が反省する"
+     ],
+     "answer": 1,
+     "why": "紙の上の出来事にすれば溶けていくのじゃ。"
+    }
+   },
+   {
+    "id": "ik12",
+    "title": "平穏へ帰る手順を持つ",
+    "teach": [
+     "最後に、帰還の手順じゃ。距離を取る、呼吸で体を下ろす、相手を天候と置き直す、記録して溶かす。この4つを型にする。",
+     "型があれば、次に遭遇しても「手順通り」で済む。怒りは湧いても、長引かなくなる。",
+     "避けて通れた判断は正しかった。守るのは自分の平穏で、それが一番の勝ちじゃ。卒業おめでとう！"
+    ],
+    "retry": "距離・呼吸・置き直し・記録の4手順を型にする。",
+    "quiz": {
+     "q": "平穏へ帰る手順の順序として正しいのはどれか？",
+     "choices": [
+      "言い返す、記録する、忘れる",
+      "距離を取る、呼吸、置き直し、記録",
+      "我慢する、爆発する、後悔する"
+     ],
+     "answer": 1,
+     "why": "型があれば手順通りで済むのじゃ。"
+    }
+   }
+  ]
+ }
+];
+const SAVE_KEY = 'ikariDojoSaveV1';
+const TOTAL = LEVELS.reduce((a,l)=>a+l.lessons.length,0);
+let done = {};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if(s && s.done) done = s.done;}catch(e){}
+let soundOn = true, typing = null, advanceFn = null;
+let cur = { level:0, lesson:0, pages:[], page:0};
+
+const $ = id => document.getElementById(id);
+const bgEl=$('bg'), charEl=$('char'), nameEl=$('namebox'), textEl=$('text'),
+boxEl=$('textbox'), chEl=$('choices'), nextEl=$('nextmark');
+
+function beep(freq, dur, delay, vol){
+if(!soundOn) return;
+try{
+const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+if(ctx.state === 'suspended') ctx.resume();
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type='square'; o.frequency.value = freq || 660;
+g.gain.value = vol || 0.03;
+o.connect(g); g.connect(ctx.destination);
+const t = ctx.currentTime + (delay||0);
+o.start(t); o.stop(t + (dur||0.06));
+}catch(e){}
+}
+function save(){
+try{ localStorage.setItem(SAVE_KEY, JSON.stringify({done})); toast();}catch(e){}
+}
+function toast(){
+const t=$('toast'); t.classList.add('show');
+clearTimeout(toast.tm); toast.tm=setTimeout(()=>t.classList.remove('show'), 900);
+}
+function doneCount(){ return Object.keys(done).filter(k=>done[k]).length;}
+function renderProgress(now){
+$('pDone').textContent = doneCount();
+$('bDone').style.width = (doneCount()/TOTAL*100) + '%';
+if(now) $('pNow').textContent = now;
+}
+function setScene(bg, char, name){
+bgEl.className = 'bg ' + bg;
+charEl.innerHTML = CHARS[char] || '';
+charEl.style.display = char && char!== 'none'? '': 'none';
+if(name){ nameEl.textContent = name; nameEl.style.display='';} else nameEl.style.display='none';
+}
+function typeText(txt, onDoneTyping){ speak(txt);
+clearInterval(typing);
+textEl.textContent=''; nextEl.style.display='none';
+boxEl.scrollTop = 0;
+advanceFn = null;
+let i=0;
+typing = setInterval(()=>{
+i++;
+textEl.textContent = txt.slice(0, i);
+boxEl.scrollTop = boxEl.scrollHeight;
+const ch = txt.charAt(i-1);
+if(ch && ch!== ' ' && ch!== '\n' && i % 2 === 1){
+beep(880 + Math.random()*420, 0.018, 0, 0.012);
+}
+if(i >= txt.length){
+clearInterval(typing); typing=null;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+}
+}, 26);
+boxEl.onclick = ()=>{
+if(typing){
+clearInterval(typing); typing=null;
+textEl.textContent = txt; boxEl.scrollTop = boxEl.scrollHeight;
+nextEl.style.display='';
+if(onDoneTyping) onDoneTyping();
+} else if(advanceFn){
+const f = advanceFn; advanceFn = null; f();
+}
+};
+}
+document.addEventListener('keydown', e=>{
+if(!typing && advanceFn && (e.key === ' ' || e.key === 'Enter')){
+e.preventDefault();
+const f = advanceFn; advanceFn = null; f();
+}
+});
+function showChoices(items){
+chEl.innerHTML='';
+items.forEach(it=>{
+const b=document.createElement('button');
+b.className='choice' + (it.done? ' done': '');
+b.textContent=it.t;
+b.onclick=()=>{ beep(520,.06); setTimeout(()=>beep(780,.07),70); chEl.classList.remove('show'); it.fn();};
+chEl.appendChild(b);
+});
+chEl.classList.add('show');
+const dg = $('diagram');
+if(dg && dg.style.display === 'block'){
+$('screen').classList.add('diagmenu');
+requestAnimationFrame(()=>{
+const sr = $('screen').getBoundingClientRect();
+const dr = dg.getBoundingClientRect();
+chEl.style.top = Math.max(0, Math.round(dr.bottom - sr.top + 8)) + 'px';
+});
+} else { $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+}
+function hideChoices(){ chEl.classList.remove('show'); chEl.innerHTML=''; chEl.style.top=''; $('screen').classList.remove('diagmenu'); }
+
+/* ============ 図解（8bit風SVG・黒板） ============ */
+function _ar(x1,y1,x2,y2,col){ col=col||'#7fb8a4'; var pts; if(Math.abs(x2-x1)>=Math.abs(y2-y1)){ pts = x2>x1 ? [[x2,y2],[x2-10,y2-6],[x2-10,y2+6]] : [[x2,y2],[x2+10,y2-6],[x2+10,y2+6]]; } else { pts = y2>y1 ? [[x2,y2],[x2-6,y2-10],[x2+6,y2-10]] : [[x2,y2],[x2-6,y2+10],[x2+6,y2+10]]; } return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4"/><polygon points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="'+col+'"/>'; }
+function _tw(str,size){ var w=0; for(var i=0;i<str.length;i++){ w += (str.charCodeAt(i)>0xFF ? size : size*0.58); } return w; }
+function _fit(str,w,size){ var s=size; while(s>8 && _tw(str,s)>w){ s-=0.5; } return s; }
+function _tx(x,y,str,col,size){ var s=_fit(str,344,size||12); return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" fill="'+(col||'#e6f5ee')+'" text-anchor="middle">'+str+'</text>'; }
+function _bx(x,y,w,h,label,fill){ var cx=x+w/2, cy=y+h/2, avail=w-10, rect='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#7fb8a4" stroke-width="2"/>';
+  if(_tw(label,12)<=avail){ return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="12" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+  var brks='／・ \u3000、―→=＝', best=-1, i, ch, l1, l2;
+  for(i=1;i<label.length;i++){ if(brks.indexOf(label.charAt(i))>=0 && (best<0 || Math.abs(i-label.length/2)<Math.abs(best-label.length/2))){ best=i; } }
+  if(best>0){ ch=label.charAt(best); if(ch===' '||ch==='\u3000'){ l1=label.slice(0,best); l2=label.slice(best+1); } else { l1=label.slice(0,best+1); l2=label.slice(best+1); } }
+  else { var mid=Math.ceil(label.length/2); l1=label.slice(0,mid); l2=label.slice(mid); }
+  if(l1 && l2){ var fs=Math.min(_fit(l1,avail,12), _fit(l2,avail,12)); return rect+'<text x="'+cx+'" y="'+(cy-1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l1+'</text><text x="'+cx+'" y="'+(cy+fs+1)+'" font-size="'+fs+'" fill="#fff" text-anchor="middle">'+l2+'</text>'; }
+  var fs2=_fit(label,avail,12); return rect+'<text x="'+cx+'" y="'+(cy+5)+'" font-size="'+fs2+'" fill="#fff" text-anchor="middle">'+label+'</text>'; }
+function _tag(x,y,str,col){ var w=str.length*12+12; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="20" fill="'+col+'"/><text x="'+(x+w/2)+'" y="'+(y+14)+'" font-size="11" fill="#04120d" text-anchor="middle" font-weight="bold">'+str+'</text>'; }
+function _svg(inner){ return '<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">'+inner+'</svg>'; }
+var YL='#ffd94a', GN='#7ee787', RD='#ff7b72', DM='#7fb8a4', TL='#2dd4bf';
+const DIAG = {
+ik1: _svg(_tx(180,16,'怒りはセンサーの仕事',DM,12) + _tx(180,44,'危険を察知して鳴っている',YL,11) + _tx(180,66,'細かいセンサーは装備',YL,11) + _tx(180,98,'止め方を設計する',GN,11)),
+ik2: _svg(_tx(180,16,'避けて通ったのは勝ち',DM,12) + _bx(16,38,164,44,'集団とは距離を取る','#14503a') + _bx(188,38,156,44,'平穏を守って帰る','#173a5a') + _tx(180,104,'判断と感情は別々に扱う',GN,11)),
+ik3: _svg(_tx(180,16,'怒りが残る理由',DM,12) + _bx(16,38,164,44,'体の戦闘準備が残る','#5a3a17') + _bx(188,38,156,44,'頭の再生が再点火','#5a3a17') + _tx(180,104,'体と頭の両方に手当て',GN,11)),
+ik4: _svg(_tx(180,16,'距離が最優先',DM,12) + _bx(16,38,104,44,'進路を変える','#14503a') + _bx(128,38,104,44,'人の目がある場所','#173a5a') + _bx(240,38,104,44,'交わらない線','#5a3a17') + _tx(180,104,'距離が取れれば事件は起きない',GN,11)),
+ik5: _svg(_tx(180,16,'視線と体の使い方',DM,12) + _bx(16,38,104,44,'視線は流す','#173a5a') + _bx(128,38,104,44,'肩を緩める','#14503a') + _bx(240,38,104,44,'速度は一定','#5a3a17') + _tx(180,104,'注意の置き場所を作る',GN,11)),
+ik6: _svg(_tx(180,16,'呼吸で体を下ろす',DM,12) + _tx(180,44,'4つ吸って6つ吐く',YL,11) + _tx(180,66,'数えることが再生を止める',YL,11) + _tx(180,98,'感情は後からついてくる',GN,11)),
+ik7: _svg(_tx(180,16,'相手は天候じゃ',DM,12) + _tx(180,44,'集団の形は数年で消える',YL,11) + _tx(180,66,'こちらは生活圏を持つ中年',YL,11) + _tx(180,98,'雨宿りして用事に戻る',GN,11)),
+ik8: _svg(_tx(180,16,'生活圏は守れている',DM,12) + _tx(180,44,'避ける設計で遭遇は減った',YL,11) + _tx(180,66,'今回は役割の中の例外',YL,11) + _tx(180,98,'例外の受け止め方を持つ',GN,11)),
+ik9: _svg(_tx(180,16,'怒りを人に向けない',DM,12) + _bx(16,38,164,44,'攻撃ではなく環境設計へ','#14503a') + _bx(188,38,156,44,'守るのは自分の平穏','#173a5a') + _tx(180,104,'モヤモヤを溶かすのが目的',GN,11)),
+ik10: _svg(_tx(180,16,'待つ場所の設計',DM,12) + _bx(16,38,104,44,'車の中で待つ','#173a5a') + _bx(128,38,104,44,'入口近くに停める','#14503a') + _bx(240,38,104,44,'音声と読み物','#5a3a17') + _tx(180,104,'環境が刺激を減らす',GN,11)),
+ik11: _svg(_tx(180,16,'記録して溶かす',DM,12) + _bx(16,38,104,44,'場所と様子','#173a5a') + _bx(128,38,104,44,'自分の対応','#14503a') + _bx(240,38,104,44,'怒りの強さ','#5a3a17') + _tx(180,104,'再生が止まれば燃料を失う',GN,11)),
+ik12: _svg(_tx(180,16,'平穏へ帰る4手順',DM,12) + _bx(16,38,80,44,'距離','#173a5a') + _bx(104,38,80,44,'呼吸','#14503a') + _bx(192,38,80,44,'置き直し','#5a3a17') + _bx(280,38,64,44,'記録','#173a5a') + _tx(180,104,'型があれば手順通りで済む',GN,11))
+};
+function showDiagFor(id){
+const d = $('diagram');
+if(DIAG[id]){ d.innerHTML = DIAG[id]; d.style.display = 'block'; }
+else d.style.display = 'none';
+}
+function hideDiag(){ $('diagram').style.display = 'none'; $('screen').classList.remove('diagmenu'); chEl.style.top = ''; }
+
+/* ============ 画面遷移 ============ */
+function goLevels(){
+hideChoices();
+hideDiag();
+setScene('bg-city','none','');
+renderProgress('レベル選択');
+const dc = doneCount();
+const intro = dc === 0
+? '「よく来た。わしが静心仙人じゃ」\nテーマは「怒りを人に向けず、自分の平穏を守る」——遭遇の怒りを受け止める仕組みを見ていく。全' + TOTAL + '課。\n好きな章からでよい。分かるまで、何度でも付き合うぞ。'
+: '「戻ったか。現在の理解済みは ' + dc + ' / ' + TOTAL + ' 課じゃ」\n続きをやるもよし、済んだ課を復習するもよし。';
+typeText(intro, ()=>{
+showChoices(LEVELS.map((lv, i)=>{
+const c = lv.lessons.filter(l=>done[l.id]).length;
+return { t: lv.name + '（' + c + '/' + lv.lessons.length + ' 済）', done: c === lv.lessons.length,
+fn: ()=>goLessons(i)};
+}));
+});
+}
+function goLessons(li){
+hideChoices();
+hideDiag();
+const lv = LEVELS[li];
+cur.level = li;
+setScene('bg-city','sennin','静心仙人');
+renderProgress(lv.name);
+typeText('\n' + lv.desc + '\n課を選ぶのじゃ。✔ は理解済み。復習は何度でもできるぞ。', ()=>{
+showChoices(
+lv.lessons.map((ls, i)=>({ t: ls.title, done:!!done[ls.id], fn: ()=>startLesson(li, i, false)}))
+.concat([{ t:'レベル選択に戻る', fn: goLevels}])
+);
+});
+}
+function startLesson(li, idx, withRetry){
+hideChoices();
+const ls = LEVELS[li].lessons[idx];
+cur.level = li; cur.lesson = idx;
+cur.pages = ls.teach.slice();
+if(withRetry) cur.pages.push('\n' + ls.retry);
+cur.page = 0;
+setScene('bg-term','sennin','静心仙人');
+renderProgress(LEVELS[li].name + '：' + ls.title);
+showDiagFor(ls.id);
+teachPage();
+}
+function teachPage(){
+const isLast = cur.page >= cur.pages.length - 1;
+typeText('\n' + cur.pages[cur.page], ()=>{
+if(isLast){ showCheck();}
+else { advanceFn = ()=>{ cur.page++; teachPage();};}
+});
+}
+function showCheck(){
+showChoices([
+{ t:'これは分かった！（確認問題へ）', fn: showQuiz},
+{ t:'分からない（もう一度聞く）', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'レッスン一覧に戻る', fn: ()=>goLessons(cur.level)}
+]);
+}
+function showQuiz(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+setScene('bg-term','sennin','静心仙人');
+typeText('\n' + ls.quiz.q, ()=>{
+showChoices(ls.quiz.choices.map(c=>({
+t: c.t,
+fn: ()=>{ if(c.ok) completeLesson(); else wrongAnswer();}
+})));
+});
+}
+function wrongAnswer(){
+hideChoices();
+const ls = LEVELS[cur.level].lessons[cur.lesson];
+beep(220,.12); setTimeout(()=>beep(180,.14),120);
+typeText('「むむ、違うぞ。焦らなくてよい」\n' + ls.retry, ()=>{
+showChoices([
+{ t:'もう一度説明を聞く', fn: ()=>startLesson(cur.level, cur.lesson, true)},
+{ t:'もう一度問題に挑む', fn: showQuiz}
+]);
+});
+}
+function completeLesson(){
+hideDiag();
+const li = cur.level, idx = cur.lesson;
+const ls = LEVELS[li].lessons[idx];
+done[ls.id] = true; save();
+[392,523,659,784].forEach((f,i)=>beep(f,.1,i*0.11));
+renderProgress(LEVELS[li].name + '：' + ls.title + ' ✔');
+const dc = doneCount();
+const levelDone = LEVELS[li].lessons.every(l=>done[l.id]);
+let msg = '「うむ、分かったようじゃな」\n理解済み ✔（合計 ' + dc + ' / ' + TOTAL + ' 課）';
+if(dc >= TOTAL){
+setScene('bg-way','sennin','静心仙人');
+msg += '\n\n――全課、修了じゃ！\n避けて通れたのは正しい判断で、怒りは危険を察知するセンサーの仕事じゃ。距離を取り、体を落ち着かせ、相手を「数年で消える存在」と置き直し、記録して溶かす。怒りを人に向けず、自分の平穏を守ることが勝ちじゃ。卒業おめでとう！';
+} else if(levelDone){
+msg += '\nこの章は全課修了じゃ。よくやった。';
+}
+typeText(msg, ()=>{
+const items = [];
+if(dc < TOTAL){
+if(idx + 1 < LEVELS[li].lessons.length){
+items.push({ t:'次の課へ（' + LEVELS[li].lessons[idx+1].title + '）', fn: ()=>startLesson(li, idx+1, false)});
+} else if(li + 1 < LEVELS.length){
+items.push({ t:'次の章へ（' + LEVELS[li+1].name + '）', fn: ()=>goLessons(li+1)});
+}
+}
+items.push({ t:'レッスン一覧に戻る', fn: ()=>goLessons(li)});
+items.push({ t:'レベル選択に戻る', fn: goLevels});
+showChoices(items);
+});
+}
+
+/* ============ ボタン類 ============ */
+$('btnEnter').onclick = ()=>{ beep(660,.06); $('title').style.display='none'; goLevels();};
+$('btnLevels').onclick = ()=>{ $('title').style.display='none'; goLevels();};
+$('btnReset').onclick = ()=>{
+done = {}; save(); renderProgress('タイトル');
+$('title').style.display='flex';
+};
+$('btnSound').onclick = (e)=>{
+soundOn =!soundOn;
+e.target.textContent = soundOn? '🔊 音ON': '🔇 音OFF';
+if(soundOn) beep(700,.06);
+};
+renderProgress('タイトル');
+
+let ttsOn = false;
+try{ ttsOn = localStorage.getItem('advTtsV1') === '1'; }catch(e){}
+const btnTts = document.getElementById('btnTts');
+function updTtsBtn(){ if(btnTts) btnTts.textContent = ttsOn ? '🗣 読上ON' : '🗣 読上OFF'; }
+function speak(txt){
+  if(!ttsOn || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(txt).replace(/\n+/g, ' '));
+    u.lang = 'ja-JP'; u.rate = 1.0;
+    const vs = speechSynthesis.getVoices();
+    const jv = vs.find(v => v.lang && v.lang.toLowerCase().indexOf('ja') === 0) || vs[0];
+    if(jv) u.voice = jv;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(btnTts) btnTts.onclick = () => {
+  ttsOn = !ttsOn;
+  try{ localStorage.setItem('advTtsV1', ttsOn ? '1' : '0'); }catch(e){}
+  updTtsBtn();
+  if(ttsOn){ speak(textEl.textContent); setTimeout(checkVoices, 800); }
+  else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
+function checkVoices(){
+  if(!ttsOn || !btnTts || !('speechSynthesis' in window)) return;
+  if(speechSynthesis.getVoices().length === 0) btnTts.textContent = '🗣 音声なし';
+  else updTtsBtn();
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = checkVoices;
+updTtsBtn();
+setTimeout(checkVoices, 800);
+</script>
+<style>
+/* 読み上げ用テキスト部の配置修正: 本体のレイアウトの外に、全幅で縦に置く */
+body{position:relative !important;overflow-y:auto !important}
+.eww-text{position:absolute !important;top:100%;left:0;right:0;width:100%;max-width:60em;margin:0 auto;padding:0 1em 3em;box-sizing:border-box;text-align:left}
+</style>
+<!-- eww-text-start -->
+<section class="eww-text">
+<hr>
+<h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、SPC r の Piper 読み上げで聞くためのものです。ブラウザでは一番下にそのまま見えます。</p>
+<h2>第1章 怒りの正体</h2>
+<h3>怒りはセンサーの仕事じゃ</h3>
+<p>ようこそ。わしは静心仙人。まず怒りの正体じゃ。集団の威圧的な振る舞いを見て怒りが湧くのは、危険を察知するセンサーが働いた証拠じゃ。</p>
+<p>センサーが細かい人は、粗い人より早く危険に気づく。それは欠陥ではなく、身を守る装備じゃ。</p>
+<p>問題はセンサーが鳴ることではなく、鳴り続けて自分の平穏を削ることじゃ。止め方を設計するのがこの道場じゃな。</p>
+<h3>避けて通ったのは勝ちじゃ</h3>
+<p>大事な確認じゃ。避けて通った判断は正しかった。相手は7、8人の集団で、こちらは1人。距離を取るのが唯一の正解じゃ。</p>
+<p>関わらないことは負けではない。自分の時間と平穏を守って帰れたことが勝ちじゃ。</p>
+<p>怒りが残ったからといって判断が間違っていたわけではない。判断と感情は、別々に扱うのじゃ。</p>
+<h3>怒りが残る理由</h3>
+<p>なぜ怒りが残るのか。一般論じゃが、体は危険を察知すると戦う準備をし、その準備は使われないまま残る。</p>
+<p>さらに「あの振る舞いが許されている」という理不尽さが、頭の中で再生され続ける。再生が怒りを再点火するのじゃ。</p>
+<p>だから対策は2つ。体の準備を下ろすことと、再生を止める置き直しをすることじゃ。</p>
+<h2>第2章 遭遇の瞬間</h2>
+<h3>距離が最優先じゃ</h3>
+<p>遭遇の瞬間の手順じゃ。まず距離。進路を変え、車や建物を盾にし、相手の進路と交わらない線を選ぶ。</p>
+<p>駐車場なら、車の列の反対側、店舗の入口近く、人のいる場所へ寄る。明るく人の目がある場所は安全じゃ。</p>
+<p>距離が取れれば、事件は起きない。怒りの処理は、距離が取れてからでよい。</p>
+<h3>視線は流し、体は緩める</h3>
+<p>視線の扱いじゃ。見つめると相手のセンサーにも引っかかる。視界の端で位置だけ把握し、視線は流す。</p>
+<p>肩の力を抜き、歩く速度を一定に保つ。急に速くも遅くもしない。体の緊張が下がれば、怒りの燃料も減る。</p>
+<p>スマホを見る、車の鍵を確認するなど、手と目に小さな仕事を与えるのも効く。注意の置き場所を作るのじゃ。</p>
+<h3>呼吸で体の準備を下ろす</h3>
+<p>距離が取れたら、体の手当てじゃ。長く吐く呼吸を数回。吐く息が長いと、体の戦闘準備が下がりやすいとされる。</p>
+<p>歩きながらでよい。4つ数えて吸い、6つ数えて吐く。数えること自体が、頭の再生を止める仕事にもなる。</p>
+<p>怒りを消そうと力まないことじゃ。下ろすのは体の準備で、感情は後からついてくる。</p>
+<h2>第3章 置き直し</h2>
+<h3>相手は数年で消える存在じゃ</h3>
+<p>頭の再生を止める置き直しじゃ。相手は学生で、その集団の形は数年で消える。卒業、就職、散り散りになるのが常じゃ。</p>
+<p>こちらは中年で、自分の生活圏と役割を持っておる。時間の長さで見れば、相手は通り過ぎる天候のようなものじゃ。</p>
+<p>天候に怒り続けても空は変わらない。雨宿りして、自分の用事に戻る。それで十分じゃな。</p>
+<h3>自分の生活圏は守れている</h3>
+<p>事実の確認じゃ。繁華街や人混みを避けるようになって、遭遇は減った。生活圏の設計は、すでに効いておる。</p>
+<p>今回の遭遇は、親の送迎という役割の中で起きた例外じゃ。設計が破れたのではなく、例外が来ただけじゃな。</p>
+<p>例外はゼロにはならない。ゼロを目指すと生活が狭くなる。例外の受け止め方を持つ方が、生活は広いままじゃ。</p>
+<h3>怒りを人に向けない原則</h3>
+<p>原則の確認じゃ。人に負の感情を向け続けると、自分自身が荒れていく。守りたいのは自分の心の平穏じゃ。</p>
+<p>怒りのエネルギーは、相手への攻撃ではなく、自分の環境設計へ回す。駐車場所、待つ場所、時間帯の工夫じゃな。</p>
+<p>モヤモヤを溶かすことが一番の目的で、相手を変えることは目的ではない。ここを取り違えないことじゃ。</p>
+<h2>第4章 次の遭遇に備える</h2>
+<h3>待つ場所を設計する</h3>
+<p>送迎の待ち時間の設計じゃ。車の中で待つ、店舗の入口近くに停める、集団の通り道になる場所を避ける。</p>
+<p>待ち時間を読み物や音声の時間に変えれば、注意の置き場所ができて、周囲の刺激が入りにくくなる。</p>
+<p>環境が判断の代わりをする。目覚ましの配置と同じで、置き場所の設計じゃな。</p>
+<h3>記録して溶かす</h3>
+<p>帰宅後の手当てじゃ。遭遇を一行記録する。場所、相手の様子、自分の対応、怒りの強さ。</p>
+<p>書くことで、頭の再生は紙の上の出来事になる。再生が止まれば、怒りは燃料を失う。</p>
+<p>記録が溜まれば法則も見える。どの場所、どの時間帯が多いか。次の設計に使えるのじゃ。</p>
+<h3>平穏へ帰る手順を持つ</h3>
+<p>最後に、帰還の手順じゃ。距離を取る、呼吸で体を下ろす、相手を天候と置き直す、記録して溶かす。この4つを型にする。</p>
+<p>型があれば、次に遭遇しても「手順通り」で済む。怒りは湧いても、長引かなくなる。</p>
+<p>避けて通れた判断は正しかった。守るのは自分の平穏で、それが一番の勝ちじゃ。卒業おめでとう！</p>
+</section>
+<!-- eww-text-end -->
+</body>
+</html>
