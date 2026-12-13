@@ -18,21 +18,13 @@
     "萌えキャラ",
     "自動生成系",
     "顔いらない",
-    "GTA",
-    "AI",
     "意味不明",
     "散財自慢",
     "時事ニュース系煽り",
     "金煽り系",
-    "mv",
-    "ずんだもん",
-    "釣り動物:猫",
     "興味ないゲーム",
     "windows",
-    "気持ち悪い",
-    "有料級とか自分で言う奴",
-    "命令形",
-    "自分に君とかちゃんとか"
+    "ちょっと不気味"
   ],
   "samples": [
     {
@@ -89,53 +81,6 @@
       "added": "2026-12-10"
     },
     {
-      "videoId": "y96FT4wUDHI",
-      "phash": "c6b039c9d9774f48",
-      "reasons": [
-        "グロテスク・流血",
-        "下品・性的",
-        "GTA"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "-Y-agwAZhsI",
-      "phash": "b63693fd2c8d7ed9",
-      "reasons": [
-        "GTA"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "1CoAUgHD2Tk",
-      "phash": "d3a0eefcd0622143",
-      "reasons": [
-        "GTA"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "NtIpS-H_5ao",
-      "phash": "c38c03d8fe3f2e3d",
-      "reasons": [
-        "AI"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "tKtzPAczx3o",
-      "phash": "a967733d67dbdd7a",
-      "reasons": [
-        "萌えキャラ"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
       "videoId": "oN13K9cmpT4",
       "phash": "bb27bd3990339812",
       "reasons": [
@@ -169,6 +114,15 @@
       "phash": "9ae21d2f2d3df796",
       "reasons": [
         "顔ドアップ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "tKtzPAczx3o",
+      "phash": "a967733d67dbdd7a",
+      "reasons": [
+        "萌えキャラ"
       ],
       "note": "",
       "added": "2026-12-10"
@@ -220,81 +174,6 @@
       "added": "2026-12-10"
     },
     {
-      "videoId": "vPuFd6XJcM4",
-      "phash": "961339f817d7ffcf",
-      "reasons": [
-        "萌えキャラ",
-        "mv"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
-      "videoId": "yuoK5OyWQHU",
-      "phash": "cdcd7333ce9cdbb3",
-      "reasons": [
-        "mv"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
-      "videoId": "6tWV0hHH1CU",
-      "phash": "c4a50fbe4d7b7b6a",
-      "reasons": [
-        "mv"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
-      "videoId": "tCV4RsWxYMU",
-      "phash": "f53c42e40bf37002",
-      "reasons": [
-        "萌えキャラ",
-        "mv"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
-      "videoId": "Mf1Im9p0kBo",
-      "phash": "c02d3f79b1ebccda",
-      "reasons": [
-        "mv"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
-      "videoId": "vsfZQnrXy-M",
-      "phash": "d9052870f99b845f",
-      "reasons": [
-        "下品・性的",
-        "ずんだもん"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
-      "videoId": "V0nIBtqd2lY",
-      "phash": "a62dd8c33cd63b3f",
-      "reasons": [
-        "顔ドアップ"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
-      "videoId": "tHvsZa629yc",
-      "phash": "df01cf3d2d8cdacf",
-      "reasons": [
-        "釣り動物:猫"
-      ],
-      "note": "",
-      "added": "2026-12-11"
-    },
-    {
       "videoId": "dCBYfkGxHmE",
       "phash": "9532441f2ce96ff4",
       "reasons": [
@@ -313,47 +192,20 @@
       "added": "2026-12-12"
     },
     {
-      "videoId": "uSJl3fTVITk",
-      "phash": "ff0bdc4e83e44680",
+      "videoId": "Ca_EW-LRZ-w",
+      "phash": "ea4a884a7cf5f9a5",
       "reasons": [
-        "気持ち悪い"
+        "windows"
       ],
       "note": "",
       "added": "2026-12-13"
     },
     {
-      "videoId": "3RvDnKbJCxI",
-      "phash": "d3d858e42439c0c2",
+      "videoId": "47Xf-ElBpcY",
+      "phash": "ea99373a95e5e4a5",
       "reasons": [
-        "顔ドアップ",
-        "萌えキャラ"
-      ],
-      "note": "",
-      "added": "2026-12-13"
-    },
-    {
-      "videoId": "UVEv94MX2xw",
-      "phash": "fa75c161a8d5948f",
-      "reasons": [
-        "有料級とか自分で言う奴"
-      ],
-      "note": "",
-      "added": "2026-12-13"
-    },
-    {
-      "videoId": "t2TWvI746no",
-      "phash": "8ff94c99dce77333",
-      "reasons": [
-        "命令形"
-      ],
-      "note": "",
-      "added": "2026-12-13"
-    },
-    {
-      "videoId": "t39AEcGf9uA",
-      "phash": "dd7764ddd376cc73",
-      "reasons": [
-        "自分に君とかちゃんとか"
+        "意味不明",
+        "ちょっと不気味"
       ],
       "note": "",
       "added": "2026-12-13"
