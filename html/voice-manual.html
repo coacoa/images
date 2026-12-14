@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<title>音声操作マニュアル</title>
+<style>body{background:#141a22;color:#e8eef4;font-family:sans-serif;margin:24px;line-height:1.7;max-width:860px}
+h1{font-size:22px}h2{font-size:17px;margin-top:32px;border-left:4px solid #4da3ff;padding-left:8px}
+table{border-collapse:collapse;width:100%}td{border:1px solid #33404f;padding:8px 10px;vertical-align:top}
+.num{font-weight:bold;color:#7fe3b1;white-space:nowrap}.name{font-weight:bold;white-space:nowrap}
+.note{color:#9fb2c8}</style></head><body>
+<h1>音声操作マニュアル（mini-net voice）</h1>
+<p>「hey jarvis」と言ってから、番号を言います。番号の前に number を付けても付けなくても反応します（付けた方が認識率は上がる傾向）。</p>
+<h2>コマンド一覧</h2>
+<table><tr><td class='num'>0 / zero</td><td class='name'>読み上げ</td><td>新しい見出しだけを読みます。聞いた見出しは記録され、次回は繰り返しません。朝の確認はこれです。</td></tr><tr><td class='num'>1 / one</td><td class='name'>ヘルプ</td><td>コマンド一覧を読み上げます。忘れた時にどうぞ。</td></tr><tr><td class='num'>2 / two</td><td class='name'>描画</td><td>収集済みデータから朝の窓（HTMLとダイジェスト）を作り直して、要約を読みます。収集はしません。</td></tr><tr><td class='num'>3 / three</td><td class='name'>収集</td><td>ニュースを集め直してから要約を読みます。少し時間がかかります。</td></tr><tr><td class='num'>4 / four / stop</td><td class='name'>停止</td><td>再生を止めて待機に戻ります。どの場面でも stop で止まります。</td></tr><tr><td class='num'>5 / five</td><td class='name'>キーワード検索</td><td>キーワードを言うと、収集済みの記事とネットの両方から探して、見出しの一覧を読みます。まず探す時はこれです。</td></tr><tr><td class='num'>6 / six</td><td class='name'>深掘り</td><td>キーワードを言って一覧を聞いた後、番号を選ぶとその記事の本文を読みます。5番が一覧、6番が本文です。</td></tr><tr><td class='num'>7 / seven</td><td class='name'>ネット検索</td><td>収集済みを無視して、ネットの新着だけを探します。今の話題を追う時に使います。</td></tr><tr><td class='num'>8 / eight</td><td class='name'>読み上げ棚</td><td>本棚（道場や名作）の番号を選んで読み上げます。ダッシュボードに棚の一覧が出ます。</td></tr><tr><td class='num'>9 / nine</td><td class='name'>再開</td><td>一時停止中の再生を再開します。</td></tr><tr><td class='num'>10 / ten</td><td class='name'>睡眠再生</td><td>本棚を連続再生し、60分でフェードアウトします。就寝用です。</td></tr><tr><td class='num'>11 / eleven</td><td class='name'>聞き直し</td><td>直前に読んだ見出しをもう一度読みます。</td></tr><tr><td class='num'>12 / twelve / test</td><td class='name'>認識テスト</td><td>数字・文字・yes/noの聞き取りテストです。認識の弱い言葉を測れます。</td></tr></table>
+<h2>5・6・7の違い</h2>
+<p><b>5番（検索）</b>は見出しの一覧を読むだけです。<b>6番（深掘り）</b>は一覧の後に番号を選んで本文まで読みます。<b>7番（ネット検索）</b>は収集済みを無視してネットの新着だけを探します。</p>
+<p>使い分けの目安：普段は5番、気になる記事があったら6番、今起きている話題は7番です。</p>
+<h2>キーワードの言い方</h2>
+<p>5・6・7番ではキーワードを聞かれます。登録語（keywords.txt）に近い候補を「Linux、ですか」と聞き返すので、合っていれば「0」か「jarvis yes」、違えば「4」か「jarvis no」で次の候補に進みます。登録語を増やすほど当たりやすくなります。</p>
+<h2>再生中の割り込み</h2>
+<p>読み上げ中でも「hey jarvis」で一時停止して聞き取りに入ります。再開は9番、停止は4番かstop、別の番号を言えばそのコマンドに切り替わります。無言のままでは再開しません。</p>
+<h2>ダッシュボード</h2>
+<p class="note">http://x1yogajunk:8766/ で状態・天気・見出し・ログ・マイク感度が見えます。ボタンでも0・1・2・3・4・9・10・11が実行できます。背景色は状態で変わります（待機=紺、聞き取り=琥珀、再生=緑、一時停止=橙）。</p>
+</body></html>
