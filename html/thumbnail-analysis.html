@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<title>サムネイルサンプル解析</title>
+<style>
+body{background:#141a22;color:#e8eef4;font-family:sans-serif;margin:24px;line-height:1.6}
+h1{font-size:22px}h2{font-size:17px;margin-top:36px;border-left:4px solid #4da3ff;padding-left:8px}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0}.bar .lab{width:220px;text-align:right;font-size:13px}
+.bar .fill{background:#4da3ff;height:18px;border-radius:3px}.bar .n{font-size:13px;color:#9fb2c8}
+table{border-collapse:collapse;font-size:12px}td,th{border:1px solid #33404f;padding:3px 6px;text-align:center}
+td.hit{background:#7a2d2d;color:#fff;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,180px);gap:12px}
+.card{background:#1c2531;border-radius:8px;padding:8px;font-size:12px}.card img{width:100%;border-radius:4px}
+.tag{display:inline-block;background:#2b3a4d;border-radius:10px;padding:1px 8px;margin:2px 2px 0 0}
+.note{color:#9fb2c8;font-size:13px}
+</style></head><body>
+<h1>サムネイルサンプル解析</h1>
+<p class="note" id="meta"></p>
+<h2>理由の頻度（何が多く出てくるか）</h2><div id="freq"></div>
+<h2>pHash距離の分布（サンプル同士の見た目の近さ）</h2>
+<p class="note">距離が小さいほど見た目が似ています。閾値10以下なら「ほぼ同一」。分布が右に寄っている＝サンプル同士は見た目がバラバラで、pHashでは型を汎化できない、という意味です。</p>
+<div id="hist"></div>
+<h2>理由の共起（同じサムネイルに一緒に出る理由）</h2>
+<p class="note">赤いマスが「一緒に出た組み合わせ」。顔ドアップ×大きな煽り文字のような型の重なりが見えます。</p>
+<div id="co"></div>
+<h2>サンプル一覧</h2><div class="grid" id="list"></div>
+<script>
+var FALLBACK = {"comment": "不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。", "version": 2, "updated": "2026-12-14", "hash": "phash-dct-32", "threshold": 10, "reasonOptions": ["顔ドアップ", "叫び・驚き顔", "大きな煽り文字", "赤い矢印・赤丸", "死・事故・病気を匂わせる", "グロテスク・流血", "下品・性的", "タイトルと中身が違う", "その他", "ダメ自慢", "萌えキャラ", "自動生成系", "顔いらない", "意味不明", "散財自慢", "時事ニュース系煽り", "金煽り系", "興味ないゲーム", "windows", "ちょっと不気味"], "samples": [{"videoId": "Z_YpMYTw7mM", "phash": "f2b7cf6024155849", "reasons": ["大きな煽り文字", "ダメ自慢"], "note": "", "added": "2026-12-10"}, {"videoId": "H2cEMTr8adE", "phash": "937bcc2c802e4dd8", "reasons": ["ダメ自慢"], "note": "", "added": "2026-12-10"}, {"videoId": "ZdeoJrfxvQ8", "phash": "cab6cd95a02c344a", "reasons": ["萌えキャラ"], "note": "", "added": "2026-12-10"}, {"videoId": "cCi8Iporte8", "phash": "ba75e51c482322e5", "reasons": ["自動生成系"], "note": "似たようなサムネ多数", "added": "2026-12-10"}, {"videoId": "h68ABnGgvIE", "phash": "a5991f773adef31f", "reasons": ["顔いらない"], "note": "", "added": "2026-12-10"}, {"videoId": "jTl4GBObeKw", "phash": "81ce5ee54b8668cd", "reasons": [], "note": "", "added": "2026-12-10"}, {"videoId": "tKtzPAczx3o", "phash": "a967733d67dbdd7a", "reasons": ["萌えキャラ"], "note": "", "added": "2026-12-10"}, {"videoId": "oN13K9cmpT4", "phash": "bb27bd3990339812", "reasons": ["顔ドアップ"], "note": "", "added": "2026-12-10"}, {"videoId": "yqbHd6GjGkM", "phash": "e21cc79f4e71bd6f", "reasons": ["顔ドアップ", "大きな煽り文字", "顔いらない"], "note": "", "added": "2026-12-10"}, {"videoId": "3ZwK4jdbOZQ", "phash": "baf712cd6390b2c0", "reasons": ["顔ドアップ"], "note": "", "added": "2026-12-10"}, {"videoId": "HdPc9b2NWnU", "phash": "9ae21d2f2d3df796", "reasons": ["顔ドアップ"], "note": "", "added": "2026-12-10"}, {"videoId": "phN_jBh2M2I", "phash": "c4fc5a21d42b37e4", "reasons": ["萌えキャラ", "意味不明"], "note": "", "added": "2026-12-10"}, {"videoId": "PswICnSE5ho", "phash": "a496c0291ed16ba4", "reasons": ["散財自慢"], "note": "", "added": "2026-12-10"}, {"videoId": "WnJw8tNXvNg", "phash": "879768d6542bb379", "reasons": ["時事ニュース系煽り"], "note": "", "added": "2026-12-10"}, {"videoId": "B2PJKzQjLXA", "phash": "d46b2c5a65a73cf7", "reasons": ["金煽り系"], "note": "", "added": "2026-12-10"}, {"videoId": "R4j1h71xVG4", "phash": "d89e60a80eb2372b", "reasons": ["意味不明"], "note": "", "added": "2026-12-10"}, {"videoId": "dCBYfkGxHmE", "phash": "9532441f2ce96ff4", "reasons": ["興味ないゲーム"], "note": "", "added": "2026-12-10"}, {"videoId": "Id6T3Bv5BKc", "phash": "dba4641f2e1b67c3", "reasons": ["windows"], "note": "", "added": "2026-12-12"}, {"videoId": "g5FnO41mMsk", "phash": "b879f8b593eb36ef", "reasons": ["萌えキャラ", "時事ニュース系煽り"], "note": "", "added": "2026-12-12"}, {"videoId": "Ca_EW-LRZ-w", "phash": "ea4a884a7cf5f9a5", "reasons": ["windows"], "note": "", "added": "2026-12-12"}, {"videoId": "47Xf-ElBpcY", "phash": "ea99373a95e5e4a5", "reasons": ["意味不明", "ちょっと不気味"], "note": "", "added": "2026-12-13"}, {"videoId": "QlGVhOMtfAw", "phash": "d927d40966dd1ae6", "reasons": ["顔ドアップ", "叫び・驚き顔", "大きな煽り文字", "グロテスク・流血", "ちょっと不気味"], "note": "", "added": "2026-12-14"}, {"videoId": "Mu0kdVuP-5w", "phash": "b2eca9ac1332363f", "reasons": ["萌えキャラ"], "note": "", "added": "2026-12-14"}]};
+function dist(a,b){var x=BigInt("0x"+a)^BigInt("0x"+b),c=0;while(x){c+=Number(x&1n);x>>=1n}return c}
+function render(d){
+ var s=d.samples;
+ document.getElementById("meta").textContent="サンプル "+s.length+"件 / 更新 "+d.updated+" / 閾値 "+d.threshold;
+ var freq={};s.forEach(function(x){x.reasons.forEach(function(r){freq[r]=(freq[r]||0)+1})});
+ var fr=Object.entries(freq).sort(function(a,b){return b[1]-a[1]});
+ var max=fr[0][1];
+ document.getElementById("freq").innerHTML=fr.map(function(e){
+  return '<div class="bar"><div class="lab">'+e[0]+'</div><div class="fill" style="width:'+(e[1]/max*420)+'px"></div><div class="n">'+e[1]+'件</div></div>'}).join("");
+ var ds=[];for(var i=0;i<s.length;i++)for(var j=i+1;j<s.length;j++)ds.push(dist(s[i].phash,s[j].phash));
+ var bins={};ds.forEach(function(v){var b=Math.floor(v/5)*5;bins[b]=(bins[b]||0)+1});
+ var bmax=Math.max.apply(null,Object.values(bins));
+ document.getElementById("hist").innerHTML=Object.keys(bins).sort(function(a,b){return a-b}).map(function(b){
+  return '<div class="bar"><div class="lab">距離 '+b+'〜'+(+b+4)+'</div><div class="fill" style="width:'+(bins[b]/bmax*420)+'px;background:'+(b<10?'#e05252':'#4da3ff')+'"></div><div class="n">'+bins[b]+'ペア</div></div>'}).join("")
+  +'<p class="note">最小距離 '+Math.min.apply(null,ds)+' / 中央値 '+ds.sort(function(a,b){return a-b})[Math.floor(ds.length/2)]+'</p>';
+ var reasons=fr.map(function(e){return e[0]});
+ var co={};reasons.forEach(function(a){co[a]={};reasons.forEach(function(b){co[a][b]=0})});
+ s.forEach(function(x){x.reasons.forEach(function(a){x.reasons.forEach(function(b){if(a!==b)co[a][b]++})})});
+ var t='<table><tr><th></th>'+reasons.map(function(r){return '<th>'+r+'</th>'}).join("")+'</tr>';
+ reasons.forEach(function(a){t+='<tr><th>'+a+'</th>'+reasons.map(function(b){
+   var v=a===b?'':co[a][b];return '<td class="'+(v>0?'hit':'')+'">'+(v||'')+'</td>'}).join("")+'</tr>'});
+ document.getElementById("co").innerHTML=t+'</table>';
+ document.getElementById("list").innerHTML=s.map(function(x){
+  return '<div class="card"><img src="https://i.ytimg.com/vi/'+x.videoId+'/mqdefault.jpg" loading="lazy">'
+   +x.reasons.map(function(r){return '<span class="tag">'+r+'</span>'}).join("")
+   +'<div class="note">'+x.added+(x.note?' / '+x.note:'')+'</div></div>'}).join("");
+}
+fetch("https://coacoa.github.io/images/html/thumbnail-samples.json").then(function(r){return r.json()}).then(render).catch(function(){render(FALLBACK)});
+</script></body></html>
