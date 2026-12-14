@@ -1,7 +1,7 @@
 {
   "comment": "不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。",
   "version": 2,
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "hash": "phash-dct-32",
   "threshold": 10,
   "reasonOptions": [
@@ -81,6 +81,15 @@
       "added": "2026-12-10"
     },
     {
+      "videoId": "tKtzPAczx3o",
+      "phash": "a967733d67dbdd7a",
+      "reasons": [
+        "萌えキャラ"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
       "videoId": "oN13K9cmpT4",
       "phash": "bb27bd3990339812",
       "reasons": [
@@ -114,15 +123,6 @@
       "phash": "9ae21d2f2d3df796",
       "reasons": [
         "顔ドアップ"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "tKtzPAczx3o",
-      "phash": "a967733d67dbdd7a",
-      "reasons": [
-        "萌えキャラ"
       ],
       "note": "",
       "added": "2026-12-10"
@@ -192,13 +192,23 @@
       "added": "2026-12-12"
     },
     {
+      "videoId": "g5FnO41mMsk",
+      "phash": "b879f8b593eb36ef",
+      "reasons": [
+        "萌えキャラ",
+        "時事ニュース系煽り"
+      ],
+      "note": "",
+      "added": "2026-12-12"
+    },
+    {
       "videoId": "Ca_EW-LRZ-w",
       "phash": "ea4a884a7cf5f9a5",
       "reasons": [
         "windows"
       ],
       "note": "",
-      "added": "2026-12-13"
+      "added": "2026-12-12"
     },
     {
       "videoId": "47Xf-ElBpcY",
@@ -209,6 +219,19 @@
       ],
       "note": "",
       "added": "2026-12-13"
+    },
+    {
+      "videoId": "QlGVhOMtfAw",
+      "phash": "d927d40966dd1ae6",
+      "reasons": [
+        "顔ドアップ",
+        "叫び・驚き顔",
+        "大きな煽り文字",
+        "グロテスク・流血",
+        "ちょっと不気味"
+      ],
+      "note": "",
+      "added": "2026-12-14"
     }
   ]
 }

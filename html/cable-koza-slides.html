@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会話型講座スライド（タイムライン版）― ケーブル配線</title>
+<style>
+body{font-family:sans-serif;max-width:820px;margin:0 auto;padding:20px;background:#14161f;color:#e8ecf4}
+h1{font-size:20px;border-bottom:3px solid #2e8a68;padding-bottom:6px}
+#headline{font-size:22px;font-weight:bold;color:#7fe3b1;margin:14px 0 4px}
+#counter{color:#9aa3b8;font-size:13px}
+.slide{display:none}
+.slide.active{display:block}
+.stage{background:#1d2130;border:1px solid #3a4058;border-radius:12px;padding:12px;margin-top:10px}
+.node{transform-box:fill-box;transform-origin:center}
+.focus-frame{animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-20}}
+.controls{display:flex;align-items:center;gap:14px;margin:14px 0 4px}
+input[type=range]{flex:1;height:28px}
+button{font-size:15px;padding:6px 16px;border-radius:8px;border:1px solid #2e8a68;background:#1d2b24;color:#e8ecf4;cursor:pointer}
+.phase{font-size:17px;font-weight:bold;color:#7fe3b1;min-width:80px;text-align:center}
+.ticks{display:flex;justify-content:space-between;color:#9aa3b8;font-size:13px;padding:0 2px}
+#subtitle{margin-top:16px;background:#262b3d;color:#fff;border-radius:10px;padding:14px 16px;line-height:1.8;min-height:3.2em}
+#subtitle .who{font-weight:bold;margin-right:8px}
+#subtitle .momo{color:#ffb7c5}
+#subtitle .kuro{color:#9fd8ff}
+.nav{display:flex;gap:12px;margin-top:16px;justify-content:space-between}
+#start{font-size:18px;padding:12px 28px}
+.note{background:#1d2b24;border:1px solid #2e8a68;padding:10px 14px;font-size:14px;line-height:1.7;margin-top:18px}
+</style>
+</head>
+<body>
+<h1>会話型講座スライド（タイムライン版）― ケーブル配線</h1>
+<div id="counter"></div>
+<div id="headline">モモ（聞き手）× クロ（解説）</div>
+<div id="deck">
+<section class="slide" id="slide0">
+<div class="stage"><svg viewBox="0 0 760 300" width="100%"><defs><marker id="arr0" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8cede"/></marker></defs><g class="arrow" data-idx="0"><line x1="240" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr0)"/><text x="397" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">問題</text></g><g class="arrow" data-idx="1"><line x1="500" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr0)"/><text x="527" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">仕組み</text></g><g class="arrow" data-idx="2"><line x1="235" y1="220" x2="557" y2="90" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr0)"/><text x="396" y="147" text-anchor="middle" font-size="14" fill="#e8ecf4">設計</text></g><g class="arrow" data-idx="3"><line x1="500" y1="230" x2="554" y2="230" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr0)"/><text x="527" y="222" text-anchor="middle" font-size="14" fill="#e8ecf4">整う</text></g><g class="arrow" data-idx="4"><line x1="640" y1="198" x2="640" y2="118" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr0)"/><text x="640" y="150" text-anchor="middle" font-size="14" fill="#e8ecf4">維持できる</text></g><g class="node" data-idx="0"><rect x="40" y="50" width="200" height="60" rx="10" fill="#b3541e"/><text x="140" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">ぐちゃぐちゃ配線</text><rect class="focus-frame" x="33" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="1"><rect x="300" y="50" width="200" height="60" rx="10" fill="#1e9e6a"/><text x="400" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">経路の設計</text><rect class="focus-frame" x="293" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="2"><rect x="560" y="50" width="160" height="60" rx="10" fill="#2d6fb3"/><text x="640" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">作業机</text><rect class="focus-frame" x="553" y="43" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="3"><rect x="40" y="200" width="200" height="60" rx="10" fill="#3a7bd5"/><text x="140" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">幹線と支線</text><rect class="focus-frame" x="33" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="4"><rect x="300" y="200" width="200" height="60" rx="10" fill="#22b573"/><text x="400" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">整った配線</text><rect class="focus-frame" x="293" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="5"><rect x="560" y="200" width="160" height="60" rx="10" fill="#1e9e6a"/><text x="640" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">維持の仕組み</text><rect class="focus-frame" x="553" y="193" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g></svg></div>
+<div class="controls"><button class="replay">▶ タイムライン</button><input type="range" class="slider" min="0" max="200" value="0"><div class="phase"></div></div>
+<div class="ticks"><span>現状</span><span>対策</span><span>結果</span></div>
+</section>
+<section class="slide" id="slide1">
+<div class="stage"><svg viewBox="0 0 760 300" width="100%"><defs><marker id="arr1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8cede"/></marker></defs><g class="arrow" data-idx="0"><line x1="240" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr1)"/><text x="397" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">問題</text></g><g class="arrow" data-idx="1"><line x1="500" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr1)"/><text x="527" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">仕組み</text></g><g class="arrow" data-idx="2"><line x1="235" y1="220" x2="557" y2="90" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr1)"/><text x="396" y="147" text-anchor="middle" font-size="14" fill="#e8ecf4">設計</text></g><g class="arrow" data-idx="3"><line x1="500" y1="230" x2="554" y2="230" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr1)"/><text x="527" y="222" text-anchor="middle" font-size="14" fill="#e8ecf4">整う</text></g><g class="arrow" data-idx="4"><line x1="640" y1="198" x2="640" y2="118" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr1)"/><text x="640" y="150" text-anchor="middle" font-size="14" fill="#e8ecf4">維持できる</text></g><g class="node" data-idx="0"><rect x="40" y="50" width="200" height="60" rx="10" fill="#b3541e"/><text x="140" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">仮配線の積み重ね</text><rect class="focus-frame" x="33" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="1"><rect x="300" y="50" width="200" height="60" rx="10" fill="#1e9e6a"/><text x="400" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">全部抜く棚卸し</text><rect class="focus-frame" x="293" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="2"><rect x="560" y="50" width="160" height="60" rx="10" fill="#2d6fb3"/><text x="640" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">作業机</text><rect class="focus-frame" x="553" y="43" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="3"><rect x="40" y="200" width="200" height="60" rx="10" fill="#3a7bd5"/><text x="140" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">必要なものだけ戻す</text><rect class="focus-frame" x="33" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="4"><rect x="300" y="200" width="200" height="60" rx="10" fill="#22b573"/><text x="400" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">見通しの良い配線</text><rect class="focus-frame" x="293" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="5"><rect x="560" y="200" width="160" height="60" rx="10" fill="#1e9e6a"/><text x="640" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">使わないケーブル除去</text><rect class="focus-frame" x="553" y="193" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g></svg></div>
+<div class="controls"><button class="replay">▶ タイムライン</button><input type="range" class="slider" min="0" max="200" value="0"><div class="phase"></div></div>
+<div class="ticks"><span>現状</span><span>対策</span><span>結果</span></div>
+</section>
+<section class="slide" id="slide2">
+<div class="stage"><svg viewBox="0 0 760 300" width="100%"><defs><marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8cede"/></marker></defs><g class="arrow" data-idx="0"><line x1="240" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr2)"/><text x="397" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">問題</text></g><g class="arrow" data-idx="1"><line x1="500" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr2)"/><text x="527" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">仕組み</text></g><g class="arrow" data-idx="2"><line x1="235" y1="220" x2="557" y2="90" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr2)"/><text x="396" y="147" text-anchor="middle" font-size="14" fill="#e8ecf4">設計</text></g><g class="arrow" data-idx="3"><line x1="500" y1="230" x2="554" y2="230" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr2)"/><text x="527" y="222" text-anchor="middle" font-size="14" fill="#e8ecf4">整う</text></g><g class="arrow" data-idx="4"><line x1="640" y1="198" x2="640" y2="118" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr2)"/><text x="640" y="150" text-anchor="middle" font-size="14" fill="#e8ecf4">維持できる</text></g><g class="node" data-idx="0"><rect x="40" y="50" width="200" height="60" rx="10" fill="#b3541e"/><text x="140" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">機器ごとの最短配線</text><rect class="focus-frame" x="33" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="1"><rect x="300" y="50" width="200" height="60" rx="10" fill="#1e9e6a"/><text x="400" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">幹線を一本決める</text><rect class="focus-frame" x="293" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="2"><rect x="560" y="50" width="160" height="60" rx="10" fill="#2d6fb3"/><text x="640" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">作業机</text><rect class="focus-frame" x="553" y="43" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="3"><rect x="40" y="200" width="200" height="60" rx="10" fill="#3a7bd5"/><text x="140" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">電源と信号の層分け</text><rect class="focus-frame" x="33" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="4"><rect x="300" y="200" width="200" height="60" rx="10" fill="#22b573"/><text x="400" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">増設しても迷わない</text><rect class="focus-frame" x="293" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="5"><rect x="560" y="200" width="160" height="60" rx="10" fill="#1e9e6a"/><text x="640" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">余長置き場</text><rect class="focus-frame" x="553" y="193" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g></svg></div>
+<div class="controls"><button class="replay">▶ タイムライン</button><input type="range" class="slider" min="0" max="200" value="0"><div class="phase"></div></div>
+<div class="ticks"><span>現状</span><span>対策</span><span>結果</span></div>
+</section>
+<section class="slide" id="slide3">
+<div class="stage"><svg viewBox="0 0 760 300" width="100%"><defs><marker id="arr3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8cede"/></marker></defs><g class="arrow" data-idx="0"><line x1="240" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr3)"/><text x="397" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">問題</text></g><g class="arrow" data-idx="1"><line x1="500" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr3)"/><text x="527" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">仕組み</text></g><g class="arrow" data-idx="2"><line x1="235" y1="220" x2="557" y2="90" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr3)"/><text x="396" y="147" text-anchor="middle" font-size="14" fill="#e8ecf4">設計</text></g><g class="arrow" data-idx="3"><line x1="500" y1="230" x2="554" y2="230" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr3)"/><text x="527" y="222" text-anchor="middle" font-size="14" fill="#e8ecf4">整う</text></g><g class="arrow" data-idx="4"><line x1="640" y1="198" x2="640" y2="118" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr3)"/><text x="640" y="150" text-anchor="middle" font-size="14" fill="#e8ecf4">維持できる</text></g><g class="node" data-idx="0"><rect x="40" y="50" width="200" height="60" rx="10" fill="#b3541e"/><text x="140" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">反対側を探す旅</text><rect class="focus-frame" x="33" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="1"><rect x="300" y="50" width="200" height="60" rx="10" fill="#1e9e6a"/><text x="400" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">両端ラベル</text><rect class="focus-frame" x="293" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="2"><rect x="560" y="50" width="160" height="60" rx="10" fill="#2d6fb3"/><text x="640" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">作業机</text><rect class="focus-frame" x="553" y="43" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="3"><rect x="40" y="200" width="200" height="60" rx="10" fill="#3a7bd5"/><text x="140" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">マジックテープ</text><rect class="focus-frame" x="33" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="4"><rect x="300" y="200" width="200" height="60" rx="10" fill="#22b573"/><text x="400" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">すぐ辿れる配線</text><rect class="focus-frame" x="293" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="5"><rect x="560" y="200" width="160" height="60" rx="10" fill="#1e9e6a"/><text x="640" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">結束バンドは固定用</text><rect class="focus-frame" x="553" y="193" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g></svg></div>
+<div class="controls"><button class="replay">▶ タイムライン</button><input type="range" class="slider" min="0" max="200" value="0"><div class="phase"></div></div>
+<div class="ticks"><span>現状</span><span>対策</span><span>結果</span></div>
+</section>
+<section class="slide" id="slide4">
+<div class="stage"><svg viewBox="0 0 760 300" width="100%"><defs><marker id="arr4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8cede"/></marker></defs><g class="arrow" data-idx="0"><line x1="240" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr4)"/><text x="397" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">問題</text></g><g class="arrow" data-idx="1"><line x1="500" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr4)"/><text x="527" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">仕組み</text></g><g class="arrow" data-idx="2"><line x1="235" y1="220" x2="557" y2="90" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr4)"/><text x="396" y="147" text-anchor="middle" font-size="14" fill="#e8ecf4">設計</text></g><g class="arrow" data-idx="3"><line x1="500" y1="230" x2="554" y2="230" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr4)"/><text x="527" y="222" text-anchor="middle" font-size="14" fill="#e8ecf4">整う</text></g><g class="arrow" data-idx="4"><line x1="640" y1="198" x2="640" y2="118" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr4)"/><text x="640" y="150" text-anchor="middle" font-size="14" fill="#e8ecf4">維持できる</text></g><g class="node" data-idx="0"><rect x="40" y="50" width="200" height="60" rx="10" fill="#b3541e"/><text x="140" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">床置きタップ</text><rect class="focus-frame" x="33" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="1"><rect x="300" y="50" width="200" height="60" rx="10" fill="#1e9e6a"/><text x="400" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">机裏に固定</text><rect class="focus-frame" x="293" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="2"><rect x="560" y="50" width="160" height="60" rx="10" fill="#2d6fb3"/><text x="640" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">作業机</text><rect class="focus-frame" x="553" y="43" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="3"><rect x="40" y="200" width="200" height="60" rx="10" fill="#3a7bd5"/><text x="140" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">先端の定位置</text><rect class="focus-frame" x="33" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="4"><rect x="300" y="200" width="200" height="60" rx="10" fill="#22b573"/><text x="400" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">探さない机</text><rect class="focus-frame" x="293" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="5"><rect x="560" y="200" width="160" height="60" rx="10" fill="#1e9e6a"/><text x="640" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">掃除が楽</text><rect class="focus-frame" x="553" y="193" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g></svg></div>
+<div class="controls"><button class="replay">▶ タイムライン</button><input type="range" class="slider" min="0" max="200" value="0"><div class="phase"></div></div>
+<div class="ticks"><span>現状</span><span>対策</span><span>結果</span></div>
+</section>
+<section class="slide" id="slide5">
+<div class="stage"><svg viewBox="0 0 760 300" width="100%"><defs><marker id="arr5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8cede"/></marker></defs><g class="arrow" data-idx="0"><line x1="240" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr5)"/><text x="397" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">問題</text></g><g class="arrow" data-idx="1"><line x1="500" y1="80" x2="554" y2="80" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr5)"/><text x="527" y="72" text-anchor="middle" font-size="14" fill="#e8ecf4">仕組み</text></g><g class="arrow" data-idx="2"><line x1="235" y1="220" x2="557" y2="90" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr5)"/><text x="396" y="147" text-anchor="middle" font-size="14" fill="#e8ecf4">設計</text></g><g class="arrow" data-idx="3"><line x1="500" y1="230" x2="554" y2="230" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr5)"/><text x="527" y="222" text-anchor="middle" font-size="14" fill="#e8ecf4">整う</text></g><g class="arrow" data-idx="4"><line x1="640" y1="198" x2="640" y2="118" stroke="#c8cede" stroke-width="2.5" marker-end="url(#arr5)"/><text x="640" y="150" text-anchor="middle" font-size="14" fill="#e8ecf4">維持できる</text></g><g class="node" data-idx="0"><rect x="40" y="50" width="200" height="60" rx="10" fill="#b3541e"/><text x="140" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">仮配線の放置</text><rect class="focus-frame" x="33" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="1"><rect x="300" y="50" width="200" height="60" rx="10" fill="#1e9e6a"/><text x="400" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">増設は支線一本</text><rect class="focus-frame" x="293" y="43" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="2"><rect x="560" y="50" width="160" height="60" rx="10" fill="#2d6fb3"/><text x="640" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">作業机</text><rect class="focus-frame" x="553" y="43" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="3"><rect x="40" y="200" width="200" height="60" rx="10" fill="#3a7bd5"/><text x="140" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">完成形の写真</text><rect class="focus-frame" x="33" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="4"><rect x="300" y="200" width="200" height="60" rx="10" fill="#22b573"/><text x="400" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">崩れない配線</text><rect class="focus-frame" x="293" y="193" width="214" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g><g class="node" data-idx="5"><rect x="560" y="200" width="160" height="60" rx="10" fill="#1e9e6a"/><text x="640" y="238" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">月一回5分点検</text><rect class="focus-frame" x="553" y="193" width="174" height="74" rx="14" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="12 8" opacity="0"/></g></svg></div>
+<div class="controls"><button class="replay">▶ タイムライン</button><input type="range" class="slider" min="0" max="200" value="0"><div class="phase"></div></div>
+<div class="ticks"><span>現状</span><span>対策</span><span>結果</span></div>
+</section>
+</div>
+<div id="subtitle"><span class="who momo">モモ</span><span id="subtext">はじめるボタンを押すと、ナレーションとタイムラインが流れます。赤い枠が、そのとき見てほしい場所です。</span></div>
+<div class="nav">
+<button id="prev">← 前へ</button>
+<button id="start">▶ 講座をはじめる</button>
+<button id="loopbtn">🔁 ループ: ON</button>
+<button id="next">次へ →</button>
+</div>
+<div class="note">各スライドの図はタイムラインです。スライダーを手で動かして時間を
+スクラブできます。注目してほしい場所は赤い枠で囲まれて少し大きくなり、
+それ以外は沈みます。タイムラインは往復ループするので、ナレーションが
+終わった後も繰り返し眺めて理解できます。画面全体は切り替わらず、
+同じ図の中で必要な場所だけが動きます。</div>
+<script>
+var SLIDES = [{"title": "ケーブル配線", "headline": "束ねる前に設計する", "speaker": "モモ", "narration": "こんにちは、モモです。今日は作業机のケーブルがぐちゃぐちゃで、束ねて少しマシになったけれど、今後どうまとめていくかという話です。図はタイムラインで、赤い枠が見てほしい場所です。", "phases": ["現状", "対策", "結果"], "nodeOps": [[1, 0.7, 0.4], [0.6, 1, 0.8], [1, 1, 1], [0.3, 1, 0.9], [0.4, 0.6, 1], [0.2, 0.4, 1]], "nodeFocus": [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]], "arrowOps": [[1, 0, 0], [0, 1, 0], [0, 0.9, 0], [0, 0, 1], [0, 0, 0.9]]}, {"title": "現状の理解", "headline": "束ねるだけでは解けない", "speaker": "クロ", "narration": "ケーブルが絡むのは束ね方が下手だからではありません。機器が増えるたびに仮配線が積み重なり、経路が設計されていないからです。", "phases": ["現状", "対策", "結果"], "nodeOps": [[1, 0.7, 0.4], [0.6, 1, 0.8], [1, 1, 1], [0.3, 1, 0.9], [0.4, 0.6, 1], [0.2, 0.4, 1]], "nodeFocus": [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]], "arrowOps": [[1, 0, 0], [0, 1, 0], [0, 0.9, 0], [0, 0, 1], [0, 0, 0.9]]}, {"title": "経路の設計", "headline": "幹線と支線", "speaker": "モモ", "narration": "机の裏に幹線の通り道を一本作り、各機器へは支線で落とします。電源と信号で層を分けると、絡みも減ります。", "phases": ["現状", "対策", "結果"], "nodeOps": [[1, 0.7, 0.4], [0.6, 1, 0.8], [1, 1, 1], [0.3, 1, 0.9], [0.4, 0.6, 1], [0.2, 0.4, 1]], "nodeFocus": [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]], "arrowOps": [[1, 0, 0], [0, 1, 0], [0, 0.9, 0], [0, 0, 1], [0, 0, 0.9]]}, {"title": "ラベルと道具", "headline": "両端に名前、ほどける道具", "speaker": "クロ", "narration": "ケーブルの両端に名前を付けます。束ねる道具は、組み替えが多い作業机ではマジックテープのような、ほどけるものが正解です。", "phases": ["現状", "対策", "結果"], "nodeOps": [[1, 0.7, 0.4], [0.6, 1, 0.8], [1, 1, 1], [0.3, 1, 0.9], [0.4, 0.6, 1], [0.2, 0.4, 1]], "nodeFocus": [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]], "arrowOps": [[1, 0, 0], [0, 1, 0], [0, 0.9, 0], [0, 0, 1], [0, 0, 0.9]]}, {"title": "置き場の設計", "headline": "タップ固定と定位置", "speaker": "モモ", "narration": "電源タップは机の裏に固定して床から上げます。充電ケーブルの先端には、放しても落ちない定位置を作ります。", "phases": ["現状", "対策", "結果"], "nodeOps": [[1, 0.7, 0.4], [0.6, 1, 0.8], [1, 1, 1], [0.3, 1, 0.9], [0.4, 0.6, 1], [0.2, 0.4, 1]], "nodeFocus": [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]], "arrowOps": [[1, 0, 0], [0, 1, 0], [0, 0.9, 0], [0, 0, 1], [0, 0, 0.9]]}, {"title": "維持の仕組み", "headline": "増設ルールと点検", "speaker": "クロ", "narration": "新しい機器は幹線から支線を一本引く。それだけ守れば配線は崩壊しません。完成形の写真と、月一回5分の棚卸しで維持します。それでは、また次回！", "phases": ["現状", "対策", "結果"], "nodeOps": [[1, 0.7, 0.4], [0.6, 1, 0.8], [1, 1, 1], [0.3, 1, 0.9], [0.4, 0.6, 1], [0.2, 0.4, 1]], "nodeFocus": [[1, 0, 0], [0, 1, 0], [0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]], "arrowOps": [[1, 0, 0], [0, 1, 0], [0, 0.9, 0], [0, 0, 1], [0, 0, 0.9]]}];
+var cur = 0, started = false, animTimer = null, loopOn = true, animDir = 1;
+
+function interp(vals, t) {
+  var i = Math.min(1, Math.floor(t)), f = t - i;
+  return vals[i] * (1 - f) + vals[i + 1] * f;
+}
+function renderTimeline(sec, slide) {
+  var slider = sec.querySelector('.slider');
+  var t = slider.value / 100;
+  sec.querySelectorAll('.node').forEach(function(g) {
+    var ni = Number(g.getAttribute('data-idx'));
+    var op = interp(slide.nodeOps[ni], t);
+    var em = interp(slide.nodeFocus[ni], t);
+    g.setAttribute('opacity', (op * (0.45 + 0.55 * Math.max(em, op > 0.9 ? 0.6 : 0))).toFixed(3));
+    g.style.transform = 'scale(' + (1 + 0.13 * em).toFixed(3) + ')';
+    g.querySelector('.focus-frame').setAttribute('opacity', em.toFixed(3));
+  });
+  sec.querySelectorAll('.arrow').forEach(function(g) {
+    var ai = Number(g.getAttribute('data-idx'));
+    g.setAttribute('opacity', interp(slide.arrowOps[ai], t).toFixed(3));
+  });
+  sec.querySelector('.phase').textContent = slide.phases[Math.round(t)];
+}
+function animateTimeline(sec, slide) {
+  var slider = sec.querySelector('.slider');
+  if (animTimer) clearInterval(animTimer);
+  slider.value = 0; animDir = 1; renderTimeline(sec, slide);
+  var hold = 0;
+  animTimer = setInterval(function() {
+    if (hold > 0) { hold--; return; }
+    slider.value = Number(slider.value) + animDir;
+    renderTimeline(sec, slide);
+    if (slider.value >= 200) {
+      if (!loopOn) { clearInterval(animTimer); animTimer = null; return; }
+      animDir = -1; hold = 45;
+    } else if (slider.value <= 0) {
+      animDir = 1; hold = 45;
+    }
+  }, 28);
+}
+function speak(slide) {
+  if (!started || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  var vs = speechSynthesis.getVoices().filter(function(v){ return v.lang && v.lang.indexOf('ja') === 0; });
+  var u = new SpeechSynthesisUtterance(slide.narration);
+  u.lang = 'ja-JP';
+  if (slide.speaker === 'モモ') {
+    if (vs.length) u.voice = vs[0];
+    u.pitch = vs.length > 1 ? 1.05 : 1.18; u.rate = 1.0;
+  } else {
+    if (vs.length > 1) u.voice = vs[1]; else if (vs.length) u.voice = vs[0];
+    u.pitch = vs.length > 1 ? 0.8 : 0.6; u.rate = 0.97;
+  }
+  speechSynthesis.speak(u);
+}
+function show(i) {
+  cur = Math.max(0, Math.min(SLIDES.length - 1, i));
+  document.querySelectorAll('.slide').forEach(function(s, j) {
+    s.classList.toggle('active', j === cur);
+  });
+  var slide = SLIDES[cur];
+  document.getElementById('headline').textContent = slide.headline;
+  document.getElementById('counter').textContent = (cur + 1) + ' / ' + SLIDES.length + '　' + slide.title;
+  var who = document.querySelector('#subtitle .who');
+  who.textContent = slide.speaker;
+  who.className = 'who ' + (slide.speaker === 'モモ' ? 'momo' : 'kuro');
+  document.getElementById('subtext').textContent = slide.narration;
+  var sec = document.getElementById('slide' + cur);
+  if (started) { animateTimeline(sec, slide); speak(slide); }
+  else { sec.querySelector('.slider').value = 200; renderTimeline(sec, slide); }
+}
+document.querySelectorAll('.slide').forEach(function(sec, i) {
+  sec.querySelector('.slider').addEventListener('input', function() {
+    if (animTimer) { clearInterval(animTimer); animTimer = null; }
+    renderTimeline(sec, SLIDES[i]);
+  });
+  sec.querySelector('.replay').addEventListener('click', function() {
+    animateTimeline(sec, SLIDES[i]);
+  });
+});
+document.getElementById('start').addEventListener('click', function() {
+  started = true; this.textContent = '🔊 再生中'; show(cur);
+});
+document.getElementById('loopbtn').addEventListener('click', function() {
+  loopOn = !loopOn;
+  this.textContent = loopOn ? '🔁 ループ: ON' : '🔁 ループ: OFF';
+  if (loopOn && started) animateTimeline(document.getElementById('slide' + cur), SLIDES[cur]);
+});
+document.getElementById('prev').addEventListener('click', function() { show(cur - 1); });
+document.getElementById('next').addEventListener('click', function() { show(cur + 1); });
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+show(0);
+</script>
+</body>
+</html>
