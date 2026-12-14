@@ -24,7 +24,8 @@
     "金煽り系",
     "興味ないゲーム",
     "windows",
-    "ちょっと不気味"
+    "ちょっと不気味",
+    "芸人"
   ],
   "samples": [
     {
@@ -238,6 +239,27 @@
       "phash": "b2eca9ac1332363f",
       "reasons": [
         "萌えキャラ"
+      ],
+      "note": "",
+      "added": "2026-12-14"
+    },
+    {
+      "videoId": "XgcUHTGUbro",
+      "phash": "949b199e94cc6e97",
+      "reasons": [
+        "顔ドアップ",
+        "ちょっと不気味"
+      ],
+      "note": "",
+      "added": "2026-12-14"
+    },
+    {
+      "videoId": "PCRhapo7UW0",
+      "phash": "cfc0f8dd2cb55624",
+      "reasons": [
+        "顔ドアップ",
+        "下品・性的",
+        "芸人"
       ],
       "note": "",
       "added": "2026-12-14"
