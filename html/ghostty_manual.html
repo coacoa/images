@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghostty クイックマニュアル</title>
+  <style>
+    :root {
+      --bg_main: #181a1f;
+      --bg_card: #21252b;
+      --bg_code: #282c34;
+      --text_main: #abb2bf;
+      --text_bright: #e6efff;
+      --accent_blue: #61afef;
+      --accent_green: #98c379;
+      --accent_yellow: #e5c07b;
+      --accent_red: #e06c75;
+      --border_color: #3b4048;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg_main);
+      color: var(--text_main);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 2px solid var(--border_color);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--text_bright);
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--accent_blue);
+    }
+
+    .search_box {
+      width: 100%;
+      max-width: 320px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border_color);
+      background-color: var(--bg_card);
+      color: var(--text_bright);
+      font-size: 0.95rem;
+    }
+
+    .search_box:focus {
+      outline: none;
+      border-color: var(--accent_blue);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    nav a {
+      text-decoration: none;
+      background-color: var(--bg_card);
+      color: var(--accent_blue);
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border_color);
+      font-size: 0.85rem;
+    }
+
+    nav a:hover {
+      background-color: var(--bg_code);
+    }
+
+    section {
+      background-color: var(--bg_card);
+      border: 1px solid var(--border_color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: var(--accent_blue);
+      font-size: 1.25rem;
+      border-left: 4px solid var(--accent_blue);
+      padding-left: 10px;
+    }
+
+    h3 {
+      color: var(--accent_yellow);
+      font-size: 1.05rem;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border_color);
+      text-align: left;
+    }
+
+    th {
+      color: var(--text_bright);
+      background-color: var(--bg_code);
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      color: var(--text_bright);
+      background-color: #323842;
+      border: 1px solid #4b5263;
+      border-radius: 4px;
+      box-shadow: inset 0 -1px 0 #181a1f;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background-color: var(--bg_code);
+      color: var(--accent_green);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .code_block {
+      position: relative;
+      background-color: var(--bg_code);
+      border: 1px solid var(--border_color);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .code_block pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      color: var(--text_bright);
+    }
+
+    .copy_btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background-color: var(--bg_card);
+      color: var(--text_main);
+      border: 1px solid var(--border_color);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .copy_btn:hover {
+      color: var(--text_bright);
+      border-color: var(--accent_blue);
+    }
+
+    .note {
+      background-color: rgba(97, 175, 239, 0.1);
+      border-left: 3px solid var(--accent_blue);
+      padding: 10px 14px;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Ghostty クイックマニュアル</h1>
+        <div class="subtitle">基本操作・画面分割・設定リファレンス（Linux標準キー基準）</div>
+      </div>
+      <input type="text" id="search_input" class="search_box" placeholder="キーワード検索 (例: 分割, 閉じる, config)...">
+    </header>
+
+    <nav>
+      <a href="#sec_splits">1. 画面分割（スプリット）</a>
+      <a href="#sec_tabs">2. タブ・ウィンドウ</a>
+      <a href="#sec_edit">3. コピー・ペースト・検索</a>
+      <a href="#sec_config">4. 設定ファイル (config)</a>
+      <a href="#sec_cli">5. 確認用CLIコマンド</a>
+    </nav>
+
+    <section id="sec_splits" class="manual_section">
+      <h2>1. 画面分割（スプリット）操作</h2>
+      <div class="note">
+        <strong>分割を1つに戻したいとき：</strong> 不要なペインにカーソルを移して <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> またはシェルで <code>exit</code> を実行します。一時的に1画面にしたい場合は「ズーム切替」が便利です。
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>操作内容</th>
+            <th>ショートカット (Linux標準)</th>
+            <th>備考 / アクション名</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>右に分割（横並び）</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td>
+            <td><code>new_split:right</code></td>
+          </tr>
+          <tr>
+            <td>下に分割（上下並び）</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td>
+            <td><code>new_split:down</code></td>
+          </tr>
+          <tr>
+            <td>現在のペインを閉じる（分割解除）</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd></td>
+            <td>または <code>exit</code> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td>
+          </tr>
+          <tr>
+            <td>現在のペインを一時最大化 / 元に戻す</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td>
+            <td><code>toggle_split_zoom</code>（環境により未割当の場合あり）</td>
+          </tr>
+          <tr>
+            <td>分割ペイン間のフォーカス移動</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>矢印キー</kbd></td>
+            <td><code>goto_split:left/right/up/down</code></td>
+          </tr>
+          <tr>
+            <td>次のペインへ順番に移動</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Tab</kbd> / 設定次第</td>
+            <td><code>goto_split:next</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec_tabs" class="manual_section">
+      <h2>2. タブ・ウィンドウ操作</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>操作内容</th>
+            <th>ショートカット</th>
+            <th>備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>新しいタブを開く</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td>
+            <td><code>new_tab</code></td>
+          </tr>
+          <tr>
+            <td>現在のタブを閉じる</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd></td>
+            <td>分割がない場合はタブが閉じる</td>
+          </tr>
+          <tr>
+            <td>次 / 前のタブへ移動</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd></td>
+            <td>または <kbd>Ctrl</kbd>+<kbd>PageDown</kbd> / <kbd>PageUp</kbd></td>
+          </tr>
+          <tr>
+            <td>新しいウィンドウを開く</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td>
+            <td><code>new_window</code></td>
+          </tr>
+          <tr>
+            <td>設定ファイルを再読み込み</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd></td>
+            <td><code>reload_config</code>（編集後に即反映）</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec_edit" class="manual_section">
+      <h2>3. コピー・ペースト・表示操作</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>操作内容</th>
+            <th>ショートカット</th>
+            <th>備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>コピー</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td>
+            <td>選択範囲をクリップボードへ</td>
+          </tr>
+          <tr>
+            <td>ペースト</td>
+            <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td>
+            <td>クリップボードから貼り付け</td>
+          </tr>
+          <tr>
+            <td>文字サイズ 拡大 / 縮小 / リセット</td>
+            <td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td>
+            <td><code>increase_font_size</code> 等</td>
+          </tr>
+          <tr>
+            <td>ターミナル画面のクリア</td>
+            <td><kbd>Ctrl</kbd>+<kbd>L</kbd></td>
+            <td>シェル標準機能</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec_config" class="manual_section">
+      <h2>4. 設定ファイル（~/.config/ghostty/config）</h2>
+      <p>Ghosttyの設定は <code>~/.config/ghostty/config</code> に <code>キー = 値</code> の形式で記述します（<code>#</code> でコメントアウト）。</p>
+
+      <h3>実用設定サンプル（コピーして使用可能）</h3>
+      <div class="code_block">
+        <button class="copy_btn" onclick="copy_code(this)">コピー</button>
+        <pre># フォントとサイズ
+font-family = "JetBrains Mono"
+font-size = 12
+
+# 配色テーマ（ghostty +list-themes で一覧確認可）
+theme = OneHalfDark
+
+# 背景の透過（0.0 〜 1.0）
+background-opacity = 0.95
+
+# ウィンドウの余白
+window-padding-x = 8
+window-padding-y = 8
+
+# カスタムキーバインド例
+# 現在のペイン以外をすべて閉じる（1画面に戻す）キーを追加
+keybind = ctrl+shift+x=close_all_splits
+
+# ペインのズーム切替（一時最大化）
+keybind = ctrl+shift+z=toggle_split_zoom
+
+# hjkl で分割ペイン間を移動
+keybind = alt+h=goto_split:left
+keybind = alt+j=goto_split:down
+keybind = alt+k=goto_split:up
+keybind = alt+l=goto_split:right</pre>
+      </div>
+    </section>
+
+    <section id="sec_cli" class="manual_section">
+      <h2>5. トラブルシューティング・確認用CLIコマンド</h2>
+      <p>現在のキー割り当てや利用可能なテーマをターミナルから直接確認できます。</p>
+      <div class="code_block">
+        <button class="copy_btn" onclick="copy_code(this)">コピー</button>
+        <pre># 現在有効な全キーバインドを表示（自分の環境で何が割り当てられているか確認）
+ghostty +list-keybinds
+
+# デフォルト設定を含めた全キーバインドを表示
+ghostty +list-keybinds --default
+
+# 利用可能なカラーテーマ一覧を表示
+ghostty +list-themes
+
+# 現在の設定内容とエラーの有無をチェック
+ghostty +show-config</pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // キーワード検索フィルター
+    const search_input = document.getElementById('search_input');
+    const sections = document.querySelectorAll('.manual_section');
+
+    search_input.addEventListener('input', function () {
+      const query = this.value.trim().toLowerCase();
+
+      sections.forEach(section => {
+        const rows = section.querySelectorAll('tbody tr');
+        if (rows.length > 0) {
+          let has_visible_row = false;
+          rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(query)) {
+              row.classList.remove('hidden');
+              has_visible_row = true;
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+          // テーブル内の行がすべて非表示ならセクションごと隠す
+          const section_title = section.querySelector('h2').textContent.toLowerCase();
+          if (has_visible_row || section_title.includes(query)) {
+            section.classList.remove('hidden');
+          } else {
+            section.classList.add('hidden');
+          }
+        } else {
+          // テーブルがないセクション（設定・CLI例など）
+          const text = section.textContent.toLowerCase();
+          if (text.includes(query)) {
+            section.classList.remove('hidden');
+          } else {
+            section.classList.add('hidden');
+          }
+        }
+      });
+    });
+
+    // コードコピー機能
+    function copy_code(button) {
+      const pre = button.nextElementSibling;
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        const original_text = button.textContent;
+        button.textContent = 'コピー完了';
+        setTimeout(() => {
+          button.textContent = original_text;
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
