@@ -18,12 +18,14 @@
     "萌えキャラ",
     "自動生成系",
     "顔いらない",
-    "興味ないゲーム",
     "意味不明",
     "散財自慢",
     "時事ニュース系煽り",
     "金煽り系",
+    "興味ないゲーム",
     "windows",
+    "ちょっと不気味",
+    "芸人",
     "GTA",
     "AI",
     "mv",
@@ -32,9 +34,8 @@
     "気持ち悪い",
     "有料級とか自分で言う奴",
     "命令形",
-    "ちょっと不気味",
-    "芸人",
-    "年齢煽り"
+    "年齢煽り",
+    "全く関係ない"
   ],
   "samples": [
     {
@@ -87,15 +88,6 @@
       "videoId": "jTl4GBObeKw",
       "phash": "81ce5ee54b8668cd",
       "reasons": [],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "dCBYfkGxHmE",
-      "phash": "9532441f2ce96ff4",
-      "reasons": [
-        "興味ないゲーム"
-      ],
       "note": "",
       "added": "2026-12-10"
     },
@@ -193,6 +185,15 @@
       "added": "2026-12-10"
     },
     {
+      "videoId": "dCBYfkGxHmE",
+      "phash": "9532441f2ce96ff4",
+      "reasons": [
+        "興味ないゲーム"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
       "videoId": "Id6T3Bv5BKc",
       "phash": "dba4641f2e1b67c3",
       "reasons": [
@@ -200,6 +201,78 @@
       ],
       "note": "",
       "added": "2026-12-12"
+    },
+    {
+      "videoId": "g5FnO41mMsk",
+      "phash": "b879f8b593eb36ef",
+      "reasons": [
+        "萌えキャラ",
+        "時事ニュース系煽り"
+      ],
+      "note": "",
+      "added": "2026-12-12"
+    },
+    {
+      "videoId": "Ca_EW-LRZ-w",
+      "phash": "ea4a884a7cf5f9a5",
+      "reasons": [
+        "windows"
+      ],
+      "note": "",
+      "added": "2026-12-12"
+    },
+    {
+      "videoId": "47Xf-ElBpcY",
+      "phash": "ea99373a95e5e4a5",
+      "reasons": [
+        "意味不明",
+        "ちょっと不気味"
+      ],
+      "note": "",
+      "added": "2026-12-13"
+    },
+    {
+      "videoId": "QlGVhOMtfAw",
+      "phash": "d927d40966dd1ae6",
+      "reasons": [
+        "顔ドアップ",
+        "叫び・驚き顔",
+        "大きな煽り文字",
+        "グロテスク・流血",
+        "ちょっと不気味"
+      ],
+      "note": "",
+      "added": "2026-12-14"
+    },
+    {
+      "videoId": "Mu0kdVuP-5w",
+      "phash": "b2eca9ac1332363f",
+      "reasons": [
+        "萌えキャラ"
+      ],
+      "note": "",
+      "added": "2026-12-14"
+    },
+    {
+      "videoId": "XgcUHTGUbro",
+      "phash": "949b199e94cc6e97",
+      "reasons": [
+        "顔ドアップ",
+        "ちょっと不気味"
+      ],
+      "note": "",
+      "added": "2026-12-14"
+    },
+    {
+      "videoId": "PCRhapo7UW0",
+      "phash": "cfc0f8dd2cb55624",
+      "reasons": [
+        "顔ドアップ",
+        "下品・性的",
+        "芸人"
+      ],
+      "note": "",
+      "added": "2026-12-14"
     },
     {
       "videoId": "y96FT4wUDHI",
@@ -352,83 +425,11 @@
       "added": "2026-12-13"
     },
     {
-      "videoId": "Ca_EW-LRZ-w",
-      "phash": "ea4a884a7cf5f9a5",
-      "reasons": [
-        "windows"
-      ],
-      "note": "",
-      "added": "2026-12-13"
-    },
-    {
-      "videoId": "47Xf-ElBpcY",
-      "phash": "ea99373a95e5e4a5",
-      "reasons": [
-        "意味不明",
-        "ちょっと不気味"
-      ],
-      "note": "",
-      "added": "2026-12-13"
-    },
-    {
       "videoId": "9uKxTdTDOJk",
       "phash": "97b22d976ee55925",
       "reasons": [
         "顔ドアップ",
         "萌えキャラ"
-      ],
-      "note": "",
-      "added": "2026-12-14"
-    },
-    {
-      "videoId": "g5FnO41mMsk",
-      "phash": "b879f8b593eb36ef",
-      "reasons": [
-        "萌えキャラ",
-        "時事ニュース系煽り"
-      ],
-      "note": "",
-      "added": "2026-12-12"
-    },
-    {
-      "videoId": "QlGVhOMtfAw",
-      "phash": "d927d40966dd1ae6",
-      "reasons": [
-        "顔ドアップ",
-        "叫び・驚き顔",
-        "大きな煽り文字",
-        "グロテスク・流血",
-        "ちょっと不気味"
-      ],
-      "note": "",
-      "added": "2026-12-14"
-    },
-    {
-      "videoId": "Mu0kdVuP-5w",
-      "phash": "b2eca9ac1332363f",
-      "reasons": [
-        "萌えキャラ"
-      ],
-      "note": "",
-      "added": "2026-12-14"
-    },
-    {
-      "videoId": "XgcUHTGUbro",
-      "phash": "949b199e94cc6e97",
-      "reasons": [
-        "顔ドアップ",
-        "ちょっと不気味"
-      ],
-      "note": "",
-      "added": "2026-12-14"
-    },
-    {
-      "videoId": "PCRhapo7UW0",
-      "phash": "cfc0f8dd2cb55624",
-      "reasons": [
-        "顔ドアップ",
-        "下品・性的",
-        "芸人"
       ],
       "note": "",
       "added": "2026-12-14"
@@ -480,6 +481,24 @@
       "reasons": [
         "命令形",
         "年齢煽り"
+      ],
+      "note": "",
+      "added": "2026-12-15"
+    },
+    {
+      "videoId": "ugv0qlNzoxY",
+      "phash": "8aada500ff80c7b4",
+      "reasons": [
+        "全く関係ない"
+      ],
+      "note": "",
+      "added": "2026-12-15"
+    },
+    {
+      "videoId": "N9dY6ch0eUA",
+      "phash": "d44a4fbd3fb6b5e8",
+      "reasons": [
+        "ちょっと不気味"
       ],
       "note": "",
       "added": "2026-12-15"
