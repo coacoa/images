@@ -1,7 +1,7 @@
 {
   "comment": "不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。",
   "version": 2,
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "hash": "phash-dct-32",
   "threshold": 10,
   "reasonOptions": [
@@ -18,20 +18,21 @@
     "萌えキャラ",
     "自動生成系",
     "顔いらない",
-    "興味ないゲーム",
+    "GTA",
+    "AI",
     "意味不明",
     "散財自慢",
     "時事ニュース系煽り",
     "金煽り系",
-    "windows",
-    "GTA",
-    "AI",
     "mv",
     "ずんだもん",
     "釣り動物:猫",
+    "興味ないゲーム",
+    "windows",
     "気持ち悪い",
     "有料級とか自分で言う奴",
     "命令形",
+    "自分に君とかちゃんとか",
     "ちょっと不気味",
     "芸人",
     "年齢煽り",
@@ -95,10 +96,39 @@
       "added": "2026-12-10"
     },
     {
-      "videoId": "dCBYfkGxHmE",
-      "phash": "9532441f2ce96ff4",
+      "videoId": "y96FT4wUDHI",
+      "phash": "c6b039c9d9774f48",
       "reasons": [
-        "興味ないゲーム"
+        "グロテスク・流血",
+        "下品・性的",
+        "GTA"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "-Y-agwAZhsI",
+      "phash": "b63693fd2c8d7ed9",
+      "reasons": [
+        "GTA"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "1CoAUgHD2Tk",
+      "phash": "d3a0eefcd0622143",
+      "reasons": [
+        "GTA"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "NtIpS-H_5ao",
+      "phash": "c38c03d8fe3f2e3d",
+      "reasons": [
+        "AI"
       ],
       "note": "",
       "added": "2026-12-10"
@@ -197,53 +227,6 @@
       "added": "2026-12-10"
     },
     {
-      "videoId": "Id6T3Bv5BKc",
-      "phash": "dba4641f2e1b67c3",
-      "reasons": [
-        "windows"
-      ],
-      "note": "",
-      "added": "2026-12-12"
-    },
-    {
-      "videoId": "y96FT4wUDHI",
-      "phash": "c6b039c9d9774f48",
-      "reasons": [
-        "グロテスク・流血",
-        "下品・性的",
-        "GTA"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "-Y-agwAZhsI",
-      "phash": "b63693fd2c8d7ed9",
-      "reasons": [
-        "GTA"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "1CoAUgHD2Tk",
-      "phash": "d3a0eefcd0622143",
-      "reasons": [
-        "GTA"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
-      "videoId": "NtIpS-H_5ao",
-      "phash": "c38c03d8fe3f2e3d",
-      "reasons": [
-        "AI"
-      ],
-      "note": "",
-      "added": "2026-12-10"
-    },
-    {
       "videoId": "vPuFd6XJcM4",
       "phash": "961339f817d7ffcf",
       "reasons": [
@@ -319,6 +302,24 @@
       "added": "2026-12-11"
     },
     {
+      "videoId": "dCBYfkGxHmE",
+      "phash": "9532441f2ce96ff4",
+      "reasons": [
+        "興味ないゲーム"
+      ],
+      "note": "",
+      "added": "2026-12-10"
+    },
+    {
+      "videoId": "Id6T3Bv5BKc",
+      "phash": "dba4641f2e1b67c3",
+      "reasons": [
+        "windows"
+      ],
+      "note": "",
+      "added": "2026-12-12"
+    },
+    {
       "videoId": "uSJl3fTVITk",
       "phash": "ff0bdc4e83e44680",
       "reasons": [
@@ -356,6 +357,15 @@
       "added": "2026-12-13"
     },
     {
+      "videoId": "t39AEcGf9uA",
+      "phash": "dd7764ddd376cc73",
+      "reasons": [
+        "自分に君とかちゃんとか"
+      ],
+      "note": "",
+      "added": "2026-12-13"
+    },
+    {
       "videoId": "Ca_EW-LRZ-w",
       "phash": "ea4a884a7cf5f9a5",
       "reasons": [
@@ -373,16 +383,6 @@
       ],
       "note": "",
       "added": "2026-12-13"
-    },
-    {
-      "videoId": "9uKxTdTDOJk",
-      "phash": "97b22d976ee55925",
-      "reasons": [
-        "顔ドアップ",
-        "萌えキャラ"
-      ],
-      "note": "",
-      "added": "2026-12-14"
     },
     {
       "videoId": "g5FnO41mMsk",
@@ -433,6 +433,16 @@
         "顔ドアップ",
         "下品・性的",
         "芸人"
+      ],
+      "note": "",
+      "added": "2026-12-14"
+    },
+    {
+      "videoId": "9uKxTdTDOJk",
+      "phash": "97b22d976ee55925",
+      "reasons": [
+        "顔ドアップ",
+        "萌えキャラ"
       ],
       "note": "",
       "added": "2026-12-14"
@@ -561,6 +571,15 @@
       ],
       "note": "",
       "added": "2026-12-16"
+    },
+    {
+      "videoId": "e9LVjGAKU4o",
+      "phash": "9313759a24bb1ddf",
+      "reasons": [
+        "萌えキャラ"
+      ],
+      "note": "",
+      "added": "2026-12-17"
     }
   ]
 }
