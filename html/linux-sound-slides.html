@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>モモ × クロ ― Linuxサウンド</title>
+<style>body{font-family:sans-serif;background:#14161f;color:#e8ecf4;margin:0;padding:3vmin}h1{font-size:4vmin}.line{display:none;font-size:3.4vmin;line-height:1.8;background:#262b3d;border-radius:2vmin;padding:2vmin;margin:1.5vmin 0}.line.on{display:block}.momo{color:#ffb7c5}.kuro{color:#9fd8ff}button{font-size:3vmin;padding:1.5vmin 3vmin;border:0;border-radius:1.5vmin;background:#2e8a68;color:#fff;cursor:pointer}svg{max-width:100%}</style></head><body>
+<h1>モモ × クロ ― Linuxサウンド</h1><svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg"><rect width="900" height="340" fill="#10151d"/>
+<g font-family="sans-serif" text-anchor="middle">
+<rect x="20" y="120" width="130" height="90" rx="14" fill="#ff5c8a"/><text x="85" y="160" fill="#fff" font-size="24">マイク</text><text x="85" y="190" fill="#fff" font-size="16">内蔵 / 外付け</text>
+<rect x="200" y="120" width="130" height="90" rx="14" fill="#b3541e"/><text x="265" y="160" fill="#fff" font-size="24">ALSA</text><text x="265" y="190" fill="#fff" font-size="16">土台・ドライバ</text>
+<rect x="380" y="120" width="170" height="90" rx="14" fill="#2e8a68"/><text x="465" y="155" fill="#fff" font-size="24">PipeWire</text><text x="465" y="185" fill="#fff" font-size="16">配線盤（Pulse互換）</text>
+<rect x="600" y="40" width="260" height="70" rx="14" fill="#24344a"/><text x="730" y="82" fill="#fff" font-size="22">アプリ（voice_minnet）</text>
+<rect x="600" y="140" width="260" height="70" rx="14" fill="#24344a"/><text x="730" y="182" fill="#fff" font-size="22">pavucontrol（調整卓）</text>
+<rect x="600" y="240" width="260" height="70" rx="14" fill="#24344a"/><text x="730" y="282" fill="#fff" font-size="22">スピーカー / ヘッドホン</text>
+<g stroke="#6effb0" stroke-width="5"><line x1="150" y1="165" x2="200" y2="165"/><line x1="330" y1="165" x2="380" y2="165"/><line x1="550" y1="150" x2="600" y2="80"/><line x1="550" y1="175" x2="600" y2="175"/><line x1="550" y1="200" x2="600" y2="270"/></g>
+<text x="450" y="50" fill="#ffcf6e" font-size="22">音量つまみは各階にある。どこかで振り切れると波形が潰れる</text>
+</g></svg><div><div class="line"><b class="momo">モモ</b>「Linuxの音って、どうなってるの？」</div><div class="line"><b class="kuro">クロ</b>「建物みたいなもの。1階がALSAで、ハードウェアと直接話す土台だよ。」</div><div class="line"><b class="momo">モモ</b>「PulseAudioとPipeWireは？」</div><div class="line"><b class="kuro">クロ</b>「2階の配線盤。今はPipeWireが配線盤で、PulseAudioのふりもできる。アプリは配線盤に頼むだけ。」</div><div class="line"><b class="momo">モモ</b>「pavucontrolは何？」</div><div class="line"><b class="kuro">クロ</b>「調整卓。入力デバイスのタブで、使うマイクと音量を決める場所。」</div><div class="line"><b class="momo">モモ</b>「elsaでは振り切れてたよね」</div><div class="line"><b class="kuro">クロ</b>「音量つまみは各階にあるから、どこかで大きすぎると波形が潰れて声の形が壊れる。直すときは下の階から順番に合わせるのがコツだよ。」</div></div>
+<button onclick="next()">次へ ▶</button>
+<script>var i=0,lines=document.querySelectorAll('.line');function next(){if(i<lines.length)lines[i++].classList.add('on')}next();</script>
+<div id="eww-text-start"></div><h2>読み上げ用テキスト（eww + Piper 用）</h2><p>Linuxの音って、どうなってるの？ 建物みたいなもの。1階がALSAで、ハードウェアと直接話す土台だよ。 PulseAudioとPipeWireは？ 2階の配線盤。今はPipeWireが配線盤で、PulseAudioのふりもできる。アプリは配線盤に頼むだけ。 pavucontrolは何？ 調整卓。入力デバイスのタブで、使うマイクと音量を決める場所。 elsaでは振り切れてたよね 音量つまみは各階にあるから、どこかで大きすぎると波形が潰れて声の形が壊れる。直すときは下の階から順番に合わせるのがコツだよ。</p><div id="eww-text-end"></div>
+</body></html>
