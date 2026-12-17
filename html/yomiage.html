@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="note">読み上げ専用ページです。音声の8番では「冊数」だけを読み上げます。聞きたい本の番号は、この目次で確認してから声で指定してください。番号は目次の順番です。</div>
-<h2>目次（全79冊）</h2>
+<h2>目次（全80冊）</h2>
 <ol class="toc">
 <li>アフィリエイト道場</li>
 <li>習慣道場</li>
@@ -89,6 +89,7 @@
 <li>PlantUML道場</li>
 <li>話題雨雲レーダー道場</li>
 <li>属性と対立の道場</li>
+<li>Linuxサウンド道場</li>
 </ol>
 <h1>アフィリエイト道場</h1>
 <h2>入門編 AI時代に何が変わったか</h2>
@@ -5547,5 +5548,28 @@ SRT を ASS に変換して、日本語フォント（Noto Sans CJK など）を
 <p>共通の目標で協力できたとき、線は緑になる。実際の問題を当てはめて育てる道具じゃ。</p>
 <p>問題を解くには、属性を増やす前に人間として共通の部分から見るのじゃ。</p>
 <p>まとめ。分ける前に、共通部分を見る。卒業おめでとう！</p>
+<h1>Linuxサウンド道場</h1>
+<svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg"><rect width="900" height="340" fill="#10151d"/>
+<g font-family="sans-serif" text-anchor="middle">
+<rect x="20" y="120" width="130" height="90" rx="14" fill="#ff5c8a"/><text x="85" y="160" fill="#fff" font-size="24">マイク</text><text x="85" y="190" fill="#fff" font-size="16">内蔵 / 外付け</text>
+<rect x="200" y="120" width="130" height="90" rx="14" fill="#b3541e"/><text x="265" y="160" fill="#fff" font-size="24">ALSA</text><text x="265" y="190" fill="#fff" font-size="16">土台・ドライバ</text>
+<rect x="380" y="120" width="170" height="90" rx="14" fill="#2e8a68"/><text x="465" y="155" fill="#fff" font-size="24">PipeWire</text><text x="465" y="185" fill="#fff" font-size="16">配線盤（Pulse互換）</text>
+<rect x="600" y="40" width="260" height="70" rx="14" fill="#24344a"/><text x="730" y="82" fill="#fff" font-size="22">アプリ（voice_minnet）</text>
+<rect x="600" y="140" width="260" height="70" rx="14" fill="#24344a"/><text x="730" y="182" fill="#fff" font-size="22">pavucontrol（調整卓）</text>
+<rect x="600" y="240" width="260" height="70" rx="14" fill="#24344a"/><text x="730" y="282" fill="#fff" font-size="22">スピーカー / ヘッドホン</text>
+<g stroke="#6effb0" stroke-width="5"><line x1="150" y1="165" x2="200" y2="165"/><line x1="330" y1="165" x2="380" y2="165"/><line x1="550" y1="150" x2="600" y2="80"/><line x1="550" y1="175" x2="600" y2="175"/><line x1="550" y1="200" x2="600" y2="270"/></g>
+<text x="450" y="50" fill="#ffcf6e" font-size="22">音量つまみは各階にある。どこかで振り切れると波形が潰れる</text>
+</g></svg>
+<h2>第1章 音は建物の配線</h2>
+<p>Linuxの音は、建物の配線じゃ。1階がALSA、ハードウェアと直接話す土台じゃ。</p>
+<p>PulseAudioとPipeWireは何ですか</p>
+<p>2階の配線盤じゃ。今はPipeWireが配線盤で、PulseAudioのふりもできる。アプリは配線盤に頼むだけじゃ。</p>
+<p>pavucontrolは調整卓じゃ。入力デバイスのタブで、どのマイクを使うかと音量を決める。</p>
+<h2>第2章 つまみは各階にある</h2>
+<p>elsaでは音が振り切れていました</p>
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="300" fill="#10151d"/><g font-family="sans-serif" text-anchor="middle"><rect x="30" y="210" width="110" height="55" rx="10" fill="#ff5c8a"/><text x="85" y="245" fill="#fff" font-size="20">マイク</text><rect x="170" y="150" width="110" height="55" rx="10" fill="#b3541e"/><text x="225" y="185" fill="#fff" font-size="20">ALSA</text><rect x="310" y="90" width="130" height="55" rx="10" fill="#2e8a68"/><text x="375" y="125" fill="#fff" font-size="20">PipeWire</text><rect x="465" y="30" width="115" height="55" rx="10" fill="#24344a"/><text x="522" y="65" fill="#fff" font-size="20">アプリ感度</text><polyline points="30,285 90,285 120,250 150,285 210,285 240,215 270,285 330,285 360,180 390,285 450,285 480,120 510,285 570,285" fill="none" stroke="#ffcf6e" stroke-width="4"/><text x="300" y="292" fill="#e8edf4" font-size="18">つまみは下の階から合わせる</text></g></svg>
+<p>音量つまみは各階にある。マイク、ALSA、配線盤、アプリの感度。どこかで大きすぎると波形の頭が潰れて、声の形が壊れる。</p>
+<p>直し方は順番じゃ。まず入力デバイスが正しいマイクか。次にOS側の入力音量。最後にアプリの感度じゃ。</p>
+<p>まとめ。土台はALSA、配線盤はPipeWire、調整卓はpavucontrol。つまみは下の階から合わせるのじゃ。卒業おめでとう！</p>
 </body>
 </html>
