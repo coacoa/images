@@ -1,7 +1,7 @@
 {
   "comment": "不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。",
   "version": 2,
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "hash": "phash-dct-32",
   "threshold": 10,
   "reasonOptions": [
@@ -592,6 +592,15 @@
       ],
       "note": "",
       "added": "2026-12-17"
+    },
+    {
+      "videoId": "dQBdZrvfjgs",
+      "phash": "d475035389f80b55",
+      "reasons": [
+        "萌えキャラ"
+      ],
+      "note": "",
+      "added": "2026-12-18"
     }
   ]
 }
