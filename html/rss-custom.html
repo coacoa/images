@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSSカスタム司令塔 v2</title>
+<title>RSSカスタム司令塔 v3</title>
 <style>
 body{font-family:sans-serif;padding:20px;line-height:1.8;max-width:860px;margin:auto;background:#10151d;color:#e8edf4}
 h1{color:#ffd94a}h2{color:#7fb8a4;margin-top:1.6em}
@@ -10,7 +10,7 @@ textarea{width:100%;height:90px}button{background:#123528;color:#fff;border:2px 
 .box{border:2px solid #2b3a4d;padding:12px;margin:10px 0;background:#18202c;white-space:pre-wrap;word-break:break-all}
 .ng{color:#ff9c9c}.ok{color:#9fe8b1}li{margin:4px 0}
 </style></head><body>
-<h1>RSSカスタム司令塔 v2</h1>
+<h1>RSSカスタム司令塔 v3</h1>
 <div class="box">役割分担（大事）:
 ・このHTML（GitHub Pages）= フィード登録の司令塔。feeds.json を書き出してPagesに置く。
 ・feed.xml の生成 = rss_custom_gen.py を elsa/x1 側で回す（Pagesのブラウザは他サイトRSSをCORSで読めないことが多く、生成を任せると無言で空になる）。
@@ -134,4 +134,34 @@ renderFeeds();
 </script>
 <!-- eww-text-start --><section><h2>読み上げ用テキスト（eww + Piper 用）</h2>
 <p>RSSカスタム司令塔。フィードを登録してfeeds.jsonを書き出し、good badの評価と拒否語で記事を絞る。feed.xmlの生成は、ブラウザのCORS制限を避けるため、elsaやx1側でrss_custom_gen.pyを回すのが確実。失敗したフィードは理由を表示する。</p></section><!-- eww-text-end -->
+
+<h2>5. CI/CD自動生成（GitHub Actions）</h2>
+<div class="box">手動書き出しをなくす本命。Pagesリポジトリに次の3点を置くと、定期実行でfeed.xmlが自動更新される。
+1) feeds.json（このHTMLから書き出してcommit。拒否語も含む）
+2) article_ratings.json（mini-net側から時々push。無くても動く）
+3) rss_custom_gen.py と .github/workflows/rss.yml（下のボタンで生成）</div>
+実行間隔 <select id="cronSel"><option value="0 * * * *">1時間ごと</option><option value="0 */3 * * *" selected>3時間ごと</option><option value="0 0,12 * * *">12時間ごと</option></select>
+<button id="genWorkflow">rss.yml を生成してダウンロード</button>
+<div class="box" id="workflowOut">まだ生成していません</div>
+<h2>6. しくみ図</h2>
+<svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;background:#0a1f18">
+<rect x="20" y="80" width="130" height="80" fill="#14503a"/><text x="85" y="125" fill="#fff" text-anchor="middle">このHTML</text>
+<rect x="210" y="80" width="130" height="80" fill="#14503a"/><text x="275" y="125" fill="#fff" text-anchor="middle">feeds.json</text>
+<rect x="400" y="80" width="130" height="80" fill="#7a4a00"/><text x="465" y="115" fill="#fff" text-anchor="middle">Actions</text><text x="465" y="140" fill="#fff" text-anchor="middle">定期生成</text>
+<rect x="570" y="80" width="110" height="80" fill="#14503a"/><text x="625" y="125" fill="#fff" text-anchor="middle">feed.xml</text>
+<path d="M150 120 L210 120 M340 120 L400 120 M530 120 L570 120" stroke="#ffd94a" stroke-width="4"/>
+<text x="465" y="200" fill="#ffd94a" text-anchor="middle">mini-net voice は feed.xml を読むだけ</text></svg>
+<h2>7. よくある失敗</h2>
+<div class="box">・Actionsが赤い → ログの「NG:」行を見る。フィードURLの404か、feeds.jsonの置き場所違いが大半。
+・feed.xmlが古い → cronはUTC。間隔を変えたらrss.ymlを置き直す。
+・badが効かない → article_ratings.jsonがリポジトリに無い／古い。pushし直す。
+・生成は通るのに記事ゼロ → 拒否語が広すぎる。まず拒否語を空にして切り分ける。</div>
+<script>
+document.getElementById("genWorkflow").onclick=function(){
+ var cron=document.getElementById("cronSel").value;
+ var y="name: rss\non:\n  schedule:\n    - cron: '"+cron+"'\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n  gen:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python3 rss_custom_gen.py --feeds feeds.json --ratings article_ratings.json --out feed.xml\n      - run: |\n          git config user.name github-actions\n          git config user.email actions@github.com\n          git add feed.xml\n          git diff --cached --quiet || git commit -m 'rss: feed.xml auto update'\n          git push\n";
+ document.getElementById("workflowOut").textContent=y;
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([y],{type:"text/yaml"}));a.download="rss.yml";a.click();
+};
+</script>
 </body></html>
