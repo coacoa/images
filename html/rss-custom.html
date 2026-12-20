@@ -1,1 +1,137 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RSSカスタム</title><style>body{font-family:sans-serif;padding:20px;line-height:1.8}textarea{width:100%;height:120px}button{padding:10px 20px;margin:8px}</style></head><body><h1>RSSカスタム</h1><p>フィードURLを1行ずつ登録。good/bad JSONを読み込むと、拒否言葉を含む記事を除外したRSSを生成します。</p><textarea id="feeds" placeholder="https://example.com/feed.xml"></textarea><br><input type="file" id="json"><button onclick="gen()">RSS生成</button><pre id="out"></pre><script>let ratings=[];document.getElementById('json').onchange=e=>{e.target.files[0].text().then(t=>{ratings=JSON.parse(t);alert('読み込み完了')})};async function gen(){let urls=document.getElementById('feeds').value.split('\n').filter(Boolean);let items=[];for(let u of urls){try{let r=await fetch(u);let x=await r.text();let d=new DOMParser().parseFromString(x,'text/xml');d.querySelectorAll('item').forEach(i=>items.push({title:i.querySelector('title')?.textContent,link:i.querySelector('link')?.textContent}))}catch(e){}}let bad=ratings.filter(r=>r.score>=9).map(r=>r.title);items=items.filter(i=>!bad.includes(i.title));let rss='<?xml version="1.0"?><rss version="2.0"><channel><title>custom</title>'+items.map(i=>`<item><title>${i.title}</title><link>${i.link}</link></item>`).join('')+'</channel></rss>';document.getElementById('out').textContent=rss;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rss],{type:'application/xml'}));a.download='feed.xml';a.textContent='feed.xmlダウンロード';document.body.appendChild(a)}</script><!-- eww-text-start --><section><h2>読み上げ用テキスト（eww + Piper 用）</h2><p>RSSカスタム。フィードURLを登録し、good bad JSONを読み込むと、悪い評価の記事を除外したRSSを生成します。</p></section><!-- eww-text-end --></body></html>
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSSカスタム司令塔 v2</title>
+<style>
+body{font-family:sans-serif;padding:20px;line-height:1.8;max-width:860px;margin:auto;background:#10151d;color:#e8edf4}
+h1{color:#ffd94a}h2{color:#7fb8a4;margin-top:1.6em}
+input,textarea{background:#0a1f18;color:#e8edf4;border:1px solid #7fb8a4;padding:8px}
+textarea{width:100%;height:90px}button{background:#123528;color:#fff;border:2px solid #7fb8a4;padding:8px 18px;margin:6px 6px 6px 0;cursor:pointer}
+.box{border:2px solid #2b3a4d;padding:12px;margin:10px 0;background:#18202c;white-space:pre-wrap;word-break:break-all}
+.ng{color:#ff9c9c}.ok{color:#9fe8b1}li{margin:4px 0}
+</style></head><body>
+<h1>RSSカスタム司令塔 v2</h1>
+<div class="box">役割分担（大事）:
+・このHTML（GitHub Pages）= フィード登録の司令塔。feeds.json を書き出してPagesに置く。
+・feed.xml の生成 = rss_custom_gen.py を elsa/x1 側で回す（Pagesのブラウザは他サイトRSSをCORSで読めないことが多く、生成を任せると無言で空になる）。
+・mini-net voice は生成された feed.xml か、feeds.json を直接読む。
+下の「ブラウザで試し生成」はCORS許可フィードだけ通る。失敗は必ず理由を表示する。</div>
+
+<h2>1. フィード登録</h2>
+名前 <input id="fname" size="14" placeholder="gihyo"> URL <input id="furl" size="48" placeholder="https://example.com/feed.xml">
+<button id="addFeed">追加</button>
+<ul id="feedList"></ul>
+<button id="exportFeeds">feeds.json ダウンロード</button>
+<label>feeds.json 読み込み <input type="file" id="importFeeds" accept=".json"></label>
+
+<h2>2. 拒否語（タイトルに含まれたら除外、1行1語）</h2>
+<textarea id="refusal" placeholder="熱愛&#10;離婚"></textarea>
+
+<h2>3. good/bad（article_ratings.json）</h2>
+<label>ファイル <input type="file" id="ratingsFile" accept=".json"></label>
+または URL <input id="ratingsUrl" size="44" placeholder="https://coacoa.github.io/images/html/article_ratings.json">
+<button id="loadRatingsUrl">URLから読む</button>
+<div class="box" id="ratingsStatus">未読み込み</div>
+
+<h2>4. 試し生成（ブラウザ）／自己テスト</h2>
+<button id="gen">試し生成して feed.xml ダウンロード</button>
+<button id="selftest">自己テスト（サンプルで判定確認）</button>
+<div class="box" id="status">まだ何もしていません</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let feeds=JSON.parse(localStorage.getItem("rssCustomFeeds")||"[]");
+let ratings=[];
+$("refusal").value=localStorage.getItem("rssCustomRefusal")||"";
+function save(){localStorage.setItem("rssCustomFeeds",JSON.stringify(feeds));
+  localStorage.setItem("rssCustomRefusal",$("refusal").value);}
+function refusalWords(){return $("refusal").value.split("\n").map(s=>s.trim()).filter(Boolean);}
+function renderFeeds(){$("feedList").innerHTML="";
+  feeds.forEach((f,i)=>{const li=document.createElement("li");
+    li.textContent=f.name+" : "+f.url+" ";
+    const b=document.createElement("button");b.textContent="削除";
+    b.onclick=()=>{feeds.splice(i,1);save();renderFeeds();};
+    li.appendChild(b);$("feedList").appendChild(li);});
+  if(!feeds.length)$("feedList").innerHTML="<li>（未登録）</li>";}
+$("addFeed").onclick=()=>{const name=$("fname").value.trim(),url=$("furl").value.trim();
+  if(!name||!/^https?:\/\//.test(url)){$("status").textContent="名前と http(s) URL が必要です";return;}
+  if(feeds.some(f=>f.url===url)){$("status").textContent="同じURLが登録済みです";return;}
+  feeds.push({name,url});$("fname").value="";$("furl").value="";save();renderFeeds();
+  $("status").textContent="登録しました: "+name+"（全"+feeds.length+"件）";};
+$("refusal").onchange=save;
+function download(name,text,type){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.textContent=name+" ダウンロード";
+  $("status").appendChild(document.createElement("br"));$("status").appendChild(a);}
+$("exportFeeds").onclick=()=>{save();
+  download("feeds.json",JSON.stringify({feeds,refusal:refusalWords()},null,1),"application/json");
+  $("status").firstChild.textContent="feeds.json を書き出しました（"+feeds.length+"フィード）。Pagesに置いてください。";};
+$("importFeeds").onchange=e=>{e.target.files[0].text().then(t=>{const d=JSON.parse(t);
+  feeds=d.feeds||d;if(d.refusal)$("refusal").value=d.refusal.join("\n");
+  save();renderFeeds();$("status").textContent="feeds.json 読み込み完了: "+feeds.length+"フィード";
+  }).catch(err=>{$("status").textContent="feeds.json 読み込み失敗: "+err;});};
+function setRatings(data,from){ratings=Array.isArray(data)?data:[];
+  const bad=ratings.filter(isBad),good=ratings.filter(r=>!isBad(r));
+  $("ratingsStatus").textContent=from+" から読み込み: 全"+ratings.length+"件 / good "+good.length+" / bad "+bad.length+
+    "\nbadタイトル（除外対象）:\n"+(bad.map(r=>"・"+r.title).join("\n")||"（なし）");}
+function isBad(r){return r&&(r.score>=6||r.rating==="bad");}
+$("ratingsFile").onchange=e=>{e.target.files[0].text().then(t=>setRatings(JSON.parse(t),"ファイル"))
+  .catch(err=>{$("ratingsStatus").textContent="ratings 読み込み失敗: "+err;});};
+$("loadRatingsUrl").onclick=async()=>{const u=$("ratingsUrl").value.trim();
+  $("ratingsStatus").textContent="取得中: "+u;
+  try{const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);
+    setRatings(await r.json(),u);}
+  catch(err){$("ratingsStatus").textContent="ratings 取得失敗: "+err+"（Pages上に置いてあるか、CORSを確認）";}};
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function parseFeed(xml,source){const d=new DOMParser().parseFromString(xml,"text/xml");
+  if(d.querySelector("parsererror"))throw new Error("XMLとして読めません");
+  const items=[];
+  d.querySelectorAll("item, entry").forEach(el=>{const g=t=>{const n=el.getElementsByTagName(t)[0];return n?n.textContent.trim():"";};
+    let link=g("link");const ln=el.getElementsByTagName("link")[0];
+    if(!link&&ln)link=ln.getAttribute("href")||"";
+    const title=g("title");if(!title)return;
+    items.push({title,link,description:g("description")||g("summary"),
+      pubDate:g("pubDate")||g("published")||g("updated"),guid:g("guid")||g("id")||link||title,source});});
+  return items;}
+function filterItems(items){const bad=new Set(ratings.filter(isBad).map(r=>(r.title||"").trim()));
+  const ref=refusalWords(),kept=[],dropped=[];
+  items.forEach(it=>{if(bad.has(it.title.trim()))dropped.push([it,"bad評価と一致"]);
+    else if(ref.some(w=>it.title.includes(w)))dropped.push([it,"拒否語を含む"]);
+    else kept.push(it);});
+  return{kept,dropped};}
+function buildRss(items){return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'+
+  "<title>mini-net custom</title><link>about:blank</link><description>good/badと拒否語で絞ったカスタムRSS</description>"+
+  items.map(it=>"<item><title>"+esc(it.title)+"</title><link>"+esc(it.link)+"</link>"+
+    '<guid isPermaLink="false">'+esc(it.guid)+"</guid>"+
+    (it.pubDate?"<pubDate>"+esc(it.pubDate)+"</pubDate>":"")+
+    "<description>"+esc(it.description)+"</description><category>"+esc(it.source)+"</category></item>").join("")+
+  "</channel></rss>";}
+$("gen").onclick=async()=>{save();const lines=[];let all=[];
+  for(const f of feeds){try{const r=await fetch(f.url);if(!r.ok)throw new Error("HTTP "+r.status);
+      const items=parseFeed(await r.text(),f.name);all=all.concat(items);
+      lines.push("OK "+f.name+": "+items.length+"件");}
+    catch(err){lines.push("NG "+f.name+": "+err+"（CORSの可能性。生成は rss_custom_gen.py 側で）");}}
+  const{kept,dropped}=filterItems(all);
+  lines.push("合計 "+all.length+"件 -> 採用 "+kept.length+"件 / 除外 "+dropped.length+"件");
+  dropped.forEach(([it,why])=>lines.push("  除外["+why+"] "+it.title));
+  $("status").textContent=lines.join("\n");
+  if(kept.length)download("feed.xml",buildRss(kept),"application/rss+xml");
+  else $("status").textContent+="\n採用0件のため feed.xml は作りません。";};
+$("selftest").onclick=()=>{const savedRatings=ratings,savedRefusal=$("refusal").value;
+  ratings=[{title:"Bad Title",rating:"bad",score:9},{title:"Good & News",rating:"good",score:2}];
+  $("refusal").value="熱愛";
+  const sample='<?xml version="1.0"?><rss version="2.0"><channel>'+
+    "<item><title>Good &amp; News</title><link>https://example.com/1</link></item>"+
+    "<item><title>Bad Title</title><link>https://example.com/2</link></item>"+
+    "<item><title>xx熱愛xx</title><link>https://example.com/3</link></item></channel></rss>";
+  const{kept,dropped}=filterItems(parseFeed(sample,"s"));
+  const xml=buildRss(kept);
+  const pass=kept.length===1&&kept[0].title==="Good & News"&&dropped.length===2&&xml.includes("Good &amp; News");
+  ratings=savedRatings;$("refusal").value=savedRefusal;
+  $("status").textContent=(pass?"SELFTEST PASS":"SELFTEST FAIL")+
+    ": 採用 "+kept.map(i=>i.title).join(", ")+" / 除外 "+dropped.map(d=>d[0].title+"["+d[1]+"]").join(", ");};
+renderFeeds();
+</script>
+<!-- eww-text-start --><section><h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>RSSカスタム司令塔。フィードを登録してfeeds.jsonを書き出し、good badの評価と拒否語で記事を絞る。feed.xmlの生成は、ブラウザのCORS制限を避けるため、elsaやx1側でrss_custom_gen.pyを回すのが確実。失敗したフィードは理由を表示する。</p></section><!-- eww-text-end -->
+</body></html>
