@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="note">読み上げ専用ページです。音声の8番では「冊数」だけを読み上げます。聞きたい本の番号は、この目次で確認してから声で指定してください。番号は目次の順番です。</div>
-<h2>目次（全83冊）</h2>
+<h2>目次（全84冊）</h2>
 <ol class="toc">
 <li>アフィリエイト道場</li>
 <li>習慣道場</li>
@@ -93,6 +93,7 @@
 <li>mini-net二つの姿の道場</li>
 <li>属性でなく行動で解く道場</li>
 <li>行動で解く具体例の道場（治安・交通事故）</li>
+<li>RSSカスタムのしくみ道場</li>
 </ol>
 <h1>アフィリエイト道場</h1>
 <h2>入門編 AI時代に何が変わったか</h2>
@@ -5630,5 +5631,12 @@ SRT を ASS に変換して、日本語フォント（Noto Sans CJK など）を
 <p>交通事故も同じじゃ。困りごとは、煽り運転、暴走、爆音、排ガスの公害で人が傷つき眠れんこと。</p>
 <p>増やす考えは、急げば得をする、音が大きいほど格好いい、という思い込み。減らす仕組みは、車間を保つ支援装置、速度の見える化、爆音の測定と取締りじゃ。</p>
 <p>最後に数える。盗難件数、事故件数、騒音の苦情。減れば仕組みが効いた証拠じゃ。卒業じゃ。</p>
+<h1>RSSカスタムのしくみ道場</h1>
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="220" fill="#0a1f18"/><rect x="20" y="70" width="120" height="80" fill="#14503a"/><text x="80" y="115" fill="#fff" text-anchor="middle">Pages HTML</text><rect x="240" y="70" width="120" height="80" fill="#14503a"/><text x="300" y="115" fill="#fff" text-anchor="middle">feeds.json</text><rect x="460" y="70" width="120" height="80" fill="#14503a"/><text x="520" y="115" fill="#fff" text-anchor="middle">mini-net</text><path d="M140 110 L240 110 M360 110 L460 110" stroke="#ffd94a" stroke-width="4"/></svg>
+<p>仙人じゃ。RSSカスタムは、司令塔と生成を分ける仕組みじゃ。</p>
+<p>PagesのHTMLは司令塔。フィードを登録し、feeds.jsonを書き出す。goodとbadの評価も読み、悪いタイトルと拒否語を見せる。</p>
+<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="220" fill="#0a1f18"/><circle cx="150" cy="110" r="60" fill="#2dd4bf"/><text x="150" y="115" text-anchor="middle">good</text><circle cx="450" cy="110" r="60" fill="#ff7b72"/><text x="450" y="115" text-anchor="middle">bad</text></svg>
+<p>生成は脳側じゃ。rss_custom_gen.pyがフィードを取り、bad一致と拒否語を含むタイトルを除いてfeed.xmlを書く。ブラウザのCORSに止められんためじゃ。</p>
+<p>できたfeed.xmlをPagesに置き、mini-net voiceのRSS設定に登録する。絞り込み済みだけを読む形じゃ。卒業じゃ。</p>
 </body>
 </html>
