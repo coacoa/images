@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSSカスタム司令塔 v3</title>
+<title>RSSカスタム司令塔 v4</title>
 <style>
 body{font-family:sans-serif;padding:20px;line-height:1.8;max-width:860px;margin:auto;background:#10151d;color:#e8edf4}
 h1{color:#ffd94a}h2{color:#7fb8a4;margin-top:1.6em}
@@ -10,12 +10,12 @@ textarea{width:100%;height:90px}button{background:#123528;color:#fff;border:2px 
 .box{border:2px solid #2b3a4d;padding:12px;margin:10px 0;background:#18202c;white-space:pre-wrap;word-break:break-all}
 .ng{color:#ff9c9c}.ok{color:#9fe8b1}li{margin:4px 0}
 </style></head><body>
-<h1>RSSカスタム司令塔 v3</h1>
+<h1>RSSカスタム司令塔 v4</h1>
 <div class="box">役割分担（大事）:
-・このHTML（GitHub Pages）= フィード登録の司令塔。feeds.json を書き出してPagesに置く。
-・feed.xml の生成 = rss_custom_gen.py を elsa/x1 側で回す（Pagesのブラウザは他サイトRSSをCORSで読めないことが多く、生成を任せると無言で空になる）。
-・mini-net voice は生成された feed.xml か、feeds.json を直接読む。
-下の「ブラウザで試し生成」はCORS許可フィードだけ通る。失敗は必ず理由を表示する。</div>
+・このHTML（GitHub Pages）= フィード登録の司令塔。feeds.json と bad_hashes.json を書き出す。
+・feed.xml の生成 = GitHub Actions（CI/CD）が定期実行。手動書き出しは不要になる。
+・mini-net voice は https://coacoa.github.io/images/html/feed.xml を読むだけ。
+下の「ブラウザで試し生成」はCORS許可フィードだけ通る確認用。失敗は必ず理由を表示する。</div>
 
 <h2>1. フィード登録</h2>
 名前 <input id="fname" size="14" placeholder="gihyo"> URL <input id="furl" size="48" placeholder="https://example.com/feed.xml">
@@ -31,6 +31,8 @@ textarea{width:100%;height:90px}button{background:#123528;color:#fff;border:2px 
 <label>ファイル <input type="file" id="ratingsFile" accept=".json"></label>
 または URL <input id="ratingsUrl" size="44" placeholder="https://coacoa.github.io/images/html/article_ratings.json">
 <button id="loadRatingsUrl">URLから読む</button>
+<div class="box">注意: article_ratings.json の生データは公開リポジトリに置かないこと。好み（good/bad）と評価時刻がそのまま公開されます。CI/CDに渡すのは、下のボタンで bad タイトルだけを SHA-256 ハッシュ化した bad_hashes.json です（タイトル文字列は残りません）。</div>
+<button id="exportBadHashes">bad_hashes.json ダウンロード（badのみ・ハッシュ化）</button>
 <div class="box" id="ratingsStatus">未読み込み</div>
 
 <h2>4. 試し生成（ブラウザ）／自己テスト</h2>
@@ -64,8 +66,20 @@ function download(name,text,type){const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.textContent=name+" ダウンロード";
   $("status").appendChild(document.createElement("br"));$("status").appendChild(a);}
 $("exportFeeds").onclick=()=>{save();
-  download("feeds.json",JSON.stringify({feeds,refusal:refusalWords()},null,1),"application/json");
-  $("status").firstChild.textContent="feeds.json を書き出しました（"+feeds.length+"フィード）。Pagesに置いてください。";};
+  $("status").textContent="feeds.json を書き出しました（"+feeds.length+"フィード）。リポジトリの html/ に置いてcommitしてください。";
+  download("feeds.json",JSON.stringify({feeds,refusal:refusalWords()},null,1),"application/json");};
+$("exportBadHashes").onclick=async()=>{
+  const bad=ratings.filter(isBad);
+  if(!bad.length){$("ratingsStatus").textContent="bad評価が読み込まれていません。先に article_ratings.json をファイルから読んでください。";return;}
+  if(!crypto||!crypto.subtle){$("ratingsStatus").textContent="この環境ではハッシュ化できません（https か localhost で開いてください）。";return;}
+  const hashes=[];
+  for(const r of bad){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode((r.title||"").trim()));
+    hashes.push([...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join(""));}
+  $("ratingsStatus").textContent="bad_hashes.json を書き出しました（bad "+hashes.length+"件、タイトル文字列なし）。リポジトリの html/ に置いてcommitしてください。";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({bad_hashes:hashes},null,1)],{type:"application/json"}));
+  a.download="bad_hashes.json";a.textContent="bad_hashes.json ダウンロード";
+  $("ratingsStatus").appendChild(document.createElement("br"));$("ratingsStatus").appendChild(a);};
 $("importFeeds").onchange=e=>{e.target.files[0].text().then(t=>{const d=JSON.parse(t);
   feeds=d.feeds||d;if(d.refusal)$("refusal").value=d.refusal.join("\n");
   save();renderFeeds();$("status").textContent="feeds.json 読み込み完了: "+feeds.length+"フィード";
@@ -132,14 +146,18 @@ $("selftest").onclick=()=>{const savedRatings=ratings,savedRefusal=$("refusal").
     ": 採用 "+kept.map(i=>i.title).join(", ")+" / 除外 "+dropped.map(d=>d[0].title+"["+d[1]+"]").join(", ");};
 renderFeeds();
 </script>
-<!-- eww-text-start --><section><h2>読み上げ用テキスト（eww + Piper 用）</h2>
-<p>RSSカスタム司令塔。フィードを登録してfeeds.jsonを書き出し、good badの評価と拒否語で記事を絞る。feed.xmlの生成は、ブラウザのCORS制限を避けるため、elsaやx1側でrss_custom_gen.pyを回すのが確実。失敗したフィードは理由を表示する。</p></section><!-- eww-text-end -->
-
 <h2>5. CI/CD自動生成（GitHub Actions）</h2>
-<div class="box">手動書き出しをなくす本命。Pagesリポジトリに次の3点を置くと、定期実行でfeed.xmlが自動更新される。
-1) feeds.json（このHTMLから書き出してcommit。拒否語も含む）
-2) article_ratings.json（mini-net側から時々push。無くても動く）
-3) rss_custom_gen.py と .github/workflows/rss.yml（下のボタンで生成）</div>
+<div class="box">手動書き出しをなくす本命。置き場所が肝心で、workflowだけリポジトリ直下、それ以外は html/ の中です。
+images/                          ← リポジトリ直下
+  .github/workflows/rss.yml      ← 下のボタンで生成。html/ の中に入れると動かない
+  html/
+    rss-custom.html              ← このHTML
+    feeds.json                   ← このHTMLから書き出してcommit（拒否語も含む）
+    bad_hashes.json              ← badのみハッシュ化して書き出し（無くても動く。生ratingsは置かない）
+    rss_custom_gen.py
+    feed.xml                     ← Actionsが自動生成・commitする。手で触らない
+できたら mini-net voice のRSS設定に https://coacoa.github.io/images/html/feed.xml を1件登録する。
+初回は GitHub の Actions タブで rss → Run workflow を1回手で回して、緑になるのと feed.xml が増えるのを確認する（定期実行はデフォルトブランチのworkflowでだけ動く）。</div>
 実行間隔 <select id="cronSel"><option value="0 * * * *">1時間ごと</option><option value="0 */3 * * *" selected>3時間ごと</option><option value="0 0,12 * * *">12時間ごと</option></select>
 <button id="genWorkflow">rss.yml を生成してダウンロード</button>
 <div class="box" id="workflowOut">まだ生成していません</div>
@@ -152,16 +170,19 @@ renderFeeds();
 <path d="M150 120 L210 120 M340 120 L400 120 M530 120 L570 120" stroke="#ffd94a" stroke-width="4"/>
 <text x="465" y="200" fill="#ffd94a" text-anchor="middle">mini-net voice は feed.xml を読むだけ</text></svg>
 <h2>7. よくある失敗</h2>
-<div class="box">・Actionsが赤い → ログの「NG:」行を見る。フィードURLの404か、feeds.jsonの置き場所違いが大半。
-・feed.xmlが古い → cronはUTC。間隔を変えたらrss.ymlを置き直す。
-・badが効かない → article_ratings.jsonがリポジトリに無い／古い。pushし直す。
+<div class="box">・Actionsに rss が出ない → rss.yml の置き場所違い。html/.github/ ではなくリポジトリ直下の .github/workflows/。
+・Actionsが赤い → ログの「NG:」行を見る。フィードURLの404か、html/feeds.json の置き場所違いが大半。
+・feed.xmlが古い → cronはUTCで、GitHub側の都合で数分〜遅れることがある。間隔を変えたらrss.ymlを置き直す。
+・badが効かない → html/bad_hashes.json が無い／古い。ratingsを読み直して書き出し、commitし直す。
 ・生成は通るのに記事ゼロ → 拒否語が広すぎる。まず拒否語を空にして切り分ける。</div>
 <script>
 document.getElementById("genWorkflow").onclick=function(){
  var cron=document.getElementById("cronSel").value;
- var y="name: rss\non:\n  schedule:\n    - cron: '"+cron+"'\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n  gen:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python3 rss_custom_gen.py --feeds feeds.json --ratings article_ratings.json --out feed.xml\n      - run: |\n          git config user.name github-actions\n          git config user.email actions@github.com\n          git add feed.xml\n          git diff --cached --quiet || git commit -m 'rss: feed.xml auto update'\n          git push\n";
+ var y="name: rss\non:\n  schedule:\n    - cron: '"+cron+"'\n  workflow_dispatch:\npermissions:\n  contents: write\nconcurrency: rss\njobs:\n  gen:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: python3 html/rss_custom_gen.py --feeds html/feeds.json --bad-hashes html/bad_hashes.json --out html/feed.xml\n      - run: |\n          git config user.name github-actions\n          git config user.email actions@github.com\n          git add html/feed.xml\n          git diff --cached --quiet || git commit -m 'rss: feed.xml auto update'\n          git push\n";
  document.getElementById("workflowOut").textContent=y;
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([y],{type:"text/yaml"}));a.download="rss.yml";a.click();
 };
 </script>
+<!-- eww-text-start --><section><h2>読み上げ用テキスト（eww + Piper 用）</h2>
+<p>RSSカスタム司令塔。フィードを登録してfeeds.jsonを書き出し、good badの評価と拒否語で記事を絞る。feed.xmlの生成はGitHub Actionsの定期実行に任せ、手動書き出しをなくす。workflowはリポジトリ直下の .github/workflows/rss.yml、feeds.jsonとbad_hashes.jsonとrss_custom_gen.pyとfeed.xmlは html/ の中。article_ratings.jsonの生データは公開リポジトリに置かず、badタイトルだけをハッシュ化したbad_hashes.jsonを渡す。mini-net voiceは生成されたfeed.xmlを読むだけ。失敗したフィードは理由を表示する。</p></section><!-- eww-text-end -->
 </body></html>
