@@ -179,6 +179,19 @@ pre.template{background:var(--radar);color:var(--radar-ink);border-radius:12px;p
   .ticks{margin-left:48px}.lane-track{left:48px}
   .cursor-read{font-size:1.1rem}
 }
+
+@media (orientation:portrait) and (max-width:820px){
+  html,body{overflow-x:hidden}
+  .wrap{padding:12px 10px 48px}
+  .grid,.split,.whitelist{grid-template-columns:1fr}
+  .toolbar{gap:6px}.toolbar .spacer{display:none}
+  .btn{padding:8px 10px;font-size:.85rem}
+  .radar{padding:12px 10px 10px}
+  .stage{touch-action:pan-y}
+  .lane{height:56px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  pre.template{overflow-x:auto}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
