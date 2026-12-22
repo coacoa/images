@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>毎日書く道場</title>
+<style>
+  /* layout-fix (eww / small screens) */
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; overflow-wrap: anywhere; }
+  img, svg { max-width: 100%; height: auto; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #dde2e7;
+    --surface: #f4f6f8;
+    --surface-2: #e9edf1;
+    --ink: #1c2431;
+    --ink-soft: #4a5568;
+    --line: #b9c2cc;
+    --indigo: #23304d;
+    --indigo-deep: #141d31;
+    --vermillion: #c0392b;
+    --gold: #a97e14;
+    --scene-text: #f2f0e6;
+    --scene-soft: #c8cede;
+    --focus: #1d6fb8;
+    --shadow: 0 10px 28px rgba(20, 29, 49, .18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1219;
+      --surface: #171e2a;
+      --surface-2: #1f2939;
+      --ink: #e8ecf2;
+      --ink-soft: #a7b2c2;
+      --line: #36445a;
+      --gold: #d3a83a;
+      --focus: #6db3e8;
+      --shadow: 0 10px 28px rgba(0, 0, 0, .45);
+    }
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif;
+    line-height: 1.85;
+    font-size: 17px;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 18px 16px 64px; }
+  h1, h2, h3 { line-height: 1.4; margin: 0; }
+  p { margin: 0; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 10px;
+    border: 2px solid var(--indigo); background: var(--surface); color: var(--ink);
+    padding: 8px 18px; font-weight: 700;
+  }
+  button:hover { filter: brightness(1.05); }
+  button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .primary { background: var(--vermillion); border-color: #8e2a1f; color: #fff; }
+  .ghost { border-color: var(--line); font-weight: 400; }
+
+  /* ---------- ADV scene ---------- */
+  .scene {
+    background: linear-gradient(180deg, #1b2742 0%, #141d31 62%, #0f1626 100%);
+    border: 3px solid var(--indigo-deep);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    color: var(--scene-text);
+  }
+  .scene-art { display: block; width: 100%; }
+  .dialogue { padding: 18px 20px 20px; border-top: 2px solid rgba(201, 162, 39, .55); background: rgba(10, 15, 27, .72); }
+  .who {
+    display: inline-block; font-size: .85rem; letter-spacing: .18em; font-weight: 700;
+    color: #141d31; background: #c9a227; border-radius: 6px; padding: 1px 12px; margin-bottom: 8px;
+  }
+  .who.disciple { background: #9fb4d8; }
+  .line { font-size: 1.12rem; min-height: 3.6em; }
+  .scene-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+  .scene-controls .spacer { flex: 1; }
+  .progress { color: var(--scene-soft); font-size: .9rem; }
+  .choices { display: grid; gap: 10px; margin-top: 14px; }
+  .choices[hidden] { display: none; }
+  .choices button { text-align: left; background: #22304f; color: var(--scene-text); border-color: #4a5f8a; }
+  .scene .ghost { background: transparent; color: var(--scene-soft); border-color: #4a5f8a; }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 40px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 3px double var(--line); padding-bottom: 8px; margin-bottom: 18px; }
+  .sec-head .no { color: var(--vermillion); font-weight: 700; font-size: 1.5rem; }
+  .sec-head h2 { font-size: 1.45rem; }
+  .lead { color: var(--ink-soft); margin-bottom: 18px; }
+
+  /* ---------- practice pad ---------- */
+  .pad {
+    position: relative;
+    background: var(--surface); border: 2px solid var(--line); border-radius: 16px;
+    box-shadow: var(--shadow); padding: 20px;
+  }
+  .pad-top { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; justify-content: space-between; }
+  .today { font-weight: 700; font-size: 1.1rem; }
+  .mission { color: var(--ink-soft); font-size: .95rem; }
+  .prompt-box {
+    margin-top: 14px; background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .prompt-label { font-size: .82rem; letter-spacing: .2em; color: var(--gold); font-weight: 700; }
+  .prompt-text { font-size: 1.2rem; font-weight: 700; }
+  .mode-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .mode-row button[aria-pressed="true"] { background: var(--indigo); color: #fff; border-color: var(--indigo-deep); }
+  .timer { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .timer .clock { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.15rem; font-weight: 700; min-width: 3.4em; text-align: center; }
+  label.field { display: block; margin-top: 14px; font-weight: 700; }
+  textarea {
+    width: 100%; margin-top: 6px; font: inherit; line-height: 1.9;
+    background: var(--bg); color: var(--ink);
+    border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    resize: vertical;
+  }
+  .pad-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .count { color: var(--ink-soft); font-size: .95rem; }
+  .stamp {
+    position: absolute; top: 64px; right: 18px;
+    width: 84px; height: 84px; border: 4px solid var(--vermillion); border-radius: 50%;
+    color: var(--vermillion); font-weight: 700; font-size: 1.35rem;
+    display: grid; place-items: center; transform: rotate(-12deg);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    background: transparent;
+  }
+  .stamp.on { opacity: .92; }
+  @media (prefers-reduced-motion: reduce) { .stamp { transition: none; } }
+  .org-preview {
+    margin-top: 16px; background: var(--indigo-deep); color: #dfe7f5;
+    border-radius: 12px; padding: 16px 18px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .92rem; line-height: 1.75;
+  }
+  .org-preview .cap { color: #8fa5c9; font-family: inherit; font-size: .82rem; letter-spacing: .15em; margin-bottom: 6px; }
+  .note { margin-top: 12px; color: var(--ink-soft); font-size: .95rem; }
+  .status { min-height: 1.6em; margin-top: 8px; font-weight: 700; color: var(--gold); }
+
+  /* ---------- lessons ---------- */
+  .gates { display: grid; gap: 16px; }
+  @media (min-width: 720px) { .gates { grid-template-columns: repeat(3, 1fr); } }
+  .gate {
+    background: var(--surface); border: 2px solid var(--line); border-top: 8px solid var(--indigo);
+    border-radius: 14px; padding: 18px;
+  }
+  .gate:nth-child(2) { border-top-color: var(--vermillion); }
+  .gate:nth-child(3) { border-top-color: var(--gold); }
+  .gate h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .gate .sage-say { color: var(--ink-soft); font-size: .96rem; margin-top: 10px; }
+  .example {
+    margin-top: 12px; background: var(--surface-2); border-radius: 10px; padding: 10px 14px; font-size: .96rem;
+  }
+  .example .tag { font-size: .78rem; letter-spacing: .18em; color: var(--gold); font-weight: 700; display: block; }
+  .rules { display: grid; gap: 16px; }
+  @media (min-width: 720px) { .rules { grid-template-columns: 1fr 1fr; } }
+  .rule { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .rule h3 { font-size: 1.12rem; margin-bottom: 6px; }
+  .rule p + p { margin-top: 8px; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px;
+    font-size: .92em;
+  }
+  .week { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  @media (min-width: 720px) { .week { grid-template-columns: 1fr 1fr; } }
+  .week li {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 16px; display: flex; gap: 14px; align-items: baseline;
+  }
+  .week .day { font-weight: 700; color: var(--vermillion); white-space: nowrap; }
+  .flow {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px;
+    font-weight: 700;
+  }
+  .flow .step { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 16px; }
+  .flow .arrow { color: var(--gold); }
+
+  /* ---------- eww / Piper text ---------- */
+  .eww {
+    margin-top: 56px; border-top: 2px solid var(--line); padding-top: 20px;
+    font-size: .98rem; color: var(--ink-soft);
+  }
+  .eww h2 { font-size: 1.05rem; color: var(--ink); margin-bottom: 12px; }
+  .eww p { margin-bottom: 10px; }
+  .eww h3 { font-size: 1rem; color: var(--ink); margin: 18px 0 6px; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===== ADV: 仙人の間 ===== -->
+  <div class="scene" aria-label="仙人との会話">
+    <svg class="scene-art" viewBox="0 0 880 300" role="img" aria-label="月明かりの山と道場の門、杖をつく仙人の絵">
+      <circle cx="742" cy="62" r="34" fill="#e9dfba"/>
+      <circle cx="742" cy="62" r="48" fill="#e9dfba" opacity="0.16"/>
+      <g fill="#f2f0e6" opacity="0.75">
+        <circle cx="90" cy="44" r="2"/><circle cx="210" cy="80" r="1.6"/><circle cx="340" cy="36" r="2"/>
+        <circle cx="470" cy="66" r="1.6"/><circle cx="580" cy="30" r="2"/><circle cx="660" cy="110" r="1.6"/>
+        <circle cx="150" cy="120" r="1.6"/><circle cx="820" cy="130" r="2"/>
+      </g>
+      <path d="M0 300 L150 150 L300 300 Z" fill="#1e2c4a"/>
+      <path d="M200 300 L400 110 L600 300 Z" fill="#182540"/>
+      <path d="M520 300 L700 160 L880 300 Z" fill="#1e2c4a"/>
+      <path d="M368 142 L400 110 L432 142 L416 136 L400 148 L384 136 Z" fill="#dfe7f5"/>
+      <!-- gate -->
+      <g>
+        <rect x="96" y="196" width="14" height="104" fill="#8e2a1f"/>
+        <rect x="238" y="196" width="14" height="104" fill="#8e2a1f"/>
+        <rect x="72" y="178" width="204" height="14" rx="4" fill="#c0392b"/>
+        <rect x="96" y="214" width="156" height="10" fill="#a93226"/>
+        <rect x="158" y="192" width="32" height="40" rx="4" fill="#141d31" stroke="#c9a227" stroke-width="2"/>
+        <text x="174" y="220" text-anchor="middle" font-size="22" fill="#e9dfba" font-family="serif">書</text>
+      </g>
+      <!-- sage -->
+      <g>
+        <path d="M452 300 L466 208 Q480 192 494 208 L508 300 Z" fill="#31456e"/>
+        <path d="M466 208 L480 238 L494 208 L486 202 L480 216 L474 202 Z" fill="#e9dfba"/>
+        <circle cx="480" cy="182" r="20" fill="#e6c9a8"/>
+        <path d="M464 190 Q480 244 496 190 Q488 206 480 206 Q472 206 464 190Z" fill="#e8e8e8"/>
+        <path d="M458 168 Q480 146 502 168 L496 160 Q480 150 464 160 Z" fill="#e8e8e8"/>
+        <circle cx="480" cy="150" r="7" fill="#e8e8e8"/>
+        <rect x="516" y="176" width="6" height="124" rx="3" fill="#7a5a34" transform="rotate(6 519 238)"/>
+        <circle cx="528" cy="172" r="9" fill="none" stroke="#c9a227" stroke-width="3"/>
+        <path d="M494 222 Q512 214 520 196" stroke="#31456e" stroke-width="11" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- disciple -->
+      <g>
+        <path d="M596 300 L606 232 Q618 220 630 232 L640 300 Z" fill="#5a6c8c"/>
+        <circle cx="618" cy="212" r="15" fill="#e6c9a8"/>
+        <path d="M603 208 Q618 192 633 208 L633 200 Q618 190 603 200 Z" fill="#2b2b2b"/>
+      </g>
+      <rect x="0" y="296" width="880" height="4" fill="#0b1120"/>
+    </svg>
+    <div class="dialogue">
+      <span class="who" id="who">仙人</span>
+      <p class="line" id="line" aria-live="polite"></p>
+      <div class="choices" id="choices" hidden></div>
+      <div class="scene-controls">
+        <button type="button" class="ghost" id="backBtn">戻る</button>
+        <button type="button" class="ghost" id="restartBtn">最初から</button>
+        <span class="spacer"></span>
+        <span class="progress" id="progress"></span>
+        <button type="button" class="primary" id="nextBtn">次へ ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 今日の稽古 ===== -->
+  <section id="practice" aria-labelledby="practice-h">
+    <div class="sec-head"><span class="no">稽古</span><h2 id="practice-h">今日の稽古場</h2></div>
+    <p class="lead">会話のあとは、実際に一行書く。合格の基準はたった一行じゃ。長く書けた日は、おまけにすぎぬ。</p>
+    <div class="pad">
+      <div class="stamp" id="stamp" aria-hidden="true">合格</div>
+      <div class="pad-top">
+        <span class="today" id="todayLabel"></span>
+        <span class="mission">今日の使命：一行だけ書く</span>
+      </div>
+      <div class="prompt-box">
+        <div>
+          <span class="prompt-label">今日のお題</span>
+          <div class="prompt-text" id="promptText"></div>
+        </div>
+        <button type="button" class="ghost" id="shuffleBtn">お題を替える</button>
+      </div>
+      <div class="mode-row" role="group" aria-label="書き方">
+        <button type="button" id="modeOne" aria-pressed="true">一行だけ</button>
+        <button type="button" id="modeFree" aria-pressed="false">自由に</button>
+        <div class="timer">
+          <span class="clock" id="clock">3:00</span>
+          <button type="button" class="ghost" id="timerBtn">3分はかる</button>
+        </div>
+      </div>
+      <label class="field" for="entry">まず声に出して一文言ってみよ。そのまま、ここへ打つのじゃ。</label>
+      <textarea id="entry" rows="3" placeholder="例：今日は自転車の部品を一つ出品した。梱包が思ったより面倒だった。"></textarea>
+      <div class="pad-foot">
+        <span class="count" id="count">0字</span>
+        <span class="spacer" style="flex:1"></span>
+        <button type="button" class="ghost" id="clearBtn">消す</button>
+        <button type="button" id="copyBtn" disabled>Orgとしてコピー</button>
+        <button type="button" class="primary" id="downloadBtn" disabled>.orgをダウンロード</button>
+      </div>
+      <div class="org-preview">
+        <div class="cap">ORG への移し先（プレビュー）</div>
+        <pre id="orgPreview" style="margin:0"></pre>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="note">書いた文はこの画面の中だけにある。閉じれば消えるゆえ、コピーかダウンロードでOrgファイルへ移してから閉じるのじゃ。</p>
+    </div>
+  </section>
+
+  <!-- ===== 三つの門 ===== -->
+  <section aria-labelledby="gates-h">
+    <div class="sec-head"><span class="no">一</span><h2 id="gates-h">書けない扉を軽くする、三つの門</h2></div>
+    <p class="lead">書けない理由は才能ではない。置き場所がないこと、何を書くか決められないこと、そして完璧に書こうとすること。この三つじゃ。</p>
+    <div class="gates">
+      <article class="gate">
+        <h3>一行の門</h3>
+        <p>合格は一行。日記を「作品」にしない。一行書けばその日は勝ちで、二行目からはおまけじゃ。ハードルが地面にあれば、毎日またげる。</p>
+        <div class="example"><span class="tag">例文</span>今日は雨で自転車に乗れなかった。代わりに部屋の部品を少し片付けた。</div>
+        <p class="sage-say">仙人曰く「短い文は、逃げではない。続くための形じゃ」</p>
+      </article>
+      <article class="gate">
+        <h3>お題の門</h3>
+        <p>一番重いのは「何を書くか」を決めること。お題が決めてくれれば、手は勝手に動く。今日のお題は上の稽古場に出ておる。気に入らねば替えてよい。</p>
+        <div class="example"><span class="tag">例文</span>お題「今日のモヤモヤ」→ おすすめ動画がまた押し付けてきた。引く形にしたい。</div>
+        <p class="sage-say">仙人曰く「白紙とにらめっこするな。問いに応えるだけでよい」</p>
+      </article>
+      <article class="gate">
+        <h3>しゃべって書く門</h3>
+        <p>しゃべる力はすでにある。まず声に出して一文言う。言えた文は、そのまま打てば文になる。直すのは打ったあとでよい。</p>
+        <div class="example"><span class="tag">例文</span>声「今日の天気は晴れで、洗濯物がよく乾いた」→ そのまま一行になる。</div>
+        <p class="sage-say">仙人曰く「話せる者は、書ける。橋を架けるだけじゃ」</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 作法 ===== -->
+  <section aria-labelledby="rules-h">
+    <div class="sec-head"><span class="no">二</span><h2 id="rules-h">続けるための作法</h2></div>
+    <div class="rules">
+      <article class="rule">
+        <h3>消さない、直さない</h3>
+        <p>下書きと清書を混ぜると手が止まる。誤字も言い回しも、その日はそのまま。直したくなったら翌日に一行足す。それで十分じゃ。</p>
+      </article>
+      <article class="rule">
+        <h3>置き場所は一つ</h3>
+        <p>書く場所が散らばると、開くのが面倒になる。Orgファイル一つに決める。たとえば <code>~/org/nikki.org</code>。Doom Emacs なら <code>:e ~/org/nikki.org</code> で開き、貼って <code>:w</code> で保存じゃ。</p>
+      </article>
+      <article class="rule">
+        <h3>途切れた日の作法</h3>
+        <p>途切れは失敗ではない。空白の日を埋めようとするな。翌日に一行書けば再開じゃ。数えるのは連続日数ではなく、再開した回数にせよ。</p>
+      </article>
+      <article class="rule">
+        <h3>時刻と場所を固定する</h3>
+        <p>「いつか書く」は書かない合図じゃ。朝の茶のあと、寝る前、風呂上がり。すでに毎日やっていることの直後に一行をくっつけるのじゃ。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 七日間 ===== -->
+  <section aria-labelledby="week-h">
+    <div class="sec-head"><span class="no">三</span><h2 id="week-h">最初の七日間</h2></div>
+    <p class="lead">迷ったらこの順でよい。一日一行、七日で七行。それが最初の巻物になる。</p>
+    <ol class="week">
+      <li><span class="day">一日目</span><span>今日あったことを一行。</span></li>
+      <li><span class="day">二日目</span><span>今日のモヤモヤを一行。誰かへの文句ではなく、仕組みへの疑問で。</span></li>
+      <li><span class="day">三日目</span><span>買ったもの、売ったもの、捨てたものを一行。</span></li>
+      <li><span class="day">四日目</span><span>気になった記事や動画の題名と、なぜ気になったかを一行。</span></li>
+      <li><span class="day">五日目</span><span>昔の話を一行。ゲームでも自転車でも、思い出したことだけでよい。</span></li>
+      <li><span class="day">六日目</span><span>明日の自分への手紙を一行。</span></li>
+      <li><span class="day">七日目</span><span>六行を読み返し、一番残った一行を選んで、その理由を一行。</span></li>
+    </ol>
+  </section>
+
+  <!-- ===== Org / ブログ循環 ===== -->
+  <section aria-labelledby="org-h">
+    <div class="sec-head"><span class="no">四</span><h2 id="org-h">一行の、その先</h2></div>
+    <p>一行は日記で終わらぬ。Orgに積もれば、やがて記事の種になる。書く循環はこうじゃ。</p>
+    <div class="flow" aria-label="Orgから読み上げまでの流れ">
+      <span class="step">一行を書く</span><span class="arrow">→</span>
+      <span class="step">Orgに積む</span><span class="arrow">→</span>
+      <span class="step">ox-hugo</span><span class="arrow">→</span>
+      <span class="step">Hugo</span><span class="arrow">→</span>
+      <span class="step">RSS</span><span class="arrow">→</span>
+      <span class="step">読み上げで聞き返す</span>
+    </div>
+    <p style="margin-top:14px">自分の書いた文を、自分の耳で聞き返す。しゃべると書くが、ここで円になる。まずは今日の一行からじゃ。</p>
+  </section>
+
+  <!-- eww-text-start -->
+  <section class="eww" aria-label="読み上げ用テキスト">
+    <h2>読み上げ用テキスト（eww + Piper 用）</h2>
+    <h3>毎日書く道場</h3>
+    <p>仙人「よく来た、弟子よ。今年の目標は、しゃべると書くであったな」</p>
+    <p>弟子「しゃべるは、ある程度できてる。でも書くが、まったくできてない」</p>
+    <p>仙人「材料がないのではない。しゃべれるなら、材料は頭の中にある。足りぬのは、置き場所と、きっかけじゃ」</p>
+    <p>弟子「書こうとすると、何を書けばいいか分からなくなる」</p>
+    <p>仙人「それが一番重い扉じゃ。だからこの道場では、扉を三つとも軽くする。一行だけ、お題に答えるだけ、しゃべってから書くだけ」</p>
+    <p>一行だけとは、合格の基準を一行にすることじゃ。日記を作品にしない。一行書けばその日は勝ちで、二行目からはおまけじゃ。短い文は逃げではない。続くための形じゃ。</p>
+    <p>お題に答えるだけとは、何を書くかを自分で決めないことじゃ。一番重いのは、何を書くか決めること。お題が決めてくれれば、手は勝手に動く。白紙とにらめっこするな。問いに応えるだけでよい。</p>
+    <p>しゃべってから書くとは、まず声に出して一文言うことじゃ。言えた文は、そのまま打てば文になる。直すのは打ったあとでよい。話せる者は書ける。橋を架けるだけじゃ。</p>
+    <p>仙人「合格の基準は一行。消さない、直さない。書いたらOrgファイルへ移す。途切れたら、翌日に一行で再開する。それだけじゃ」</p>
+    <p>弟子「それなら、今日からできそうだ」</p>
+    <p>仙人「では稽古場で、今日のお題に一行だけ書いてみよ。書いた文はOrgとしてコピーするか、ドットorgファイルとしてダウンロードして、自分のOrgファイルへ移すのじゃ」</p>
+    <h3>三つの門</h3>
+    <p>書けない理由は才能ではない。置き場所がないこと、何を書くか決められないこと、そして完璧に書こうとすること。この三つじゃ。</p>
+    <p>一行の門。合格は一行。ハードルが地面にあれば、毎日またげる。例文。今日は雨で自転車に乗れなかった。代わりに部屋の部品を少し片付けた。</p>
+    <p>お題の門。お題が決めてくれれば手は動く。例文。お題、今日のモヤモヤ。おすすめ動画がまた押し付けてきた。引く形にしたい。</p>
+    <p>しゃべって書く門。まず声に出して一文言う。例文。今日の天気は晴れで、洗濯物がよく乾いた。そのまま一行になる。</p>
+    <h3>続けるための作法</h3>
+    <p>消さない、直さない。下書きと清書を混ぜると手が止まる。誤字も言い回しも、その日はそのまま。直したくなったら翌日に一行足す。</p>
+    <p>置き場所は一つ。Orgファイル一つに決める。たとえば、ホームのorgフォルダのnikki.org。Doom Emacsなら、コロンeで開き、貼って、コロンwで保存じゃ。</p>
+    <p>途切れた日の作法。途切れは失敗ではない。空白の日を埋めようとするな。翌日に一行書けば再開じゃ。数えるのは連続日数ではなく、再開した回数にせよ。</p>
+    <p>時刻と場所を固定する。いつか書くは、書かない合図じゃ。朝の茶のあと、寝る前、風呂上がり。すでに毎日やっていることの直後に一行をくっつけるのじゃ。</p>
+    <h3>最初の七日間</h3>
+    <p>一日目。今日あったことを一行。</p>
+    <p>二日目。今日のモヤモヤを一行。誰かへの文句ではなく、仕組みへの疑問で。</p>
+    <p>三日目。買ったもの、売ったもの、捨てたものを一行。</p>
+    <p>四日目。気になった記事や動画の題名と、なぜ気になったかを一行。</p>
+    <p>五日目。昔の話を一行。ゲームでも自転車でも、思い出したことだけでよい。</p>
+    <p>六日目。明日の自分への手紙を一行。</p>
+    <p>七日目。六行を読み返し、一番残った一行を選んで、その理由を一行。</p>
+    <h3>一行の、その先</h3>
+    <p>一行は日記で終わらぬ。Orgに積もれば、やがて記事の種になる。一行を書く。Orgに積む。ox-hugoで変換し、Hugoで公開し、RSSに流れ、読み上げで聞き返す。自分の書いた文を自分の耳で聞き返す。しゃべると書くが、ここで円になる。まずは今日の一行からじゃ。</p>
+    <h3>お題の巻物</h3>
+    <p>今日のモヤモヤは何じゃ。今日買ったもの、売ったものは何じゃ。今日直したもの、直したいものは何じゃ。気になった記事や動画の題名を書け。昔のゲームで思い出した場面を書け。自転車にまつわる今日の出来事を書け。天気と体の調子を書け。今日しゃべったことで残った一言を書け。明日やることを一つだけ書け。捨てたもの、手放したいものを書け。値段で迷ったもののことを書け。今日聞いた音を書け。昨夜の夢を覚えている範囲で書け。部屋の中で一番気になる場所を書け。最近うまくいった小さな工夫を書け。最近失敗した小さなことを書け。十年前の自分に一言書け。十年後の自分に一言書け。好きな道、好きな景色を書け。今日食べたもので一番うまかったものを書け。眠る前に頭に残っていることを書け。誰かに教えたい小さな知識を書け。調べたいことを一つ書け。買うか迷っているものの理由を書け。昔持っていたもので今も覚えているものを書け。今日の空の色を書け。手元にある道具の一つを褒めて書け。最近読んだ文で残った言葉を書け。自分の仕組みを一つ変えるなら何を変えるか書け。今日一日を題名にするなら何じゃ。</p>
+  </section>
+  <!-- eww-text-end -->
+
+</main>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- ADV dialogue ---------- */
+  var script = [
+    { who: "仙人", text: "よく来た、弟子よ。今年の目標は「しゃべる」と「書く」であったな。" },
+    { who: "弟子", text: "しゃべるは、ある程度できてる。でも書くが、まったくできてない。" },
+    { who: "仙人", text: "材料がないのではない。しゃべれるなら、材料は頭の中にある。足りぬのは、置き場所と、きっかけじゃ。" },
+    { who: "弟子", text: "書こうとすると、何を書けばいいか分からなくなる。" },
+    { who: "仙人", text: "それが一番重い扉じゃ。だからこの道場では、扉を三つとも軽くする。一行だけ、お題に答えるだけ、しゃべってから書くだけ。" },
+    { choice: [
+      { label: "一行だけ？ それでいいの？", reply: [
+        { who: "仙人", text: "よい。一行書けばその日は勝ちじゃ。二行目からはおまけ。日記を作品にするから手が止まるのじゃ。" },
+        { who: "弟子", text: "一行なら、寝る前でも書けそうだ。" }
+      ]},
+      { label: "お題に答えるだけ？", reply: [
+        { who: "仙人", text: "一番重いのは「何を書くか」を決めることじゃ。お題が決めてくれれば、手は勝手に動く。" },
+        { who: "弟子", text: "白紙とにらめっこしなくて済むわけか。" }
+      ]},
+      { label: "しゃべってから書く？", reply: [
+        { who: "仙人", text: "まず声に出して一文言う。言えた文は、そのまま打てば文になる。お主のしゃべる力を、書く力への橋にするのじゃ。" },
+        { who: "弟子", text: "話せるなら書ける、か。" }
+      ]}
+    ]},
+    { who: "仙人", text: "作法は四つ。合格は一行。消さない、直さない。書いたらOrgファイルへ移す。途切れたら翌日に一行で再開する。" },
+    { who: "弟子", text: "途切れても、責められないんだな。" },
+    { who: "仙人", text: "数えるのは連続日数ではない。再開した回数じゃ。では下の稽古場で、今日のお題に一行だけ書いてみよ。" }
+  ];
+
+  var whoEl = document.getElementById("who");
+  var lineEl = document.getElementById("line");
+  var choicesEl = document.getElementById("choices");
+  var nextBtn = document.getElementById("nextBtn");
+  var backBtn = document.getElementById("backBtn");
+  var restartBtn = document.getElementById("restartBtn");
+  var progressEl = document.getElementById("progress");
+
+  var queue = script.slice();
+  var history = [];
+  var shown = 0;
+
+  function render(node) {
+    choicesEl.hidden = true;
+    choicesEl.innerHTML = "";
+    if (node.choice) {
+      whoEl.textContent = "弟子";
+      whoEl.className = "who disciple";
+      lineEl.textContent = "（どれから聞こうか）";
+      nextBtn.disabled = true;
+      node.choice.forEach(function (opt) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = opt.label;
+        b.addEventListener("click", function () {
+          history.push({ queue: queue.slice(), shown: shown });
+          queue = opt.reply.concat(queue.slice(1));
+          advance();
+        });
+        choicesEl.appendChild(b);
+      });
+      choicesEl.hidden = false;
+    } else {
+      whoEl.textContent = node.who;
+      whoEl.className = "who" + (node.who === "弟子" ? " disciple" : "");
+      lineEl.textContent = node.text;
+      nextBtn.disabled = queue.length <= 1;
+      nextBtn.textContent = queue.length <= 1 ? "稽古場へ ▾" : "次へ ▸";
+    }
+    backBtn.disabled = history.length === 0;
+    progressEl.textContent = shown + " / " + (shown + queue.length - 1) + " 場面";
+  }
+
+  function advance() {
+    if (queue.length === 0) return;
+    shown += 1;
+    render(queue[0]);
+  }
+
+  nextBtn.addEventListener("click", function () {
+    if (queue.length <= 1) {
+      document.getElementById("practice").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("entry").focus({ preventScroll: true });
+      return;
+    }
+    history.push({ queue: queue.slice(), shown: shown });
+    queue = queue.slice(1);
+    advance();
+  });
+  backBtn.addEventListener("click", function () {
+    var prev = history.pop();
+    if (!prev) return;
+    queue = prev.queue;
+    shown = prev.shown;
+    render(queue[0]);
+  });
+  restartBtn.addEventListener("click", function () {
+    queue = script.slice();
+    history = [];
+    shown = 0;
+    advance();
+  });
+  advance();
+
+  /* ---------- prompts ---------- */
+  var prompts = [
+    "今日のモヤモヤは何じゃ",
+    "今日買ったもの、売ったものは何じゃ",
+    "今日直したもの、直したいものは何じゃ",
+    "気になった記事や動画の題名を書け",
+    "昔のゲームで思い出した場面を書け",
+    "自転車にまつわる今日の出来事を書け",
+    "天気と体の調子を書け",
+    "今日しゃべったことで残った一言を書け",
+    "明日やることを一つだけ書け",
+    "捨てたもの、手放したいものを書け",
+    "値段で迷ったもののことを書け",
+    "今日聞いた音を書け",
+    "昨夜の夢を覚えている範囲で書け",
+    "部屋の中で一番気になる場所を書け",
+    "最近うまくいった小さな工夫を書け",
+    "最近失敗した小さなことを書け",
+    "十年前の自分に一言書け",
+    "十年後の自分に一言書け",
+    "好きな道、好きな景色を書け",
+    "今日食べたもので一番うまかったものを書け",
+    "眠る前に頭に残っていることを書け",
+    "誰かに教えたい小さな知識を書け",
+    "調べたいことを一つ書け",
+    "買うか迷っているものの理由を書け",
+    "昔持っていたもので今も覚えているものを書け",
+    "今日の空の色を書け",
+    "手元にある道具の一つを褒めて書け",
+    "最近読んだ文で残った言葉を書け",
+    "自分の仕組みを一つ変えるなら何を変えるか書け",
+    "今日一日を題名にするなら何じゃ"
+  ];
+
+  var now = new Date();
+  var dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  var promptIdx = ((dayIndex % prompts.length) + prompts.length) % prompts.length;
+
+  var weekdaysJa = ["日", "月", "火", "水", "木", "金", "土"];
+  var weekdaysEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var dateStr = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+
+  document.getElementById("todayLabel").textContent =
+    now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + weekdaysJa[now.getDay()] + "）";
+
+  var promptText = document.getElementById("promptText");
+  var entry = document.getElementById("entry");
+  var countEl = document.getElementById("count");
+  var stamp = document.getElementById("stamp");
+  var orgPreview = document.getElementById("orgPreview");
+  var copyBtn = document.getElementById("copyBtn");
+  var downloadBtn = document.getElementById("downloadBtn");
+  var statusEl = document.getElementById("status");
+
+  function orgText() {
+    var body = entry.value.trim();
+    return "* <" + dateStr + " " + weekdaysEn[now.getDay()] + "> 一行日記\n" +
+           "** お題: " + prompts[promptIdx] + "\n" +
+           (body ? body + "\n" : "（ここに一行が入る）\n");
+  }
+  function refresh() {
+    promptText.textContent = "「" + prompts[promptIdx] + "」";
+    var chars = entry.value.replace(/\s/g, "").length;
+    countEl.textContent = chars + "字" + (chars >= 5 ? " — 一行、達成じゃ" : "");
+    stamp.className = "stamp" + (chars >= 5 ? " on" : "");
+    orgPreview.textContent = orgText();
+    var has = entry.value.trim().length > 0;
+    copyBtn.disabled = !has;
+    downloadBtn.disabled = !has;
+  }
+  entry.addEventListener("input", refresh);
+  document.getElementById("shuffleBtn").addEventListener("click", function () {
+    var next = promptIdx;
+    while (next === promptIdx) next = Math.floor(Math.random() * prompts.length);
+    promptIdx = next;
+    refresh();
+    entry.focus();
+  });
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    entry.value = "";
+    statusEl.textContent = "";
+    refresh();
+    entry.focus();
+  });
+
+  /* mode toggle */
+  var modeOne = document.getElementById("modeOne");
+  var modeFree = document.getElementById("modeFree");
+  function setMode(one) {
+    modeOne.setAttribute("aria-pressed", one ? "true" : "false");
+    modeFree.setAttribute("aria-pressed", one ? "false" : "true");
+    entry.rows = one ? 3 : 10;
+    entry.placeholder = one
+      ? "例：今日は自転車の部品を一つ出品した。梱包が思ったより面倒だった。"
+      : "思いつくまま書いてよい。直すのは後じゃ。";
+    entry.focus();
+  }
+  modeOne.addEventListener("click", function () { setMode(true); });
+  modeFree.addEventListener("click", function () { setMode(false); });
+
+  /* copy / download */
+  copyBtn.addEventListener("click", function () {
+    var text = orgText();
+    function done() { statusEl.textContent = "コピーした。Orgファイルへ貼るのじゃ。"; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { statusEl.textContent = "コピーできなかった。下のプレビューを手で選んで写してほしい。"; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  });
+  downloadBtn.addEventListener("click", function () {
+    var blob = new Blob([orgText()], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "nikki-" + dateStr + ".org";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    statusEl.textContent = "nikki-" + dateStr + ".org を出した。Orgファイルへ移すのじゃ。";
+  });
+
+  /* 3-minute timer */
+  var clock = document.getElementById("clock");
+  var timerBtn = document.getElementById("timerBtn");
+  var remain = 180, timerId = null;
+  function drawClock() {
+    clock.textContent = Math.floor(remain / 60) + ":" + pad(remain % 60);
+  }
+  timerBtn.addEventListener("click", function () {
+    if (timerId) {
+      clearInterval(timerId); timerId = null;
+      timerBtn.textContent = "3分はかる";
+      remain = 180; drawClock();
+      return;
+    }
+    remain = 180; drawClock();
+    timerBtn.textContent = "止める";
+    statusEl.textContent = "3分じゃ。書けたところまでで合格。";
+    timerId = setInterval(function () {
+      remain -= 1;
+      drawClock();
+      if (remain <= 0) {
+        clearInterval(timerId); timerId = null;
+        timerBtn.textContent = "3分はかる";
+        statusEl.textContent = "時間じゃ。書けたところまでで合格。Orgへ移して閉じるのじゃ。";
+      }
+    }, 1000);
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
