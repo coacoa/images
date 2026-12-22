@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>生活統合ツール試作（縦画面対応 v3）</title>
+<title>生活統合ツール試作（タイムライン縦スクロール v4）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -74,39 +74,64 @@ input[type=file]{display:none}
 .radar-head h2{margin:0;font-size:1.05rem;letter-spacing:.02em}
 .cursor-read{font-family:"IBM Plex Mono",monospace;font-size:1.35rem;font-weight:600;color:#7dd3e0}
 .cursor-read small{font-size:.8rem;color:var(--radar-muted);margin-left:8px}
-.stage{position:relative;margin-top:12px;border:1px solid var(--radar-line);border-radius:12px;
-  background:
-    radial-gradient(ellipse 90% 130% at 50% 50%,rgba(63,195,212,.10),transparent 70%),
-    repeating-linear-gradient(90deg,transparent 0 47px,rgba(125,211,224,.05) 47px 48px);
-  overflow:hidden;touch-action:pan-y;cursor:grab}
+.radar{--gutter:64px}
+.stage-wrap{position:relative;margin-top:12px}
+.stage{position:relative;height:min(640px,74vh);height:min(640px,74svh);min-height:420px;
+  border:1px solid var(--radar-line);border-radius:12px;
+  background:radial-gradient(ellipse 110% 70% at 50% 50%,rgba(63,195,212,.10),transparent 70%);
+  overflow-y:auto;overflow-x:hidden;touch-action:pan-y;cursor:grab;
+  scrollbar-width:thin;scrollbar-color:#2fb3c6 rgba(255,255,255,.08)}
 .stage:active{cursor:grabbing}
-.ticks{position:relative;height:30px;border-bottom:1px solid var(--radar-line);margin-left:64px}
-.tick{position:absolute;top:0;height:100%;border-left:1px solid var(--radar-line);padding:5px 0 0 6px;
-  font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--radar-muted);white-space:nowrap}
-.lane{position:relative;height:66px;border-bottom:1px dashed rgba(125,211,224,.12)}
-.lane:last-child{border-bottom:0}
-.lane-label{position:absolute;left:0;top:0;width:64px;height:100%;display:flex;align-items:center;
-  padding-left:10px;font-size:.8rem;font-weight:700;color:var(--radar-muted);
-  border-right:1px solid var(--radar-line);background:rgba(8,18,27,.55);z-index:3}
-.lane-track{position:absolute;left:64px;right:0;top:0;height:100%}
-.bar{position:absolute;top:50%;transform:translateY(-50%);height:26px;border-radius:7px;border:0;
-  padding:0 9px;font-size:.76rem;font-weight:700;color:#06222a;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;text-align:left;min-height:26px;max-width:100%}
-.bar.work{background:linear-gradient(90deg,#2fb3c6,#7dd3e0)}
-.bar.plan{background:linear-gradient(90deg,#ff8a7a,#ffb59d);color:#3d140d}
-.bar.finance{height:20px;border-radius:999px;color:#2a1c05}
-.bar.finance.plus{background:linear-gradient(90deg,#f5c15c,#ffe1a1)}
-.bar.finance.minus{background:rgba(245,193,92,.28);color:#ffe1a1;border:1px solid rgba(245,193,92,.65)}
-.bar.point{height:23px;min-height:23px;font-size:.72rem;padding:0 8px;max-width:190px;z-index:2}
-.bar.dot{width:26px;height:26px;min-height:26px;border-radius:50%;padding:0;font-size:.6rem;text-align:center;z-index:2}
-.bar.col{width:13px;min-height:6px;padding:0;border-radius:3px;transform:none;z-index:2}
-.bar.col.plus{background:linear-gradient(180deg,#ffe1a1,#f5c15c)}
-.bar.col.minus{background:rgba(255,138,122,.75);border:0}
-.bar.dim{opacity:.32}
-.bar.selected{outline:2px solid #fff;outline-offset:1px;z-index:4}
-.cursor-line{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 12px rgba(125,211,224,.9);z-index:5;pointer-events:none}
-.today-line{position:absolute;top:0;bottom:0;width:0;border-left:2px dotted rgba(255,213,128,.85);z-index:2;pointer-events:none}
-.today-line span{position:absolute;top:2px;left:4px;font-size:.65rem;color:#ffd580;font-weight:700}
+.stage::-webkit-scrollbar{width:10px}
+.stage::-webkit-scrollbar-thumb{background:#2fb3c6;border-radius:999px}
+.stage::-webkit-scrollbar-track{background:rgba(255,255,255,.06)}
+.vinner{position:relative;width:100%}
+.lane-head{position:sticky;top:0;z-index:20;display:grid;height:38px;margin-bottom:-38px;
+  grid-template-columns:var(--gutter) .95fr 1.25fr .8fr;
+  background:rgba(10,24,36,.94);border-bottom:1px solid var(--radar-line)}
+.lane-head>div{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  font-size:.82rem;font-weight:700;color:var(--radar-ink);border-left:1px solid var(--radar-line);
+  white-space:nowrap;overflow:hidden}
+.lane-head>.lh-gutter{border-left:0;color:var(--radar-muted);font-size:.68rem;
+  font-family:"IBM Plex Mono",monospace}
+.lane-head small{font-size:.65rem;color:var(--radar-muted);font-weight:500}
+#vticks{position:absolute;inset:0;z-index:1;pointer-events:none}
+.vtick{position:absolute;left:0;right:0;border-top:1px solid var(--radar-line)}
+.vtick span{position:absolute;left:0;top:-9px;width:var(--gutter);padding-right:8px;text-align:right;
+  font-family:"IBM Plex Mono",monospace;font-size:.68rem;line-height:18px;color:var(--radar-muted);
+  background:rgba(10,24,36,.78)}
+.vtick.year{border-top-color:rgba(125,211,224,.42)}
+.vtick.year span{color:#7dd3e0;font-weight:700}
+.vcol{position:absolute;top:0;bottom:0;z-index:2;border-left:1px dashed rgba(125,211,224,.14)}
+.vcol[data-lane="work"]{left:var(--gutter);width:calc((100% - var(--gutter))*.95/3)}
+.vcol[data-lane="plan"]{left:calc(var(--gutter) + (100% - var(--gutter))*.95/3);width:calc((100% - var(--gutter))*1.25/3)}
+.vcol[data-lane="finance"]{left:calc(var(--gutter) + (100% - var(--gutter))*2.2/3);width:calc((100% - var(--gutter))*.8/3);
+  background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(125,211,224,.28) calc(50% - 1px),
+    rgba(125,211,224,.28) calc(50% + 1px),transparent calc(50% + 1px))}
+.bar{position:absolute;left:4%;width:92%;border:0;border-radius:9px;padding:7px 8px;min-height:30px;
+  font-size:.78rem;font-weight:700;line-height:1.45;color:#06222a;text-align:left;overflow:hidden}
+.bar .bar-label{position:sticky;top:46px;display:block}
+.bar small{display:block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;font-weight:600;
+  opacity:.72;margin-top:2px}
+.bar.work{background:linear-gradient(180deg,#2fb3c6,#7dd3e0);overflow:visible}
+.bar.plan{background:linear-gradient(180deg,#ffb59d,#ff8a7a);color:#3d140d}
+.bar.shift{left:16%;width:80%}
+.bar.dot{width:24px;height:24px;min-height:24px;border-radius:50%;padding:0;font-size:.62rem;
+  text-align:center;left:calc(50% - 12px)}
+.bar.dot.shift{left:calc(74% - 12px)}
+.bar.col{padding:0;border-radius:4px;min-height:5px;left:50%}
+.bar.col.plus{background:linear-gradient(90deg,#f5c15c,#ffe1a1)}
+.bar.col.minus{background:rgba(255,138,122,.82)}
+.bar.dim{opacity:.35}
+.bar.selected{outline:2px solid #fff;outline-offset:1px;z-index:5}
+.today-hline{position:absolute;left:var(--gutter);right:0;z-index:6;pointer-events:none;
+  border-top:2px dotted rgba(255,213,128,.9)}
+.today-hline span{position:absolute;right:8px;top:-20px;font-size:.65rem;font-weight:700;color:#ffd580;
+  background:rgba(10,24,36,.85);padding:1px 7px;border-radius:999px}
+.cursor-hline{position:absolute;top:50%;left:var(--gutter);right:14px;height:2px;z-index:30;
+  background:#fff;box-shadow:0 0 12px rgba(125,211,224,.95);pointer-events:none}
+.cursor-hline::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;
+  border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(125,211,224,.95)}
 .controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .play{width:48px;height:48px;border-radius:50%;border:0;background:#2fb3c6;color:#06222a;
   font-size:1.05rem;font-weight:900;flex:none;display:grid;place-items:center}
@@ -198,8 +223,13 @@ pre.template{background:var(--radar);color:var(--radar-ink);border-radius:12px;p
   .zoom{flex:1 1 100%;justify-content:center}
   .fin-row{grid-template-columns:64px minmax(0,1fr) auto;gap:8px}
   .fin-net{min-width:0}
-  .lane-label{width:48px;padding-left:7px;font-size:.72rem}
-  .ticks{margin-left:48px}.lane-track{left:48px}
+  .radar{--gutter:48px}
+  .stage{height:min(560px,70vh);height:min(560px,70svh);min-height:400px}
+  .bar{font-size:.72rem;padding:6px 6px}
+  .bar.plan{padding:5px 6px;font-size:.7rem}
+  .bar.plan .bar-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+  .bar.plan small{font-size:.6rem;margin-top:1px}
+  .lane-head small{display:none}
   .cursor-read{font-size:1.1rem}
   .cursor-read small{display:block;margin-left:0}
   /* 横スクロールする部品を縦画面に残さない */
@@ -217,7 +247,7 @@ pre.template{background:var(--radar);color:var(--radar-ink);border-radius:12px;p
 </head>
 <body>
 <main class="wrap">
-  <p class="version">縦画面対応 v3</p>
+  <p class="version">タイムライン縦スクロール v4</p>
 
   <!-- ローカル詳細 / Pages匿名 の分離 -->
   <section class="split" aria-label="データの分離">
@@ -249,13 +279,20 @@ pre.template{background:var(--radar);color:var(--radar-ink);border-radius:12px;p
       <h2>タイムライン</h2>
       <div class="cursor-read"><span id="cursorDate">—</span><small id="cursorNote"></small></div>
     </div>
-    <div class="stage" id="stage">
-      <div class="ticks" id="ticks"></div>
-      <div class="lane"><div class="lane-label">仕事</div><div class="lane-track" data-lane="work"></div></div>
-      <div class="lane"><div class="lane-label">予定</div><div class="lane-track" data-lane="plan"></div></div>
-      <div class="lane"><div class="lane-label">収支</div><div class="lane-track" data-lane="finance"></div></div>
-      <div class="today-line" id="todayLine" hidden><span>今日</span></div>
-      <div class="cursor-line" id="cursorLine"></div>
+    <div class="stage-wrap">
+      <div class="stage" id="stage" tabindex="0" aria-label="タイムライン（上下スクロールで時間を移動）">
+        <div class="vinner" id="vinner">
+          <div class="lane-head" aria-hidden="true">
+            <div class="lh-gutter">年月</div><div>仕事</div><div>予定</div><div>収支<small>右=黒字／左=赤字</small></div>
+          </div>
+          <div id="vticks"></div>
+          <div class="vcol" data-lane="work"></div>
+          <div class="vcol" data-lane="plan"></div>
+          <div class="vcol" data-lane="finance"></div>
+          <div class="today-hline" id="todayLine" hidden><span>今日</span></div>
+        </div>
+      </div>
+      <div class="cursor-hline" aria-hidden="true"></div>
     </div>
     <div class="controls">
       <button class="play" id="btnPlay" type="button" aria-label="再生／一時停止">▶</button>
@@ -267,7 +304,7 @@ pre.template{background:var(--radar);color:var(--radar-ink);border-radius:12px;p
       </div>
     </div>
     <div class="range-ends"><span id="rangeMin"></span><span id="rangeMax"></span></div>
-    <p class="radar-hint">雨雲レーダーの要領で、スライダーを動かす／▶で時間を流すと、その時点の仕事・予定・収支が下に出ます。画面のドラッグでも移動、Ctrl＋ホイールや ＋／− で表示幅（1ヶ月〜10年）を変えられます。予定は●、収支は月ごとの差引カラム（上=黒字／下=赤字）で、押すとその時点の詳細が出ます。</p>
+    <p class="radar-hint">タイムラインは縦スクロールです。上＝過去、下＝未来で、上下にスクロール（スマホは指でスワイプ、PCはホイール／ドラッグ）すると時間が流れ、中央の白い線が今見ている時点です。その時点の仕事・予定・収支が下に出ます。▶で自動スクロール、スライダーでも移動でき、＋／−やCtrl＋ホイールで表示幅（1ヶ月〜10年）を変えられます。収支は月ごとの差引バー（右=黒字／左=赤字）で、予定・仕事・収支バーを押すと詳細が出ます。</p>
     <div class="now-detail" id="nowDetail" aria-live="polite"></div>
   </section>
 
@@ -530,117 +567,160 @@ function viewWindow(){
   return [state.cursor - span/2, state.cursor + span/2, span];
 }
 
-/* ============ タイムライン描画 ============ */
-function renderTimeline(){
-  var w = viewWindow(), v0=w[0], v1=w[1], span=w[2];
+/* ============ タイムライン描画（縦スクロール：上=過去／下=未来） ============ */
+var tlExt = null, tlPpd = 1, workBarEls = [], lastDetailMonth = "", lastStageH = 0;
+function yOf(ms){ return $("stage").clientHeight/2 + (ms - tlExt[0])/DAY * tlPpd; }
+function scrollToCursor(){
+  $("stage").scrollTop = Math.max(0, (state.cursor - tlExt[0])/DAY * tlPpd);
+}
+function syncCursorUI(){
   $("cursorDate").textContent = fmtDate(state.cursor);
   $("zoomLabel").textContent = ZOOMS[state.zoomIdx].label;
-  var ext = extent();
   var scrub = $("scrub");
-  scrub.min = Math.floor(ext[0]/DAY); scrub.max = Math.ceil(ext[1]/DAY);
+  scrub.min = Math.floor(tlExt[0]/DAY); scrub.max = Math.ceil(tlExt[1]/DAY);
   scrub.value = Math.round(state.cursor/DAY);
-  $("rangeMin").textContent = fmtDate(ext[0]);
-  $("rangeMax").textContent = fmtDate(ext[1]);
-  var today = Date.now();
-  var rel = Math.round((state.cursor - today)/DAY);
+  $("rangeMin").textContent = "↑ " + fmtDate(tlExt[0]);
+  $("rangeMax").textContent = fmtDate(tlExt[1]) + " ↓";
+  var rel = Math.round((state.cursor - Date.now())/DAY);
   $("cursorNote").textContent = rel===0 ? "（今日）" : rel>0 ? "（今日から"+rel+"日後）" : "（今日から"+(-rel)+"日前）";
+  workBarEls.forEach(function(w){
+    w.el.classList.toggle("dim", !(state.cursor >= w.e.start && state.cursor <= w.e.end));
+  });
+  if(!state.selected && fmtYM(state.cursor) !== lastDetailMonth) renderNow();
+}
+function renderTimeline(preserveScrollTop){
+  var stage = $("stage");
+  tlExt = extent();
+  lastStageH = stage.clientHeight;
+  tlPpd = stage.clientHeight / ZOOMS[state.zoomIdx].days;
+  $("vinner").style.height = (stage.clientHeight + (tlExt[1]-tlExt[0])/DAY * tlPpd) + "px";
 
-  /* 目盛り */
-  var ticks = $("ticks"); ticks.innerHTML = "";
-  var stepMonths = span<=100*DAY ? 1 : span<=400*DAY ? 1 : span<=800*DAY ? 3 : span<=2000*DAY ? 12 : 12;
-  var d = new Date(v0); d.setDate(1); d.setHours(0,0,0,0);
-  if(d.getTime() < v0) d.setMonth(d.getMonth()+1);
-  while(d.getTime() <= v1){
-    var t = document.createElement("div"); t.className = "tick";
-    t.style.left = ((d.getTime()-v0)/span*100) + "%";
-    t.textContent = d.getMonth()===0 ? d.getFullYear()+"年" : (d.getMonth()+1)+"月";
-    if(stepMonths>=12 && d.getMonth()!==0){ d.setMonth(d.getMonth()+1); continue; }
-    ticks.appendChild(t);
-    d.setMonth(d.getMonth()+stepMonths);
+  /* 目盛り（横線＋左端の年月ラベル） */
+  var ticks = $("vticks"); ticks.innerHTML = "";
+  function addTick(ms, label, isYear){
+    var t = document.createElement("div");
+    t.className = "vtick" + (isYear ? " year" : "");
+    t.style.top = yOf(ms) + "px";
+    var sp = document.createElement("span"); sp.textContent = label;
+    t.appendChild(sp); ticks.appendChild(t);
+  }
+  if(7 * tlPpd >= 44 || 14 * tlPpd >= 44){
+    var stepD = 7 * tlPpd >= 44 ? 7 : 14;
+    var d0 = new Date(tlExt[0]); d0.setHours(0,0,0,0);
+    d0.setDate(d0.getDate() + ((8 - d0.getDay()) % 7)); /* 次の月曜から */
+    for(var tms = d0.getTime(); tms <= tlExt[1]; tms += stepD*DAY){
+      var dd = new Date(tms);
+      addTick(tms, (dd.getMonth()+1) + "/" + dd.getDate(), dd.getMonth()===0 && dd.getDate()<=7);
+    }
+  } else {
+    var stepM = [1,3,6,12,24,60].filter(function(m){ return 30.44*m*tlPpd >= 44; })[0] || 60;
+    var dm = new Date(tlExt[0]); dm.setDate(1); dm.setHours(0,0,0,0);
+    if(dm.getTime() < tlExt[0]) dm.setMonth(dm.getMonth()+1);
+    while(dm.getTime() <= tlExt[1]){
+      addTick(dm.getTime(),
+        dm.getMonth()===0 ? dm.getFullYear()+"年" : (dm.getMonth()+1)+"月",
+        dm.getMonth()===0);
+      dm.setMonth(dm.getMonth() + stepM);
+    }
   }
 
-  /* レーン */
+  /* 仕事・予定レーン（縦バー／点イベントはラベル付きピル、引きすぎたら●） */
+  workBarEls = [];
   ["work","plan"].forEach(function(lane){
-    var track = document.querySelector('[data-lane="'+lane+'"]');
-    track.innerHTML = "";
-    var laneIdx = 0;
+    var col = document.querySelector('[data-lane="'+lane+'"]');
+    col.innerHTML = "";
+    var prevBottom = -Infinity;
+    var colW = (stage.clientWidth - (stage.clientWidth <= 820 ? 48 : 64)) * 1.25 / 3;
     state.entries.filter(function(e){return e.type===lane;}).forEach(function(e){
-      if(e.end < v0 || e.start > v1) return;
-      var left = Math.max(0,(e.start-v0)/span*100);
-      var width = Math.max(1.6,(Math.min(e.end,v1)-Math.max(e.start,v0))/span*100);
       var isPoint = (e.end - e.start) <= 2*DAY;
+      var dotMode = isPoint && tlPpd < 1.1;
+      var h;
+      if(isPoint && !dotMode){
+        var cpl = Math.max(4, Math.floor((colW * 0.92 - 16) / 13));
+        h = colW < 170 ? 44 : Math.ceil(barLabel(e).length / cpl) * 17 + 30;
+      } else {
+        h = isPoint ? 24 : Math.max(36, (e.end-e.start)/DAY * tlPpd);
+      }
+      var top = isPoint ? yOf(e.start) - h/2 : yOf(e.start);
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "bar " + lane;
-      if(state.selected === e) b.className += " selected";
-      var active = state.cursor >= e.start && state.cursor <= e.end;
-      if(!active && lane==="work") b.className += " dim";
-      b.style.left = left + "%";
-      if(isPoint){
-        /* 点イベントはドット表示＋上下2段で重なりを避ける。名前は押すと下に出る */
-        b.className += " dot";
-        b.style.top = (laneIdx % 2 === 0) ? "27%" : "73%";
-        b.style.transform = "translate(-50%,-50%)";
-        b.textContent = "●";
-        b.setAttribute("aria-label", barLabel(e) + "（" + rangeLabel(e) + "）");
-      } else {
-        b.style.width = width + "%";
-        b.textContent = barLabel(e);
+      b.className = "bar " + lane + (dotMode ? " dot" : "");
+      if(lane === "plan" && isPoint && !dotMode){
+        top = Math.max(top, prevBottom + 4); /* 近い予定は重ねず下に積む（日付はピル内に表示） */
+      } else if(top < prevBottom + 4){
+        b.className += " shift";
       }
-      laneIdx++;
+      prevBottom = Math.max(prevBottom, top + h);
+      if(state.selected === e) b.className += " selected";
+      b.style.top = top + "px";
+      if(!isPoint) b.style.height = h + "px";
+      if(dotMode){
+        b.textContent = "●";
+      } else {
+        var lab = document.createElement("span");
+        lab.className = "bar-label";
+        lab.textContent = barLabel(e);
+        var sm = document.createElement("small");
+        sm.textContent = rangeLabel(e);
+        lab.appendChild(sm);
+        b.appendChild(lab);
+      }
+      b.setAttribute("aria-label", barLabel(e) + "（" + rangeLabel(e) + "）");
       b.title = barLabel(e) + "（" + rangeLabel(e) + "）";
-      b.addEventListener("click", function(ev){ ev.stopPropagation(); state.selected = e; renderTimeline(); renderNow(); });
-      track.appendChild(b);
+      b.addEventListener("click", function(){
+        state.selected = e;
+        document.querySelectorAll(".bar.selected").forEach(function(x){ x.classList.remove("selected"); });
+        b.classList.add("selected");
+        renderNow();
+      });
+      col.appendChild(b);
+      if(lane === "work") workBarEls.push({el:b, e:e});
     });
   });
 
-  /* 収支レーン：月ごとの差引カラム（上=黒字／下=赤字、高さ=金額） */
+  /* 収支レーン：月ごとの差引バー（右=黒字／左=赤字、長さ=金額） */
   (function(){
-    var track = document.querySelector('[data-lane="finance"]');
-    track.innerHTML = "";
+    var col = document.querySelector('[data-lane="finance"]');
+    col.innerHTML = "";
     var byMonth = {};
     state.entries.filter(function(e){return e.type==="finance" && e.amount!==null;}).forEach(function(e){
       var d = new Date(e.start), k = d.getFullYear()+"-"+d.getMonth();
-      byMonth[k] = byMonth[k] || { net:0, mid:new Date(d.getFullYear(), d.getMonth(), 15).getTime(), first:e };
+      byMonth[k] = byMonth[k] || { net:0, mid:new Date(d.getFullYear(), d.getMonth(), 15).getTime() };
       byMonth[k].net += e.amount;
     });
-    var months = Object.keys(byMonth).map(function(k){return byMonth[k];})
-      .filter(function(m){ return m.mid >= v0 && m.mid <= v1; });
+    var months = Object.keys(byMonth).map(function(k){return byMonth[k];});
     var maxAbs = Math.max.apply(null, [1].concat(months.map(function(m){return Math.abs(m.net);})));
+    var h = Math.min(26, Math.max(5, 30.44 * tlPpd * 0.62));
     months.forEach(function(m){
       var anon = state.mode === "anon";
-      var h = anon ? 14 : 8 + Math.abs(m.net)/maxAbs * 24;
+      var w = anon ? 20 : 6 + Math.abs(m.net)/maxAbs * 42;
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "bar finance col " + (!anon && m.net < 0 ? "minus" : "plus");
-      b.style.left = "calc(" + ((m.mid-v0)/span*100) + "% - 6px)";
+      b.className = "bar col " + (!anon && m.net < 0 ? "minus" : "plus");
+      b.style.top = (yOf(m.mid) - h/2) + "px";
       b.style.height = h + "px";
-      b.style.top = anon || m.net >= 0 ? "calc(50% - " + h + "px)" : "50%";
-      var label = state.mode === "anon"
-        ? fmtYM(m.mid) + " 収支（非公開）"
+      b.style.width = w + "%";
+      b.style.left = anon ? "40%" : (m.net >= 0 ? "50%" : (50 - w) + "%");
+      var label = anon ? fmtYM(m.mid) + " 収支（非公開）"
         : fmtYM(m.mid) + " 差引 " + (m.net>=0?"+":"") + yen(m.net);
       b.setAttribute("aria-label", label);
       b.title = label;
-      b.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        state.cursor = m.mid; state.selected = null;
-        renderTimeline(); renderNow();
+      b.addEventListener("click", function(){
+        state.cursor = m.mid; state.selected = null; lastDetailMonth = "";
+        scrollToCursor(); syncCursorUI();
       });
-      track.appendChild(b);
+      col.appendChild(b);
     });
   })();
 
-  /* カーソル・今日ライン（レーンラベル64/48pxを除いた領域に合わせる） */
-  var stage = $("stage");
-  var labelEl = document.querySelector(".lane-label");
-  var labelW = labelEl ? labelEl.offsetWidth : 64;
-  var trackW = stage.clientWidth - labelW;
-  $("cursorLine").style.left = (labelW + trackW/2) + "px";
-  var tl = $("todayLine");
-  if(today >= v0 && today <= v1){
-    tl.hidden = false;
-    tl.style.left = (labelW + (today-v0)/span*trackW) + "px";
+  var today = Date.now(), tl = $("todayLine");
+  if(today >= tlExt[0] && today <= tlExt[1]){
+    tl.hidden = false; tl.style.top = yOf(today) + "px";
   } else tl.hidden = true;
+
+  if(typeof preserveScrollTop === "number") stage.scrollTop = preserveScrollTop;
+  else scrollToCursor();
+  syncCursorUI();
 }
 function barLabel(e){
   if(state.mode === "anon"){
@@ -667,11 +747,16 @@ function detailLine(e){
   return s;
 }
 function renderNow(){
+  lastDetailMonth = fmtYM(state.cursor);
   var box = $("nowDetail");
   if(state.selected){
     box.innerHTML = detailLine(state.selected) +
       ' <button type="button" id="clearSel" style="margin-left:8px;min-height:36px;border-radius:8px;border:1px solid var(--radar-line);background:transparent;color:var(--radar-ink);padding:4px 12px;font-weight:700">選択を解除</button>';
-    $("clearSel").addEventListener("click", function(){ state.selected=null; renderTimeline(); renderNow(); });
+    $("clearSel").addEventListener("click", function(){
+      state.selected = null;
+      document.querySelectorAll(".bar.selected").forEach(function(x){ x.classList.remove("selected"); });
+      renderNow();
+    });
     return;
   }
   var at = state.entries.filter(function(e){
@@ -789,7 +874,8 @@ function setMode(m){
   state.mode = m;
   $("modeLocal").setAttribute("aria-pressed", m==="local");
   $("modeAnon").setAttribute("aria-pressed", m==="anon");
-  renderAll();
+  var keep = $("stage").scrollTop;
+  renderTimeline(keep); renderNow(); renderPanels();
 }
 $("modeLocal").addEventListener("click", function(){ setMode("local"); });
 $("modeAnon").addEventListener("click", function(){ setMode("anon"); });
@@ -797,8 +883,9 @@ $("modeAnon").addEventListener("click", function(){ setMode("anon"); });
 /* ============ スライダー・再生・ズーム・ドラッグ ============ */
 $("scrub").addEventListener("input", function(ev){
   state.cursor = (+ev.target.value) * DAY;
-  state.selected = null;
-  renderTimeline(); renderNow();
+  state.selected = null; lastDetailMonth = "";
+  document.querySelectorAll(".bar.selected").forEach(function(x){ x.classList.remove("selected"); });
+  scrollToCursor(); syncCursorUI();
 });
 function setZoom(i){
   state.zoomIdx = Math.min(ZOOMS.length-1, Math.max(0, i));
@@ -816,40 +903,69 @@ $("btnPlay").addEventListener("click", function(){
   if(state.playing){ stopPlay(); return; }
   state.playing = true;
   $("btnPlay").textContent = "❚❚";
+  state.selected = null; lastDetailMonth = "";
+  document.querySelectorAll(".bar.selected").forEach(function(x){ x.classList.remove("selected"); });
   state.timer = setInterval(function(){
-    var ext = extent();
-    state.cursor += ZOOMS[state.zoomIdx].days * DAY / 60;
-    if(state.cursor > ext[1]) state.cursor = ext[0];
-    state.selected = null;
-    renderTimeline(); renderNow();
+    var stage = $("stage");
+    if(stage.scrollTop >= stage.scrollHeight - stage.clientHeight - 2) stage.scrollTop = 0;
+    else stage.scrollTop += tlPpd * ZOOMS[state.zoomIdx].days / 60;
   }, 90);
 });
-var drag = null;
+var scrollRaf = false;
+$("stage").addEventListener("scroll", function(){
+  if(scrollRaf) return;
+  scrollRaf = true;
+  requestAnimationFrame(function(){
+    scrollRaf = false;
+    if(!tlExt) return;
+    state.cursor = Math.min(tlExt[1], Math.max(tlExt[0],
+      tlExt[0] + $("stage").scrollTop / tlPpd * DAY));
+    syncCursorUI();
+  });
+}, { passive:true });
+var drag = null, suppressClickUntil = 0;
 $("stage").addEventListener("pointerdown", function(ev){
-  drag = { x: ev.clientX, cursor: state.cursor, moved:false };
+  if(ev.pointerType !== "mouse" || ev.button !== 0) return;
+  drag = { y: ev.clientY, top: $("stage").scrollTop, moved:false };
 });
 window.addEventListener("pointermove", function(ev){
   if(!drag) return;
-  var dx = ev.clientX - drag.x;
-  if(Math.abs(dx) > 4) drag.moved = true;
-  if(drag.moved){
-    var span = ZOOMS[state.zoomIdx].days * DAY;
-    var ext = extent();
-    state.cursor = Math.min(ext[1], Math.max(ext[0], drag.cursor - dx / $("stage").clientWidth * span));
-    renderTimeline(); renderNow();
-  }
+  var dy = ev.clientY - drag.y;
+  if(Math.abs(dy) > 4) drag.moved = true;
+  if(drag.moved) $("stage").scrollTop = drag.top - dy;
 });
-window.addEventListener("pointerup", function(){ drag = null; });
+window.addEventListener("pointerup", function(){
+  if(drag && drag.moved) suppressClickUntil = Date.now() + 250;
+  drag = null;
+});
+$("stage").addEventListener("click", function(ev){
+  if(Date.now() < suppressClickUntil){ ev.stopPropagation(); ev.preventDefault(); }
+}, true);
 $("stage").addEventListener("wheel", function(ev){
-  if(!(ev.ctrlKey || ev.metaKey)) return;
+  if(!(ev.ctrlKey || ev.metaKey)) return; /* 通常のホイールは縦スクロール（時間移動） */
   ev.preventDefault();
   setZoom(state.zoomIdx + (ev.deltaY > 0 ? 1 : -1));
 }, { passive:false });
-window.addEventListener("resize", renderTimeline);
+var resizeTimer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){
+    if(Math.abs($("stage").clientHeight - lastStageH) > 24) renderTimeline();
+  }, 150);
+});
 document.addEventListener("keydown", function(ev){
   if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if(ev.key === "ArrowRight"){ state.cursor += DAY * (ev.shiftKey ? 30 : 1); renderTimeline(); renderNow(); }
-  if(ev.key === "ArrowLeft"){ state.cursor -= DAY * (ev.shiftKey ? 30 : 1); renderTimeline(); renderNow(); }
+  var inStage = $("stage").contains(document.activeElement);
+  var fwd = ev.key === "ArrowRight" || (ev.key === "ArrowDown" && inStage);
+  var back = ev.key === "ArrowLeft" || (ev.key === "ArrowUp" && inStage);
+  if(!fwd && !back) return;
+  ev.preventDefault();
+  state.cursor = fwd
+    ? Math.min(tlExt[1], state.cursor + DAY * (ev.shiftKey ? 30 : 1))
+    : Math.max(tlExt[0], state.cursor - DAY * (ev.shiftKey ? 30 : 1));
+  state.selected = null; lastDetailMonth = "";
+  document.querySelectorAll(".bar.selected").forEach(function(x){ x.classList.remove("selected"); });
+  scrollToCursor(); syncCursorUI();
 });
 
 /* ============ 書き出し（ホワイトリスト） ============ */
