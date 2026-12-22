@@ -1,7 +1,7 @@
 {
   "comment": "不快サムネイルのサンプル集。画像そのものではなく pHash＋動画IDだけを貯める。表示は i.ytimg.com 参照のみ。理由リストは reasonOptions で管理する。",
   "version": 2,
-  "updated": "2026-12-19",
+  "updated": "2026-12-22",
   "hash": "phash-dct-32",
   "threshold": 10,
   "reasonOptions": [
@@ -621,6 +621,19 @@
       ],
       "note": "",
       "added": "2026-12-19"
+    },
+    {
+      "videoId": "hF_QRN6Bk8Q",
+      "phash": "8e86c97878b176ca",
+      "reasons": [
+        "大きな煽り文字",
+        "死・事故・病気を匂わせる",
+        "グロテスク・流血",
+        "興味ないゲーム",
+        "AI"
+      ],
+      "note": "",
+      "added": "2026-12-22"
     }
   ]
 }
