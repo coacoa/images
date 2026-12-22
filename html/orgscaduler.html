@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>生活統合ツール試作</title>
+<title>生活統合ツール試作（縦画面対応 v2）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -183,7 +183,8 @@ pre.template{background:var(--radar);color:var(--radar-ink);border-radius:12px;p
 @media (orientation:portrait) and (max-width:820px){
   html,body{overflow-x:hidden}
   .wrap{padding:12px 10px 48px}
-  .grid,.split,.whitelist{grid-template-columns:1fr}
+  .grid,.split,.whitelist{grid-template-columns:1fr!important}
+  .grid>*,.split>*{min-width:0}
   .toolbar{gap:6px}.toolbar .spacer{display:none}
   .btn{padding:8px 10px;font-size:.85rem}
   .radar{padding:12px 10px 10px}
