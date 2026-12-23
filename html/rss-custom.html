@@ -64,7 +64,7 @@ $("addFeed").onclick=()=>{const name=$("fname").value.trim(),url=$("furl").value
 $("refusal").onchange=save;
 function download(name,text,type){const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.textContent=name+" ダウンロード";
-  $("status").appendChild(document.createElement("br"));$("status").appendChild(a);}
+  $("status").appendChild(document.createElement("br"));$("status").appendChild(a);a.click();}
 $("exportFeeds").onclick=()=>{save();
   $("status").textContent="feeds.json を書き出しました（"+feeds.length+"フィード）。リポジトリの html/ に置いてcommitしてください。";
   download("feeds.json",JSON.stringify({feeds,refusal:refusalWords()},null,1),"application/json");};
