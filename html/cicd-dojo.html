@@ -1,0 +1,47 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CI/CD道場</title><style>body{background:#10151d;color:#e8edf4;font-family:sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.9}h1{font-size:28px}h2{font-size:20px;color:#8ec5ff;margin-top:36px}code{background:#1c2635;padding:2px 6px;border-radius:4px}pre{background:#141b25;padding:14px;border-radius:8px;overflow-x:auto}.box{background:#18202c;border:1px solid #2b3a4d;border-radius:10px;padding:16px;margin:14px 0}.sage{color:#ffcf6e}</style></head><body>
+<h1>CI/CD道場</h1>
+<p class="sage">仙人「お主のrss生成が、まさにCI/CDじゃ。仕組みを解きほぐそう」</p>
+<h2>第一の門：CI/CDとは</h2>
+<div class="box"><b>CI（継続的インテグレーション）</b>＝変更のたびに自動で確認・生成する。<br><b>CD（継続的デリバリー）</b>＝出来たものを自動で公開する。<br>今回のrssは、生成（CI寄り）と公開（CD寄り）を1つのワークフローでやっている。</div>
+<h2>第二の門：認識すべきファイル・フォルダ</h2>
+<pre>images/                     ← リポジトリのルート
+├─ .github/
+│  └─ workflows/
+│     └─ rss.yml            ← 「何をするか」の設計図（YAML）
+├─ html/
+│  ├─ rss-custom.html       ← フィード登録の司令塔
+│  ├─ rss_custom_gen.py     ← 生成スクリプト本体
+│  ├─ feeds.json            ← 登録フィード一覧
+│  ├─ bad_hashes.json       ← 除外タイトルのハッシュ
+│  └─ feed.xml              ← 生成物（自動commitされる）
+└─ ...</pre>
+<p><code>.github</code> は隠しフォルダ。ファイルマネージャでは見えず、コピー漏れしやすい。今回漏れたのはこれ。</p>
+<h2>第三の門：rss.ymlの中身</h2>
+<pre>name: rss
+on:
+  schedule:
+    - cron: '0 */3 * * *'   # 3時間ごと自動実行
+  workflow_dispatch:         # 手動Run workflowも可
+permissions:
+  contents: write            # commit/pushの許可
+jobs:
+  gen:
+    runs-on: ubuntu-latest   # GitHub側のサーバー
+    steps:
+      - uses: actions/checkout@v4        # リポジトリをコピー
+      - uses: actions/setup-python@v5    # Pythonを用意
+      - run: python3 html/rss_custom_gen.py ... --out html/feed.xml
+      - run: |                            # 生成物をcommit→push
+          git add html/feed.xml
+          git commit -m 'rss: feed.xml auto update'
+          git push</pre>
+<h2>第四の門：流れ</h2>
+<div class="box">きっかけ（3時間ごと／手動）→ GitHubのサーバーが起動 → リポジトリをコピー → スクリプト実行 → feed.xml生成 → 自動commit・push → GitHub Pagesに反映 → mini-net voiceが読む</div>
+<p>自分のPCが電源オフでも回る。これが肝。</p>
+<h2>第五の門：各PCとの関係</h2>
+<p><code>.github</code> はリポジトリの中の普通のフォルダ。別PCでclone/pullすれば、そのPCにもコピーが作られる。ただし実行されるのはGitHub側だけ。各PCの <code>.github</code> は設定ファイルのコピーで、PC上で何か動くわけではない。</p>
+<h2>第六の門：よくある罠</h2>
+<div class="box">・<code>.github</code> はリポジトリ直下。htmlフォルダの中に入れると認識されない<br>・pushしただけではfeed.xmlは更新されない。すぐ反映したい時はRun workflow<br>・feeds.jsonを上書きすると登録済みフィードが消える<br>・生のarticle_ratings.jsonは公開リポジトリに置かない。badはハッシュだけ</div>
+<p class="sage">仙人「設計図はリポジトリに1枚、実行はGitHubのサーバー、生成物は自動で戻ってくる。これがCI/CDじゃ」</p>
+<section id="eww-text-start" style="display:none"><h2>読み上げ用テキスト（eww + Piper 用）</h2><p>CI/CD道場。CIは変更のたびに自動で確認・生成すること、CDは出来たものを自動で公開すること。今回のrss生成は両方を1つのワークフローでやっている。認識すべきファイルは、リポジトリ直下の .github/workflows/rss.yml が設計図、html/rss_custom_gen.py が生成スクリプト、html/feeds.json が登録フィード、html/bad_hashes.json が除外ハッシュ、html/feed.xml が生成物。.githubは隠しフォルダでコピー漏れしやすい。流れは、3時間ごとまたは手動をきっかけにGitHubのサーバーが起動し、リポジトリをコピーしてスクリプトを実行、feed.xmlを生成して自動commit・push、GitHub Pagesに反映され、mini-net voiceが読む。自分のPCが電源オフでも回るのが肝。.githubはリポジトリの中の普通のフォルダで、別PCでcloneやpullすればコピーが作られるが、実行されるのはGitHub側だけ。罠は、.githubをhtmlフォルダの中に入れると認識されないこと、pushだけではfeed.xmlが更新されないこと、feeds.json上書きで登録が消えること、生の評価データを公開しないこと。</p></section><div id="eww-text-end"></div>
+</body></html>
