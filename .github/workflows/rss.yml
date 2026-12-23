@@ -1,0 +1,23 @@
+name: rss
+on:
+  schedule:
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: rss
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 html/rss_custom_gen.py --feeds html/feeds.json --bad-hashes html/bad_hashes.json --out html/feed.xml
+      - run: |
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add html/feed.xml
+          git diff --cached --quiet || git commit -m 'rss: feed.xml auto update'
+          git push
