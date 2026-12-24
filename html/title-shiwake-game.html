@@ -1,18 +1,18 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v4</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:18px;font-size:18px;margin:10px 0;align-items:center}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:8px 16px;font-size:16px;cursor:pointer}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v19 解析は下（サンプル）</h2>
+<h2>タイトル仕分けシューティング v20 中ボタンnone（サンプル）</h2>
 <p>タイトルは1つずつ置いてあります。撃つと単語に分裂。単語の<b>右側</b>を撃つと左へ飛んでbad、<b>左側</b>を撃つと右へ飛んでgood。終わったらNEXTを撃って次へ、PREVを撃てば戻れます。</p>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">good <b id="g">0</b></span><span class="bad">bad <b id="b">0</b></span><span class="none">none <b id="n">0</b></span><button id="reset">リセット</button><button id="exportBtn">goodbadresult.json 書き出し</button><label>JSON読み込み <input type="file" id="importJson" accept=".json"></label></div>
 <canvas id="c" width="900" height="540"></canvas><div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const TITLES=["不正アクセス対策を強化する新技術","芸能人の熱愛報道に衝撃","NixOSの新しいリリースが公開","絶対に失敗しない完全な方法","F1ドライバーの契約更改が発表","自宅サーバーの電気代を下げる工夫","YouTuberの炎上と謝罪会見","ThinkPadの中古相場が下落","今すぐ買うなと警告する記事","AIモデルの新しいベンチマーク結果","ChromebookにLinuxを入れる手順","必見の衝撃映像が話題に"];
-let idx=0,pileScroll={good:0,bad:0},piles={good:[],bad:[]},items=[],parts=[],floats=[],counts={good:0,bad:0,none:0},score=0,combo=0,log=[],mx=450,my=270,shake=0,split=false;
+let idx=0,pileScroll={good:0,bad:0},piles={good:[],bad:[],none:[]},items=[],parts=[],floats=[],counts={good:0,bad:0,none:0},score=0,combo=0,log=[],mx=450,my=270,shake=0,split=false;
 let stars=Array.from({length:70},()=>({x:Math.random()*900,y:Math.random()*540,s:Math.random()*1.2+.3}));
 function splitWords(t){return t.match(/[一-龠々]+|[ぁ-ん]+|[ァ-ヶー]+|[A-Za-z0-9]+/g)||[t]}
 function load(){split=false;items=[{kind:'title',text:TITLES[idx],x:450,y:335,vy:0,vx:0,rot:0}];upd()}
 function analyze(){const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);return m};
- const gg=cnt(piles.good.map(o=>o.text)),bb=cnt(piles.bad.map(o=>o.text)),nn=cnt(items.filter(i=>i.kind==='word').map(i=>i.text));
+ const gg=cnt(piles.good.map(o=>o.text)),bb=cnt(piles.bad.map(o=>o.text)),nn=cnt([...piles.none.map(o=>o.text),...items.filter(i=>i.kind==='word').map(i=>i.text)]);
  const words=new Set([...Object.keys(gg),...Object.keys(bb),...Object.keys(nn)]);const rows=[];
  words.forEach(w=>rows.push({w,g:gg[w]||0,b:bb[w]||0,n:nn[w]||0,score:(gg[w]||0)-(bb[w]||0)}));
  rows.sort((a,b)=>b.score-a.score);
@@ -23,10 +23,13 @@ cv.onwheel=e=>{e.preventDefault();const k=mx<450?'bad':'good';pileScroll[k]=Math
 cv.onmousemove=e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*cv.width/r.width;my=(e.clientY-r.top)*cv.height/r.height};
 let AC=null;function beep(f,d,type='square',v=0.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function shot(){beep(880,0.08,'square',0.15);setTimeout(()=>beep(220,0.12,'sawtooth',0.12),30)}
-let firing=null;cv.onmousedown=()=>{fire();firing=setInterval(fire,140)};cv.onmouseup=cv.onmouseleave=()=>{clearInterval(firing)};
+let firing=null;cv.onmousedown=e=>{if(e.button===1){e.preventDefault();
+ for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.kind!=='word')continue;ctx.font='bold 20px sans-serif';const w=ctx.measureText(it.text).width;
+  if(Math.abs(mx-it.x)<w/2+8&&Math.abs(my-it.y)<19){items.splice(i,1);piles.none.push({text:it.text,x:450,y:470});counts.none++;upd();break}}return}
+ fire();firing=setInterval(fire,140)};cv.onmouseup=cv.onmouseleave=()=>{clearInterval(firing)};
 function fire(){shot();boom(mx,my,'#ffe27a');shake=3;
- if(Math.abs(mx-330)<70&&Math.abs(my-500)<24){idx=(idx-1+TITLES.length)%TITLES.length;load();return}
- if(Math.abs(mx-570)<70&&Math.abs(my-500)<24){idx=(idx+1)%TITLES.length;load();return}
+ if(Math.abs(mx-250)<70&&Math.abs(my-500)<24){idx=(idx-1+TITLES.length)%TITLES.length;load();return}
+ if(Math.abs(mx-650)<70&&Math.abs(my-500)<24){idx=(idx+1)%TITLES.length;load();return}
  for(const k of ['bad','good']){for(let j=piles[k].length-1;j>=0;j--){const o=piles[k][j];ctx.font='bold 15px monospace';const w=ctx.measureText(o.text).width;
   if(Math.abs(mx-o.x)<w/2+8&&Math.abs(my-(o.y+pileScroll[k]))<15){const other=k==='good'?'bad':'good';piles[k].splice(j,1);counts[k]--;
    items.push({kind:'word',text:o.text,x:o.x,y:o.y,vy:-1.2,vx:other==='good'?6:-6,flying:true,rot:other==='good'?0.25:-0.25});upd();return}}}
@@ -66,7 +69,7 @@ function frame(){ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(
   ctx.strokeStyle=it.kind==='title'?'#4da3ff':'#8ec5ff';ctx.lineWidth=2;
   ctx.beginPath();ctx.rect(-w/2-12,-19,w+24,38);ctx.fill();ctx.stroke();
   ctx.fillStyle=it.kind==='title'?'#ffffff':'#cfe6ff';ctx.fillText(it.text,0,8);ctx.restore();return true});
- [['◀ PREV',330],['NEXT ▶',570]].forEach(([t,x])=>{ctx.save();ctx.translate(x,500);ctx.textAlign='center';
+ [['◀ PREV',250],['none（中ボタン）',450],['NEXT ▶',650]].forEach(([t,x])=>{ctx.save();ctx.translate(x,500);ctx.textAlign='center';
   ctx.fillStyle='#000080';ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;
   ctx.beginPath();ctx.rect(-66,-21,132,42);ctx.fill();ctx.stroke();
   ctx.font='bold 19px sans-serif';ctx.fillStyle='#ffe27a';ctx.fillText(t,0,7);ctx.restore()});
@@ -79,7 +82,7 @@ load();frame();
 document.getElementById('exportBtn').onclick=()=>{const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);return m};
  const g=cnt(piles.good.map(o=>o.text)),b=cnt(piles.bad.map(o=>o.text));
  const both={};Object.keys(g).forEach(w=>{if(b[w])both[w]={good:g[w],bad:b[w]}});
- const remaining=items.filter(i=>i.kind==='word').map(i=>i.text);
+ const remaining=[...piles.none.map(o=>o.text),...items.filter(i=>i.kind==='word').map(i=>i.text)];
  const data={good:g,bad:b,both,none:cnt(remaining),score,counts,exported_at:new Date().toISOString()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='goodbadresult.json';a.click()};
 document.getElementById('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);
