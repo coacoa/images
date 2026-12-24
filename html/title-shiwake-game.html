@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v40</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v41</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:18px;font-size:18px;margin:10px 0;align-items:center}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:8px 16px;font-size:16px;cursor:pointer}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v40 二重加算・filterlist上書き防止（リセット=Pages状態に戻す／スコア全消し=空にする）</h2>
+<h2>タイトル仕分けシューティング v41 二重加算・filterlist上書き防止（リセット=Pages状態に戻す／スコア全消し=空にする）</h2>
 <p>タイトルは1つずつ置いてあります。撃つと単語に分裂。単語の<b>右側</b>を撃つと左へ飛んでbad、<b>左側</b>を撃つと右へ飛んでgood。終わったらNEXTを撃って次へ、PREVを撃てば戻れます。</p>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">good <b id="g">0</b></span><span class="bad">bad <b id="b">0</b></span><span class="none">none <b id="n">0</b></span><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
 <canvas id="c" width="900" height="540"></canvas><div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div></div>
@@ -45,7 +45,7 @@ let firing=null;let midFiring=null;function midFire(){shot();boom(mx,my,'#ffe27a
     items.push({kind:'word',text:o.text,x:o.x,y:o.y+pileScroll[k],vx:(450-o.x)/28,vy:(470-(o.y+pileScroll[k]))/28,flying:true,toNone:true});shot();upd();return}}}
  for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.kind!=='word')continue;ctx.font='bold 20px sans-serif';const w=ctx.measureText(it.text).width;
   if(Math.abs(mx-it.x)<w/2+8&&Math.abs(my-it.y)<19){it.vx=(450-it.x)/28;it.vy=(470-it.y)/28;it.flying=true;it.toNone=true;shot();break}}}
-cv.onmousedown=e=>{if(e.button===1){e.preventDefault();midFire();midFiring=setInterval(midFire,140);return}
+cv.oncontextmenu=e=>e.preventDefault();cv.onmousedown=e=>{if(e.button===2||e.button===1){e.preventDefault();midFire();midFiring=setInterval(midFire,140);return}
  fire();firing=setInterval(fire,140)};cv.onmouseup=cv.onmouseleave=()=>{clearInterval(firing);clearInterval(midFiring)};
 function fire(){shot();boom(mx,my,'#ffe27a');shake=3;
  if(Math.abs(mx-250)<70&&Math.abs(my-518)<22){stashRemaining();idx=(idx-1+TITLES.length)%TITLES.length;load();return}
