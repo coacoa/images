@@ -1,8 +1,8 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v4</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v33</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:18px;font-size:18px;margin:10px 0;align-items:center}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:8px 16px;font-size:16px;cursor:pointer}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v32 none枠を上レイヤー（サンプル）</h2>
+<h2>タイトル仕分けシューティング v34 filterlist連携（自動保存・NEXTで残りはnone・読み込み合流）</h2>
 <p>タイトルは1つずつ置いてあります。撃つと単語に分裂。単語の<b>右側</b>を撃つと左へ飛んでbad、<b>左側</b>を撃つと右へ飛んでgood。終わったらNEXTを撃って次へ、PREVを撃てば戻れます。</p>
-<div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">good <b id="g">0</b></span><span class="bad">bad <b id="b">0</b></span><span class="none">none <b id="n">0</b></span><button id="reset">リセット</button><button id="exportBtn">goodbadresult.json 書き出し</button><label>JSON読み込み <input type="file" id="importJson" accept=".json"></label></div>
+<div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">good <b id="g">0</b></span><span class="bad">bad <b id="b">0</b></span><span class="none">none <b id="n">0</b></span><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><button id="reset">リセット</button><button id="exportBtn">goodbadresult.json 書き出し</button><button id="exportFilterBtn">filterlist.json 書き出し</button><label>JSON読み込み <input type="file" id="importJson" accept=".json"></label></div>
 <canvas id="c" width="900" height="540"></canvas><div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -11,13 +11,21 @@ let idx=0,pileScroll={good:0,bad:0,none:0},piles={good:[],bad:[],none:[]},items=
 let stars=Array.from({length:70},()=>({x:Math.random()*900,y:Math.random()*540,s:Math.random()*1.2+.3}));
 function splitWords(t){return t.match(/[一-龠々]+|[ぁ-ん]+|[ァ-ヶー]+|[A-Za-z0-9]+/g)||[t]}
 function load(){split=false;items=[{kind:'title',text:TITLES[idx],x:450,y:335,vy:0,vx:0,rot:0}];upd()}
+const SAVE_KEY='title-shiwake-v1';
+function pilePos(kind,len){return kind==='none'?{x:450,y:440-len*30}:{x:kind==='good'?cv.width-70:70,y:cv.height-150-len*34}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({good:piles.good.map(o=>o.text),bad:piles.bad.map(o=>o.text),none:piles.none.map(o=>o.text),score,idx}));
+ const el=document.getElementById('saveState');if(el)el.textContent='自動保存ON'}catch(e){const el=document.getElementById('saveState');if(el)el.textContent='自動保存不可（書き出しを使ってください）'}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return;
+ ['good','bad','none'].forEach(k=>{(d[k]||[]).forEach(w=>piles[k].push({text:w,...pilePos(k,piles[k].length)}));counts[k]=piles[k].length});
+ score=d.score||0;idx=d.idx||0}catch(e){}}
+function stashRemaining(){items.filter(i=>i.kind==='word').forEach(it=>{piles.none.push({text:it.text,...pilePos('none',piles.none.length)});counts.none++;log.push(it.text+'=none')});items=items.filter(i=>i.kind!=='word')}
 function analyze(){const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);return m};
  const gg=cnt(piles.good.map(o=>o.text)),bb=cnt(piles.bad.map(o=>o.text)),nn=cnt([...piles.none.map(o=>o.text),...items.filter(i=>i.kind==='word').map(i=>i.text)]);
  const words=new Set([...Object.keys(gg),...Object.keys(bb),...Object.keys(nn)]);const rows=[];
  words.forEach(w=>rows.push({w,g:gg[w]||0,b:bb[w]||0,n:nn[w]||0,score:(gg[w]||0)-(bb[w]||0)}));
  rows.sort((a,b)=>b.score-a.score);
  const el=document.getElementById('analysis');if(el)el.innerHTML='<h3>リアルタイム解析（score=good-bad）</h3>'+rows.map(r=>`<div>${r.w}: good ${r.g} / bad ${r.b} / none ${r.n} / score ${r.score}${r.g&&r.b?' <b>both</b>':''}</div>`).join('')}
-function upd(){analyze();g.textContent=counts.good;b.textContent=counts.bad;n.textContent=counts.none;document.getElementById('score').textContent=score;document.getElementById('combo').textContent=combo;document.getElementById('pos').textContent=(idx+1)+' / '+TITLES.length;document.getElementById('log').textContent=log.slice(-6).join(' / ')}
+function upd(){analyze();g.textContent=counts.good;b.textContent=counts.bad;n.textContent=counts.none;document.getElementById('score').textContent=score;document.getElementById('combo').textContent=combo;document.getElementById('pos').textContent=(idx+1)+' / '+TITLES.length;document.getElementById('log').textContent=log.slice(-6).join(' / ');save()}
 function boom(x,y,col){for(let i=0;i<16;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:26,col})}
 cv.onwheel=e=>{e.preventDefault();const k=my>430?'none':(mx<450?'bad':'good');pileScroll[k]=Math.max(0,pileScroll[k]+(e.deltaY>0?34:-34))};
 cv.onmousemove=e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*cv.width/r.width;my=(e.clientY-r.top)*cv.height/r.height};
@@ -32,8 +40,8 @@ let firing=null;let midFiring=null;function midFire(){shot();boom(mx,my,'#ffe27a
 cv.onmousedown=e=>{if(e.button===1){e.preventDefault();midFire();midFiring=setInterval(midFire,140);return}
  fire();firing=setInterval(fire,140)};cv.onmouseup=cv.onmouseleave=()=>{clearInterval(firing);clearInterval(midFiring)};
 function fire(){shot();boom(mx,my,'#ffe27a');shake=3;
- if(Math.abs(mx-250)<70&&Math.abs(my-505)<24){idx=(idx-1+TITLES.length)%TITLES.length;load();return}
- if(Math.abs(mx-650)<70&&Math.abs(my-505)<24){idx=(idx+1)%TITLES.length;load();return}
+ if(Math.abs(mx-250)<70&&Math.abs(my-505)<24){stashRemaining();idx=(idx-1+TITLES.length)%TITLES.length;load();return}
+ if(Math.abs(mx-650)<70&&Math.abs(my-505)<24){stashRemaining();idx=(idx+1)%TITLES.length;load();return}
  for(const k of ['bad','good','none']){for(let j=piles[k].length-1;j>=0;j--){const o=piles[k][j];ctx.font='bold 15px monospace';const w=ctx.measureText(o.text).width;
   if(Math.abs(mx-o.x)<w/2+8&&Math.abs(my-(o.y+pileScroll[k]))<15){const other=k==='none'?(mx>o.x?'bad':'good'):(k==='good'?'bad':'good');piles[k].splice(j,1);counts[k]--;
    items.push({kind:'word',text:o.text,x:o.x,y:o.y,vy:-1.2,vx:other==='good'?6:-6,flying:true,rot:other==='good'?0.25:-0.25});upd();return}}}
@@ -66,7 +74,7 @@ function frame(){ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(
  ctx.fillStyle='rgba(160,170,190,.18)';ctx.fillRect(418,0,64,cv.height);ctx.strokeStyle='#9fb2c8';ctx.strokeRect(418,0,64,cv.height);
  ctx.font='bold 16px monospace';ctx.fillStyle='#c8d2e0';ctx.textAlign='center';ctx.fillText('none',450,26);
  items=items.filter(it=>{if(it.flying){it.y+=it.vy;it.x+=it.vx;it.vy+=0.08;if(it.drift){it.vx*=0.94;if(Math.abs(it.vx)<0.25&&it.y>300){it.flying=false;it.drift=false;it.vx=0;it.vy=0;it.rot=0}}}
-  if(it.kind==='word'&&it.toNone&&Math.abs(it.x-450)<24&&Math.abs(it.y-470)<24){piles.none.push({text:it.text,x:450,y:440-piles.none.length*30});counts.none++;beep(660,0.15);upd();return false}
+  if(it.kind==='word'&&it.toNone&&Math.abs(it.x-450)<24&&Math.abs(it.y-470)<24){piles.none.push({text:it.text,...pilePos('none',piles.none.length)});counts.none++;log.push(it.text+'=none');beep(660,0.15);upd();return false}
   if(it.kind==='word'&&it.flying&&!it.drift&&!it.toNone&&it.x<44){judge(it,'bad');return false}
   if(it.kind==='word'&&it.flying&&!it.drift&&!it.toNone&&it.x>cv.width-44){judge(it,'good');return false}
   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot||0);ctx.textAlign='center';
@@ -87,19 +95,29 @@ function frame(){ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(
  floats=floats.filter(f=>{f.y-=0.8;ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillStyle=f.col;ctx.globalAlpha=Math.max(f.life/40,0);ctx.fillText(f.t,f.x,f.y);ctx.globalAlpha=1;return --f.life>0});
  ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mx,my,15,0,7);ctx.stroke();
  ctx.beginPath();ctx.moveTo(mx-23,my);ctx.lineTo(mx-7,my);ctx.moveTo(mx+7,my);ctx.lineTo(mx+23,my);ctx.moveTo(mx,my-23);ctx.lineTo(mx,my-7);ctx.moveTo(mx,my+7);ctx.lineTo(mx,my+23);ctx.stroke();
- ctx.restore();requestAnimationFrame(frame)}fetch('https://coacoa.github.io/images/html/feed.xml').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/xml');const ts=[...d.querySelectorAll('item>title')].map(e=>e.textContent.trim()).filter(Boolean);if(ts.length){TITLES.length=0;TITLES.push(...ts);idx=0;load()}}).catch(()=>{});
+ ctx.restore();requestAnimationFrame(frame)}fetch('https://coacoa.github.io/images/html/feed.xml').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/xml');const ts=[...d.querySelectorAll('item>title')].map(e=>e.textContent.trim()).filter(Boolean);if(ts.length){TITLES.length=0;TITLES.push(...ts);idx=Math.min(idx,TITLES.length-1);load()}}).catch(()=>{});
+restore();idx=Math.min(idx,TITLES.length-1);let FILTER=null;
+fetch('https://coacoa.github.io/images/html/filterlist.json').then(r=>r.json()).then(d=>{FILTER=d;
+ const ws=d.word_scores||{};Object.entries(ws).forEach(([w,v])=>{for(let i=0;i<(v.good||0);i++)piles.good.push({text:w,x:cv.width-70,y:cv.height-150-piles.good.length*34});
+  for(let i=0;i<(v.bad||0);i++)piles.bad.push({text:w,x:70,y:cv.height-150-piles.bad.length*34});
+  for(let i=0;i<(v.none||0);i++)piles.none.push({text:w,x:450,y:440-piles.none.length*30})});
+ counts.good=piles.good.length;counts.bad=piles.bad.length;counts.none=piles.none.length;upd()}).catch(()=>{});
+document.getElementById('exportFilterBtn').onclick=()=>{const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);return m};
+ const g=cnt(piles.good.map(o=>o.text)),b=cnt(piles.bad.map(o=>o.text)),n=cnt(piles.none.map(o=>o.text));
+ const words=new Set([...Object.keys(g),...Object.keys(b),...Object.keys(n)]);const ws={};
+ words.forEach(w=>ws[w]={good:g[w]||0,bad:b[w]||0,none:n[w]||0});
+ const out=Object.assign({},FILTER||{refusal:{frames:{}},exceptions:[],interests:[]},{word_scores:ws,updated:new Date().toISOString().slice(0,10)});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='filterlist.json';a.click()};
 load();frame();
 document.getElementById('exportBtn').onclick=()=>{const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);return m};
  const g=cnt(piles.good.map(o=>o.text)),b=cnt(piles.bad.map(o=>o.text));
  const both={};Object.keys(g).forEach(w=>{if(b[w])both[w]={good:g[w],bad:b[w]}});
  const remaining=[...piles.none.map(o=>o.text),...items.filter(i=>i.kind==='word').map(i=>i.text)];
- const data={good:g,bad:b,both,none:cnt(remaining),score,counts,exported_at:new Date().toISOString()};
+ const noneMap=cnt(remaining);const data={good:g,bad:b,both,none:noneMap,score,counts:{...counts,none:Object.values(noneMap).reduce((a,c)=>a+c,0)},exported_at:new Date().toISOString()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='goodbadresult.json';a.click()};
 document.getElementById('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);
- const rows=[];const words=new Set([...Object.keys(d.good||{}),...Object.keys(d.bad||{}),...Object.keys(d.none||{})]);
- words.forEach(w=>{const g=(d.good||{})[w]||0,b=(d.bad||{})[w]||0,n=(d.none||{})[w]||0;rows.push({w,g,b,n,score:g-b})});
- rows.sort((a,b)=>b.score-a.score);
- document.getElementById('analysis').innerHTML='<h3>解析結果（score=good-bad）</h3>'+rows.map(r=>`<div>${r.w}: good ${r.g} / bad ${r.b} / none ${r.n} / score ${r.score}${r.g&&r.b?' <b>both</b>':''}</div>`).join('');
+ ['good','bad','none'].forEach(k=>{Object.entries(d[k]||{}).forEach(([w,c])=>{for(let i=0;i<c;i++){piles[k].push({text:w,...pilePos(k,piles[k].length)});counts[k]++}})});
+ log.push('JSON読み込み合流');upd();
 }).catch(err=>{document.getElementById('analysis').textContent='読み込み失敗: '+err})};
-document.getElementById('reset').onclick=()=>{idx=0;counts={good:0,bad:0,none:0};score=0;combo=0;log=[];load()};
+document.getElementById('reset').onclick=()=>{idx=0;piles={good:[],bad:[],none:[]};pileScroll={good:0,bad:0,none:0};counts={good:0,bad:0,none:0};score=0;combo=0;log=[];try{localStorage.removeItem(SAVE_KEY)}catch(e){}load()};
 </script></body></html>
