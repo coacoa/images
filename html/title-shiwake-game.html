@@ -1,7 +1,7 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v45</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v46</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:18px;font-size:18px;margin:10px 0;align-items:center}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:8px 16px;font-size:16px;cursor:pointer}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v45 badは一撃で決まる（最低5点、goodが多い語はgood+3点まで）（リセット=Pages状態に戻す／スコア全消し=空にする）</h2>
-<p>タイトルは1つずつ置いてあります。撃つと単語に分裂。単語の<b>右側</b>を撃つと左へ飛んでbad（その単語のbadが最低5点、goodが3点以上ある語はgoodを3点上回るまで増えます。badの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでgood。終わったらNEXTを撃って次へ、PREVを撃てば戻れます。</p>
+<h2>タイトル仕分けシューティング v46 タイトル5件同時表示／badは一撃で決まる（最低5点、goodが多い語はgood+3点まで）（リセット=Pages状態に戻す／スコア全消し=空にする）</h2>
+<p>タイトルは5件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでbad（その単語のbadが最低5点、goodが3点以上ある語はgoodを3点上回るまで増えます。badの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでgood。NEXT／PREVを撃つと5件単位で移動します（残った単語はnoneへ）。</p>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">good <b id="g">0</b></span><span class="bad">bad <b id="b">0</b></span><span class="none">none <b id="n">0</b></span><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
 <canvas id="c" width="900" height="540"></canvas><div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div></div>
 <script>
@@ -10,7 +10,7 @@ const TITLES=["不正アクセス対策を強化する新技術","芸能人の�
 let idx=0,pileScroll={good:0,bad:0,none:0},piles={good:[],bad:[],none:[]},items=[],parts=[],floats=[],counts={good:0,bad:0,none:0},score=0,combo=0,log=[],mx=450,my=270,shake=0,split=false;
 let stars=Array.from({length:70},()=>({x:Math.random()*900,y:Math.random()*540,s:Math.random()*1.2+.3}));
 function splitWords(t){return t.match(/[一-龠々]+|[ぁ-ん]+|[ァ-ヶー]+|[A-Za-z0-9]+/g)||[t]}
-function load(){split=false;items=[{kind:'title',text:TITLES[idx],x:450,y:335,vy:0,vx:0,rot:0}];upd()}
+const PAGE=5;function load(){split=false;items=TITLES.slice(idx,idx+PAGE).map((t,i)=>({kind:'title',text:t,x:450,y:58+i*42,vy:0,vx:0,rot:0}));upd()}
 const SAVE_KEY='title-shiwake-v1';
 function pilePos(kind,len){return kind==='none'?{x:450,y:455-len*30}:{x:kind==='good'?cv.width-70:70,y:cv.height-150-len*34}}
 let BASE_APPLIED=false,BASE_HASH=null,SAVED_BASE_HASH=null,FILTER_STALE=false;
@@ -33,7 +33,7 @@ function analyze(){const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);retur
  words.forEach(w=>rows.push({w,g:gg[w]||0,b:bb[w]||0,n:nn[w]||0,score:(gg[w]||0)-(bb[w]||0)}));
  rows.sort((a,b)=>b.score-a.score);
  const el=document.getElementById('analysis');if(el)el.innerHTML='<h3>リアルタイム解析（score=good-bad）</h3>'+rows.map(r=>`<div>${r.w}: good ${r.g} / bad ${r.b} / none ${r.n} / score ${r.score}${r.g&&r.b?' <b>both</b>':''}</div>`).join('')}
-function upd(){analyze();g.textContent=counts.good;b.textContent=counts.bad;n.textContent=counts.none;document.getElementById('score').textContent=score;document.getElementById('combo').textContent=combo;document.getElementById('pos').textContent=(idx+1)+' / '+TITLES.length;document.getElementById('log').textContent=log.slice(-6).join(' / ');save()}
+function upd(){analyze();g.textContent=counts.good;b.textContent=counts.bad;n.textContent=counts.none;document.getElementById('score').textContent=score;document.getElementById('combo').textContent=combo;document.getElementById('pos').textContent=(idx+1)+'-'+Math.min(idx+PAGE,TITLES.length)+' / '+TITLES.length;document.getElementById('log').textContent=log.slice(-6).join(' / ');save()}
 function boom(x,y,col){for(let i=0;i<16;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:26,col})}
 cv.onwheel=e=>{e.preventDefault();const k=(mx>390&&mx<510)?'none':(mx<450?'bad':'good');pileScroll[k]=Math.max(0,pileScroll[k]+(e.deltaY>0?34:-34))};
 cv.onmousemove=e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*cv.width/r.width;my=(e.clientY-r.top)*cv.height/r.height};
@@ -48,15 +48,15 @@ let firing=null;let midFiring=null;function midFire(){shot();boom(mx,my,'#ffe27a
 cv.oncontextmenu=e=>e.preventDefault();cv.onmousedown=e=>{if(e.button===2||e.button===1){e.preventDefault();midFire();midFiring=setInterval(midFire,140);return}
  fire();firing=setInterval(fire,140)};cv.onmouseup=cv.onmouseleave=()=>{clearInterval(firing);clearInterval(midFiring)};
 function fire(){shot();boom(mx,my,'#ffe27a');shake=3;
- if(Math.abs(mx-250)<70&&Math.abs(my-518)<22){stashRemaining();idx=(idx-1+TITLES.length)%TITLES.length;load();return}
- if(Math.abs(mx-650)<70&&Math.abs(my-518)<22){stashRemaining();idx=(idx+1)%TITLES.length;load();return}
+ if(Math.abs(mx-250)<70&&Math.abs(my-518)<22){stashRemaining();idx=(idx-PAGE+TITLES.length)%TITLES.length;load();return}
+ if(Math.abs(mx-650)<70&&Math.abs(my-518)<22){stashRemaining();idx=(idx+PAGE)%TITLES.length;load();return}
  for(const k of ['bad','good','none']){for(let j=piles[k].length-1;j>=0;j--){const o=piles[k][j];ctx.font='bold 15px monospace';const w=ctx.measureText(o.text).width;
   if(Math.abs(mx-o.x)<w/2+8&&Math.abs(my-(o.y+pileScroll[k]))<15){const other=k==='none'?(mx>o.x?'bad':'good'):(k==='good'?'bad':'good');if(k==='bad'){const before=piles.bad.length;piles.bad=piles.bad.filter(x=>x.text!==o.text);counts.bad-=before-piles.bad.length;log.push(o.text+'=bad分をまとめて取消')}else{piles[k].splice(j,1);counts[k]--}
    items.push({kind:'word',text:o.text,x:o.x,y:o.y,vy:-1.2,vx:other==='good'?12:-12,flying:true,rot:other==='good'?0.25:-0.25});upd();return}}}
- for(let i=items.length-1;i>=0;i--){const it=items[i];ctx.font=it.kind==='title'?'bold 24px sans-serif':'bold 20px sans-serif';const w=ctx.measureText(it.text).width;
+ for(let i=items.length-1;i>=0;i--){const it=items[i];ctx.font=it.kind==='title'?'bold 18px sans-serif':'bold 20px sans-serif';const w=Math.min(ctx.measureText(it.text).width,560);
   if(Math.abs(mx-it.x)<w/2+8&&Math.abs(my-it.y)<19){
-   if(it.kind==='title'){const ws=splitWords(it.text);items=[];split=true;boom(it.x,it.y,'#8ec5ff');
-    const dir=mx>it.x+w/4?-1:(mx<it.x-w/4?1:0);let cy=260,rowL=0,rowR=0;ws.forEach((wd,j)=>{const ww=wd.length*22+30;let x;
+   if(it.kind==='title'){const ws=splitWords(it.text);items=items.filter(o=>o!==it);split=true;boom(it.x,it.y,'#8ec5ff');
+    const dir=mx>it.x+w/4?-1:(mx<it.x-w/4?1:0);let cy=300,rowL=0,rowR=0;ws.forEach((wd,j)=>{const ww=wd.length*22+30;let x;
     if(j%2===0){if(rowL+ww>240){rowL=0;cy=Math.min(cy+48,440)}x=390-rowL-ww/2;rowL+=ww}
     else{if(rowR+ww>240){rowR=0;cy=Math.min(cy+48,440)}x=510+rowR+ww/2;rowR+=ww}
     items.push({kind:'word',text:wd,x,y:cy,vy:dir?-2.2:0,vx:dir*(2.2+Math.random()*1.4),rot:dir*0.18,flying:!!dir,drift:!!dir})})}
@@ -88,15 +88,14 @@ function frame(){ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(
   if(it.kind==='word'&&it.flying&&!it.drift&&!it.toNone&&it.x<44){judge(it,'bad');return false}
   if(it.kind==='word'&&it.flying&&!it.drift&&!it.toNone&&it.x>cv.width-44){judge(it,'good');return false}
   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot||0);ctx.textAlign='center';
-  ctx.font=it.kind==='title'?'bold 24px sans-serif':'bold 20px sans-serif';
+  ctx.font=it.kind==='title'?'bold 18px sans-serif':'bold 20px sans-serif';
   const w=ctx.measureText(it.text).width;
   ctx.fillStyle=it.kind==='title'?'#000080':'#001040';
   ctx.strokeStyle=it.kind==='title'?'#4da3ff':'#8ec5ff';ctx.lineWidth=2;
-  ctx.beginPath();ctx.rect(-Math.min(w,560)/2-12,-19-(it.kind==='title'&&w>560?14:0),Math.min(w,560)+24,38+(it.kind==='title'&&w>560?28:0));ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.rect(-Math.min(w,560)/2-12,it.kind==='title'?-17:-19,Math.min(w,560)+24,it.kind==='title'?34:38);ctx.fill();ctx.stroke();
   ctx.fillStyle=it.kind==='title'?'#ffffff':'#cfe6ff';
-  if(it.kind==='title'&&w>560){const lines=[];let cur='';for(const ch of it.text){if(ctx.measureText(cur+ch).width>540){lines.push(cur);cur=ch}else cur+=ch}lines.push(cur);
-   lines.forEach((ln,j)=>ctx.fillText(ln,0,8+(j-(lines.length-1)/2)*28))}
-  else ctx.fillText(it.text,0,8);ctx.restore();return true});
+  if(it.kind==='title'&&w>560){let t=it.text;while(ctx.measureText(t+'…').width>556&&t.length)t=t.slice(0,-1);ctx.fillText(t+'…',0,6)}
+  else ctx.fillText(it.text,0,it.kind==='title'?6:8);ctx.restore();return true});
  [['◀ PREV',250],['NEXT ▶',650]].forEach(([t,x])=>{ctx.save();ctx.translate(x,518);ctx.textAlign='center';
   ctx.fillStyle='#000080';ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;
   ctx.beginPath();ctx.rect(-66,-21,132,42);ctx.fill();ctx.stroke();
