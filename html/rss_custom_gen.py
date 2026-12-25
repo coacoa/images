@@ -10,14 +10,14 @@ HTML側(rss-custom.html)は司令塔: フィード登録とfeeds.json書き出�
   python3 rss_custom_gen.py --feeds https://coacoa.github.io/images/html/feeds.json --ratings article_ratings.json --out feed.xml
   python3 rss_custom_gen.py --selftest
 
-feeds.json形式: {"feeds":[{"name":"gihyo","url":"https://..."}], "refusal":["熱愛","離婚"]}
+feeds.json形式: {"feeds":[{"name":"gihyo","url":"https://..."}], "refusal":["拒否語の例"]}
 article_ratings.json形式: [{"title":"...","rating":"good|bad","score":2|9,"source":"...","at":"..."}]
 除外条件: bad(score>=6 または rating=bad)と完全一致するタイトル / refusal語を含むタイトル。
 公開リポジトリには article_ratings.json 生データを置かないこと（好みと時刻が公開される）。
 代わりに rss-custom.html で bad タイトルだけを SHA-256 ハッシュ化した bad_hashes.json を書き出し、
 --bad-hashes で渡す。タイトル文字列そのものはリポジトリに残らない。
 """
-import argparse, hashlib, json, sys, urllib.request
+import argparse, hashlib, json, re, sys, urllib.request
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
@@ -33,6 +33,28 @@ def load_json(src):
 def fetch(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
         return r.read()
+
+def resolve_youtube_url(url, fetcher=fetch):
+    """YouTubeチャンネルURLを公式RSS URLに変換する。変換不要ならそのまま返す。
+    channel/UC… と再生リストはURLだけで変換でき、@ハンドル等はページを取得して
+    チャンネルIDを取り出す（ブラウザ側ではCORSでできないので生成側でやる）。"""
+    if "youtube.com" not in url or "feeds/videos.xml" in url:
+        return url
+    m = re.search(r"youtube\.com/channel/(UC[\w-]+)", url)
+    if m:
+        return f"https://www.youtube.com/feeds/videos.xml?channel_id={m.group(1)}"
+    m = re.search(r"[?&]list=((?:PL|UU|OL)[\w-]+)", url)
+    if m:
+        return f"https://www.youtube.com/feeds/videos.xml?playlist_id={m.group(1)}"
+    if re.search(r"youtube\.com/(@[\w.-]+|c/[\w.-]+|user/[\w.-]+)", url):
+        page = fetcher(url).decode("utf-8", "ignore")
+        m = (re.search(r'rel="canonical" href="https://www\.youtube\.com/channel/(UC[\w-]+)"', page)
+             or re.search(r'"externalId":"(UC[\w-]+)"', page)
+             or re.search(r"channel_id=(UC[\w-]+)", page))
+        if not m:
+            raise ValueError("YouTubeページからチャンネルIDを取り出せませんでした")
+        return f"https://www.youtube.com/feeds/videos.xml?channel_id={m.group(1)}"
+    return url
 
 def local(tag):
     return tag.rsplit("}", 1)[-1]
@@ -114,6 +136,10 @@ def generate(feeds_doc, ratings, fetcher=fetch, bad_hash_set=None):
     for f in feeds:
         name, url = f.get("name", ""), f.get("url", "")
         try:
+            resolved = resolve_youtube_url(url, fetcher)
+            if resolved != url:
+                report.append(f"変換 {name}: {url} -> {resolved}")
+                url = resolved
             items = parse_feed(fetcher(url), name)
             all_items += items
             report.append(f"OK {name}: {len(items)}件 {url}")
@@ -128,7 +154,7 @@ def generate(feeds_doc, ratings, fetcher=fetch, bad_hash_set=None):
 SAMPLE_RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel><title>s</title>
 <item><title>Good &amp; News</title><link>https://example.com/1</link><description>d1</description><pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate></item>
 <item><title>Bad Title</title><link>https://example.com/2</link></item>
-<item><title>xx\xe7\x86\xb1\xe6\x84\x9bxx</title><link>https://example.com/3</link></item>
+<item><title>xx\xe3\x82\xb5\xe3\x83\xb3\xe3\x83\x97\xe3\x83\xab\xe6\x8b\x92\xe5\x90\xa6\xe8\xaa\x9exx</title><link>https://example.com/3</link></item>
 </channel></rss>"""
 SAMPLE_ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>a</title>
 <entry><title>Atom Item</title><link href="https://example.com/a"/><summary>sa</summary><updated>2026-12-20T00:00:00Z</updated></entry></feed>"""
@@ -136,7 +162,7 @@ SAMPLE_ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"
 def selftest():
     feeds = {"feeds": [{"name": "s", "url": "mem://rss"}, {"name": "a", "url": "mem://atom"},
                        {"name": "x", "url": "mem://broken"}],
-             "refusal": ["熱愛"]}
+             "refusal": ["サンプル拒否語"]}
     ratings = [{"title": "Bad Title", "rating": "bad", "score": 9},
                {"title": "Good & News", "rating": "good", "score": 2}]
     def fake(url):
@@ -153,6 +179,16 @@ def selftest():
     ET.fromstring(xml)  # 生成RSSがXMLとして壊れていない
     assert "Good &amp; News" in xml
     assert any(r.startswith("NG x") for r in report), report  # 失敗が見える
+    # YouTubeチャンネルURL -> 公式RSS変換
+    assert resolve_youtube_url("https://www.youtube.com/channel/UCabc123_-XYZ") == \
+        "https://www.youtube.com/feeds/videos.xml?channel_id=UCabc123_-XYZ"
+    assert resolve_youtube_url("https://www.youtube.com/playlist?list=PLabc123") == \
+        "https://www.youtube.com/feeds/videos.xml?playlist_id=PLabc123"
+    page = b'<link rel="canonical" href="https://www.youtube.com/channel/UChandle123">'
+    assert resolve_youtube_url("https://www.youtube.com/@somehandle",
+                                fetcher=lambda u: page) == \
+        "https://www.youtube.com/feeds/videos.xml?channel_id=UChandle123"
+    assert resolve_youtube_url("https://example.com/feed.xml") == "https://example.com/feed.xml"
     print("\n".join(report))
     print("SELFTEST PASS")
 
