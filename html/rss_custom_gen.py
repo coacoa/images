@@ -18,6 +18,8 @@ article_ratings.json形式: [{"title":"...","rating":"good|bad","score":2|9,"sou
 --bad-hashes で渡す。タイトル文字列そのものはリポジトリに残らない。
 """
 import argparse, hashlib, json, re, sys, urllib.request
+from datetime import datetime, timezone
+from email.utils import format_datetime
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
@@ -81,6 +83,17 @@ def parse_feed(data, source_name):
                     d["pubDate"] = (c.text or "").strip()
             elif t in ("guid", "id"):
                 d["guid"] = (c.text or "").strip()
+        if not d["description"]:
+            for c in el.iter():
+                if local(c.tag) == "description" and (c.text or "").strip():
+                    d["description"] = c.text.strip(); break
+        if re.match(r"\d{4}-\d{2}-\d{2}T", d["pubDate"]):
+            try:
+                dt = datetime.fromisoformat(d["pubDate"].replace("Z", "+00:00"))
+                if dt.tzinfo is None: dt = dt.replace(tzinfo=timezone.utc)
+                d["pubDate"] = format_datetime(dt.astimezone(timezone.utc), usegmt=True)
+            except ValueError:
+                pass
         if d["title"]:
             if not d["guid"]:
                 d["guid"] = d["link"] or d["title"]
@@ -188,6 +201,12 @@ def selftest():
     assert resolve_youtube_url("https://www.youtube.com/@somehandle",
                                 fetcher=lambda u: page) == \
         "https://www.youtube.com/feeds/videos.xml?channel_id=UChandle123"
+    yt = parse_feed(b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" '
+                    b'xmlns:media="http://search.yahoo.com/mrss/"><entry><title>YT Video</title>'
+                    b'<link href="https://www.youtube.com/watch?v=abc"/><published>2026-12-25T01:00:00+00:00</published>'
+                    b'<media:group><media:description>video desc</media:description></media:group></entry></feed>', "yt")
+    assert yt[0]["description"] == "video desc", yt
+    assert yt[0]["pubDate"].endswith("GMT") and "25 Dec 2026" in yt[0]["pubDate"], yt
     assert resolve_youtube_url("https://example.com/feed.xml") == "https://example.com/feed.xml"
     print("\n".join(report))
     print("SELFTEST PASS")

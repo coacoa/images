@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RSSカスタム司令塔 v4</title>
+<title>RSSカスタム司令塔 v6</title>
 <style>
 body{font-family:sans-serif;padding:20px;line-height:1.8;max-width:860px;margin:auto;background:#10151d;color:#e8edf4}
 h1{color:#ffd94a}h2{color:#7fb8a4;margin-top:1.6em}
@@ -10,7 +10,7 @@ textarea{width:100%;height:90px}button{background:#123528;color:#fff;border:2px 
 .box{border:2px solid #2b3a4d;padding:12px;margin:10px 0;background:#18202c;white-space:pre-wrap;word-break:break-all}
 .ng{color:#ff9c9c}.ok{color:#9fe8b1}li{margin:4px 0}
 </style></head><body>
-<h1>RSSカスタム司令塔 v4</h1>
+<h1>RSSカスタム司令塔 v6</h1>
 <div class="box">役割分担（大事）:
 ・このHTML（GitHub Pages）= フィード登録の司令塔。feeds.json と bad_hashes.json を書き出す。
 ・feed.xml の生成 = GitHub Actions（CI/CD）が定期実行。手動書き出しは不要になる。
@@ -20,12 +20,13 @@ textarea{width:100%;height:90px}button{background:#123528;color:#fff;border:2px 
 <h2>1. フィード登録</h2>
 名前 <input id="fname" size="14" placeholder="gihyo"> URL <input id="furl" size="48" placeholder="https://example.com/feed.xml">
 <button id="addFeed">追加</button>
+<div>YouTubeのチャンネルURL（youtube.com/channel/UC…、youtube.com/@ハンドル、再生リストURL）もそのまま貼れます。公式RSS（feeds/videos.xml）に自動変換して登録します。@ハンドル形式は生成時（GitHub Actions側）でチャンネルIDに解決します。</div>
 <ul id="feedList"></ul>
 <button id="exportFeeds">feeds.json ダウンロード</button>
 <label>feeds.json 読み込み <input type="file" id="importFeeds" accept=".json"></label>
 
 <h2>2. 拒否語（タイトルに含まれたら除外、1行1語）</h2>
-<textarea id="refusal" placeholder="熱愛&#10;離婚"></textarea>
+<textarea id="refusal" placeholder="（ここに拒否語を1行に1語。空欄なら拒否語なし）"></textarea>
 
 <h2>3. good/bad（article_ratings.json）</h2>
 <label>ファイル <input type="file" id="ratingsFile" accept=".json"></label>
@@ -53,15 +54,24 @@ function renderFeeds(){$("feedList").innerHTML="";
   feeds.forEach((f,i)=>{const li=document.createElement("li");
     li.textContent=f.name+" : "+f.url+" ";
     const b=document.createElement("button");b.textContent="削除";
-    b.onclick=()=>{feeds.splice(i,1);save();renderFeeds();};
+    b.onclick=()=>{feeds.splice(i,1);save();renderFeeds();$("status").textContent="削除しました。ただしfeeds.jsonを書き出してhtml/に上書きcommitするまで、GitHub Actions側には反映されません。";};
     li.appendChild(b);$("feedList").appendChild(li);});
   if(!feeds.length)$("feedList").innerHTML="<li>（未登録）</li>";}
-$("addFeed").onclick=()=>{const name=$("fname").value.trim(),url=$("furl").value.trim();
+function youtubeToRss(url){
+  let m=url.match(/youtube\.com\/channel\/(UC[\w-]+)/);
+  if(m)return{url:"https://www.youtube.com/feeds/videos.xml?channel_id="+m[1],note:"YouTubeチャンネルURLを公式RSSに変換しました"};
+  m=url.match(/[?&]list=(PL[\w-]+|UU[\w-]+|OL[\w-]+)/);
+  if(/youtube\.com/.test(url)&&m)return{url:"https://www.youtube.com/feeds/videos.xml?playlist_id="+m[1],note:"YouTube再生リストURLを公式RSSに変換しました"};
+  if(/youtube\.com\/(@[\w.-]+|c\/[\w.-]+|user\/[\w.-]+)/.test(url))
+    return{url,note:"YouTubeの@ハンドル形式です。生成時（GitHub Actions側）にチャンネルIDへ解決して公式RSS化します"};
+  return{url,note:""};}
+$("addFeed").onclick=()=>{const name=$("fname").value.trim();let url=$("furl").value.trim();
   if(!name||!/^https?:\/\//.test(url)){$("status").textContent="名前と http(s) URL が必要です";return;}
+  const conv=youtubeToRss(url);url=conv.url;
   if(feeds.some(f=>f.url===url)){$("status").textContent="同じURLが登録済みです";return;}
   feeds.push({name,url});$("fname").value="";$("furl").value="";save();renderFeeds();
-  $("status").textContent="登録しました: "+name+"（全"+feeds.length+"件）";};
-$("refusal").onchange=save;
+  $("status").textContent="登録しました: "+name+"（全"+feeds.length+"件）"+(conv.note?"\n"+conv.note+": "+url:"")+"\n※まだこのブラウザの中だけです。feeds.jsonを書き出してhtml/に上書きcommitするまで、GitHub Actions側には反映されません。";};
+$("refusal").oninput=save;
 function download(name,text,type){const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.textContent=name+" ダウンロード";
   $("status").appendChild(document.createElement("br"));$("status").appendChild(a);a.click();}
@@ -104,8 +114,10 @@ function parseFeed(xml,source){const d=new DOMParser().parseFromString(xml,"text
     let link=g("link");const ln=el.getElementsByTagName("link")[0];
     if(!link&&ln)link=ln.getAttribute("href")||"";
     const title=g("title");if(!title)return;
-    items.push({title,link,description:g("description")||g("summary"),
-      pubDate:g("pubDate")||g("published")||g("updated"),guid:g("guid")||g("id")||link||title,source});});
+    let pub=g("pubDate")||g("published")||g("updated");
+    if(/^\d{4}-\d{2}-\d{2}T/.test(pub)){const dt=new Date(pub);if(!isNaN(dt))pub=dt.toUTCString();}
+    items.push({title,link,description:g("description")||g("summary")||g("media:description"),
+      pubDate:pub,guid:g("guid")||g("id")||link||title,source});});
   return items;}
 function filterItems(items){const bad=new Set(ratings.filter(isBad).map(r=>(r.title||"").trim()));
   const ref=refusalWords(),kept=[],dropped=[];
@@ -121,7 +133,8 @@ function buildRss(items){return '<?xml version="1.0" encoding="UTF-8"?>\n<rss ve
     "<description>"+esc(it.description)+"</description><category>"+esc(it.source)+"</category></item>").join("")+
   "</channel></rss>";}
 $("gen").onclick=async()=>{save();const lines=[];let all=[];
-  for(const f of feeds){try{const r=await fetch(f.url);if(!r.ok)throw new Error("HTTP "+r.status);
+  for(const f of feeds){if(/youtube\.com\/(@|c\/|user\/)/.test(f.url)){lines.push("NG "+f.name+": @ハンドル形式は試し生成では読めません。生成時（GitHub Actions側）でチャンネルIDに解決されます");continue;}
+    try{const r=await fetch(f.url);if(!r.ok)throw new Error("HTTP "+r.status);
       const items=parseFeed(await r.text(),f.name);all=all.concat(items);
       lines.push("OK "+f.name+": "+items.length+"件");}
     catch(err){lines.push("NG "+f.name+": "+err+"（CORSの可能性。生成は rss_custom_gen.py 側で）");}}
@@ -133,14 +146,16 @@ $("gen").onclick=async()=>{save();const lines=[];let all=[];
   else $("status").textContent+="\n採用0件のため feed.xml は作りません。";};
 $("selftest").onclick=()=>{const savedRatings=ratings,savedRefusal=$("refusal").value;
   ratings=[{title:"Bad Title",rating:"bad",score:9},{title:"Good & News",rating:"good",score:2}];
-  $("refusal").value="熱愛";
+  $("refusal").value="サンプル拒否語";
   const sample='<?xml version="1.0"?><rss version="2.0"><channel>'+
     "<item><title>Good &amp; News</title><link>https://example.com/1</link></item>"+
     "<item><title>Bad Title</title><link>https://example.com/2</link></item>"+
-    "<item><title>xx熱愛xx</title><link>https://example.com/3</link></item></channel></rss>";
+    "<item><title>xxサンプル拒否語xx</title><link>https://example.com/3</link></item></channel></rss>";
   const{kept,dropped}=filterItems(parseFeed(sample,"s"));
   const xml=buildRss(kept);
-  const pass=kept.length===1&&kept[0].title==="Good & News"&&dropped.length===2&&xml.includes("Good &amp; News");
+  const pass=kept.length===1&&kept[0].title==="Good & News"&&dropped.length===2&&xml.includes("Good &amp; News")
+    &&youtubeToRss("https://www.youtube.com/channel/UCabc123_-XYZ").url==="https://www.youtube.com/feeds/videos.xml?channel_id=UCabc123_-XYZ"
+    &&youtubeToRss("https://www.youtube.com/playlist?list=PLabc123").url==="https://www.youtube.com/feeds/videos.xml?playlist_id=PLabc123";
   ratings=savedRatings;$("refusal").value=savedRefusal;
   $("status").textContent=(pass?"SELFTEST PASS":"SELFTEST FAIL")+
     ": 採用 "+kept.map(i=>i.title).join(", ")+" / 除外 "+dropped.map(d=>d[0].title+"["+d[1]+"]").join(", ");};
