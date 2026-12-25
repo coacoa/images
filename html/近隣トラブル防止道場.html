@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>近隣トラブル防止道場</title>
+<style>
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+</style>
+<style>
+:root{
+  --bg:#eef1ee; --paper:#fbfcf9; --ink:#1c2a26; --sub:#5a6b64; --line:#cfd8d1;
+  --pine:#1f4d3f; --pine2:#2c6b56; --verm:#b73a2a; --gold:#9a7b24; --soft:#e3ece5;
+  --soft2:#f3e9e4; --code:#24332e; --shadow:0 10px 30px rgba(28,42,38,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101714;--paper:#18211d;--ink:#e8efe9;--sub:#a7b8ad;--line:#2e3d36;
+  --pine:#7fc7a8;--pine2:#9fd8bf;--verm:#ff9a86;--gold:#e3c878;--soft:#1e2c26;--soft2:#2c2320;--code:#d8e6dc;--shadow:none}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",sans-serif;
+  line-height:1.85;font-size:16px}
+h1,h2,h3,.serif{font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif}
+a{color:var(--pine2)}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px 72px}
+/* progress */
+#bar{position:fixed;top:0;left:0;height:4px;background:var(--verm);width:0;z-index:50}
+/* hero */
+.hero{padding:44px 0 8px;text-align:center}
+.seal{display:inline-grid;place-items:center;width:64px;height:64px;border:3px solid var(--verm);
+  color:var(--verm);border-radius:10px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:30px;font-weight:700;transform:rotate(-3deg);margin-bottom:14px;background:var(--paper)}
+.hero h1{font-size:clamp(30px,6vw,46px);margin:0 0 6px;letter-spacing:.06em;line-height:1.3}
+.hero .lead{color:var(--sub);max-width:640px;margin:0 auto}
+.sage{max-width:720px;margin:26px auto 0;background:var(--paper);border:1px solid var(--line);
+  border-radius:16px;padding:20px 22px;text-align:left;box-shadow:var(--shadow);position:relative}
+.sage::before{content:"仙人";position:absolute;top:-13px;left:18px;background:var(--pine);color:#fff;
+  font-size:12px;letter-spacing:.2em;padding:2px 12px;border-radius:999px}
+@media (prefers-color-scheme:dark){.sage::before{color:#0f1a15}}
+.sage p{margin:4px 0}
+.sage .q{color:var(--verm);font-weight:700}
+/* gate nav */
+nav.gates{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);margin:28px -18px 0;padding:10px 18px;border-bottom:1px solid var(--line)}
+nav.gates ol{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;justify-content:center}
+nav.gates a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);
+  border-radius:999px;text-decoration:none;color:var(--ink);font-size:13.5px;background:var(--paper)}
+nav.gates a:hover{border-color:var(--pine2);color:var(--pine2)}
+nav.gates a b{color:var(--verm);margin-right:5px;font-family:"Hiragino Mincho ProN",serif}
+@media(max-width:640px){nav.gates{position:static}}
+/* sections */
+section.gate{margin-top:44px;background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  padding:28px 26px;box-shadow:var(--shadow);scroll-margin-top:76px}
+@media(max-width:560px){section.gate{padding:22px 17px}}
+.gate-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--soft);padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap}
+.gate-num{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:15px;color:#fff;background:var(--verm);
+  border-radius:8px;padding:3px 12px;letter-spacing:.15em;white-space:nowrap}
+.gate-head h2{margin:0;font-size:clamp(21px,4vw,27px);line-height:1.4}
+.gate-head .sub{color:var(--sub);font-size:13.5px;width:100%}
+h3{font-size:18px;margin:24px 0 6px;color:var(--pine)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:1.4em}
+li{margin:5px 0}
+strong{color:inherit}
+mark{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--gold) 45%,transparent) 62%);color:inherit;padding:0 2px}
+.voice{background:var(--soft);border-radius:12px;padding:14px 18px;margin:16px 0}
+.voice .who{font-size:12px;letter-spacing:.25em;color:var(--pine2);font-weight:700}
+.voice p{margin:2px 0;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:16.5px}
+.warn{background:var(--soft2);border-radius:12px;padding:14px 18px;margin:16px 0}
+.warn .who{font-size:12px;letter-spacing:.25em;color:var(--verm);font-weight:700}
+.warn p{margin:2px 0}
+/* table -> stacked on phone */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;line-height:1.65}
+th{background:var(--soft);font-weight:700;white-space:nowrap}
+@media(max-width:640px){
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;padding:6px 4px;background:var(--paper)}
+  td{border:none;padding:5px 12px}
+  td::before{content:attr(data-h);display:block;font-size:11.5px;letter-spacing:.15em;color:var(--sub);font-weight:700}
+  td:first-child{font-family:"Hiragino Mincho ProN",serif;font-size:17px;font-weight:700}
+  td:first-child::before{display:none}
+}
+/* figure */
+figure{margin:18px 0;background:var(--soft);border-radius:14px;padding:16px 12px 8px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--sub);text-align:center;padding:8px 6px 10px;line-height:1.7}
+/* steps / ladder */
+.ladder{list-style:none;padding:0;counter-reset:step}
+.ladder li{counter-increment:step;position:relative;padding:12px 16px 12px 58px;border:1px solid var(--line);
+  border-radius:12px;margin:10px 0;background:var(--paper)}
+.ladder li::before{content:counter(step);position:absolute;left:14px;top:12px;width:32px;height:32px;
+  display:grid;place-items:center;border-radius:50%;background:var(--pine);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.ladder li::before{color:#0f1a15}}
+.ladder b{display:block}
+.ladder .when{font-size:12.5px;color:var(--verm);font-weight:700;letter-spacing:.08em}
+/* template */
+.template{background:var(--code);color:#eef4ef;border-radius:14px;padding:20px 22px;margin:16px 0;
+  font-size:14.5px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+@media (prefers-color-scheme:dark){.template{background:#0c120f;color:#d8e6dc;border:1px solid var(--line)}}
+.copybtn{display:inline-flex;align-items:center;gap:8px;background:var(--pine);color:#fff;border:none;
+  border-radius:999px;padding:10px 22px;font-size:15px;cursor:pointer;font-family:inherit}
+@media (prefers-color-scheme:dark){.copybtn{color:#0f1a15}}
+.copybtn:active{transform:translateY(1px)}
+#copied{color:var(--pine2);font-weight:700;margin-left:10px}
+/* quiz */
+.quiz{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.quiz h3{margin-top:0;color:var(--ink)}
+.quiz .opts{display:grid;gap:8px;margin-top:12px}
+.quiz button.opt{text-align:left;background:var(--paper);border:1.5px solid var(--line);color:var(--ink);
+  border-radius:10px;padding:12px 16px;font-size:15px;cursor:pointer;font-family:inherit;line-height:1.6}
+.quiz button.opt:hover{border-color:var(--pine2)}
+.quiz button.opt.right{border-color:var(--pine2);background:var(--soft);font-weight:700}
+.quiz button.opt.wrong{border-color:var(--verm);background:var(--soft2)}
+.quiz .fb{display:none;margin-top:12px;border-radius:10px;padding:12px 16px;font-size:14.5px}
+.quiz .fb.show{display:block}
+.quiz .fb.ok{background:var(--soft)}
+.quiz .fb.ng{background:var(--soft2)}
+#score{text-align:center;font-family:"Hiragino Mincho ProN",serif;font-size:19px;margin:18px 0 4px;min-height:1.6em}
+/* checklist */
+.check{list-style:none;padding:0}
+.check li{padding:11px 16px 11px 48px;position:relative;border-bottom:1px dashed var(--line)}
+.check li::before{content:"";position:absolute;left:10px;top:14px;width:20px;height:20px;
+  border:2px solid var(--pine2);border-radius:6px}
+.check li:last-child{border-bottom:none}
+.check .tag{font-size:11.5px;background:var(--soft);color:var(--pine2);border-radius:999px;padding:1px 10px;margin-left:8px;white-space:nowrap;font-weight:700}
+.note{font-size:13px;color:var(--sub)}
+footer{margin-top:48px;text-align:center;color:var(--sub);font-size:13px}
+/* eww */
+.eww{margin-top:56px;background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:24px 22px}
+.eww h2{font-size:19px;margin:0 0 4px}
+.eww .body{font-size:14.5px;color:var(--sub);white-space:pre-wrap;line-height:1.9}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<div class="wrap">
+
+<header class="hero">
+  <div class="seal" aria-hidden="true">隣</div>
+  <h1>近隣トラブル防止道場</h1>
+  <p class="lead">隣の家が建て替わり、屋根の雪がこちらへ落ちてきそうだ。日差しが遮られ、視線が気になる。——被害が出てから争うのではなく、<strong>出る前に、静かに、記録を残して防ぐ</strong>ための道場である。</p>
+  <div class="sage">
+    <p class="q">弟子「仙人、まだ何も壊れていないのに、文句を言っていいものですか」</p>
+    <p>仙人「よい。むしろ、壊れる前こそが本番じゃ。壊れてからは『賠償』の話になり、感情も金額も重くなる。壊れる前なら『対策』の話で済む。雪止め金具ひとつで終わる話を、裁判の話にするな」</p>
+    <p>仙人「ただし順序がある。まず測る。次に仕組みを知る。法律は骨格だけ掴む。そして文面で、具体策と期限を求める。怒りは燃料にはなっても、証拠にはならん」</p>
+  </div>
+</header>
+
+<nav class="gates" aria-label="門の一覧">
+  <ol>
+    <li><a href="#g1"><b>一</b>越えるもの</a></li>
+    <li><a href="#g2"><b>二</b>測り方</a></li>
+    <li><a href="#g3"><b>三</b>落雪の仕組み</a></li>
+    <li><a href="#g4"><b>四</b>法律の骨格</a></li>
+    <li><a href="#g5"><b>五</b>時期</a></li>
+    <li><a href="#g6"><b>六</b>交渉文面</a></li>
+    <li><a href="#g7"><b>七</b>記録の型</a></li>
+    <li><a href="#g8"><b>八</b>梯子</a></li>
+    <li><a href="#g9"><b>九</b>弱点点検</a></li>
+    <li><a href="#quiz"><b>試</b>クイズ</a></li>
+  </ol>
+</nav>
+
+<!-- 一 -->
+<section class="gate" id="g1">
+  <div class="gate-head"><span class="gate-num">第一門</span><h2>境界を越えてくるもの</h2>
+  <span class="sub">近隣トラブルの正体は、たいてい「何かが境界を越える」ことである</span></div>
+  <p>隣との揉め事を感情で捉えると、話は「あの家が悪い」で止まる。物理で捉えると、対策が見える。境界を越えるものは、大きく六つある。</p>
+  <table>
+    <thead><tr><th>越えるもの</th><th>典型例</th><th>防ぎ方・求め方</th><th>証拠の残し方</th></tr></thead>
+    <tbody>
+      <tr><td data-h="">雪・氷</td><td data-h="典型例">勾配屋根の雪が滑り落ち、カーポート・車・植木・人を直撃する。軒先のつらら落下も同類</td><td data-h="防ぎ方">雪止め金具、屋根形状の変更、落雪スペースの確保</td><td data-h="証拠">屋根の向き・勾配・軒先位置の写真、積雪時の写真</td></tr>
+      <tr><td data-h="">雨水</td><td data-h="典型例">屋根や樋から雨水が直接隣地へ注ぐ、排水がこちらへ流れ込む</td><td data-h="防ぎ方">雨樋の設置・向き変更、排水経路の是正</td><td data-h="証拠">雨の日の動画、樋の有無と向きの写真</td></tr>
+      <tr><td data-h="">日光（の遮断）</td><td data-h="典型例">新しい建物で日照が奪われる。越えるのではなく「届かなくなる」型</td><td data-h="防ぎ方">配置・高さの調整交渉（法的には受忍限度との兼ね合い）</td><td data-h="証拠">日照計算資料、季節ごとの影の写真と時刻</td></tr>
+      <tr><td data-h="">視線</td><td data-h="典型例">境界近くの窓・バルコニーから室内や庭が見える</td><td data-h="防ぎ方">目隠し（民法235条）、すりガラス、窓位置の変更</td><td data-h="証拠">窓と境界の距離測定、見通しの写真</td></tr>
+      <tr><td data-h="">音・振動</td><td data-h="典型例">室外機、給湯器、工事音、生活音</td><td data-h="防ぎ方">設置位置の変更、防振・防音、時間帯の取り決め</td><td data-h="証拠">日時と音量の記録、録音（自分の敷地内から）</td></tr>
+      <tr><td data-h="">枝・根</td><td data-h="典型例">隣の木の枝が越境する、根が入り込む、落ち葉</td><td data-h="防ぎ方">切除請求（枝は原則として所有者に切らせる）</td><td data-h="証拠">越境部分の写真、境界との位置関係</td></tr>
+    </tbody>
+  </table>
+  <div class="voice"><span class="who">仙人の一言</span>
+    <p>「まず、越えてくるものの名前を言え。『なんとなく不安』は交渉にならん。『勾配屋根の雪が、軒先から真下のカーポートへ落ちる』と言えた時点で、話は半分終わっておる」</p></div>
+  <p>もうひとつ大事な区別がある。<mark>「新しく作られた危険」と「昔からある状態」</mark>である。元から建っていた家と、今回新たに建てて危険を持ち込んだ側とでは、交渉でも法律でも立場が違う。どちらが「変化」を作ったか——これを常に意識する。</p>
+</section>
+
+<!-- 二 -->
+<section class="gate" id="g2">
+  <div class="gate-head"><span class="gate-num">第二門</span><h2>距離の測り方</h2>
+  <span class="sub">「近い気がする」を、数字に変える門</span></div>
+  <h3>民法234条の50cmは「外壁」基準</h3>
+  <p>建物を建てるときは、原則として境界線から<strong>50cm以上</strong>離さなければならない（民法234条1項）。ただし、この50cmは<mark>外壁の面</mark>で測るのが一般的な扱いで、<strong>屋根の軒先や雨樋は対象外になりやすい</strong>。つまり「外壁は50cm離れているのに、軒先は境界の真上、あるいはこちらのカーポートの真上まで来ている」ということが普通に起こる。落雪で本当に危ないのは、まさにこの軒先である。</p>
+  <h3>外壁後退は地域で変わる</h3>
+  <p>低層住居専用地域などでは、都市計画で<strong>外壁後退（1mまたは1.5m）</strong>が指定されている場合がある。指定があれば50cmより厳しい。自分の土地の用途地域と外壁後退の指定は、自治体の窓口や都市計画図で確認できる。逆に言えば、指定のない地域では50cmが基準になる。</p>
+  <h3>窓の目隠し（民法235条）</h3>
+  <p>境界から<strong>1m未満</strong>の距離に、他人の宅地を見通せる窓や縁側・バルコニーを設ける場合は、目隠しを付けなければならない（民法235条）。視線トラブルの物差しはこれである。</p>
+  <h3>測るべき四つの数字</h3>
+  <ol>
+    <li><strong>相手の外壁から境界まで</strong>——50cm（または外壁後退の指定）を守っているか</li>
+    <li><strong>相手の軒先から境界まで</strong>——軒が境界を越えていないか、どれだけ迫っているか</li>
+    <li><strong>軒先の真下から、こちらの物（カーポート等）まで水平に何mか</strong>——落ちれば当たるかどうかの核心</li>
+    <li><strong>壁と壁の距離</strong>——全体の近さの把握</li>
+  </ol>
+  <p>測り方は、メジャーを写し込んだ写真が最強である。境界の目印（境界標・フェンスの芯・ブロック塀の中心など）と一緒に撮る。境界の位置自体が曖昧なら、そのことも記録しておく。相手の敷地に入って測るのは避け、自分の敷地側から測れる範囲でよい。レーザー距離計があると軒先までの水平距離も測りやすい。</p>
+
+  <figure>
+    <svg viewBox="0 0 720 380" role="img" aria-label="境界・軒先・落雪・カーポートの断面図">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#b73a2a"></path>
+        </marker>
+      </defs>
+      <!-- ground -->
+      <line x1="20" y1="330" x2="700" y2="330" stroke="currentColor" stroke-width="2" opacity=".55"/>
+      <!-- neighbor house -->
+      <rect x="70" y="170" width="180" height="160" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <polygon points="55,172 250,88 268,172" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <!-- snow on roof -->
+      <polygon points="128,128 250,88 262,140 150,158" fill="#9fc4d8" opacity=".75"/>
+      <text x="105" y="205" font-size="15" fill="currentColor">相手の家</text>
+      <text x="105" y="228" font-size="12" fill="currentColor" opacity=".7">勾配屋根</text>
+      <!-- eaves point -->
+      <circle cx="262" cy="140" r="5" fill="#b73a2a"/>
+      <text x="252" y="122" font-size="13" fill="#b73a2a" font-weight="bold">軒先</text>
+      <!-- boundary -->
+      <line x1="330" y1="70" x2="330" y2="345" stroke="#9a7b24" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <text x="300" y="60" font-size="14" fill="#9a7b24" font-weight="bold">境界線</text>
+      <!-- falling snow arrow -->
+      <path d="M262,148 Q300,210 392,300" fill="none" stroke="#b73a2a" stroke-width="3" marker-end="url(#arr)"/>
+      <circle cx="300" cy="196" r="9" fill="#9fc4d8"/>
+      <circle cx="338" cy="244" r="11" fill="#9fc4d8"/>
+      <text x="306" y="182" font-size="14" fill="#b73a2a" font-weight="bold">落雪</text>
+      <!-- carport -->
+      <line x1="400" y1="300" x2="560" y2="292" stroke="currentColor" stroke-width="4"/>
+      <line x1="545" y1="293" x2="545" y2="330" stroke="currentColor" stroke-width="3"/>
+      <line x1="412" y1="300" x2="412" y2="330" stroke="currentColor" stroke-width="3" opacity=".45"/>
+      <text x="440" y="282" font-size="15" fill="currentColor">カーポート</text>
+      <!-- own house flat roof -->
+      <rect x="580" y="200" width="115" height="130" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="572" y1="200" x2="703" y2="200" stroke="currentColor" stroke-width="4"/>
+      <rect x="580" y="188" width="115" height="10" fill="#9fc4d8" opacity=".75"/>
+      <text x="592" y="240" font-size="14" fill="currentColor">自宅</text>
+      <text x="592" y="262" font-size="12" fill="currentColor" opacity=".7">平らな屋根</text>
+      <text x="592" y="282" font-size="12" fill="currentColor" opacity=".7">雪は滑らない</text>
+      <!-- dimension: wall to boundary -->
+      <line x1="250" y1="356" x2="330" y2="356" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="250" y1="348" x2="250" y2="364" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="330" y1="348" x2="330" y2="364" stroke="currentColor" stroke-width="1.5"/>
+      <text x="238" y="376" font-size="12.5" fill="currentColor">外壁〜境界（50cm基準）</text>
+      <!-- dimension: eaves to carport -->
+      <line x1="262" y1="318" x2="400" y2="318" stroke="#b73a2a" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="268" y="312" font-size="12.5" fill="#b73a2a">軒先の真下〜カーポート</text>
+    </svg>
+    <figcaption>断面図。外壁が50cm離れていても、軒先は境界に迫り、雪は斜めに飛んでカーポートを直撃しうる。測るべきは「外壁〜境界」だけでなく「軒先の真下〜こちらの物」の水平距離である。</figcaption>
+  </figure>
+  <div class="warn"><span class="who">注意</span>
+    <p>50cmを切っているかどうかだけで攻めると、相手もこちらの建物の近さを言い返してくる。数字は「違反の摘発」のためだけではなく、「落ちれば当たる」ことを示すために測るのである。</p></div>
+</section>
+
+<!-- 三 -->
+<section class="gate" id="g3">
+  <div class="gate-head"><span class="gate-num">第三門</span><h2>落雪の仕組み</h2>
+  <span class="sub">雪は「落ちる」のではなく「滑って飛ぶ」</span></div>
+  <p>屋根の雪は、真下に静かに落ちるのではない。斜面を滑り降りて勢いが付き、軒先から<strong>斜め前方へ飛び出す</strong>。だから軒先の真下に物がなくても、少し離れたカーポートや車に当たる。落下地点は、条件で大きく変わる。</p>
+  <ul>
+    <li><strong>勾配</strong>——急なほど滑りやすく、勢いも付く。緩い屋根は雪が残りやすいが、融けて重くなった雪が一気に滑ることもある。</li>
+    <li><strong>屋根材</strong>——金属屋根は滑りやすい。瓦やざらついた材は摩擦で止まりやすい。太陽光パネルも滑りやすい面になる。</li>
+    <li><strong>融解と凍結</strong>——昼に融けて屋根面に水の膜ができると、雪と屋根の摩擦が一気に下がる。夜に凍って固まった雪が、翌日まとめて滑る「雪崩型」がいちばん重くて危険である。</li>
+    <li><strong>高さ</strong>——軒が高いほど落下の衝撃は大きく、飛距離も伸びる。2階の屋根から落ちる雪の塊は、カーポートの屋根材を割るのに十分な力を持つ。</li>
+    <li><strong>積雪の頻度</strong>——豪雪地帯でなくても、数年に一度の大雪で屋根に積もる地域なら「予想できなかった」とは言いにくい。近年の大雪の記録は、そのまま予見可能性の材料になる。</li>
+  </ul>
+  <h3>雪止め金具という解</h3>
+  <p>対策の本命は<strong>雪止め金具</strong>（屋根面に取り付けて雪の滑落を止める金具）である。工事中や完成直後なら取り付けは容易で、費用も小さい。完成して売れて入居してからでは、誰が費用を持つかで揉める。<mark>「今付ければ安い」ことが、早期交渉の最大の理由</mark>である。他にも、屋根の向きや形状そのものが落雪方向を決めるため、設計段階で気づけば向きの調整もありうる。</p>
+  <h3>平屋根との非対称性</h3>
+  <p>自宅も境界に近い場合、相手は「お互い様だ」と言いたくなる。ここで効くのが<strong>非対称性</strong>の説明である。</p>
+  <ul>
+    <li>こちらは元から建っていた家で、平らな屋根。雪が相手側へ滑り落ちる構造ではない。</li>
+    <li>相手は今回新しく建て、勾配屋根の雪がこちらへ落ちる危険を新しく作った。</li>
+  </ul>
+  <p>「近いこと」と「雪を落とす構造を作ったこと」は別の話であり、相殺されない。交渉文面でも、この非対称性を静かに示すのが型になる（第六門）。</p>
+  <div class="voice"><span class="who">仙人の一言</span>
+    <p>「雪は嘘をつかん。勾配と材と高さで、落ちる先は決まっておる。だからこそ、降る前に言える。降ってからでは、ただの事故処理じゃ」</p></div>
+</section>
+
+<!-- 四 -->
+<section class="gate" id="g4">
+  <div class="gate-head"><span class="gate-num">第四門</span><h2>法律の骨格</h2>
+  <span class="sub">条文を暗記する門ではない。「どの条文が、どの場面で効くか」を掴む門</span></div>
+  <table>
+    <thead><tr><th>条文</th><th>内容</th><th>効く場面</th></tr></thead>
+    <tbody>
+      <tr><td data-h="">民法218条</td><td data-h="内容">屋根などから雨水が直接隣地へ注ぐ構造にしてはならない</td><td data-h="場面">樋のない屋根の雨水・融雪水が直接こちらへ落ちる場合。雪を隣地へ落とす構造への対策要求の根拠にもなる</td></tr>
+      <tr><td data-h="">民法234条</td><td data-h="内容">建物は境界から50cm以上離す。違反すれば建築の中止・変更を請求できるが、着工から1年経過後や完成後は損害賠償のみ</td><td data-h="場面">外壁が50cmを切っている場合。ただし軒先は対象外になりやすい（第二門）</td></tr>
+      <tr><td data-h="">民法235条</td><td data-h="内容">境界から1m未満の見通せる窓・バルコニーには目隠しが必要</td><td data-h="場面">視線トラブル。距離を測れば白黒が付きやすい</td></tr>
+      <tr><td data-h="">民法709条</td><td data-h="内容">故意・過失で他人の権利を侵害したら損害賠償</td><td data-h="場面">落雪で実際に壊れた場合の基本条文。「危険を知りながら対策しなかった」ことが過失の材料になる</td></tr>
+      <tr><td data-h="">民法717条</td><td data-h="内容">工作物（建物など）の設置・保存の瑕疵で損害が出たら、占有者・所有者が賠償責任を負う</td><td data-h="場面">屋根の雪で隣の物を壊した場合。雪止め等の対策がない構造そのものが「瑕疵」と評価されうる</td></tr>
+    </tbody>
+  </table>
+  <h3>被害が出る前でも求められる——妨害予防請求</h3>
+  <p>法律は「壊れてから賠償」だけではない。危険が具体的であれば、被害の発生前に<strong>予防措置を求める（妨害予防請求）</strong>ことができる。雪止め金具の設置要求は、まさにこれである。ただし「なんとなく怖い」では弱く、軒先との距離・屋根の勾配・過去の大雪といった具体性が要る。だから第二門の測定が先に来る。</p>
+  <h3>相手側の反論も知っておく</h3>
+  <ul>
+    <li><strong>「記録的な大雪で予想できなかった」</strong>——観測史上最大級の大雪では、責任が否定された裁判例もある。逆に、雪止め等の対策がなく通常の大雪で壊れた場合は、賠償が認められた例もある。分かれ目は「予見できたか」「対策があったか」である。</li>
+    <li><strong>「説明義務はない」</strong>——近隣への説明や標識の義務は、建物の規模と自治体の条例で変わる。大きな建物には条例で説明が義務付けられることが多いが、通常の戸建てでは個別説明の法的義務がないことも多い。「告示がなかった」こと自体は、攻め手としては弱いことがある。</li>
+    <li><strong>「お互い境界に近い」</strong>——第三門の非対称性で返す。近さと落雪構造は別問題である。</li>
+  </ul>
+  <div class="warn"><span class="who">心得</span>
+    <p>ここは一般論の骨格であり、個別の結論ではない。実際に争いになりそうなら、写真と測定値と文面の控えを持って弁護士相談へ行く。そのとき、この門の知識が「何を聞くべきか」を教えてくれる。</p></div>
+  <div class="voice"><span class="who">仙人の一言</span>
+    <p>「事前に危険を伝えて対策を求めた記録は、後のすべてを強くする。言わなかった者は『予想できなかった』と言われ、言った者は『知っていて放置した』と言える。この差は大きい」</p></div>
+</section>
+
+<!-- 五 -->
+<section class="gate" id="g5">
+  <div class="gate-head"><span class="gate-num">第五門</span><h2>時期——いつ言うかで、値段が変わる</h2>
+  <span class="sub">同じ雪止め金具でも、時期で費用も相手も変わる</span></div>
+  <ol class="ladder">
+    <li><span class="when">最良</span><b>工事中</b>足場があり、職人がいる。雪止めの追加は最も安く簡単。設計変更の余地も残る。気づいたらこの時期に言うのが最善。</li>
+    <li><span class="when">良好</span><b>完成直後・販売前</b>建売なら、売主（業者）がまだ所有者。商品の瑕疵として業者負担で直させやすい。「売る前に直す」のは業者にとっても合理的。</li>
+    <li><span class="when">分岐点</span><b>販売後・入居前</b>所有者が買主に移る。業者は「新しい所有者に言ってください」と逃げやすくなる。業者への要求は入居前に済ませる。</li>
+    <li><span class="when">重くなる</span><b>入居後</b>相手は「隣人」になる。対策費用を誰が持つかで揉めやすく、感情の摩擦も増える。文面はより丁寧に、しかし具体的に。</li>
+    <li><span class="when">最後</span><b>被害発生後</b>賠償の話になる。写真・修理見積り・事前警告の記録がものを言う。ここまで来たら弁護士相談の領域。</li>
+  </ol>
+  <p>時期を逃す最大の原因は「様子見」である。雪は冬にしか降らないので、夏に気づいても実感が湧かず、先延ばしになる。だが工事の時期と雪の時期は無関係である。<mark>気づいた時が、交渉の適期</mark>である。</p>
+</section>
+
+<!-- 六 -->
+<section class="gate" id="g6">
+  <div class="gate-head"><span class="gate-num">第六門</span><h2>交渉文面の型</h2>
+  <span class="sub">口頭は消える。文面は残る</span></div>
+  <p>交渉の原則は四つ。<strong>①非対称性を示す ②具体策を求める ③書面回答を求める ④期限を切る</strong>。怒りや人格への言及は入れない。相手の担当者が若いとか、説明に来たのが責任者でなかったとか——印象の悪さは、文面では「責任者の方から書面でご回答ください」という一文に変換する。</p>
+  <div class="template" id="tmpl">件名：屋根からの落雪対策についてのお願い
+
+○○○○ 御中（建築主／施工会社 責任者様）
+
+隣地に住む者です。貴社が建築中の建物について、落雪の危険があり、対策をお願いしたくご連絡します。
+
+・貴建物の屋根は当方側へ下がる勾配屋根で、軒先から当方カーポートまで水平距離で約○mです。
+・大雪の際、屋根の雪が滑落すれば当方カーポートや車両に直撃し、破損する恐れがあります。近年の大雪を考えると、十分に起こりうる事態です。
+・なお当方の建物は従前からある平らな屋根で、貴地側へ雪が落ちる構造ではありません。お互い境界に近いことは承知しておりますが、落雪の危険は貴建物の構造により新たに生じたものと考えます。
+
+つきましては、雪止め金具の設置など、落雪対策の有無と内容について、責任者の方から書面にてご回答ください。工事中の今であれば対策も容易かと存じます。
+
+ご回答は○月○日までにお願いいたします。現地での確認が必要であれば、日程をご相談ください。
+
+○年○月○日
+（氏名・住所・連絡先）</div>
+  <button class="copybtn" id="copyBtn" type="button">文面をコピーする</button><span id="copied" aria-live="polite"></span>
+  <h3>文面の作法</h3>
+  <ul>
+    <li><strong>数字を入れる</strong>——「近い」ではなく「軒先から約○m」。測った数字が文面の背骨になる。</li>
+    <li><strong>相手の逃げ道を残す</strong>——「対策をお願いします」は、相手が安く済ませられる提案である。非難より、相手にとって得な形にする。</li>
+    <li><strong>期限は現実的に</strong>——1〜2週間程度。短すぎると無視され、長すぎると忘れられる。</li>
+    <li><strong>控えを残す</strong>——送った文面のコピー、送付日時、送付方法（郵送・手渡し・メール）を記録する。手渡しなら受け取った人の名前も。</li>
+    <li><strong>日照など他の件と混ぜない</strong>——論点は一つずつ。資料をもらった件は礼を言い、落雪は落雪で切り分ける。</li>
+  </ul>
+</section>
+
+<!-- 七 -->
+<section class="gate" id="g7">
+  <div class="gate-head"><span class="gate-num">第七門</span><h2>記録の型</h2>
+  <span class="sub">記憶は薄れる。記録は薄れない</span></div>
+  <p>記録は、後の交渉・相談・万一の争いのすべてで効く。型は単純でよい。</p>
+  <table>
+    <thead><tr><th>残すもの</th><th>やり方</th></tr></thead>
+    <tbody>
+      <tr><td data-h="">写真</td><td data-h="やり方">建物全体、屋根の向き、軒先、雪止め金具の有無、メジャーを写し込んだ距離。日付が残る形で保存し、元データは消さない</td></tr>
+      <tr><td data-h="">測定値</td><td data-h="やり方">四つの数字（第二門）を、日付と測り方と一緒にメモする</td></tr>
+      <tr><td data-h="">もらった資料</td><td data-h="やり方">日照計算資料など、相手から受け取った物は捨てない。いつ・誰が・何を持ってきたかをメモする。相手が影響を検討していた記録になる</td></tr>
+      <tr><td data-h="">やり取り</td><td data-h="やり方">日時・相手の氏名と立場・言ったこと・言われたことを、その日のうちに短く書く。口頭の約束は「本日○○と伺いました」と文面で確認を送ると固まる</td></tr>
+      <tr><td data-h="">送った文面</td><td data-h="やり方">控えと送付記録。郵送なら追跡できる方法が望ましい</td></tr>
+      <tr><td data-h="">天候</td><td data-h="やり方">大雪の日は積雪の写真を撮る。「この地域でもこれだけ積もる」という予見可能性の証拠になる</td></tr>
+    </tbody>
+  </table>
+  <div class="voice"><span class="who">仙人の一言</span>
+    <p>「記録とは、未来の自分への手紙じゃ。半年後のお前は、今日の怒りは覚えていても、数字は忘れておる」</p></div>
+</section>
+
+<!-- 八 -->
+<section class="gate" id="g8">
+  <div class="gate-head"><span class="gate-num">第八門</span><h2>エスカレーションの梯子</h2>
+  <span class="sub">いきなり頂上へ跳ぶな。一段ずつ、記録を残して登る</span></div>
+  <ol class="ladder">
+    <li><b>施工業者・建築主へ文面で</b>第六門の文面を送る。工事中・販売前ならここで終わることが多い。責任者からの書面回答を求めるのが要点。</li>
+    <li><b>所有者へ</b>売れて所有者が変わっていたら、所有者にも同じ文面を。業者にも並行して送り、「どちらが対応するか」を相手側で決めさせる。</li>
+    <li><b>自治体の建築指導担当へ相談</b>用途地域・外壁後退の指定、建築確認の内容、建築基準法上の違反がないかを確認できる。ただし民法上の50cmや落雪の民事の争いを自治体が裁くわけではない。ここは「事実確認と、相手への間接的な圧力」の段である。</li>
+    <li><b>弁護士相談</b>写真・測定値・文面の控え・相手の回答を持って行く。妨害予防請求や内容証明の要否、見通しと費用を聞く。初回相談が安い・無料の窓口もある。</li>
+    <li><b>内容証明・調停・訴訟</b>内容証明郵便で正式に要求し、それでも動かなければ民事調停、最終的には訴訟。ここまで来る前に終わらせるのが、この道場の目的である。</li>
+  </ol>
+  <p>梯子を登るたびに、前の段の記録が武器になる。逆に、記録なく跳ぶと「言った・言わない」になる。各段で必ず文面を残すこと。</p>
+</section>
+
+<!-- 九 -->
+<section class="gate" id="g9">
+  <div class="gate-head"><span class="gate-num">第九門</span><h2>自分側の弱点点検</h2>
+  <span class="sub">攻める前に、自分の足元を見る門</span></div>
+  <p>交渉で相手が突いてくるのは、こちらの弱点である。先に点検しておけば、突かれても動じない。</p>
+  <ul>
+    <li><strong>自宅も境界に近いか</strong>——近いこと自体は落雪責任と相殺されないが、「お互い様」の空気は作られる。非対称性（平屋根・従前からある）で返す準備をする。</li>
+    <li><strong>リフォーム・増築の履歴</strong>——境界側へ増築した部分があると、その部分は「新しく作った側」になる。内装や既存部分の改修だけなら従前の家として扱われやすい。増築部分の時期と位置を把握しておく。</li>
+    <li><strong>こちらの越境物</strong>——枝、樋、室外機の排気、フェンスの傾き。相手に言われる前に直せるものは直す。</li>
+    <li><strong>境界の確定状況</strong>——境界標はあるか、塀はどちら所有か。境界が曖昧なまま距離を主張すると、足元をすくわれる。</li>
+    <li><strong>カーポート自体の適法性</strong>——こちらの工作物が建築基準法や条例に触れていないかも、一応確認しておく。</li>
+    <li><strong>感情の管理</strong>——相手の態度への苛立ちを文面に混ぜない。文面は事実と要求だけ。怒りは記録の外に置く。</li>
+  </ul>
+  <div class="voice"><span class="who">仙人の一言</span>
+    <p>「弱点を知る者は、交渉で慌てん。知らぬ者は、突かれた瞬間に声が大きくなる。声の大きさは、たいてい不利の印じゃ」</p></div>
+</section>
+
+<!-- quiz -->
+<section class="gate" id="quiz">
+  <div class="gate-head"><span class="gate-num">試練</span><h2>三択クイズ</h2>
+  <span class="sub">門をくぐれたか、確かめる</span></div>
+
+  <div class="quiz" data-answer="1">
+    <h3>問一　民法234条の50cmは、どこで測るのが一般的か</h3>
+    <div class="opts">
+      <button class="opt" type="button">屋根の軒先から境界まで</button>
+      <button class="opt" type="button">外壁の面から境界まで（軒先は対象外になりやすい）</button>
+      <button class="opt" type="button">敷地の中心から境界まで</button>
+    </div>
+    <div class="fb" aria-live="polite"></div>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <h3>問二　落雪対策を求めるのに最も良い時期は</h3>
+    <div class="opts">
+      <button class="opt" type="button">実際に雪で壊れてから</button>
+      <button class="opt" type="button">入居した隣人と顔見知りになってから</button>
+      <button class="opt" type="button">工事中〜完成直後・販売前（足場があり、業者が所有者のうち）</button>
+    </div>
+    <div class="fb" aria-live="polite"></div>
+  </div>
+
+  <div class="quiz" data-answer="0">
+    <h3>問三　自宅も境界に近いと言われたときの返しは</h3>
+    <div class="opts">
+      <button class="opt" type="button">近さと落雪構造は別問題。こちらは従前からの平屋根で雪は落ちず、危険は相手の勾配屋根が新しく作った、と非対称性を示す</button>
+      <button class="opt" type="button">こちらも雪止めを付けるので相殺を提案する</button>
+      <button class="opt" type="button">距離の話を避けて、日照の話に切り替える</button>
+    </div>
+    <div class="fb" aria-live="polite"></div>
+  </div>
+  <p id="score" aria-live="polite"></p>
+</section>
+
+<!-- checklist -->
+<section class="gate" id="check">
+  <div class="gate-head"><span class="gate-num">卒業</span><h2>実行チェックリスト</h2>
+  <span class="sub">上から順にやれば、道場の教えは現実になる</span></div>
+  <ul class="check">
+    <li>境界を越えてくるものの名前を言えるようにする（雪・雨水・日光・視線・音・枝）<span class="tag">第一門</span></li>
+    <li>四つの数字を測り、メジャー入りの写真を撮る<span class="tag">第二門</span></li>
+    <li>屋根の勾配・材・雪止め金具の有無を写真で記録する<span class="tag">第三門</span></li>
+    <li>用途地域と外壁後退の指定を自治体で確認する<span class="tag">第二・八門</span></li>
+    <li>もらった資料（日照計算など）を保管し、受け取り日時と担当者をメモする<span class="tag">第七門</span></li>
+    <li>自分側の弱点（増築履歴・越境物・境界標）を点検する<span class="tag">第九門</span></li>
+    <li>文面を作る——非対称性・具体策・書面回答・期限の四点入り<span class="tag">第六門</span></li>
+    <li>工事中・販売前のうちに文面を送り、控えと送付記録を残す<span class="tag">第五・七門</span></li>
+    <li>回答がなければ梯子を一段登る（所有者→自治体→弁護士相談）<span class="tag">第八門</span></li>
+    <li>大雪の日は積雪と屋根の写真を撮る<span class="tag">第七門</span></li>
+  </ul>
+  <div class="voice"><span class="who">仙人の締め</span>
+    <p>「近隣トラブルの防止とは、勝つことではない。雪が落ちても何も壊れず、隣と顔を合わせても気まずくない状態を作ることじゃ。測って、書いて、早く言う。それだけのことを、感情が邪魔する。だから道場がある」</p></div>
+  <p class="note">この道場は一般論の整理であり、法律相談の代わりにはならない。個別の事情で争いになりそうな場合は、記録を持って弁護士等の専門家に相談すること。</p>
+</section>
+
+<footer>近隣トラブル防止道場 —— 測って、書いて、早く言う</footer>
+
+<!-- eww + Piper -->
+<div class="eww">
+  <h2>読み上げ用テキスト（eww + Piper 用）</h2>
+  <p class="note">以下は本文全体の読み上げ用全文です。</p>
+  <div class="body" id="eww-text-start">近隣トラブル防止道場。
+
+隣の家が建て替わり、屋根の雪がこちらへ落ちてきそうだ。日差しが遮られ、視線が気になる。被害が出てから争うのではなく、出る前に、静かに、記録を残して防ぐための道場である。
+
+弟子が聞く。仙人、まだ何も壊れていないのに、文句を言っていいものですか。
+仙人が答える。よい。むしろ、壊れる前こそが本番じゃ。壊れてからは賠償の話になり、感情も金額も重くなる。壊れる前なら対策の話で済む。雪止め金具ひとつで終わる話を、裁判の話にするな。ただし順序がある。まず測る。次に仕組みを知る。法律は骨格だけ掴む。そして文面で、具体策と期限を求める。怒りは燃料にはなっても、証拠にはならん。
+
+第一門。境界を越えてくるもの。
+近隣トラブルの正体は、たいてい何かが境界を越えることである。隣との揉め事を感情で捉えると、話は、あの家が悪い、で止まる。物理で捉えると、対策が見える。境界を越えるものは、大きく六つある。
+一つ、雪と氷。勾配屋根の雪が滑り落ち、カーポートや車や植木や人を直撃する。軒先のつらら落下も同類である。防ぎ方は、雪止め金具、屋根形状の変更、落雪スペースの確保。証拠は、屋根の向き、勾配、軒先位置の写真、積雪時の写真である。
+二つ、雨水。屋根や樋から雨水が直接隣地へ注ぐ、排水がこちらへ流れ込む。防ぎ方は、雨樋の設置や向きの変更、排水経路の是正。証拠は、雨の日の動画、樋の有無と向きの写真である。
+三つ、日光の遮断。新しい建物で日照が奪われる。越えるのではなく、届かなくなる型である。防ぎ方は、配置や高さの調整交渉で、法的には受忍限度との兼ね合いになる。証拠は、日照計算資料、季節ごとの影の写真と時刻である。
+四つ、視線。境界近くの窓やバルコニーから室内や庭が見える。防ぎ方は、目隠し、すりガラス、窓位置の変更。証拠は、窓と境界の距離測定、見通しの写真である。
+五つ、音と振動。室外機、給湯器、工事音、生活音。防ぎ方は、設置位置の変更、防振や防音、時間帯の取り決め。証拠は、日時と音量の記録、自分の敷地内からの録音である。
+六つ、枝と根。隣の木の枝が越境する、根が入り込む、落ち葉。防ぎ方は切除請求で、枝は原則として所有者に切らせる。証拠は、越境部分の写真、境界との位置関係である。
+仙人の一言。まず、越えてくるものの名前を言え。なんとなく不安、は交渉にならん。勾配屋根の雪が、軒先から真下のカーポートへ落ちる、と言えた時点で、話は半分終わっておる。
+もうひとつ大事な区別がある。新しく作られた危険と、昔からある状態である。元から建っていた家と、今回新たに建てて危険を持ち込んだ側とでは、交渉でも法律でも立場が違う。どちらが変化を作ったか。これを常に意識する。
+
+第二門。距離の測り方。
+民法234条の50センチメートルは外壁基準である。建物を建てるときは、原則として境界線から50センチメートル以上離さなければならない。これが民法234条1項である。ただし、この50センチメートルは外壁の面で測るのが一般的な扱いで、屋根の軒先や雨樋は対象外になりやすい。つまり、外壁は50センチメートル離れているのに、軒先は境界の真上、あるいはこちらのカーポートの真上まで来ている、ということが普通に起こる。落雪で本当に危ないのは、まさにこの軒先である。
+外壁後退は地域で変わる。低層住居専用地域などでは、都市計画で外壁後退、1メートルまたは1.5メートルが指定されている場合がある。指定があれば50センチメートルより厳しい。自分の土地の用途地域と外壁後退の指定は、自治体の窓口や都市計画図で確認できる。逆に言えば、指定のない地域では50センチメートルが基準になる。
+窓の目隠し、民法235条。境界から1メートル未満の距離に、他人の宅地を見通せる窓や縁側、バルコニーを設ける場合は、目隠しを付けなければならない。視線トラブルの物差しはこれである。
+測るべき四つの数字。一つ、相手の外壁から境界まで。50センチメートル、または外壁後退の指定を守っているか。二つ、相手の軒先から境界まで。軒が境界を越えていないか、どれだけ迫っているか。三つ、軒先の真下から、こちらのカーポートなどの物まで水平に何メートルか。落ちれば当たるかどうかの核心である。四つ、壁と壁の距離。全体の近さの把握である。
+測り方は、メジャーを写し込んだ写真が最強である。境界の目印、境界標やフェンスの芯、ブロック塀の中心などと一緒に撮る。境界の位置自体が曖昧なら、そのことも記録しておく。相手の敷地に入って測るのは避け、自分の敷地側から測れる範囲でよい。レーザー距離計があると軒先までの水平距離も測りやすい。
+図の説明。外壁が50センチメートル離れていても、軒先は境界に迫り、雪は斜めに飛んでカーポートを直撃しうる。測るべきは、外壁から境界までだけでなく、軒先の真下からこちらの物までの水平距離である。
+注意。50センチメートルを切っているかどうかだけで攻めると、相手もこちらの建物の近さを言い返してくる。数字は、違反の摘発のためだけではなく、落ちれば当たることを示すために測るのである。
+
+第三門。落雪の仕組み。
+雪は落ちるのではなく、滑って飛ぶ。屋根の雪は、真下に静かに落ちるのではない。斜面を滑り降りて勢いが付き、軒先から斜め前方へ飛び出す。だから軒先の真下に物がなくても、少し離れたカーポートや車に当たる。落下地点は、条件で大きく変わる。
+勾配。急なほど滑りやすく、勢いも付く。緩い屋根は雪が残りやすいが、融けて重くなった雪が一気に滑ることもある。
+屋根材。金属屋根は滑りやすい。瓦やざらついた材は摩擦で止まりやすい。太陽光パネルも滑りやすい面になる。
+融解と凍結。昼に融けて屋根面に水の膜ができると、雪と屋根の摩擦が一気に下がる。夜に凍って固まった雪が、翌日まとめて滑る雪崩型が、いちばん重くて危険である。
+高さ。軒が高いほど落下の衝撃は大きく、飛距離も伸びる。2階の屋根から落ちる雪の塊は、カーポートの屋根材を割るのに十分な力を持つ。
+積雪の頻度。豪雪地帯でなくても、数年に一度の大雪で屋根に積もる地域なら、予想できなかったとは言いにくい。近年の大雪の記録は、そのまま予見可能性の材料になる。
+雪止め金具という解。対策の本命は雪止め金具、屋根面に取り付けて雪の滑落を止める金具である。工事中や完成直後なら取り付けは容易で、費用も小さい。完成して売れて入居してからでは、誰が費用を持つかで揉める。今付ければ安いことが、早期交渉の最大の理由である。他にも、屋根の向きや形状そのものが落雪方向を決めるため、設計段階で気づけば向きの調整もありうる。
+平屋根との非対称性。自宅も境界に近い場合、相手は、お互い様だと言いたくなる。ここで効くのが非対称性の説明である。こちらは元から建っていた家で、平らな屋根。雪が相手側へ滑り落ちる構造ではない。相手は今回新しく建て、勾配屋根の雪がこちらへ落ちる危険を新しく作った。近いことと、雪を落とす構造を作ったことは別の話であり、相殺されない。交渉文面でも、この非対称性を静かに示すのが型になる。
+仙人の一言。雪は嘘をつかん。勾配と材と高さで、落ちる先は決まっておる。だからこそ、降る前に言える。降ってからでは、ただの事故処理じゃ。
+
+第四門。法律の骨格。
+条文を暗記する門ではない。どの条文が、どの場面で効くかを掴む門である。
+民法218条。屋根などから雨水が直接隣地へ注ぐ構造にしてはならない。樋のない屋根の雨水や融雪水が直接こちらへ落ちる場合に効く。雪を隣地へ落とす構造への対策要求の根拠にもなる。
+民法234条。建物は境界から50センチメートル以上離す。違反すれば建築の中止や変更を請求できるが、着工から1年経過後や完成後は損害賠償のみになる。外壁が50センチメートルを切っている場合に効く。ただし軒先は対象外になりやすい。
+民法235条。境界から1メートル未満の見通せる窓やバルコニーには目隠しが必要である。視線トラブルで、距離を測れば白黒が付きやすい。
+民法709条。故意や過失で他人の権利を侵害したら損害賠償。落雪で実際に壊れた場合の基本条文である。危険を知りながら対策しなかったことが、過失の材料になる。
+民法717条。工作物、つまり建物などの設置や保存の瑕疵で損害が出たら、占有者や所有者が賠償責任を負う。屋根の雪で隣の物を壊した場合に効く。雪止めなどの対策がない構造そのものが、瑕疵と評価されうる。
+被害が出る前でも求められる。妨害予防請求である。法律は、壊れてから賠償だけではない。危険が具体的であれば、被害の発生前に予防措置を求めることができる。雪止め金具の設置要求は、まさにこれである。ただし、なんとなく怖いでは弱く、軒先との距離、屋根の勾配、過去の大雪といった具体性が要る。だから第二門の測定が先に来る。
+相手側の反論も知っておく。一つ、記録的な大雪で予想できなかった。観測史上最大級の大雪では、責任が否定された裁判例もある。逆に、雪止めなどの対策がなく通常の大雪で壊れた場合は、賠償が認められた例もある。分かれ目は、予見できたか、対策があったかである。二つ、説明義務はない。近隣への説明や標識の義務は、建物の規模と自治体の条例で変わる。大きな建物には条例で説明が義務付けられることが多いが、通常の戸建てでは個別説明の法的義務がないことも多い。告示がなかったこと自体は、攻め手としては弱いことがある。三つ、お互い境界に近い。第三門の非対称性で返す。近さと落雪構造は別問題である。
+心得。ここは一般論の骨格であり、個別の結論ではない。実際に争いになりそうなら、写真と測定値と文面の控えを持って弁護士相談へ行く。そのとき、この門の知識が、何を聞くべきかを教えてくれる。
+仙人の一言。事前に危険を伝えて対策を求めた記録は、後のすべてを強くする。言わなかった者は、予想できなかったと言われ、言った者は、知っていて放置したと言える。この差は大きい。
+
+第五門。時期。いつ言うかで、値段が変わる。
+同じ雪止め金具でも、時期で費用も相手も変わる。
+最良は工事中。足場があり、職人がいる。雪止めの追加は最も安く簡単である。設計変更の余地も残る。気づいたらこの時期に言うのが最善である。
+良好は完成直後、販売前。建売なら、売主である業者がまだ所有者である。商品の瑕疵として業者負担で直させやすい。売る前に直すのは、業者にとっても合理的である。
+分岐点は販売後、入居前。所有者が買主に移る。業者は、新しい所有者に言ってくださいと逃げやすくなる。業者への要求は入居前に済ませる。
+重くなるのは入居後。相手は隣人になる。対策費用を誰が持つかで揉めやすく、感情の摩擦も増える。文面はより丁寧に、しかし具体的に。
+最後は被害発生後。賠償の話になる。写真、修理見積り、事前警告の記録がものを言う。ここまで来たら弁護士相談の領域である。
+時期を逃す最大の原因は様子見である。雪は冬にしか降らないので、夏に気づいても実感が湧かず、先延ばしになる。だが工事の時期と雪の時期は無関係である。気づいた時が、交渉の適期である。
+
+第六門。交渉文面の型。
+口頭は消える。文面は残る。交渉の原則は四つ。一つ、非対称性を示す。二つ、具体策を求める。三つ、書面回答を求める。四つ、期限を切る。怒りや人格への言及は入れない。相手の担当者が若いとか、説明に来たのが責任者でなかったとか、印象の悪さは、文面では、責任者の方から書面でご回答ください、という一文に変換する。
+文面の例。件名、屋根からの落雪対策についてのお願い。隣地に住む者です。貴社が建築中の建物について、落雪の危険があり、対策をお願いしたくご連絡します。貴建物の屋根は当方側へ下がる勾配屋根で、軒先から当方カーポートまで水平距離で約何メートルです。大雪の際、屋根の雪が滑落すれば当方カーポートや車両に直撃し、破損する恐れがあります。近年の大雪を考えると、十分に起こりうる事態です。なお当方の建物は従前からある平らな屋根で、貴地側へ雪が落ちる構造ではありません。お互い境界に近いことは承知しておりますが、落雪の危険は貴建物の構造により新たに生じたものと考えます。つきましては、雪止め金具の設置など、落雪対策の有無と内容について、責任者の方から書面にてご回答ください。工事中の今であれば対策も容易かと存じます。ご回答は、期限の日までにお願いいたします。現地での確認が必要であれば、日程をご相談ください。
+文面の作法。数字を入れる。近いではなく、軒先から約何メートル。測った数字が文面の背骨になる。相手の逃げ道を残す。対策をお願いしますは、相手が安く済ませられる提案である。非難より、相手にとって得な形にする。期限は現実的に、1週間から2週間程度。短すぎると無視され、長すぎると忘れられる。控えを残す。送った文面のコピー、送付日時、送付方法を記録する。手渡しなら受け取った人の名前も。日照など他の件と混ぜない。論点は一つずつ。資料をもらった件は礼を言い、落雪は落雪で切り分ける。
+
+第七門。記録の型。
+記憶は薄れる。記録は薄れない。記録は、後の交渉、相談、万一の争いのすべてで効く。型は単純でよい。
+写真。建物全体、屋根の向き、軒先、雪止め金具の有無、メジャーを写し込んだ距離。日付が残る形で保存し、元データは消さない。
+測定値。四つの数字を、日付と測り方と一緒にメモする。
+もらった資料。日照計算資料など、相手から受け取った物は捨てない。いつ、誰が、何を持ってきたかをメモする。相手が影響を検討していた記録になる。
+やり取り。日時、相手の氏名と立場、言ったこと、言われたことを、その日のうちに短く書く。口頭の約束は、本日このように伺いましたと文面で確認を送ると固まる。
+送った文面。控えと送付記録。郵送なら追跡できる方法が望ましい。
+天候。大雪の日は積雪の写真を撮る。この地域でもこれだけ積もるという、予見可能性の証拠になる。
+仙人の一言。記録とは、未来の自分への手紙じゃ。半年後のお前は、今日の怒りは覚えていても、数字は忘れておる。
+
+第八門。エスカレーションの梯子。
+いきなり頂上へ跳ぶな。一段ずつ、記録を残して登る。
+一段目、施工業者や建築主へ文面で。第六門の文面を送る。工事中、販売前ならここで終わることが多い。責任者からの書面回答を求めるのが要点である。
+二段目、所有者へ。売れて所有者が変わっていたら、所有者にも同じ文面を送る。業者にも並行して送り、どちらが対応するかを相手側で決めさせる。
+三段目、自治体の建築指導担当へ相談。用途地域、外壁後退の指定、建築確認の内容、建築基準法上の違反がないかを確認できる。ただし民法上の50センチメートルや落雪の民事の争いを、自治体が裁くわけではない。ここは事実確認と、相手への間接的な圧力の段である。
+四段目、弁護士相談。写真、測定値、文面の控え、相手の回答を持って行く。妨害予防請求や内容証明の要否、見通しと費用を聞く。初回相談が安い、無料の窓口もある。
+五段目、内容証明、調停、訴訟。内容証明郵便で正式に要求し、それでも動かなければ民事調停、最終的には訴訟。ここまで来る前に終わらせるのが、この道場の目的である。
+梯子を登るたびに、前の段の記録が武器になる。逆に、記録なく跳ぶと、言った言わないになる。各段で必ず文面を残すこと。
+
+第九門。自分側の弱点点検。
+攻める前に、自分の足元を見る門である。交渉で相手が突いてくるのは、こちらの弱点である。先に点検しておけば、突かれても動じない。
+自宅も境界に近いか。近いこと自体は落雪責任と相殺されないが、お互い様の空気は作られる。非対称性、平屋根で従前からあることで返す準備をする。
+リフォームや増築の履歴。境界側へ増築した部分があると、その部分は新しく作った側になる。内装や既存部分の改修だけなら、従前の家として扱われやすい。増築部分の時期と位置を把握しておく。
+こちらの越境物。枝、樋、室外機の排気、フェンスの傾き。相手に言われる前に直せるものは直す。
+境界の確定状況。境界標はあるか、塀はどちら所有か。境界が曖昧なまま距離を主張すると、足元をすくわれる。
+カーポート自体の適法性。こちらの工作物が建築基準法や条例に触れていないかも、一応確認しておく。
+感情の管理。相手の態度への苛立ちを文面に混ぜない。文面は事実と要求だけ。怒りは記録の外に置く。
+仙人の一言。弱点を知る者は、交渉で慌てん。知らぬ者は、突かれた瞬間に声が大きくなる。声の大きさは、たいてい不利の印じゃ。
+
+試練。三択クイズ。
+問一。民法234条の50センチメートルは、どこで測るのが一般的か。答えは、外壁の面から境界までで、軒先は対象外になりやすい。
+問二。落雪対策を求めるのに最も良い時期は。答えは、工事中から完成直後、販売前。足場があり、業者が所有者のうちである。
+問三。自宅も境界に近いと言われたときの返しは。答えは、近さと落雪構造は別問題。こちらは従前からの平屋根で雪は落ちず、危険は相手の勾配屋根が新しく作った、と非対称性を示すことである。
+
+卒業。実行チェックリスト。
+境界を越えてくるものの名前を言えるようにする。雪、雨水、日光、視線、音、枝。
+四つの数字を測り、メジャー入りの写真を撮る。
+屋根の勾配、材、雪止め金具の有無を写真で記録する。
+用途地域と外壁後退の指定を自治体で確認する。
+もらった資料を保管し、受け取り日時と担当者をメモする。
+自分側の弱点、増築履歴、越境物、境界標を点検する。
+文面を作る。非対称性、具体策、書面回答、期限の四点入りである。
+工事中、販売前のうちに文面を送り、控えと送付記録を残す。
+回答がなければ梯子を一段登る。所有者、自治体、弁護士相談の順である。
+大雪の日は積雪と屋根の写真を撮る。
+
+仙人の締め。近隣トラブルの防止とは、勝つことではない。雪が落ちても何も壊れず、隣と顔を合わせても気まずくない状態を作ることじゃ。測って、書いて、早く言う。それだけのことを、感情が邪魔する。だから道場がある。
+この道場は一般論の整理であり、法律相談の代わりにはならない。個別の事情で争いになりそうな場合は、記録を持って弁護士などの専門家に相談すること。
+近隣トラブル防止道場。測って、書いて、早く言う。</div>
+  <div id="eww-text-end"></div>
+</div>
+
+</div>
+<script>
+// reading progress
+(function(){
+  var bar=document.getElementById('bar');
+  function upd(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';
+  }
+  addEventListener('scroll',upd,{passive:true}); upd();
+})();
+// copy template
+(function(){
+  var btn=document.getElementById('copyBtn'), out=document.getElementById('copied');
+  btn.addEventListener('click',function(){
+    var text=document.getElementById('tmpl').textContent;
+    function done(){ out.textContent='コピーしました'; setTimeout(function(){out.textContent='';},2500); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback();});
+    }else{ fallback(); }
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=text;
+      ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{document.execCommand('copy'); done();}catch(e){ out.textContent='コピーできませんでした。長押しで選択してください'; }
+      document.body.removeChild(ta);
+    }
+  });
+})();
+// quiz
+(function(){
+  var explanations=[
+    '正解。50cmは外壁基準で、軒先は対象外になりやすい。だから「軒先の真下〜こちらの物」も測る（第二門）。',
+    '正解。工事中〜販売前が最も安く、業者負担にしやすい。入居後は費用の押し付け合いになる（第五門）。',
+    '正解。近さと落雪構造は別問題。非対称性を静かに示すのが型である（第三・六門）。'
+  ];
+  var quizzes=document.querySelectorAll('.quiz'), answered=0, correct=0;
+  quizzes.forEach(function(q,qi){
+    var ans=parseInt(q.getAttribute('data-answer'),10);
+    var opts=q.querySelectorAll('button.opt'), fb=q.querySelector('.fb'), done=false;
+    opts.forEach(function(b,i){
+      b.addEventListener('click',function(){
+        if(done) return; done=true; answered++;
+        var ok=(i===ans);
+        if(ok) correct++;
+        opts.forEach(function(x,j){
+          if(j===ans) x.classList.add('right');
+          else if(j===i) x.classList.add('wrong');
+          x.disabled=true;
+        });
+        fb.textContent=(ok?'○ ':'× 残念。')+explanations[qi];
+        fb.className='fb show '+(ok?'ok':'ng');
+        if(answered===quizzes.length){
+          var s=document.getElementById('score');
+          s.textContent=correct===3?'三問全問正解。卒業である。測って、書いて、早く言え。':
+            correct+' / 3 正解。間違えた門をもう一度くぐるべし。';
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
