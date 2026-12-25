@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>工事挨拶の劣化道場</title>
+<style>
+:root{
+  --bg:#eef1f4; --surface:#fbfcfd; --surface2:#e3e9ee; --ink:#1c2733; --muted:#546575;
+  --line:#c3cfd9; --accent:#b03a2e; --accent-soft:#f7e3df; --indigo:#274b63; --indigo-soft:#dbe7ef;
+  --good:#1e6b4a; --good-soft:#dff0e6; --bad:#9c2b1f; --bad-soft:#f7e0dc; --code:#16222c; --code-ink:#e8f0f5;
+  --shadow:0 10px 28px rgba(28,39,51,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10161c; --surface:#18212a; --surface2:#202c38; --ink:#e6edf3; --muted:#a7b6c4;
+    --line:#334453; --accent:#e0786a; --accent-soft:#3a2723; --indigo:#9fc3da; --indigo-soft:#223646;
+    --good:#7fd0a8; --good-soft:#1d3329; --bad:#f0a198; --bad-soft:#3a2421; --code:#0b1117; --code-ink:#e8f0f5;
+    --shadow:0 10px 28px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",sans-serif;
+  line-height:1.85;font-size:16.5px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.serif{font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 18px 72px}
+button{min-height:40px;font:inherit;cursor:pointer}
+a{color:var(--indigo)}
+
+/* hero */
+.hero{padding:44px 0 8px}
+.hero .kicker{display:inline-block;border:1.5px solid var(--accent);color:var(--accent);
+  padding:2px 12px;border-radius:999px;font-size:.85rem;font-weight:700;letter-spacing:.08em}
+.hero h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.3;margin:.45em 0 .3em}
+.hero .q{font-size:1.08rem;color:var(--muted);max-width:42em}
+.verdict{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--accent);
+  border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);margin:26px 0 8px}
+.verdict p{margin:.4em 0}
+.verdict .big{font-size:1.22rem;font-weight:800;line-height:1.6}
+.sage{display:flex;gap:14px;margin:18px 0}
+.sage .face{flex:0 0 44px;height:44px;border-radius:50%;background:var(--indigo-soft);
+  display:flex;align-items:center;justify-content:center;font-size:1.25rem;border:1px solid var(--line)}
+.sage .who{font-weight:800;font-size:.88rem;color:var(--indigo);letter-spacing:.06em}
+.sage p{margin:.15em 0}
+.disciple .face{background:var(--accent-soft)}
+.disciple .who{color:var(--accent)}
+
+/* gate nav */
+nav.gates{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;
+  display:flex;flex-wrap:wrap;gap:7px;border-bottom:1px solid var(--line)}
+nav.gates a{display:inline-flex;align-items:center;min-height:36px;padding:4px 13px;border:1px solid var(--line);
+  border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:600}
+nav.gates a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* gates */
+section.gate{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:28px 26px;margin:26px 0;box-shadow:var(--shadow);scroll-margin-top:76px}
+.gate-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--surface2);padding-bottom:12px;margin-bottom:16px}
+.gate-num{flex:0 0 auto;background:var(--accent);color:#fff;font-weight:800;border-radius:10px;
+  padding:3px 12px;font-size:.95rem;letter-spacing:.1em}
+@media (prefers-color-scheme: dark){ .gate-num{color:#1c1210} }
+.gate h2{margin:0;font-size:1.42rem;line-height:1.45}
+.gate h3{margin:1.4em 0 .4em;font-size:1.08rem;color:var(--indigo)}
+.gate p{margin:.65em 0}
+ul,ol{margin:.5em 0;padding-left:1.45em}
+li{margin:.35em 0}
+.note{background:var(--indigo-soft);border-radius:12px;padding:14px 18px;margin:16px 0}
+.note p{margin:.3em 0}
+.warn{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:16px 0}
+.warn p{margin:.3em 0}
+strong.key{color:var(--accent)}
+
+/* risk grid */
+.risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.risk{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.risk b{display:block;margin-bottom:4px}
+.risk span{color:var(--muted);font-size:.94rem;line-height:1.7;display:block}
+
+/* template */
+.tpl{background:var(--code);color:var(--code-ink);border-radius:14px;padding:20px 22px;margin:16px 0;overflow-x:auto}
+.tpl pre{margin:0;font-family:inherit;white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:.97rem}
+.copy-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 22px;font-weight:700}
+@media (prefers-color-scheme: dark){ .copy-btn{color:#1c1210} }
+.copy-btn:active{transform:translateY(1px)}
+.copy-msg{margin-left:12px;color:var(--good);font-weight:700;font-size:.92rem}
+
+/* tables */
+.tblwrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.96rem}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.7}
+th{background:var(--surface2)}
+tr:last-child td{border-bottom:none}
+td.good{color:var(--good);font-weight:600}
+td.bad{color:var(--bad)}
+@media (max-width:680px){ nav.gates{position:static} section.gate{scroll-margin-top:12px} }
+@media (max-width:640px){
+  table{min-width:0}
+  th,td{padding:9px 10px;font-size:.9rem}
+  section.gate{padding:22px 17px}
+}
+
+/* causes */
+.cause{border-top:1px solid var(--line);padding:14px 0 4px}
+.cause:first-of-type{border-top:none}
+.cause h3{margin:0 0 2px;color:var(--ink)}
+.cause h3 .n{color:var(--accent);margin-right:.5em}
+.cause p{color:var(--muted);margin:.3em 0 .8em}
+.cause p strong{color:var(--ink)}
+
+/* chain svg */
+.chain{max-width:520px;margin:18px auto}
+.chain svg{width:100%;height:auto;display:block}
+.chain .box{fill:var(--surface2);stroke:var(--line)}
+.chain .box.hot{fill:var(--accent-soft);stroke:var(--accent)}
+.chain .box.cool{fill:var(--indigo-soft);stroke:var(--indigo)}
+.chain text{fill:var(--ink);font-family:inherit;font-size:15px;font-weight:700}
+.chain text.sub{font-size:12px;font-weight:400;fill:var(--muted)}
+.chain .arr{stroke:var(--accent);stroke-width:2.2;fill:none}
+.chain .arrhead{fill:var(--accent)}
+.chain .loop{stroke:var(--muted);stroke-width:1.8;fill:none;stroke-dasharray:5 4}
+.chain .loophead{fill:var(--muted)}
+
+/* quiz */
+.quiz-q{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;background:var(--bg)}
+.quiz-q p.q{font-weight:800;margin:.2em 0 .8em}
+.choices{display:grid;gap:9px}
+.choices button{text-align:left;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);
+  border-radius:11px;padding:10px 16px;line-height:1.6}
+.choices button:hover{border-color:var(--indigo)}
+.choices button.correct{border-color:var(--good);background:var(--good-soft)}
+.choices button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.feedback{display:none;margin-top:12px;border-radius:11px;padding:12px 16px;line-height:1.75}
+.feedback.show{display:block}
+.feedback.ok{background:var(--good-soft)}
+.feedback.ng{background:var(--bad-soft)}
+.score{font-weight:800;font-size:1.05rem}
+
+/* checklists */
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media (max-width:680px){ .checks{grid-template-columns:1fr} }
+.check-col{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.check-col h3{margin-top:0}
+.check-item{display:flex;gap:11px;width:100%;text-align:left;background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin:8px 0;line-height:1.65;align-items:flex-start}
+.check-item .mark{flex:0 0 24px;height:24px;border:2px solid var(--line);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;color:transparent;margin-top:2px}
+.check-item[aria-pressed="true"] .mark{background:var(--good);border-color:var(--good);color:#fff}
+.check-item[aria-pressed="true"] .txt{color:var(--muted);text-decoration:line-through}
+
+/* eww */
+.eww{margin-top:44px;border:1.5px dashed var(--line);border-radius:16px;padding:24px 26px;background:var(--surface)}
+.eww h2{font-size:1.15rem;margin:.2em 0 .6em}
+.eww p{color:var(--muted);font-size:.96rem}
+footer{color:var(--muted);font-size:.9rem;margin-top:36px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="kicker">劣化道場 ・ 仙人形式</span>
+  <h1 class="serif">工事挨拶の劣化道場</h1>
+  <p class="q">隣で足場を組むなら、紙一枚でもいいから、まず一言連絡があるべきではないか。隣接しているのだから。なぜその一言が消えたのか。現場の若い作業員のせいなのか、それとも企業の上司の常識が劣化したのか。</p>
+  <div class="verdict">
+    <p class="big">結論：一言あるべきである。紙一枚で足りる。それが無いのは、現場の個人の怠慢というより、挨拶が「工程」から外れた構造の問題である。</p>
+    <p>挨拶は礼儀の飾りではない。騒音・落下物・視線・防犯という実害への、最も安い安全装置である。それを工程表にも見積にも入れなければ、誰の仕事でもなくなり、やがて誰もしなくなる。常識とは、人の心がけではなく、仕組みに入って初めて残るものだ。</p>
+  </div>
+  <div class="sage disciple"><div class="face">弟</div><div>
+    <div class="who">弟子</div>
+    <p>仙人、足場が組み上がってから気づくんですよ。音はする、シートははためく、窓の外に人がいる。何の工事で、いつまでなのか、誰に言えばいいのかも分からない。</p>
+  </div></div>
+  <div class="sage"><div class="face">仙</div><div>
+    <div class="who">仙人</div>
+    <p>うむ。分からぬことが、不安を何倍にもする。今日は九つの門をくぐり、「なぜ一言が消えたか」と「どう立て直すか」を学ぶ。特定の土地や企業の話ではない。どこでも起きる、一般の話じゃ。</p>
+  </div></div>
+</header>
+
+<nav class="gates" aria-label="門の一覧">
+  <a href="#g1">一門 工程</a><a href="#g2">二門 紙一枚</a><a href="#g3">三門 法律</a>
+  <a href="#g4">四門 劣化の仕組み</a><a href="#g5">五門 連鎖図</a><a href="#g6">六門 立て直し</a>
+  <a href="#g7">七門 受け方</a><a href="#g8">八門 見分け表</a><a href="#g9">九門 まとめ</a>
+  <a href="#quiz">クイズ</a><a href="#check">チェック</a>
+</nav>
+
+<section class="gate" id="g1">
+  <div class="gate-head"><span class="gate-num">一門</span><h2 class="serif">挨拶は礼儀ではなく、工程である</h2></div>
+  <p>「挨拶くらい」と言う者は、足場が何をもたらすかを知らぬ。足場が立つということは、隣の暮らしに次のものが入り込むということじゃ。</p>
+  <div class="risks">
+    <div class="risk"><b>騒音と振動</b><span>金属パイプの組み立て・解体は、工事の中で最も大きな音が出る工程の一つ。早朝に始まれば、寝ている者を叩き起こす。</span></div>
+    <div class="risk"><b>落下物</b><span>工具・金具・部材は落ちるものとして設計するのが現場の常識。隣地や車、カーポートの上に落ちれば破損とけがの危険がある。</span></div>
+    <div class="risk"><b>飛散</b><span>塗料・ほこり・切粉は風に乗る。洗濯物や車に付けば、洗い直しと賠償の話になる。</span></div>
+    <div class="risk"><b>視線</b><span>足場の上は、普段は誰も立たない高さ。窓や庭が上から見下ろされる生活が、数週間続く。</span></div>
+    <div class="risk"><b>防犯上の足場</b><span>足場は作業員の道であると同時に、侵入者の階段にもなる。隣家にとっても、自宅の窓へ近づく足場が増える。</span></div>
+    <div class="risk"><b>風とシート</b><span>養生シートは風を受けて大きな力を受ける。はためく音、留め具の緩み、強風時の倒壊・飛散の心配が隣にも及ぶ。</span></div>
+  </div>
+  <p>これだけのものを持ち込む側が、何も言わずに始める。それは「礼儀を欠いた」のではない。<strong class="key">危険と不便の予測可能性を、隣から奪った</strong>のじゃ。</p>
+  <div class="note"><p><strong>挨拶の本当の働き</strong>は、好感度を上げることではない。「いつ・何が・どれくらい起きるか」を先に知らせることで、隣が心構えと対策（洗濯物を干さない、車を移す、窓を閉める）をできるようにすること。つまり挨拶は、安全管理の一部であり、工程の一部である。</p></div>
+  <p>逆に言えば、挨拶を工程に入れていない会社は、安全管理の設計が一つ欠けている。現場の若者が悪いのでも、近隣が神経質なのでもない。設計の問題じゃ。</p>
+</section>
+
+<section class="gate" id="g2">
+  <div class="gate-head"><span class="gate-num">二門</span><h2 class="serif">紙一枚で足りる連絡の中身</h2></div>
+  <p>立派な説明会など要らぬ。隣が知りたいのは、次の六つだけじゃ。</p>
+  <ol>
+    <li><strong>工事の内容</strong> ― 何を建てる・直すのか</li>
+    <li><strong>日程</strong> ― いつ始まり、いつ終わる予定か。足場を組む日・外す日</li>
+    <li><strong>作業時間</strong> ― 何時から何時までか</li>
+    <li><strong>大きな音の出る日</strong> ― 解体・足場・コンクリート打設など</li>
+    <li><strong>連絡先</strong> ― 困ったときに、すぐつながる番号</li>
+    <li><strong>責任者の名前</strong> ― 判断できる者の名前。これが肝である</li>
+  </ol>
+  <p>特に六つ目。コールセンターの番号だけが書かれた紙は、連絡先の形をしていても、責任の所在を隠している。名前のある責任者がいて初めて、隣は「言えば届く」と思える。</p>
+  <h3>そのまま使える文面</h3>
+  <div class="tpl"><pre id="tpl-greeting">工事のお知らせとご挨拶
+
+近隣の皆様へ
+
+このたび、下記の工事を行います。
+ご迷惑をおかけしますが、よろしくお願いいたします。
+
+■ 工事内容：○○工事（足場を設置して作業します）
+■ 工事期間：○月○日 〜 ○月○日（予定）
+■ 足場の設置：○月○日 ／ 解体：○月○日（予定）
+■ 作業時間：午前○時 〜 午後○時
+■ 大きな音が出る日：○月○日（足場組立）、○月○日（解体）
+■ 配慮事項：落下物・飛散防止のため養生を行い、
+　作業終了後は周辺を清掃します。
+
+■ 施工会社：○○株式会社
+■ 現場責任者：○○ ○○
+■ 連絡先：○○○-○○○○-○○○○（作業時間内は現場へ直通）
+
+ご不明な点やお気づきのことがあれば、
+上記連絡先までお知らせください。</pre></div>
+  <button class="copy-btn" data-copy="tpl-greeting">この文面をコピー</button><span class="copy-msg" aria-live="polite"></span>
+  <div class="note"><p>不在の家には郵便受けへ入れ、後日あらためて顔を出す。紙だけ、口頭だけ、ではなく<strong>紙＋口頭の二重</strong>が基本。紙は記録になり、口頭は顔が見える。どちらか一方では弱い。</p></div>
+</section>
+
+<section class="gate" id="g3">
+  <div class="gate-head"><span class="gate-num">三門</span><h2 class="serif">法律の線引き ― 義務と常識は別物</h2></div>
+  <p>ここは正確に分ける。感情で「違法だ」と言うと、かえって話が弱くなる。</p>
+  <div class="tblwrap"><table>
+    <tr><th style="width:30%">場面</th><th>法律上の扱い（一般論）</th></tr>
+    <tr><td><strong>自敷地内だけで完結する工事</strong></td>
+        <td>近隣への挨拶そのものが、常に法的義務になるわけではない。自治体の条例で、中高層の建物など一定規模以上に説明会や標識設置が義務づけられる場合があるが、通常の小規模工事では「挨拶なし＝即違法」とは言えないことが多い。</td></tr>
+    <tr><td><strong>隣地やその上空を使う場合</strong><br>（足場の越境、隣地への立ち入り、材料の搬入など）</td>
+        <td>民法209条の隣地使用権により、必要な範囲で隣地を使える場合があるが、その際は<strong>あらかじめ、目的・日時・場所・方法を隣地の所有者と使用者に通知しなければならない</strong>。通知が困難な場合でも、使用開始後すみやかに通知する必要がある。さらに、<strong>相手にとって損害が最も少ない方法を選ぶ義務</strong>があり、損害が出れば償金の請求もありうる。</td></tr>
+    <tr><td><strong>住家への立ち入り</strong></td>
+        <td>民法209条ただし書きにより、<strong>居住者の承諾がなければ立ち入れない</strong>。通知だけでは足りない。</td></tr>
+  </table></div>
+  <div class="warn"><p><strong>劣化の正体はここにある。</strong>「法律で義務づけられていないから、しなくてよい」。この置き換えが進むと、法の最低限がそのまま常識の上限になる。法律は「罰せられる線」であって、「まともな会社の振る舞い」の線ではない。挨拶は、違法かどうかではなく、隣に実害と不安を持ち込む側の当然の負担として行うものじゃ。</p></div>
+  <p>なお、落下物や飛散で実際に損害が出れば、挨拶の有無とは別に賠償責任の問題になる。事前に知らせ、対策を約束しておくことは、業者自身を守る記録にもなる。</p>
+</section>
+
+<section class="gate" id="g4">
+  <div class="gate-head"><span class="gate-num">四門</span><h2 class="serif">劣化の仕組み ― なぜ一言が消えたか</h2></div>
+  <p>「最近の若者は常識がない」では説明にならぬ。年代や性別の問題ではなく、構造の問題として見るのじゃ。理由は七つある。</p>
+
+  <div class="cause"><h3><span class="n">1</span>住む人と、建てる人の分離</h3>
+    <p>注文住宅なら、施主は将来の隣人であり、挨拶は自分のためでもある。しかし建売や分譲では、<strong>住む人はまだいない</strong>。近隣は顧客ではない。顧客でない者への配慮は、売上に直結しないため、真っ先に削られる。</p></div>
+
+  <div class="cause"><h3><span class="n">2</span>分業と下請けの多層化で、責任が消える</h3>
+    <p>建築主、元請、施工会社、足場専門業者。足場を組む者は「言われた日に組むだけ」、元請は「現場に任せている」、建築主は「業者に任せている」。<strong>誰の仕事か決まっていない仕事は、誰もしない。</strong>挨拶は、その空白に落ちた。</p></div>
+
+  <div class="cause"><h3><span class="n">3</span>挨拶が工程表と見積に入っていない</h3>
+    <p>工程表に「近隣挨拶」の行がなく、見積にその工数がなければ、挨拶は担当者の善意と残業でしか行われない。善意に頼る仕事は、忙しい現場から消えていく。<strong>入っていない仕事は、存在しない仕事と同じ</strong>じゃ。</p></div>
+
+  <div class="cause"><h3><span class="n">4</span>説明の丸投げと、責任者の不在</h3>
+    <p>判断権限のない担当者に説明だけを任せると、その者は資料を渡し、謝ることしかできない。約束も、変更の決定もできない。近隣から見れば「責任者が来ない」のであり、後で「聞いていない」と言われる不安が残る。問題は来た個人ではなく、<strong>判断できる者を出さない会社の設計</strong>である。</p></div>
+
+  <div class="cause"><h3><span class="n">5</span>法的最低限 ＝ 常識、という置き換え</h3>
+    <p>「条例の対象外だから説明は不要」。法を守ることが、そのまま誠実さの証明にすり替わる。最低限を守る会社と、まともな会社は違うのだが、その区別が社内で語られなくなった。</p></div>
+
+  <div class="cause"><h3><span class="n">6</span>クレーム対応コストの外部化</h3>
+    <p>挨拶をしないと、不安・監視・問い合わせ・写真撮影といった負担は近隣が負う。業者は半日の手間を省ける。つまり<strong>無連絡の方が得</strong>という計算が成り立ってしまう。さらに「挨拶に行くと要望が増える」と学習すれば、黙ることが合理的な選択になる。</p></div>
+
+  <div class="cause"><h3><span class="n">7</span>工期と原価の圧力</h3>
+    <p>工期は短く、原価は厳しい。挨拶回りの半日は、目に見える成果を生まない。圧力のかかる現場では、成果の見えない仕事から削られる。だが、その半日を削った代償は、クレーム対応と評判の悪化として、後で何倍にもなって返ってくる。</p></div>
+
+  <div class="note"><p>七つに共通するのは、<strong>「挨拶しない方が、その場では得をする」構造</strong>じゃ。個人の常識を嘆いても直らぬ。得と損の計算そのものを変える必要がある。</p></div>
+</section>
+
+<section class="gate" id="g5">
+  <div class="gate-head"><span class="gate-num">五門</span><h2 class="serif">劣化の連鎖図 ― 不安は音を大きくする</h2></div>
+  <div class="chain" role="img" aria-label="連鎖図：挨拶なしから不安が生まれ、小さな音も大きく感じられ、クレームになり、現場が硬化し、次の現場でも挨拶なしになる循環">
+  <svg viewBox="0 0 360 560" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path class="arrhead" d="M0,0 L7,3 L0,6 Z"/></marker>
+      <marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path class="loophead" d="M0,0 L7,3 L0,6 Z"/></marker>
+    </defs>
+    <rect class="box hot" x="60" y="8" width="240" height="52" rx="12"/>
+    <text x="180" y="32" text-anchor="middle">挨拶・事前連絡なし</text>
+    <text class="sub" x="180" y="50" text-anchor="middle">紙一枚すら無い</text>
+    <path class="arr" d="M180,62 L180,86" marker-end="url(#ah)"/>
+    <rect class="box" x="60" y="90" width="240" height="52" rx="12"/>
+    <text x="180" y="114" text-anchor="middle">近隣の不安</text>
+    <text class="sub" x="180" y="132" text-anchor="middle">何の工事か、いつまでか分からない</text>
+    <path class="arr" d="M180,144 L180,168" marker-end="url(#ah)"/>
+    <rect class="box" x="60" y="172" width="240" height="52" rx="12"/>
+    <text x="180" y="196" text-anchor="middle">小さな音も大きく感じる</text>
+    <text class="sub" x="180" y="214" text-anchor="middle">身構えている耳は、音を増幅する</text>
+    <path class="arr" d="M180,224 L180,248" marker-end="url(#ah)"/>
+    <rect class="box" x="60" y="252" width="240" height="52" rx="12"/>
+    <text x="180" y="276" text-anchor="middle">クレーム・対立</text>
+    <text class="sub" x="180" y="294" text-anchor="middle">音の苦情の形で、不信が噴き出す</text>
+    <path class="arr" d="M180,304 L180,328" marker-end="url(#ah)"/>
+    <rect class="box" x="60" y="332" width="240" height="52" rx="12"/>
+    <text x="180" y="356" text-anchor="middle">現場の硬化</text>
+    <text class="sub" x="180" y="374" text-anchor="middle">「近隣は面倒だ」という学習</text>
+    <path class="arr" d="M180,384 L180,408" marker-end="url(#ah)"/>
+    <rect class="box cool" x="60" y="412" width="240" height="52" rx="12"/>
+    <text x="180" y="436" text-anchor="middle">次の現場でも挨拶なし</text>
+    <text class="sub" x="180" y="454" text-anchor="middle">関わらない方が得だ、と結論する</text>
+    <path class="loop" d="M60,438 C14,438 14,34 56,34" marker-end="url(#ah2)"/>
+    <text class="sub" x="180" y="496" text-anchor="middle">破線：この循環が、劣化を固定する</text>
+    <text class="sub" x="180" y="518" text-anchor="middle">断つ場所は一番上 ― 最初の紙一枚</text>
+  </svg>
+  </div>
+  <p>注目すべきは、クレームの多くが音そのものではなく、<strong class="key">「何も言われなかった」という不信</strong>から生まれる点じゃ。事前に「○日に大きな音が出ます」と知らされていれば、同じ音でも受け止め方が違う。予測できる不便は我慢でき、予測できない不便は攻撃に感じられる。</p>
+  <p>そして現場は、クレームを受けて「近隣は面倒だ」と学ぶ。次はもっと関わらなくなる。これが連鎖であり、常識の劣化が自己増殖する仕組みである。</p>
+</section>
+
+<section class="gate" id="g6">
+  <div class="gate-head"><span class="gate-num">六門</span><h2 class="serif">立て直しの仕組み ― 業者側</h2></div>
+  <p>立て直しは精神論ではできぬ。挨拶を「心がけ」から「工程」に戻すことじゃ。</p>
+  <ol>
+    <li><strong>工程表に「近隣挨拶」の行を入れる。</strong>足場設置の数日前を期限とし、完了をチェックする。行があれば、仕事として存在する。</li>
+    <li><strong>見積に工数を入れる。</strong>半日分の人件費を原価として認める。タダの善意に頼る設計をやめる。</li>
+    <li><strong>責任者が来る。</strong>判断できる者が顔を出し、名前と直通連絡先を残す。説明担当だけを送るのは、責任の所在を隠す行為と受け取られる。</li>
+    <li><strong>紙＋口頭の二重にする。</strong>不在なら郵便受け＋後日の再訪。どちらか一方で済ませない。</li>
+    <li><strong>記録を残す。</strong>いつ、どの範囲に配ったかを記録する。後日の「聞いていない」争いを防ぎ、会社自身を守る。</li>
+    <li><strong>変更したら、再び知らせる。</strong>日程のずれ、音の出る日の変更は、最初の挨拶と同じ重さを持つ。</li>
+    <li><strong>苦情の窓口を一本化する。</strong>現場・営業・コールセンターに分散させず、責任者に集約する。</li>
+  </ol>
+  <div class="note"><p>挨拶はコストではない。<strong>クレーム対応・工期遅延・評判悪化に対する保険</strong>である。半日の挨拶で防げる対立は、一度起きれば何日もかかる。</p></div>
+</section>
+
+<section class="gate" id="g7">
+  <div class="gate-head"><span class="gate-num">七門</span><h2 class="serif">近隣側の受け方 ― 怒りではなく記録で</h2></div>
+  <p>挨拶が無かった側にも、やり方がある。現場の作業員に怒鳴っても、彼らは日程も設計も変えられない。効くのは、記録と文面じゃ。</p>
+  <ol>
+    <li><strong>記録する。</strong>日時、音や作業の内容、写真。感情ではなく事実を残す。</li>
+    <li><strong>文面で伝える。</strong>口頭は「聞いていない」で消える。紙やメールは残る。</li>
+    <li><strong>責任者を指定する。</strong>「判断できる責任者の方から、書面で回答を」と求める。担当者任せにしない。</li>
+    <li><strong>期限を切る。</strong>「○日までに」と期限のない依頼は、後回しにされる。</li>
+    <li><strong>宛先は元請・建築主へ。</strong>足場専門業者ではなく、工事全体に責任を持つ側へ出す。</li>
+    <li><strong>それでも動かなければ</strong>、自治体の建築・相談窓口や、弁護士相談という一般的な次の手がある。</li>
+  </ol>
+  <h3>そのまま使える依頼文</h3>
+  <div class="tpl"><pre id="tpl-request">○○株式会社　現場責任者様
+
+隣接する住居の者です。
+足場設置にあたり、事前のご連絡がありませんでした。
+今後の工事について、下記をお知らせください。
+
+・工事内容と期間、作業時間
+・大きな音が出る日
+・落下物・飛散への対策
+・責任者のお名前と、すぐつながる連絡先
+
+お手数ですが、○月○日までに
+書面またはメールでご回答をお願いいたします。
+
+今後は、日程に変更がある場合も
+事前にご連絡いただけると助かります。</pre></div>
+  <button class="copy-btn" data-copy="tpl-request">この文面をコピー</button><span class="copy-msg" aria-live="polite"></span>
+  <p>文面の要点は、責めることではなく、<strong class="key">「知らせる」という工程を相手に作らせること</strong>じゃ。相手が一度紙を出せば、次からは連絡が来るようになる。</p>
+</section>
+
+<section class="gate" id="g8">
+  <div class="gate-head"><span class="gate-num">八門</span><h2 class="serif">よい業者・悪い業者の見分け表</h2></div>
+  <p>挨拶の有無は、会社の管理水準を映す鏡である。工事の質そのものにも通じる。</p>
+  <div class="tblwrap"><table>
+    <tr><th style="width:26%">見る場所</th><th style="width:37%">よい業者</th><th>悪い業者</th></tr>
+    <tr><td>開始前の連絡</td><td class="good">数日前に紙＋口頭で知らせる</td><td class="bad">足場が立って初めて気づく</td></tr>
+    <tr><td>責任者の名前</td><td class="good">名前と直通連絡先が明記</td><td class="bad">会社名とコールセンターだけ</td></tr>
+    <tr><td>連絡のつながり</td><td class="good">作業時間内に現場へ届く</td><td class="bad">たらい回し、折り返しなし</td></tr>
+    <tr><td>音の予告</td><td class="good">大きな音の日を先に知らせる</td><td class="bad">予告なく早朝から大音量</td></tr>
+    <tr><td>変更の連絡</td><td class="good">ずれれば再び知らせる</td><td class="bad">言われた日程が勝手に延びる</td></tr>
+    <tr><td>質問への回答</td><td class="good">期限を決めて書面で答える</td><td class="bad">「確認します」で消える</td></tr>
+    <tr><td>養生と清掃</td><td class="good">落下・飛散対策と毎日の清掃</td><td class="bad">シートは破れ、道路にゴミ</td></tr>
+    <tr><td>説明に来る者</td><td class="good">判断できる責任者が来る</td><td class="bad">権限のない担当に丸投げ</td></tr>
+  </table></div>
+  <p>一項目だけなら偶然もある。しかし三つ、四つと重なれば、それは個人のミスではなく、会社の仕組みそのものが劣化している証拠じゃ。</p>
+</section>
+
+<section class="gate" id="g9">
+  <div class="gate-head"><span class="gate-num">九門</span><h2 class="serif">まとめ ― 常識は工程に入って残る</h2></div>
+  <div class="sage disciple"><div class="face">弟</div><div>
+    <div class="who">弟子</div>
+    <p>結局、企業の上司に常識がない、ということですか。</p>
+  </div></div>
+  <div class="sage"><div class="face">仙</div><div>
+    <div class="who">仙人</div>
+    <p>半分は当たっておる。だが正確には、上司個人の常識の問題というより、<strong>挨拶を工程から外した会社の設計</strong>の問題じゃ。工程表に無く、見積に無く、責任者が出てこない。その設計を決めているのは、確かに上層部である。</p>
+    <p>足場を組むなら、紙一枚でも一言あるべきだ。それは礼儀ではなく、隣に持ち込む騒音・落下物・視線・不安への、最も安い対策である。法律が義務づけていないことは、しなくてよい理由にはならぬ。</p>
+    <p>そして近隣の側も、怒りではなく記録と文面で応じること。相手に「知らせる工程」を作らせることが、次の一言を取り戻す道じゃ。</p>
+    <p><strong class="key">常識とは、人の心がけではない。工程表の一行である。</strong>その一行を戻すことが、劣化を止める唯一の方法じゃよ。</p>
+  </div></div>
+</section>
+
+<section class="gate" id="quiz">
+  <div class="gate-head"><span class="gate-num">確認</span><h2 class="serif">三択クイズ ― 修行の確認</h2></div>
+
+  <div class="quiz-q" data-answer="1">
+    <p class="q">問一：自敷地内だけで完結する小規模工事で、近隣挨拶が無かった。法律上は？</p>
+    <div class="choices">
+      <button type="button">挨拶が無い時点で、常に違法である</button>
+      <button type="button">挨拶自体が常に法的義務とは限らない。ただし常識と法律は別物である</button>
+      <button type="button">近隣は一切文句を言えない</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="2">
+    <p class="q">問二：足場が隣地の上空にかかり、隣地へ立ち入る必要がある。民法209条では？</p>
+    <div class="choices">
+      <button type="button">何も言わずに使ってよい。後で謝れば済む</button>
+      <button type="button">工事が終わってから知らせればよい</button>
+      <button type="button">あらかじめ目的・日時・場所・方法を通知し、損害が最も少ない方法を選ぶ。住家への立入りは居住者の承諾が要る</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+  </div>
+
+  <div class="quiz-q" data-answer="0">
+    <p class="q">問三：挨拶が消えた一番の構造的原因は？</p>
+    <div class="choices">
+      <button type="button">挨拶が工程表と見積に入っておらず、誰の仕事でもなくなったこと</button>
+      <button type="button">現場の若い作業員に常識が無いこと</button>
+      <button type="button">近隣が神経質になりすぎたこと</button>
+    </div>
+    <div class="feedback" aria-live="polite"></div>
+  </div>
+  <p class="score" id="score" aria-live="polite"></p>
+</section>
+
+<section class="gate" id="check">
+  <div class="gate-head"><span class="gate-num">実践</span><h2 class="serif">チェックリスト</h2></div>
+  <p>項目を押すと印が付きます（この画面の中だけの印です）。</p>
+  <div class="checks">
+    <div class="check-col">
+      <h3>業者側 ― 挨拶を工程に戻す</h3>
+      <div class="check-list">
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">工程表に「近隣挨拶」の行と期限がある</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">見積に挨拶の工数が入っている</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">判断できる責任者が顔を出す</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">紙に内容・日程・作業時間・音の日がある</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">責任者名と直通連絡先が書いてある</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">不在宅は郵便受け＋後日の再訪</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">配布の日時と範囲を記録した</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">日程変更時は再び知らせる決まりがある</span></button>
+      </div>
+    </div>
+    <div class="check-col">
+      <h3>近隣側 ― 記録と文面で受ける</h3>
+      <div class="check-list">
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">日時・内容・写真で記録している</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">口頭ではなく文面で伝えた</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">判断できる責任者の回答を求めた</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">回答の期限を切った</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">宛先は元請・建築主になっている</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">工事内容・期間・音の日を聞いた</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">落下物・飛散の対策を聞いた</span></button>
+        <button type="button" class="check-item" aria-pressed="false"><span class="mark">✓</span><span class="txt">変更時の事前連絡を約束させた</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="eww" id="eww-text-start">
+  <h2 class="serif">読み上げ用テキスト（eww + Piper 用）</h2>
+  <p>工事挨拶の劣化道場。隣で足場を組むなら、紙一枚でもいいから、まず一言連絡があるべきではないか。隣接しているのだから。なぜその一言が消えたのか。現場の若い作業員のせいなのか、それとも企業の上司の常識が劣化したのか。結論。一言あるべきである。紙一枚で足りる。それが無いのは、現場の個人の怠慢というより、挨拶が工程から外れた構造の問題である。挨拶は礼儀の飾りではない。騒音、落下物、視線、防犯という実害への、最も安い安全装置である。それを工程表にも見積にも入れなければ、誰の仕事でもなくなり、やがて誰もしなくなる。常識とは、人の心がけではなく、仕組みに入って初めて残るものだ。</p>
+  <p>一門。挨拶は礼儀ではなく、工程である。足場が立つということは、隣の暮らしに次のものが入り込むということだ。騒音と振動。金属パイプの組み立てと解体は、工事の中で最も大きな音が出る工程の一つである。落下物。工具や金具は落ちるものとして設計するのが現場の常識であり、隣地や車に落ちれば破損とけがの危険がある。飛散。塗料やほこりは風に乗る。視線。足場の上は普段は誰も立たない高さであり、窓や庭が上から見下ろされる生活が数週間続く。防犯上の足場。足場は作業員の道であると同時に、侵入者の階段にもなる。風とシート。養生シートは風を受けて大きな力を受ける。これだけのものを持ち込む側が何も言わずに始める。それは礼儀を欠いたのではなく、危険と不便の予測可能性を隣から奪ったのである。挨拶の本当の働きは、いつ、何が、どれくらい起きるかを先に知らせることで、隣が心構えと対策をできるようにすること。つまり挨拶は安全管理の一部であり、工程の一部である。</p>
+  <p>二門。紙一枚で足りる連絡の中身。隣が知りたいのは六つだけである。工事の内容。日程。作業時間。大きな音の出る日。連絡先。そして責任者の名前。特に六つ目が肝である。コールセンターの番号だけが書かれた紙は、連絡先の形をしていても、責任の所在を隠している。名前のある責任者がいて初めて、隣は言えば届くと思える。不在の家には郵便受けへ入れ、後日あらためて顔を出す。紙だけ、口頭だけではなく、紙と口頭の二重が基本である。</p>
+  <p>三門。法律の線引き。義務と常識は別物である。自敷地内だけで完結する工事では、近隣への挨拶そのものが常に法的義務になるわけではない。自治体の条例で中高層の建物など一定規模以上に説明が義務づけられる場合があるが、通常の小規模工事では、挨拶なしが即違法とは言えないことが多い。一方、隣地やその上空を使う場合、民法二百九条の隣地使用権により必要な範囲で隣地を使える場合があるが、その際はあらかじめ目的、日時、場所、方法を隣地の所有者と使用者に通知しなければならない。さらに相手にとって損害が最も少ない方法を選ぶ義務があり、損害が出れば償金の請求もありうる。住家への立ち入りは、居住者の承諾がなければできない。劣化の正体は、法律で義務づけられていないからしなくてよい、という置き換えにある。法の最低限がそのまま常識の上限になる。法律は罰せられる線であって、まともな会社の振る舞いの線ではない。</p>
+  <p>四門。劣化の仕組み。なぜ一言が消えたか。年代や性別の問題ではなく、構造の問題として見る。理由は七つある。一つ、住む人と建てる人の分離。建売や分譲では住む人はまだいない。近隣は顧客ではないため、配慮は真っ先に削られる。二つ、分業と下請けの多層化で責任が消える。誰の仕事か決まっていない仕事は、誰もしない。三つ、挨拶が工程表と見積に入っていない。入っていない仕事は、存在しない仕事と同じである。四つ、説明の丸投げと責任者の不在。判断権限のない担当者は資料を渡し謝ることしかできない。問題は来た個人ではなく、判断できる者を出さない会社の設計である。五つ、法的最低限イコール常識という置き換え。六つ、クレーム対応コストの外部化。挨拶をしないと不安と監視の負担は近隣が負い、業者は半日の手間を省ける。無連絡の方が得という計算が成り立つ。七つ、工期と原価の圧力。成果の見えない仕事から削られる。七つに共通するのは、挨拶しない方がその場では得をする構造である。</p>
+  <p>五門。劣化の連鎖図。挨拶なしから近隣の不安が生まれ、小さな音も大きく感じられ、クレームと対立になり、現場が硬化し、次の現場でも挨拶なしになる。この循環が劣化を固定する。クレームの多くは音そのものではなく、何も言われなかったという不信から生まれる。事前に大きな音の日を知らされていれば、同じ音でも受け止め方が違う。予測できる不便は我慢でき、予測できない不便は攻撃に感じられる。断つ場所は一番上、最初の紙一枚が最も安い。</p>
+  <p>六門。立て直しの仕組み、業者側。挨拶を心がけから工程に戻す。工程表に近隣挨拶の行を入れる。見積に工数を入れる。判断できる責任者が来る。紙と口頭の二重にする。配布の記録を残す。変更したら再び知らせる。苦情の窓口を一本化する。挨拶はコストではなく、クレーム対応と工期遅延と評判悪化に対する保険である。</p>
+  <p>七門。近隣側の受け方。怒りではなく記録で応じる。日時と内容と写真で記録する。口頭ではなく文面で伝える。判断できる責任者の回答を求める。期限を切る。宛先は足場専門業者ではなく元請や建築主へ出す。それでも動かなければ、自治体の相談窓口や弁護士相談という次の手がある。文面の要点は責めることではなく、知らせるという工程を相手に作らせることである。</p>
+  <p>八門。よい業者と悪い業者の見分け表。開始前の連絡、責任者の名前、連絡のつながり、音の予告、変更の連絡、質問への回答、養生と清掃、説明に来る者。この八つを見る。一項目だけなら偶然もあるが、三つ四つと重なれば、それは個人のミスではなく会社の仕組みそのものが劣化している証拠である。</p>
+  <p>九門。まとめ。企業の上司に常識がない、という見方は半分当たっている。だが正確には、上司個人の常識の問題というより、挨拶を工程から外した会社の設計の問題である。その設計を決めているのは、確かに上層部である。足場を組むなら、紙一枚でも一言あるべきだ。それは礼儀ではなく、隣に持ち込む騒音、落下物、視線、不安への最も安い対策である。法律が義務づけていないことは、しなくてよい理由にはならない。そして近隣の側も、怒りではなく記録と文面で応じること。常識とは人の心がけではない。工程表の一行である。その一行を戻すことが、劣化を止める唯一の方法である。</p>
+  <p>ここからは、本文にあった文面と表と確認事項を、読み上げ用にそのまま文章化して収録する。まず弟子と仙人のやり取り。弟子。仙人、足場が組み上がってから気づくんですよ。音はする、シートははためく、窓の外に人がいる。何の工事で、いつまでなのか、誰に言えばいいのかも分からない。仙人。うむ。分からぬことが、不安を何倍にもする。今日は九つの門をくぐり、なぜ一言が消えたかと、どう立て直すかを学ぶ。特定の土地や企業の話ではない。どこでも起きる、一般の話じゃ。</p>
+  <p>一門の補足。騒音と振動は、早朝に始まれば寝ている者を叩き起こす。落下物は隣地や車やカーポートの上に落ちれば破損とけがの危険がある。飛散は洗濯物や車に付けば洗い直しと賠償の話になる。視線は、普段は誰も立たない高さから窓や庭が見下ろされる生活が数週間続くことである。防犯上の足場は、隣家にとっても自宅の窓へ近づく足場が増えることである。風とシートは、はためく音、留め具の緩み、強風時の倒壊と飛散の心配を隣にも及ぼす。挨拶の働きは好感度を上げることではなく、洗濯物を干さない、車を移す、窓を閉めるといった対策を隣ができるようにすることである。挨拶を工程に入れていない会社は、安全管理の設計が一つ欠けている。現場の若者が悪いのでも、近隣が神経質なのでもない。設計の問題である。</p>
+  <p>二門の補足。隣が知りたい六つとは、工事の内容、つまり何を建てるか直すか。日程、つまりいつ始まりいつ終わる予定か、足場を組む日と外す日。作業時間、つまり何時から何時までか。大きな音の出る日、たとえば解体、足場、コンクリート打設の日。連絡先、つまり困ったときにすぐつながる番号。責任者の名前、つまり判断できる者の名前である。そのまま使える文面は次の通り。工事のお知らせとご挨拶。近隣の皆様へ。このたび、下記の工事を行います。ご迷惑をおかけしますが、よろしくお願いいたします。工事内容、まるまる工事、足場を設置して作業します。工事期間、まる月まる日からまる月まる日まで、予定。足場の設置、まる月まる日。解体、まる月まる日、予定。作業時間、午前まる時から午後まる時。大きな音が出る日、まる月まる日、足場組立。まる月まる日、解体。配慮事項、落下物と飛散防止のため養生を行い、作業終了後は周辺を清掃します。施工会社、まるまる株式会社。現場責任者、まるまる、まるまる。連絡先、まるまるまる、まるまるまるまる、まるまるまるまる、作業時間内は現場へ直通。ご不明な点やお気づきのことがあれば、上記連絡先までお知らせください。文面はここまで。不在の家には郵便受けへ入れ、後日あらためて顔を出す。紙は記録になり、口頭は顔が見える。どちらか一方では弱い。</p>
+  <p>三門の補足。ここは正確に分ける。感情で違法だと言うと、かえって話が弱くなる。自治体の条例では、中高層の建物など一定規模以上に説明会や標識設置が義務づけられる場合がある。隣地やその上空を使う場合とは、足場の越境、隣地への立ち入り、材料の搬入などである。通知が困難な場合でも、使用開始後すみやかに通知する必要がある。住家への立ち入りは通知だけでは足りず、居住者の承諾が要る。落下物や飛散で実際に損害が出れば、挨拶の有無とは別に賠償責任の問題になる。事前に知らせ、対策を約束しておくことは、業者自身を守る記録にもなる。</p>
+  <p>四門の補足。最近の若者は常識がない、では説明にならない。一つ目、住む人と建てる人の分離。注文住宅なら施主は将来の隣人であり、挨拶は自分のためでもある。しかし建売や分譲では住む人はまだいない。顧客でない者への配慮は売上に直結しないため、真っ先に削られる。二つ目、分業と下請けの多層化。建築主、元請、施工会社、足場専門業者。足場を組む者は言われた日に組むだけ、元請は現場に任せている、建築主は業者に任せている。挨拶はその空白に落ちた。三つ目、工程表と見積に入っていないこと。工程表に近隣挨拶の行がなく、見積にその工数がなければ、挨拶は担当者の善意と残業でしか行われない。善意に頼る仕事は忙しい現場から消えていく。四つ目、説明の丸投げと責任者の不在。判断権限のない担当者は約束も変更の決定もできない。近隣から見れば責任者が来ないのであり、後で聞いていないと言われる不安が残る。五つ目、法的最低限イコール常識という置き換え。条例の対象外だから説明は不要、と法を守ることが誠実さの証明にすり替わる。最低限を守る会社とまともな会社は違う。六つ目、クレーム対応コストの外部化。不安、監視、問い合わせ、写真撮影といった負担は近隣が負う。挨拶に行くと要望が増えると学習すれば、黙ることが合理的な選択になる。七つ目、工期と原価の圧力。挨拶回りの半日は目に見える成果を生まない。しかしその半日を削った代償は、クレーム対応と評判の悪化として後で何倍にもなって返ってくる。個人の常識を嘆いても直らない。得と損の計算そのものを変える必要がある。</p>
+  <p>五門の補足。連鎖図は次の順である。挨拶と事前連絡なし、紙一枚すら無い。近隣の不安、何の工事かいつまでか分からない。小さな音も大きく感じる、身構えている耳は音を増幅する。クレームと対立、音の苦情の形で不信が噴き出す。現場の硬化、近隣は面倒だという学習。次の現場でも挨拶なし、関わらない方が得だと結論する。そしてこの循環が劣化を固定する。事前に、まる日に大きな音が出ます、と知らされていれば、同じ音でも受け止め方が違う。現場はクレームを受けて近隣は面倒だと学び、次はもっと関わらなくなる。これが常識の劣化が自己増殖する仕組みである。</p>
+  <p>六門の補足。立て直しは精神論ではできない。一つ、工程表に近隣挨拶の行を入れ、足場設置の数日前を期限とし、完了をチェックする。行があれば仕事として存在する。二つ、見積に工数を入れ、半日分の人件費を原価として認める。タダの善意に頼る設計をやめる。三つ、責任者が来て、判断できる者が顔を出し、名前と直通連絡先を残す。説明担当だけを送るのは責任の所在を隠す行為と受け取られる。四つ、紙と口頭の二重にし、不在なら郵便受けと後日の再訪にする。五つ、記録を残し、いつどの範囲に配ったかを記録する。後日の聞いていない争いを防ぎ、会社自身を守る。六つ、変更したら再び知らせる。日程のずれや音の出る日の変更は、最初の挨拶と同じ重さを持つ。七つ、苦情の窓口を一本化し、現場、営業、コールセンターに分散させず責任者に集約する。半日の挨拶で防げる対立は、一度起きれば何日もかかる。</p>
+  <p>七門の補足。挨拶が無かった側にもやり方がある。現場の作業員に怒鳴っても、彼らは日程も設計も変えられない。効くのは記録と文面である。一つ、記録する。日時、音や作業の内容、写真。感情ではなく事実を残す。二つ、文面で伝える。口頭は聞いていないで消えるが、紙やメールは残る。三つ、責任者を指定し、判断できる責任者の方から書面で回答を、と求める。担当者任せにしない。四つ、期限を切る。まる日までに、と期限のない依頼は後回しにされる。五つ、宛先は元請や建築主へ出す。足場専門業者ではなく、工事全体に責任を持つ側へ出す。六つ、それでも動かなければ、自治体の建築や相談の窓口や、弁護士相談という一般的な次の手がある。そのまま使える依頼文は次の通り。まるまる株式会社、現場責任者様。隣接する住居の者です。足場設置にあたり、事前のご連絡がありませんでした。今後の工事について、下記をお知らせください。工事内容と期間、作業時間。大きな音が出る日。落下物と飛散への対策。責任者のお名前と、すぐつながる連絡先。お手数ですが、まる月まる日までに書面またはメールでご回答をお願いいたします。今後は、日程に変更がある場合も事前にご連絡いただけると助かります。依頼文はここまで。相手が一度紙を出せば、次からは連絡が来るようになる。</p>
+  <p>八門の補足。よい業者と悪い業者の見分け表を、行ごとに読み上げる。開始前の連絡。よい業者は数日前に紙と口頭で知らせる。悪い業者は足場が立って初めて気づく。責任者の名前。よい業者は名前と直通連絡先が明記されている。悪い業者は会社名とコールセンターだけである。連絡のつながり。よい業者は作業時間内に現場へ届く。悪い業者はたらい回しで折り返しが無い。音の予告。よい業者は大きな音の日を先に知らせる。悪い業者は予告なく早朝から大音量である。変更の連絡。よい業者はずれれば再び知らせる。悪い業者は言われた日程が勝手に延びる。質問への回答。よい業者は期限を決めて書面で答える。悪い業者は確認しますで消える。養生と清掃。よい業者は落下と飛散の対策と毎日の清掃をする。悪い業者はシートが破れ、道路にゴミがある。説明に来る者。よい業者は判断できる責任者が来る。悪い業者は権限のない担当に丸投げする。挨拶の有無は会社の管理水準を映す鏡であり、工事の質そのものにも通じる。</p>
+  <p>九門の補足。弟子。結局、企業の上司に常識がない、ということですか。仙人。半分は当たっておる。だが正確には、上司個人の常識の問題というより、挨拶を工程から外した会社の設計の問題じゃ。工程表に無く、見積に無く、責任者が出てこない。その設計を決めているのは、確かに上層部である。足場を組むなら、紙一枚でも一言あるべきだ。それは礼儀ではなく、隣に持ち込む騒音、落下物、視線、不安への最も安い対策である。法律が義務づけていないことは、しなくてよい理由にはならぬ。そして近隣の側も、怒りではなく記録と文面で応じること。相手に知らせる工程を作らせることが、次の一言を取り戻す道じゃ。常識とは、人の心がけではない。工程表の一行である。その一行を戻すことが、劣化を止める唯一の方法じゃよ。</p>
+  <p>三択クイズ、修行の確認。問一。自敷地内だけで完結する小規模工事で、近隣挨拶が無かった。法律上はどうか。選択肢一、挨拶が無い時点で常に違法である。選択肢二、挨拶自体が常に法的義務とは限らない。ただし常識と法律は別物である。選択肢三、近隣は一切文句を言えない。正解は選択肢二。挨拶自体は常に法的義務とは限らない。だからこそ、義務でないからしない、が劣化の入口になる。問二。足場が隣地の上空にかかり、隣地へ立ち入る必要がある。民法二百九条ではどうか。選択肢一、何も言わずに使ってよい。後で謝れば済む。選択肢二、工事が終わってから知らせればよい。選択肢三、あらかじめ目的、日時、場所、方法を通知し、損害が最も少ない方法を選ぶ。住家への立入りは居住者の承諾が要る。正解は選択肢三。問三。挨拶が消えた一番の構造的原因は何か。選択肢一、挨拶が工程表と見積に入っておらず、誰の仕事でもなくなったこと。選択肢二、現場の若い作業員に常識が無いこと。選択肢三、近隣が神経質になりすぎたこと。正解は選択肢一。工程表と見積に入っていない仕事は、誰の仕事でもなくなる。個人の常識ではなく、設計の問題である。</p>
+  <p>チェックリスト。業者側、挨拶を工程に戻す。工程表に近隣挨拶の行と期限がある。見積に挨拶の工数が入っている。判断できる責任者が顔を出す。紙に内容、日程、作業時間、音の日がある。責任者名と直通連絡先が書いてある。不在宅は郵便受けと後日の再訪。配布の日時と範囲を記録した。日程変更時は再び知らせる決まりがある。近隣側、記録と文面で受ける。日時、内容、写真で記録している。口頭ではなく文面で伝えた。判断できる責任者の回答を求めた。回答の期限を切った。宛先は元請や建築主になっている。工事内容、期間、音の日を聞いた。落下物と飛散の対策を聞いた。変更時の事前連絡を約束させた。</p>
+  <p id="eww-text-end">以上、工事挨拶の劣化道場、全九門と、クイズとチェックリストを終わる。一般論として書かれた道場です。個別の工事の法律判断は、自治体の窓口や専門家に確認してください。</p>
+</section>
+
+<footer>工事挨拶の劣化道場 ― 一般論として書かれた道場です。個別の工事の法律判断は、自治体の窓口や専門家に確認してください。</footer>
+</div>
+
+<script>
+(function(){
+  // copy buttons
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      var msg = btn.parentNode.querySelector(".copy-msg");
+      var text = el ? el.textContent : "";
+      function done(ok){ if(msg){ msg.textContent = ok ? "コピーしました" : "コピーできませんでした。文面を選んでコピーしてください"; } }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){done(true);}, function(){done(false);});
+      } else {
+        var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+        ta.select(); var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+        document.body.removeChild(ta); done(ok);
+      }
+    });
+  });
+
+  // quiz
+  var explanations = [
+    "その通り。挨拶自体は常に法的義務とは限らない。だからこそ「義務でないからしない」が劣化の入口になる。常識と法律は別物じゃ。",
+    "その通り。民法209条では事前通知と、損害が最も少ない方法の選択が求められ、住家への立入りには居住者の承諾が要る。",
+    "その通り。工程表と見積に入っていない仕事は、誰の仕事でもなくなる。個人の常識ではなく、設計の問題じゃ。"
+  ];
+  var answered = 0, correct = 0;
+  document.querySelectorAll(".quiz-q").forEach(function(q, qi){
+    var answer = parseInt(q.getAttribute("data-answer"), 10);
+    var fb = q.querySelector(".feedback");
+    var buttons = q.querySelectorAll(".choices button");
+    buttons.forEach(function(b, bi){
+      b.addEventListener("click", function(){
+        if(q.dataset.done) return;
+        q.dataset.done = "1";
+        answered++;
+        buttons[answer].classList.add("correct");
+        if(bi === answer){
+          correct++;
+          fb.className = "feedback show ok";
+          fb.textContent = "正解。" + explanations[qi];
+        } else {
+          b.classList.add("wrong");
+          fb.className = "feedback show ng";
+          fb.textContent = "惜しい。" + explanations[qi];
+        }
+        if(answered === 3){
+          document.getElementById("score").textContent =
+            "結果：3問中 " + correct + "問正解。" +
+            (correct === 3 ? "免許皆伝じゃ。紙一枚の重さが分かっておる。" :
+             correct === 2 ? "あと一歩。外した門をもう一度読むのじゃ。" :
+             "まだ修行が足りぬ。一門から読み直すのじゃ。");
+        }
+      });
+    });
+  });
+
+  // checklists (in-memory only)
+  document.querySelectorAll(".check-item").forEach(function(item){
+    item.addEventListener("click", function(){
+      var on = item.getAttribute("aria-pressed") === "true";
+      item.setAttribute("aria-pressed", on ? "false" : "true");
+    });
+  });
+})();
+</script>
+</body>
+</html>
