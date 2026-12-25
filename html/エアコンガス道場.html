@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>エアコンガス道場</title>
+
+<!-- レイアウト修正用 style ブロック（eww 等の狭い表示でも横にはみ出さないため） -->
+<style id="eww-layout-fix">
+  html, body { max-width: 100%; overflow-x: hidden; }
+  img, svg, video, canvas { max-width: 100%; height: auto; }
+  * { overflow-wrap: break-word; }
+  pre { white-space: pre-wrap; word-break: break-word; }
+  table { max-width: 100%; }
+</style>
+
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9eff3; --surface:#fbfcfd; --surface2:#eef4f7; --ink:#17242e; --muted:#54656f;
+    --line:#c9d6de; --cold:#0d6fb8; --cold-soft:#dceef9; --hot:#cf4a26; --hot-soft:#fbe7de;
+    --sage:#2e6b57; --sage-soft:#e0efe7; --gold:#9a6b12; --gold-soft:#f7ecd2;
+    --ok:#1d7a45; --ng:#b3261e; --shadow:0 10px 30px rgba(23,50,70,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d151d; --surface:#16212b; --surface2:#1c2a36; --ink:#e8f0f5; --muted:#a7b8c2;
+      --line:#334857; --cold:#5db4ec; --cold-soft:#17384f; --hot:#ff8a63; --hot-soft:#4a2a1e;
+      --sage:#7fc9a9; --sage-soft:#1d3a2f; --gold:#e3b959; --gold-soft:#3d3319;
+      --ok:#6fd598; --ng:#ff9a92; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+    line-height:1.85; font-size:16.5px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:22px 18px 70px}
+  h1,h2,h3{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;line-height:1.4}
+  p{margin:.55em 0}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center;padding:26px 10px 8px}
+  .seal{
+    width:74px;height:74px;margin:0 auto 14px;border-radius:50%;
+    background:var(--sage);color:#fff;display:grid;place-items:center;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:38px;font-weight:700;
+    box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){ .seal{color:#0d151d} }
+  .hero h1{font-size:clamp(30px,6vw,46px);margin:0 0 6px;letter-spacing:.06em}
+  .hero .sub{color:var(--muted);margin:0}
+  .hero .creed{
+    display:inline-block;margin-top:16px;padding:10px 20px;border-radius:999px;
+    background:var(--surface);border:1.5px solid var(--line);font-weight:700;
+  }
+  .creed .c{color:var(--cold)} .creed .h{color:var(--hot)}
+
+  /* ---------- gates & dialogue ---------- */
+  .gate{
+    background:var(--surface);border:1.5px solid var(--line);border-radius:22px;
+    padding:26px clamp(16px,4vw,36px) 30px;margin:30px 0;box-shadow:var(--shadow);
+  }
+  .gate-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .gate-no{
+    flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:var(--sage-soft);
+    color:var(--sage);display:grid;place-items:center;text-align:center;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:15px;line-height:1.25;
+  }
+  .gate-head h2{margin:0;font-size:clamp(21px,4.4vw,28px)}
+  .talk{display:flex;gap:10px;margin:14px 0;align-items:flex-start}
+  .who{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:17px;margin-top:2px;
+  }
+  .who.sen{background:var(--sage);color:#fff}
+  @media (prefers-color-scheme: dark){ .who.sen{color:#0d151d} }
+  .who.deshi{background:var(--gold-soft);color:var(--gold);border:1.5px solid var(--gold)}
+  .bubble{background:var(--surface2);border-radius:4px 16px 16px 16px;padding:10px 16px;flex:1;min-width:0}
+  .talk.deshi .bubble{background:var(--gold-soft)}
+  .bubble p{margin:.25em 0}
+  .key{font-weight:700}
+  .cold-t{color:var(--cold);font-weight:700} .hot-t{color:var(--hot);font-weight:700}
+  .note{color:var(--muted);font-size:.92em}
+  .callout{
+    border:1.5px dashed var(--gold);background:var(--gold-soft);border-radius:16px;
+    padding:14px 18px;margin:18px 0;
+  }
+  .callout p{margin:.3em 0}
+
+  /* ---------- boiling point scale ---------- */
+  .scale{margin:22px 4px 6px}
+  .scale-track{position:relative;height:18px;border-radius:999px;
+    background:linear-gradient(90deg,#1565c0 0%,#4db2e8 34%,#bfe3f5 52%,#f6c98b 78%,#e4572e 100%);}
+  .scale-mark{position:absolute;top:-7px;width:4px;height:32px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+  .scale-labels{position:relative;height:64px;margin-top:6px;font-size:.9em}
+  .scale-labels span{position:absolute;transform:translateX(-50%);text-align:center;width:110px;line-height:1.45}
+  .scale-labels b{display:block;font-size:1.05em}
+  @media (max-width:560px){ .scale-labels span{width:84px;font-size:.85em} }
+
+  /* ---------- cycle viz ---------- */
+  .viz{background:var(--surface2);border:1.5px solid var(--line);border-radius:18px;padding:16px clamp(8px,2.5vw,20px);margin:18px 0}
+  .mode-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+  .mode-btn{
+    border:2px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:8px 26px;font-weight:700;font-size:1.02em;
+  }
+  .mode-btn[aria-pressed="true"].cool{background:var(--cold);border-color:var(--cold);color:#fff}
+  .mode-btn[aria-pressed="true"].heat{background:var(--hot);border-color:var(--hot);color:#fff}
+  .cycle-svg{display:block;width:100%;max-width:680px;margin:0 auto}
+  .zone-room{fill:var(--cold-soft)} .zone-out{fill:var(--hot-soft)}
+  .zone-label{fill:var(--muted);font-weight:700}
+  .wall{stroke:var(--muted);stroke-width:3;stroke-dasharray:8 8}
+  .loop-pipe{fill:none;stroke:var(--line);stroke-width:17;stroke-linejoin:round}
+  .loop-flow{fill:none;stroke:var(--muted);stroke-width:3.5;stroke-linejoin:round;stroke-dasharray:2 12;stroke-linecap:round;opacity:.65;
+    animation:dashmove 1.1s linear infinite}
+  .loop-flow.reverse{animation-direction:reverse}
+  @keyframes dashmove{to{stroke-dashoffset:-14}}
+  .comp{cursor:pointer}
+  .comp .box{fill:var(--surface);stroke:var(--line);stroke-width:2.5}
+  .comp.active .box{stroke:var(--sage);stroke-width:5}
+  .comp .ttl{fill:var(--ink);font-weight:700}
+  .comp .sub{font-weight:700}
+  .comp .icon{fill:none;stroke:var(--muted);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+  .heat-label{font-weight:700}
+  .step-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  @media (max-width:560px){ .step-row{grid-template-columns:repeat(2,1fr)} }
+  .step-btn{
+    border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;
+    padding:8px 6px;font-weight:700;line-height:1.5;font-size:.95em;
+  }
+  .step-btn small{display:block;color:var(--muted);font-weight:400;font-size:.85em}
+  .step-btn[aria-pressed="true"]{border-color:var(--sage);background:var(--sage-soft)}
+  .step-desc{
+    margin-top:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;
+    padding:14px 18px;min-height:96px;
+  }
+  .step-desc h3{margin:0 0 4px;font-size:1.12em}
+  .step-desc p{margin:.2em 0}
+  .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:.9em;margin-top:10px}
+  .dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+
+  /* ---------- gas slider ---------- */
+  .slider-box{margin:6px 2px}
+  .gas-readout{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .gas-pct{font-size:clamp(38px,8vw,54px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .gas-state{font-weight:700;font-size:1.1em}
+  input[type="range"]{width:100%;height:44px;accent-color:var(--cold);cursor:pointer}
+  .slider-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.88em;margin-top:-6px}
+  .buckets{display:flex;gap:6px;margin:20px 0 4px}
+  .bucket{
+    flex:1;min-width:0;height:66px;position:relative;overflow:hidden;
+    background:var(--surface);border:2px solid var(--line);
+    clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);
+  }
+  .bucket .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#4db2e8,#1565c0);transition:height .25s}
+  .bucket-label{text-align:center;color:var(--muted);font-size:.9em}
+  .meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  @media (max-width:560px){ .meters{grid-template-columns:1fr} }
+  .meter{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+  .meter .m-label{color:var(--muted);font-size:.9em}
+  .meter .m-value{font-size:1.5em;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+  .meter-track{height:12px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:6px}
+  .meter-bar{height:100%;border-radius:999px;transition:width .25s,background .25s}
+  .wind{font-size:1.6em;letter-spacing:.35em;color:var(--cold);line-height:1.2;transition:opacity .25s}
+
+  /* ---------- home vs car ---------- */
+  .versus{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  @media (max-width:680px){ .versus{grid-template-columns:1fr} }
+  .vs-card{background:var(--surface2);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+  .vs-card h3{margin:0 0 2px;font-size:1.2em;text-align:center}
+  .vs-card .verdict{text-align:center;font-weight:700;margin:0 0 8px}
+  .vs-card svg{display:block;width:100%}
+  .vs-card ul{margin:10px 0 2px;padding-left:1.25em}
+  .vs-card li{margin:.3em 0}
+  .diagram-line{fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .diagram-fill{fill:var(--surface);stroke:var(--muted);stroke-width:3}
+  .diagram-text{fill:var(--ink);font-weight:700}
+  .diagram-sub{fill:var(--muted)}
+  .copper{fill:none;stroke:#b87333;stroke-width:5;stroke-linecap:round}
+  .hose{fill:none;stroke:#5a6b76;stroke-width:7;stroke-linecap:round}
+  .leak{fill:var(--hot)}
+  .leak-ring{fill:none;stroke:var(--hot);stroke-width:2.5;opacity:.8;animation:pulse 1.6s ease-out infinite}
+  @keyframes pulse{0%{opacity:.85}100%{opacity:.05}}
+
+  /* ---------- costs ---------- */
+  .cost-group h3{margin:22px 0 10px;font-size:1.15em}
+  .cost-row{margin:12px 0}
+  .cost-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .cost-head .name{font-weight:700}
+  .cost-head .val{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cost-track{position:relative;height:22px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);margin-top:3px}
+  .cost-bar{position:absolute;top:2px;bottom:2px;border-radius:6px;min-width:8px}
+  .cost-bar.home{background:linear-gradient(90deg,#4db2e8,#1565c0)}
+  .cost-bar.car{background:linear-gradient(90deg,#f0a35e,#cf4a26)}
+  .cost-bar.warn{background:repeating-linear-gradient(45deg,#cf4a26 0 10px,#a83a1d 10px 20px)}
+  .cost-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.82em;margin-top:2px}
+  .judge{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:stretch;margin:18px 0}
+  @media (max-width:680px){ .judge{grid-template-columns:1fr} .judge .arrow{transform:rotate(90deg);justify-self:center} }
+  .judge .j-box{background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:center}
+  .judge .j-box b{display:block;font-size:1.02em}
+  .judge .arrow{align-self:center;font-size:1.4em;color:var(--sage);font-weight:800}
+  .diy-list{list-style:none;margin:14px 0;padding:0}
+  .diy-list li{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .diy-list li:last-child{border-bottom:none}
+  .diy-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--hot-soft);color:var(--hot);
+    display:grid;place-items:center;font-weight:800;margin-top:3px}
+
+  /* ---------- quiz ---------- */
+  .quiz-q{background:var(--surface2);border:1.5px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+  .quiz-q h3{margin:0 0 12px;font-size:1.08em;line-height:1.6}
+  .quiz-opts{display:grid;gap:9px}
+  .quiz-opt{
+    text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:12px;padding:10px 16px;line-height:1.6;
+  }
+  .quiz-opt.correct{border-color:var(--ok);background:var(--sage-soft);font-weight:700}
+  .quiz-opt.wrong{border-color:var(--ng);opacity:.75}
+  .quiz-opt:disabled{cursor:default}
+  .quiz-exp{display:none;margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--surface);border:1.5px dashed var(--sage)}
+  .quiz-exp.show{display:block}
+  .quiz-exp p{margin:.2em 0}
+  .score{text-align:center;font-size:1.2em;font-weight:800;margin-top:20px}
+
+  /* ---------- eww text ---------- */
+  .eww{margin-top:44px;border-top:2px solid var(--line);padding-top:22px;color:var(--muted);font-size:.95em}
+  .eww h2{color:var(--ink);font-size:1.15em}
+  .eww .marker{font-family:ui-monospace,monospace;font-size:.85em;opacity:.7}
+  @media (prefers-reduced-motion: reduce){
+    .loop-flow,.leak-ring{animation:none}
+    .bucket .fill,.meter-bar,.wind{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="seal" aria-hidden="true">仙</div>
+    <h1>エアコンガス道場</h1>
+    <p class="sub">冷媒ガスとは何者か。家と車、漏れと修理の見分け方まで。</p>
+    <p class="creed">ガスは燃料ではない。<span class="c">熱を運ぶ</span>運搬役じゃ。</p>
+  </header>
+
+  <!-- ================= 一の門 ================= -->
+  <section class="gate">
+    <div class="gate-head"><div class="gate-no">一の<br>門</div><h2>ガスは「熱の運搬役」</h2></div>
+
+    <div class="talk deshi"><div class="who deshi">弟</div><div class="bubble">
+      <p>仙人、エアコンのガスって、使えば減る燃料みたいなものですか？</p>
+    </div></div>
+    <div class="talk"><div class="who sen">仙</div><div class="bubble">
+      <p>違うのじゃ。<span class="key">冷媒ガスは燃えて減るものではない。</span>密閉された回路の中をぐるぐる回り続け、<span class="cold-t">部屋の熱を吸い取り</span>、<span class="hot-t">外へ運んで捨てる</span>。それが仕事じゃ。</p>
+      <p>鍵は<span class="key">相変化</span>、つまり液体と気体の姿の変化じゃ。液体が蒸発して気体になるとき、まわりから熱を奪う。汗が蒸発して体が冷えるのと同じ理屈じゃ。逆に、気体が凝縮して液体に戻るとき、熱を放り出す。</p>
+    </div></div>
+
+    <p>ではなぜ水ではいかんのか。水が沸騰するのは100度。室温では蒸発してくれん。ところが冷媒のR32は<span class="key">マイナス52度で沸騰する</span>。だから室温でも「沸騰して熱を奪う」ことができるのじゃ。</p>
+
+    <div class="scale" role="img" aria-label="沸点の比較。R32はマイナス52度、室温は約25度、水は100度。">
+      <div class="scale-track">
+        <div class="scale-mark" style="left:12%"></div>
+        <div class="scale-mark" style="left:52%"></div>
+        <div class="scale-mark" style="left:91%"></div>
+      </div>
+      <div class="scale-labels">
+        <span style="left:12%"><b>R32の沸点</b>−52℃</span>
+        <span style="left:52%"><b>室温</b>約25℃</span>
+        <span style="left:91%"><b>水の沸点</b>100℃</span>
+      </div>
+    </div>
+    <p class="note">室温よりずっと低い温度で沸騰するから、部屋の中でも蒸発して熱を奪える。水は室温では沸騰しないので冷媒にはなれない。</p>
+
+    <div class="callout">
+      <p><span class="key">一の門の心得：</span>ガスは「減るのが当たり前」の消耗品ではない。密閉回路を回る運搬役じゃ。減っているなら、どこかから漏れている。</p>
+    </div>
+  </section>
+
+  <!-- ================= 二の門 ================= -->
+  <section class="gate">
+    <div class="gate-head"><div class="gate-no">二の<br>門</div><h2>冷凍サイクルを回して見る</h2></div>
+
+    <div class="talk"><div class="who sen">仙</div><div class="bubble">
+      <p>回路は4つの工程の繰り返しじゃ。粒が冷媒じゃと思って眺めるがよい。<span class="cold-t">青い粒は冷たい側</span>、<span class="hot-t">赤い粒は熱い側</span>。工程の箱を押すと説明が切り替わるぞ。</p>
+    </div></div>
+
+    <div class="viz">
+      <div class="mode-row" role="group" aria-label="冷房と暖房の切り替え">
+        <button type="button" class="mode-btn cool" id="modeCool" aria-pressed="true">冷房</button>
+        <button type="button" class="mode-btn heat" id="modeHeat" aria-pressed="false">暖房（逆回し）</button>
+      </div>
+
+      <svg class="cycle-svg" viewBox="0 0 640 560" role="img"
+           aria-label="冷凍サイクルの模式図。室内機で蒸発、コンプレッサーで圧縮、室外機で凝縮、膨張弁で減圧する4工程を冷媒の粒が循環する。">
+        <rect class="zone-room" x="8" y="8" width="307" height="544" rx="18"/>
+        <rect class="zone-out" x="325" y="8" width="307" height="544" rx="18"/>
+        <line class="wall" x1="320" y1="14" x2="320" y2="546"/>
+        <text class="zone-label" x="34" y="528" font-size="19">部屋の中</text>
+        <text class="zone-label" x="540" y="528" font-size="19">外</text>
+
+        <text class="heat-label" id="heatLabelIn" x="160" y="52" font-size="21" text-anchor="middle" fill="#0d6fb8">部屋の熱を吸う</text>
+        <text class="heat-label" id="heatLabelOut" x="480" y="52" font-size="21" text-anchor="middle" fill="#cf4a26">熱を外へ捨てる</text>
+
+        <path class="loop-pipe" id="loopPath" d="M160,140 L480,140 L480,420 L160,420 Z"/>
+        <path class="loop-flow" id="loopFlow" d="M160,140 L480,140 L480,420 L160,420 Z"/>
+        <g id="particles"></g>
+
+        <!-- ① 室内機 -->
+        <g class="comp" data-step="0" tabindex="0" role="button" aria-label="工程1 室内機">
+          <rect class="box" x="40" y="80" width="240" height="120" rx="16"/>
+          <g class="icon">
+            <rect x="72" y="102" width="176" height="44" rx="10"/>
+            <line x1="86" y1="117" x2="234" y2="117"/>
+            <line x1="86" y1="132" x2="234" y2="132"/>
+          </g>
+          <text class="ttl" x="160" y="172" font-size="25" text-anchor="middle">① 室内機</text>
+          <text class="sub" id="sub0" x="160" y="196" font-size="20" text-anchor="middle" fill="#0d6fb8">蒸発・熱を奪う</text>
+        </g>
+
+        <!-- ② コンプレッサー -->
+        <g class="comp" data-step="1" tabindex="0" role="button" aria-label="工程2 コンプレッサー">
+          <rect class="box" x="360" y="80" width="240" height="120" rx="16"/>
+          <g class="icon">
+            <circle cx="480" cy="124" r="23"/>
+            <path d="M480,108 a16,16 0 1,1 -11,27 a10,10 0 1,0 7,-17"/>
+          </g>
+          <text class="ttl" x="480" y="172" font-size="25" text-anchor="middle">② 圧縮機</text>
+          <text class="sub" id="sub1" x="480" y="196" font-size="20" text-anchor="middle" fill="#cf4a26">圧縮・熱くなる</text>
+        </g>
+
+        <!-- ③ 室外機 -->
+        <g class="comp" data-step="2" tabindex="0" role="button" aria-label="工程3 室外機">
+          <rect class="box" x="360" y="360" width="240" height="120" rx="16"/>
+          <g class="icon">
+            <circle cx="480" cy="404" r="23"/>
+            <path d="M480,404 L480,386 M480,404 L496,413 M480,404 L464,413"/>
+          </g>
+          <text class="ttl" x="480" y="452" font-size="25" text-anchor="middle">③ 室外機</text>
+          <text class="sub" id="sub2" x="480" y="476" font-size="20" text-anchor="middle" fill="#cf4a26">凝縮・熱を捨てる</text>
+        </g>
+
+        <!-- ④ 膨張弁 -->
+        <g class="comp" data-step="3" tabindex="0" role="button" aria-label="工程4 膨張弁">
+          <rect class="box" x="40" y="360" width="240" height="120" rx="16"/>
+          <g class="icon">
+            <path d="M138,386 L182,404 L138,422 Z"/>
+            <path d="M182,386 L138,404 L182,422 Z"/>
+          </g>
+          <text class="ttl" x="160" y="452" font-size="25" text-anchor="middle">④ 膨張弁</text>
+          <text class="sub" id="sub3" x="160" y="476" font-size="20" text-anchor="middle" fill="#0d6fb8">減圧・冷たくなる</text>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <span><span class="dot" style="background:#1565c0"></span>冷たい冷媒</span>
+        <span><span class="dot" style="background:#e4572e"></span>熱い冷媒</span>
+        <span>粒＝冷媒（模式図）</span>
+      </div>
+
+      <div class="step-row" role="group" aria-label="工程を選ぶ">
+        <button type="button" class="step-btn" data-step="0" aria-pressed="true">① 室内機<small>蒸発</small></button>
+        <button type="button" class="step-btn" data-step="1" aria-pressed="false">② 圧縮機<small>圧縮</small></button>
+        <button type="button" class="step-btn" data-step="2" aria-pressed="false">③ 室外機<small>凝縮</small></button>
+        <button type="button" class="step-btn" data-step="3" aria-pressed="false">④ 膨張弁<small>減圧</small></button>
+      </div>
+
+      <div class="step-desc" aria-live="polite">
+        <h3 id="stepTitle"></h3>
+        <p id="stepBody"></p>
+      </div>
+      <p class="note">配置は分かりやすくした模式図。圧縮機と膨張弁は実際には室外機側にあることが多い。</p>
+    </div>
+
+    <div class="talk deshi"><div class="who deshi">弟</div><div class="bubble">
+      <p>暖房はどうなるんですか？　別の仕組みですか？</p>
+    </div></div>
+    <div class="talk"><div class="who sen">仙</div><div class="bubble">
+      <p>上の「暖房」ボタンを押してみよ。回路を<span class="key">逆回し</span>にして、外の熱を部屋へ運び込むだけじゃ。エアコンは熱を作る機械ではなく、<span class="key">熱を運ぶ機械</span>。だから電気ヒーターより省エネになるのじゃ。</p>
+    </div></div>
+  </section>
+
+  <!-- ================= 三の門 ================= -->
+  <section class="gate">
+    <div class="gate-head"><div class="gate-no">三の<br>門</div><h2>ガスが減るとどうなるか</h2></div>
+
+    <div class="talk"><div class="who sen">仙</div><div class="bubble">
+      <p>熱の運搬はバケツリレーじゃ。冷媒の粒ひとつひとつがバケツじゃと思え。<span class="key">バケツが減れば、運べる熱も減る。</span>下のつまみを動かして、量と冷え具合の関係を見るがよい。</p>
+    </div></div>
+
+    <div class="viz">
+      <div class="slider-box">
+        <div class="gas-readout">
+          <span class="gas-pct" id="gasPct">100%</span>
+          <span class="gas-state" id="gasState">規定量。よく冷える</span>
+        </div>
+        <label for="gasSlider" class="note">冷媒ガスの残量（つまみを動かす）</label>
+        <input type="range" id="gasSlider" min="0" max="100" step="1" value="100"
+               aria-label="冷媒ガスの残量パーセント">
+        <div class="slider-ends"><span>0%（抜け切った）</span><span>100%（規定量）</span></div>
+
+        <div class="buckets" id="buckets" aria-hidden="true"></div>
+        <p class="bucket-label">熱を運ぶバケツ（冷媒の量のイメージ）</p>
+
+        <div class="meters">
+          <div class="meter">
+            <div class="m-label">冷房の効き（イメージ）</div>
+            <div class="wind" id="wind" aria-hidden="true">≋ ≋ ≋</div>
+            <div class="m-value" id="coolValue">100%</div>
+            <div class="meter-track"><div class="meter-bar" id="coolBar" style="width:100%;background:#0d6fb8"></div></div>
+          </div>
+          <div class="meter">
+            <div class="m-label">圧縮機への負担（イメージ）</div>
+            <div class="m-value" id="riskValue">通常</div>
+            <div class="meter-track"><div class="meter-bar" id="riskBar" style="width:12%;background:#1d7a45"></div></div>
+            <p class="note" id="riskNote" style="margin:.5em 0 0">オイルも一緒に回り、圧縮機を潤滑している。</p>
+          </div>
+        </div>
+        <p class="note">数値は仕組みを掴むためのイメージで、実測値ではない。</p>
+      </div>
+    </div>
+
+    <p>忘れてはならんのが<span class="key">オイル</span>じゃ。冷媒には圧縮機の潤滑オイルが混ざって一緒に循環しておる。ガスが漏れればオイルも一緒に逃げ、圧縮機は潤滑不足で傷む。つまり、<span class="hot-t">ガスが抜けたまま回し続けるのは、機械を壊しにいく行為</span>じゃ。効かなくなったら、まず止めること。</p>
+
+    <div class="callout">
+      <p><span class="key">三の門の心得：</span>「冷えないのに回し続ける」が一番高い代償を払う。止めて、原因を切り分けるのじゃ。</p>
+    </div>
+  </section>
+
+  <!-- ================= 四の門 ================= -->
+  <section class="gate">
+    <div class="gate-head"><div class="gate-no">四の<br>門</div><h2>家と車、漏れ方の違い</h2></div>
+
+    <div class="talk deshi"><div class="who deshi">弟</div><div class="bubble">
+      <p>車のエアコンもよくガスが減りますよね。家と同じですか？</p>
+    </div></div>
+    <div class="talk"><div class="who sen">仙</div><div class="bubble">
+      <p>仕組みは同じ。じゃが<span class="key">漏れやすさがまるで違う</span>。赤い印が漏れやすい場所じゃ。見比べてみよ。</p>
+    </div></div>
+
+    <div class="versus">
+      <div class="vs-card">
+        <h3>家のエアコン</h3>
+        <p class="verdict cold-t">減ったら異常</p>
+        <svg viewBox="0 0 400 250" role="img" aria-label="家のエアコンの模式図。室内機と室外機を銅管でつなぎ、漏れやすいのは配管接続部のフレア部など少数。">
+          <rect class="diagram-fill" x="30" y="34" width="150" height="56" rx="10"/>
+          <line class="diagram-line" x1="46" y1="56" x2="164" y2="56"/>
+          <line class="diagram-line" x1="46" y1="72" x2="164" y2="72"/>
+          <text class="diagram-text" x="105" y="24" font-size="17" text-anchor="middle">室内機</text>
+          <rect class="diagram-fill" x="238" y="140" width="132" height="86" rx="10"/>
+          <circle class="diagram-line" cx="304" cy="183" r="27"/>
+          <path class="diagram-line" d="M304,183 L304,162 M304,183 L322,194 M304,183 L286,194"/>
+          <text class="diagram-text" x="304" y="244" font-size="17" text-anchor="middle">室外機</text>
+          <path class="copper" d="M180,52 L262,52 L262,140"/>
+          <path class="copper" d="M180,74 L240,74 L240,140"/>
+          <circle class="leak-ring" cx="262" cy="140" r="13"/>
+          <circle class="leak" cx="262" cy="140" r="6"/>
+          <circle class="leak-ring" cx="240" cy="140" r="13"/>
+          <circle class="leak" cx="240" cy="140" r="6"/>
+          <text class="diagram-sub" x="120" y="130" font-size="15">銅管（フレア接続）</text>
+          <text class="diagram-sub" x="120" y="152" font-size="15">継手が少ない</text>
+        </svg>
+        <ul>
+          <li>配管は<span class="key">銅管のフレア接続</span>が中心で、継手が少ない</li>
+          <li>圧縮機は密閉型で、回転軸が外に出ていない</li>
+          <li>だから<span class="key">減っていたら漏れという異常</span>。補充だけでは直らん</li>
+        </ul>
+      </div>
+
+      <div class="vs-card">
+        <h3>車のエアコン</h3>
+        <p class="verdict hot-t">少しずつ減るのが半ば前提</p>
+        <svg viewBox="0 0 400 250" role="img" aria-label="車のエアコンの模式図。前面のコンデンサー、ゴムホースとOリングの継手、ベルト駆動の圧縮機など漏れやすい場所が多い。">
+          <path class="diagram-line" d="M28,196 L28,120 Q28,96 60,90 L120,80 Q150,44 205,42 L268,42 Q312,44 340,84 L366,96 Q380,102 380,124 L380,196"/>
+          <line class="diagram-line" x1="28" y1="196" x2="380" y2="196"/>
+          <circle class="diagram-line" cx="104" cy="198" r="24"/>
+          <circle class="diagram-line" cx="306" cy="198" r="24"/>
+          <rect class="diagram-fill" x="36" y="112" width="26" height="66" rx="5"/>
+          <line class="diagram-line" x1="36" y1="128" x2="62" y2="128"/>
+          <line class="diagram-line" x1="36" y1="145" x2="62" y2="145"/>
+          <line class="diagram-line" x1="36" y1="162" x2="62" y2="162"/>
+          <text class="diagram-sub" x="49" y="102" font-size="14" text-anchor="middle">前面</text>
+          <circle class="diagram-fill" cx="300" cy="118" r="30"/>
+          <circle class="diagram-line" cx="300" cy="118" r="11"/>
+          <path class="diagram-line" d="M300,88 L338,150 M300,148 L262,150"/>
+          <path class="hose" d="M62,122 Q150,96 272,106"/>
+          <path class="hose" d="M62,166 Q170,190 274,138"/>
+          <g>
+            <circle class="leak-ring" cx="49" cy="145" r="12"/><circle class="leak" cx="49" cy="145" r="5.5"/>
+            <circle class="leak-ring" cx="150" cy="105" r="12"/><circle class="leak" cx="150" cy="105" r="5.5"/>
+            <circle class="leak-ring" cx="272" cy="106" r="12"/><circle class="leak" cx="272" cy="106" r="5.5"/>
+            <circle class="leak-ring" cx="170" cy="180" r="12"/><circle class="leak" cx="170" cy="180" r="5.5"/>
+            <circle class="leak-ring" cx="300" cy="118" r="12"/><circle class="leak" cx="300" cy="118" r="5.5"/>
+          </g>
+          <text class="diagram-sub" x="196" y="76" font-size="15" text-anchor="middle">ゴムホース＋Oリング継手</text>
+          <text class="diagram-sub" x="300" y="168" font-size="15" text-anchor="middle">ベルト駆動の圧縮機</text>
+        </svg>
+        <ul>
+          <li>配管に<span class="key">ゴムホース</span>、継手ごとに<span class="key">Oリング</span>。数が多い</li>
+          <li>エンジンの<span class="key">振動と熱</span>でホースやOリングが硬化・劣化する</li>
+          <li>圧縮機はベルトで回すため、<span class="key">回転軸のシール</span>から少しずつ漏れる</li>
+          <li>コンデンサーが車の前面にあり、<span class="key">飛び石</span>で穴が開くことも</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><span class="key">四の門の心得：</span>家は「減ったら異常」、車は「少しずつ減るのが半ば前提」。この違いが、修理の考え方を分けるのじゃ。</p>
+    </div>
+  </section>
+
+  <!-- ================= 五の門 ================= -->
+  <section class="gate">
+    <div class="gate-head"><div class="gate-no">五の<br>門</div><h2>費用と判断、そしてDIYの罠</h2></div>
+
+    <div class="talk"><div class="who sen">仙</div><div class="bubble">
+      <p>値段の帯を見よ。横軸は22万円までじゃ。補充だけの安さに目を奪われるな。<span class="key">漏れを直さねば、また抜ける</span>のじゃからな。</p>
+    </div></div>
+
+    <div class="cost-group">
+      <h3>家（相場の目安）</h3>
+      <div class="cost-row">
+        <div class="cost-head"><span class="name">ガス補充のみ（応急処置）</span><span class="val">1.5万〜2.8万円</span></div>
+        <div class="cost-track"><div class="cost-bar home" style="left:6.8%;width:5.9%"></div></div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-head"><span class="name">配管接続部の再加工＋充填</span><span class="val">2.5万〜4.5万円</span></div>
+        <div class="cost-track"><div class="cost-bar home" style="left:11.4%;width:9.1%"></div></div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-head"><span class="name">熱交換器・圧縮機側の修理</span><span class="val">5万円超 → 買い替え検討</span></div>
+        <div class="cost-track"><div class="cost-bar warn" style="left:22.7%;width:20%"></div></div>
+      </div>
+    </div>
+
+    <div class="cost-group">
+      <h3>車（相場の目安）</h3>
+      <div class="cost-row">
+        <div class="cost-head"><span class="name">R134a 補充（2017年頃までの主流）</span><span class="val">3,300円〜6,000円程度</span></div>
+        <div class="cost-track"><div class="cost-bar car" style="left:1.5%;width:1.2%"></div></div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-head"><span class="name">R1234yf 補充（2018年以降の新型）</span><span class="val">2.5万〜4万円級</span></div>
+        <div class="cost-track"><div class="cost-bar car" style="left:11.4%;width:6.8%"></div></div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-head"><span class="name">漏れ修理（ホース・Oリング交換）</span><span class="val">1万〜4.5万円</span></div>
+        <div class="cost-track"><div class="cost-bar car" style="left:4.5%;width:15.9%"></div></div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-head"><span class="name">圧縮機（コンプレッサー）交換</span><span class="val">9万〜22万円</span></div>
+        <div class="cost-track"><div class="cost-bar warn" style="left:40.9%;width:59.1%"></div></div>
+      </div>
+      <div class="cost-scale"><span>0円</span><span>5万円</span><span>10万円</span><span>15万円</span><span>22万円</span></div>
+      <p class="note">金額は一般的な相場の目安。時期・業者・車種・機種で変わる。車は冷媒の量が少なく（軽自動車で300〜400g程度）作業も短いため、R134aなら補充は安い。ただし冷媒の種類で桁が変わる。</p>
+    </div>
+
+    <h3 style="margin-top:26px">家の判断の流れ</h3>
+    <div class="judge">
+      <div class="j-box"><b>漏れ箇所はどこか</b>配管接続部なら再加工で直る。熱交換器のピンホール等は高額になる。</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="j-box"><b>見積もりはいくらか</b>4万円を超えるようなら、修理に踏み込む前に立ち止まる。</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="j-box"><b>設置から何年か</b>7〜10年以上なら、修理費と買い替えを並べて比べる。</div>
+    </div>
+    <p>車も理屈は同じじゃ。数年かけて少しずつ減った程度なら補充で済むが、<span class="key">1シーズンで効かなくなるなら漏れ修理が要る</span>。補充だけは応急処置であり、漏れを直さなければ再発する。</p>
+
+    <h3 style="margin-top:26px">DIYが割に合わない理由</h3>
+    <ol class="diy-list">
+      <li><span class="diy-num">1</span><span><span class="key">道具が高い。</span>ゲージマニホールド、真空ポンプ、冷媒ボンベ、漏れ検知、フレア工具を揃えると2万〜3.5万円。業者に頼むのと大差ない。</span></li>
+      <li><span class="diy-num">2</span><span><span class="key">量の管理がシビア。</span>冷媒は規定量をグラム単位で入れるもの。多すぎても少なすぎても効かず、圧縮機を傷める。R32は微燃性で高圧でもある。</span></li>
+      <li><span class="diy-num">3</span><span><span class="key">漏れ箇所の特定が本丸。</span>充填そのものより、どこから漏れているかを見つけて直すことが修理の本体じゃ。</span></li>
+    </ol>
+    <p>自分でできるのは確認までじゃ。フィルター掃除、室外機まわりの障害物、配管接続部に油のにじみがないか見る、エラー表示の確認。その先は専門業者に任せるのが結局安くつく。</p>
+
+    <div class="callout">
+      <p><span class="key">五の門の心得：</span>補充は「直す」ではなく「延ばす」行為。漏れ修理とセットで考え、年式と見積もりで線を引くのじゃ。</p>
+    </div>
+  </section>
+
+  <!-- ================= 試練 ================= -->
+  <section class="gate">
+    <div class="gate-head"><div class="gate-no">試<br>練</div><h2>仙人の問い（全4問）</h2></div>
+    <p>正解は各問ひとつだけじゃ。選ぶとその場で答え合わせをするぞ。</p>
+
+    <div class="quiz-q" data-answer="1">
+      <h3>問1. 冷媒ガスの役割はどれか。</h3>
+      <div class="quiz-opts">
+        <button type="button" class="quiz-opt">燃えて冷たい風を作る燃料</button>
+        <button type="button" class="quiz-opt">回路を循環し、熱を運ぶ運搬役</button>
+        <button type="button" class="quiz-opt">使うほど減るのが正常な消耗品</button>
+      </div>
+      <div class="quiz-exp"><p><span class="key">答え：熱の運搬役。</span>蒸発で熱を奪い、凝縮で熱を捨てる相変化を使い、密閉回路を回り続ける。燃えて減るものではない。</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <h3>問2. 家のエアコンのガスが減っていた。まず考えるべきことは。</h3>
+      <div class="quiz-opts">
+        <button type="button" class="quiz-opt">消耗品だから補充だけすればよい</button>
+        <button type="button" class="quiz-opt">冷えないまま回し続けて様子を見る</button>
+        <button type="button" class="quiz-opt">どこかから漏れている。漏れ箇所の特定と修理が要る</button>
+      </div>
+      <div class="quiz-exp"><p><span class="key">答え：漏れを疑う。</span>家は銅管フレア接続で継手が少なく、減るのは異常。補充だけではまた抜けるし、抜けたまま回すとオイル不足で圧縮機を傷める。</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <h3>問3. 車のエアコンが家より漏れやすい理由はどれか。</h3>
+      <div class="quiz-opts">
+        <button type="button" class="quiz-opt">ゴムホースとOリング継手が多く、振動・熱・軸シール・飛び石など漏れ口が多い</button>
+        <button type="button" class="quiz-opt">車の冷媒だけが蒸発して消える性質を持つ</button>
+        <button type="button" class="quiz-opt">車には圧縮機がないため</button>
+      </div>
+      <div class="quiz-exp"><p><span class="key">答え：漏れ口が多い構造。</span>仕組みは家と同じだが、継手の数、振動と熱、ベルト駆動の軸シール、前面コンデンサーの飛び石で、少しずつ減るのが半ば前提になっている。</p></div>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <h3>問4. 設置から10年以上の家のエアコンで、修理見積もりが5万円を超えた。賢い進め方は。</h3>
+      <div class="quiz-opts">
+        <button type="button" class="quiz-opt">道具を買ってDIYで充填する</button>
+        <button type="button" class="quiz-opt">修理と買い替えを並べて比較してから決める</button>
+        <button type="button" class="quiz-opt">補充だけを毎年繰り返す</button>
+      </div>
+      <div class="quiz-exp"><p><span class="key">答え：買い替えと比較する。</span>設置7〜10年以上で5万円超の修理は割に合わないことが多い。DIYは道具代だけで2万〜3.5万円かかり、量の管理もシビアで割に合わない。</p></div>
+    </div>
+
+    <p class="score" id="score" aria-live="polite">正解 0 / 4</p>
+    <div class="talk"><div class="who sen">仙</div><div class="bubble">
+      <p>覚えることは三つじゃ。<span class="key">ガスは熱の運搬役。家で減れば漏れ。補充は応急、修理は漏れ止め。</span>これでエアコンの話に振り回されんようになるぞ。</p>
+    </div></div>
+  </section>
+
+  <!-- ================= eww + Piper 読み上げ用テキスト ================= -->
+  <!-- eww-text-start -->
+  <section class="eww" aria-label="読み上げ用テキスト">
+    <p class="marker">eww-text-start</p>
+    <h2>読み上げ用テキスト（eww + Piper 用）</h2>
+    <p>エアコンガス道場。冷媒ガスとは何者か。家と車、漏れと修理の見分け方まで。ガスは燃料ではない。熱を運ぶ運搬役である。</p>
+    <p>一の門、ガスは熱の運搬役。弟子が問う。仙人、エアコンのガスって、使えば減る燃料みたいなものですか。仙人が答える。違う。冷媒ガスは燃えて減るものではない。密閉された回路の中をぐるぐる回り続け、部屋の熱を吸い取り、外へ運んで捨てる。それが仕事である。鍵は相変化、つまり液体と気体の姿の変化である。液体が蒸発して気体になるとき、まわりから熱を奪う。汗が蒸発して体が冷えるのと同じ理屈である。逆に、気体が凝縮して液体に戻るとき、熱を放り出す。</p>
+    <p>ではなぜ水ではいけないのか。水が沸騰するのは100度。室温では蒸発してくれない。ところが冷媒のR32はマイナス52度で沸騰する。だから室温でも、沸騰して熱を奪うことができる。沸点の比較では、R32の沸点はマイナス52度、室温は約25度、水の沸点は100度である。室温よりずっと低い温度で沸騰するから、部屋の中でも蒸発して熱を奪える。水は室温では沸騰しないので冷媒にはなれない。一の門の心得。ガスは、減るのが当たり前の消耗品ではない。密閉回路を回る運搬役である。減っているなら、どこかから漏れている。</p>
+    <p>二の門、冷凍サイクルを回して見る。仙人が言う。回路は4つの工程の繰り返しである。工程1、室内機で蒸発。冷媒が液体から気体に変わるとき、部屋の熱を奪う。部屋が冷えるのはこのためである。工程2、圧縮機で圧縮。気体になった冷媒をぎゅっと圧縮すると熱くなる。ここで電気の力を使って、熱を捨てやすい状態にする。工程3、室外機で凝縮。熱くなった気体が外の空気に熱を捨てて、液体に戻る。室外機から熱い風が出るのは、部屋の熱を捨てている証拠である。工程4、膨張弁で減圧。液体を急に膨らませると冷たくなる。冷たくなった冷媒が室内機へ戻り、また熱を奪う。この繰り返しである。</p>
+    <p>暖房はどうなるのか。回路を逆回しにして、外の熱を部屋へ運び込むだけである。暖房では室内機で凝縮して熱を出し、室外機で蒸発して外の熱を吸う。エアコンは熱を作る機械ではなく、熱を運ぶ機械である。だから電気ヒーターより省エネになる。</p>
+    <p>三の門、ガスが減るとどうなるか。熱の運搬はバケツリレーである。冷媒の粒ひとつひとつがバケツだと思えばよい。バケツが減れば、運べる熱も減る。規定量ならよく冷える。少し減ると冷えが弱くなる。半分程度では、風は出ても冷えが物足りなくなる。大きく減ると、ほとんど冷えず、圧縮機への負担が増える。抜け切った状態で回し続けると、圧縮機を壊す危険がある。</p>
+    <p>忘れてはならないのがオイルである。冷媒には圧縮機の潤滑オイルが混ざって一緒に循環している。ガスが漏れればオイルも一緒に逃げ、圧縮機は潤滑不足で傷む。つまり、ガスが抜けたまま回し続けるのは、機械を壊しにいく行為である。効かなくなったら、まず止めること。三の門の心得。冷えないのに回し続けるのが一番高い代償を払う。止めて、原因を切り分けること。</p>
+    <p>四の門、家と車、漏れ方の違い。弟子が問う。車のエアコンもよくガスが減りますよね。家と同じですか。仙人が答える。仕組みは同じだが、漏れやすさがまるで違う。家のエアコンは、配管が銅管のフレア接続を中心で、継手が少ない。圧縮機は密閉型で、回転軸が外に出ていない。だから減っていたら漏れという異常であり、補充だけでは直らない。</p>
+    <p>車のエアコンは、配管にゴムホースが使われ、継手ごとにOリングがある。数が多い。エンジンの振動と熱で、ホースやOリングが硬化し劣化する。圧縮機はベルトで回すため、回転軸のシールから少しずつ漏れる。コンデンサーが車の前面にあり、飛び石で穴が開くこともある。だから車は、少しずつ減るのが半ば前提になっている。四の門の心得。家は減ったら異常、車は少しずつ減るのが半ば前提。この違いが、修理の考え方を分ける。</p>
+    <p>五の門、費用と判断、そしてDIYの罠。家の費用の相場の目安は、ガス補充のみが1.5万円から2.8万円で、これは応急処置である。配管接続部の再加工と充填が2.5万円から4.5万円。熱交換器や圧縮機側の修理は5万円を超えることがあり、その場合は買い替えを検討する。車の費用の相場の目安は、R134aの補充が3,300円から6,000円程度。R1234yfの補充は2.5万円から4万円級。漏れ修理のうちホースやOリングの交換は1万円から4.5万円。圧縮機の交換は9万円から22万円。金額は一般的な相場の目安で、時期や業者、車種や機種で変わる。車は冷媒の量が少なく、軽自動車で300グラムから400グラム程度で、作業も短いため、R134aなら補充は安い。ただし冷媒の種類で桁が変わる。</p>
+    <p>家の判断の流れは三つである。第一に、漏れ箇所はどこか。配管接続部なら再加工で直る。熱交換器のピンホールなどは高額になる。第二に、見積もりはいくらか。4万円を超えるようなら、修理に踏み込む前に立ち止まる。第三に、設置から何年か。7年から10年以上なら、修理費と買い替えを並べて比べる。車も理屈は同じである。数年かけて少しずつ減った程度なら補充で済むが、1シーズンで効かなくなるなら漏れ修理が要る。補充だけは応急処置であり、漏れを直さなければ再発する。</p>
+    <p>DIYが割に合わない理由は三つある。一つ目は、道具が高いこと。ゲージマニホールド、真空ポンプ、冷媒ボンベ、漏れ検知、フレア工具を揃えると2万円から3.5万円かかり、業者に頼むのと大差ない。二つ目は、量の管理がシビアなこと。冷媒は規定量をグラム単位で入れるもので、多すぎても少なすぎても効かず、圧縮機を傷める。R32は微燃性で高圧でもある。三つ目は、漏れ箇所の特定が本丸であること。充填そのものより、どこから漏れているかを見つけて直すことが修理の本体である。自分でできるのは確認までである。フィルター掃除、室外機まわりの障害物、配管接続部に油のにじみがないか見ること、エラー表示の確認。その先は専門業者に任せるのが結局安くつく。五の門の心得。補充は直すではなく延ばす行為。漏れ修理とセットで考え、年式と見積もりで線を引くこと。</p>
+    <p>試練、仙人の問い、全4問。問1、冷媒ガスの役割はどれか。答えは、回路を循環し、熱を運ぶ運搬役である。蒸発で熱を奪い、凝縮で熱を捨てる相変化を使い、密閉回路を回り続ける。燃えて減るものではない。問2、家のエアコンのガスが減っていた。まず考えるべきことは何か。答えは、どこかから漏れているので、漏れ箇所の特定と修理が要ることである。家は銅管フレア接続で継手が少なく、減るのは異常である。補充だけではまた抜けるし、抜けたまま回すとオイル不足で圧縮機を傷める。問3、車のエアコンが家より漏れやすい理由はどれか。答えは、ゴムホースとOリング継手が多く、振動、熱、軸シール、飛び石など漏れ口が多いことである。仕組みは家と同じだが、少しずつ減るのが半ば前提になっている。問4、設置から10年以上の家のエアコンで、修理見積もりが5万円を超えた。賢い進め方は何か。答えは、修理と買い替えを並べて比較してから決めることである。設置7年から10年以上で5万円超の修理は割に合わないことが多い。DIYは道具代だけで2万円から3.5万円かかり、量の管理もシビアで割に合わない。</p>
+    <p>最後に仙人が言う。覚えることは三つである。ガスは熱の運搬役。家で減れば漏れ。補充は応急、修理は漏れ止め。これでエアコンの話に振り回されなくなる。</p>
+    <p class="marker">eww-text-end</p>
+  </section>
+  <!-- eww-text-end -->
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ============ 冷凍サイクル ============ */
+  var mode = "cool";      // cool | heat
+  var step = 0;
+
+  var stepData = {
+    cool: [
+      { title:"① 室内機 ― 蒸発して熱を奪う",
+        body:"冷媒が液体から気体に変わるとき、部屋の熱を奪う。汗が蒸発して体が冷えるのと同じ理屈じゃ。部屋が冷えるのはこの工程のおかげじゃ。" },
+      { title:"② 圧縮機（コンプレッサー）― 圧縮して熱くする",
+        body:"気体になった冷媒をぎゅっと圧縮すると熱くなる。電気の力を使うのは主にここじゃ。熱を外へ捨てやすい状態に仕上げる工程じゃ。" },
+      { title:"③ 室外機 ― 凝縮して熱を捨てる",
+        body:"熱くなった気体が外の空気に熱を捨てて液体に戻る。室外機から熱い風が出るのは、部屋の熱を捨てている証拠じゃ。" },
+      { title:"④ 膨張弁 ― 減圧して冷たくする",
+        body:"液体を急に膨らませると冷たくなる。冷たくなった冷媒が室内機へ戻り、また熱を奪う。この繰り返しが冷凍サイクルじゃ。" }
+    ],
+    heat: [
+      { title:"① 室内機 ― 凝縮して熱を出す（暖房）",
+        body:"暖房では逆回しじゃ。室内機で冷媒が凝縮し、運んできた熱を部屋へ放り出す。温風の正体はこれじゃ。" },
+      { title:"② 圧縮機（コンプレッサー）― 圧縮して熱くする",
+        body:"圧縮の役目は冷房と同じ。気体を圧縮して熱くし、部屋へ熱を渡せる状態にする。" },
+      { title:"③ 室外機 ― 蒸発して外の熱を吸う（暖房）",
+        body:"寒い外気からでも熱を吸い取る。冷媒の沸点がマイナス52度と低いから、外が寒くても蒸発して熱を奪えるのじゃ。" },
+      { title:"④ 膨張弁 ― 減圧して冷たくする",
+        body:"減圧して冷たくし、室外機で外の熱を吸える状態に戻す。熱を作るのではなく、外から運んでくるのが暖房じゃ。" }
+    ]
+  };
+
+  var subs = {
+    cool: [
+      ["蒸発・熱を奪う","#0d6fb8"],
+      ["圧縮・熱くなる","#cf4a26"],
+      ["凝縮・熱を捨てる","#cf4a26"],
+      ["減圧・冷たくなる","#0d6fb8"]
+    ],
+    heat: [
+      ["凝縮・熱を出す","#cf4a26"],
+      ["圧縮・熱くなる","#cf4a26"],
+      ["蒸発・熱を吸う","#0d6fb8"],
+      ["減圧・冷たくなる","#0d6fb8"]
+    ]
+  };
+
+  var stepTitle = document.getElementById("stepTitle");
+  var stepBody  = document.getElementById("stepBody");
+  var comps = Array.prototype.slice.call(document.querySelectorAll(".comp"));
+  var stepBtns = Array.prototype.slice.call(document.querySelectorAll(".step-btn"));
+
+  function renderStep(){
+    var d = stepData[mode][step];
+    stepTitle.textContent = d.title;
+    stepBody.textContent = d.body;
+    comps.forEach(function(c){
+      c.classList.toggle("active", Number(c.getAttribute("data-step")) === step);
+    });
+    stepBtns.forEach(function(b){
+      b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-step")) === step));
+    });
+  }
+  function selectStep(n){ step = n; renderStep(); }
+
+  comps.forEach(function(c){
+    var n = Number(c.getAttribute("data-step"));
+    c.addEventListener("click", function(){ selectStep(n); });
+    c.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); selectStep(n); }
+    });
+  });
+  stepBtns.forEach(function(b){
+    b.addEventListener("click", function(){ selectStep(Number(b.getAttribute("data-step"))); });
+  });
+
+  /* 粒アニメーション */
+  var path = document.getElementById("loopPath");
+  var flow = document.getElementById("loopFlow");
+  var particlesG = document.getElementById("particles");
+  var NS = "http://www.w3.org/2000/svg";
+  var N = 20, particles = [];
+  for(var i=0;i<N;i++){
+    var c = document.createElementNS(NS,"circle");
+    c.setAttribute("r","8.5");
+    c.setAttribute("stroke","rgba(255,255,255,.75)");
+    c.setAttribute("stroke-width","1.6");
+    particlesG.appendChild(c);
+    particles.push(c);
+  }
+  /* 区間の境界（周長比）: 上辺 .309 / 右辺 .191 / 下辺 .309 / 左辺 .191 */
+  var bounds = [0.309, 0.500, 0.809, 1.000];
+  var palette = {
+    cool: ["#4db2e8","#e4572e","#f08a4b","#1565c0"], /* ①→② 冷たい気体 / ②→③ 熱い気体 / ③→④ 温かい液体 / ④→① 冷たい液体 */
+    heat: ["#e4572e","#4db2e8","#1565c0","#f08a4b"]  /* 逆回し */
+  };
+  function segColor(t){
+    for(var s=0;s<4;s++){ if(t < bounds[s]) return palette[mode][s]; }
+    return palette[mode][3];
+  }
+  var offset = 0, lastTs = null;
+  function drawParticles(){
+    var len = path.getTotalLength();
+    for(var i=0;i<N;i++){
+      var t = ((offset + i/N) % 1 + 1) % 1;
+      var pt = path.getPointAtLength(t * len);
+      particles[i].setAttribute("cx", pt.x.toFixed(1));
+      particles[i].setAttribute("cy", pt.y.toFixed(1));
+      particles[i].setAttribute("fill", segColor(t));
+    }
+  }
+  function tick(ts){
+    if(lastTs !== null){
+      var dt = Math.min(ts - lastTs, 100) / 1000;
+      offset += dt * 0.055 * (mode === "cool" ? 1 : -1);
+    }
+    lastTs = ts;
+    drawParticles();
+    requestAnimationFrame(tick);
+  }
+  drawParticles();
+  if(!reduceMotion) requestAnimationFrame(tick);
+
+  /* 冷房 / 暖房 切り替え */
+  var modeCool = document.getElementById("modeCool");
+  var modeHeat = document.getElementById("modeHeat");
+  var heatIn = document.getElementById("heatLabelIn");
+  var heatOut = document.getElementById("heatLabelOut");
+  function setMode(m){
+    mode = m;
+    modeCool.setAttribute("aria-pressed", String(m === "cool"));
+    modeHeat.setAttribute("aria-pressed", String(m === "heat"));
+    flow.classList.toggle("reverse", m === "heat");
+    if(m === "cool"){
+      heatIn.textContent = "部屋の熱を吸う";  heatIn.setAttribute("fill","#0d6fb8");
+      heatOut.textContent = "熱を外へ捨てる"; heatOut.setAttribute("fill","#cf4a26");
+    }else{
+      heatIn.textContent = "部屋へ熱を出す";  heatIn.setAttribute("fill","#cf4a26");
+      heatOut.textContent = "外の熱を吸う";   heatOut.setAttribute("fill","#0d6fb8");
+    }
+    for(var i=0;i<4;i++){
+      var el = document.getElementById("sub"+i);
+      el.textContent = subs[m][i][0];
+      el.setAttribute("fill", subs[m][i][1]);
+    }
+    renderStep();
+    drawParticles();
+  }
+  modeCool.addEventListener("click", function(){ setMode("cool"); });
+  modeHeat.addEventListener("click", function(){ setMode("heat"); });
+  renderStep();
+
+  /* ============ ガス量スライダー ============ */
+  var slider = document.getElementById("gasSlider");
+  var bucketsEl = document.getElementById("buckets");
+  var bucketFills = [];
+  for(var b=0;b<10;b++){
+    var bk = document.createElement("div"); bk.className = "bucket";
+    var fl = document.createElement("div"); fl.className = "fill";
+    bk.appendChild(fl); bucketsEl.appendChild(bk);
+    bucketFills.push(fl);
+  }
+  var gasPct = document.getElementById("gasPct");
+  var gasState = document.getElementById("gasState");
+  var coolValue = document.getElementById("coolValue");
+  var coolBar = document.getElementById("coolBar");
+  var wind = document.getElementById("wind");
+  var riskValue = document.getElementById("riskValue");
+  var riskBar = document.getElementById("riskBar");
+  var riskNote = document.getElementById("riskNote");
+
+  function renderGas(){
+    var gas = Number(slider.value);
+    gasPct.textContent = gas + "%";
+    bucketFills.forEach(function(fl, i){
+      var f = Math.max(0, Math.min(10, gas - i*10)) / 10;
+      fl.style.height = (f * 100) + "%";
+    });
+    /* 効きは量に対して緩やかに落ち、少なくなると急に落ちるイメージ */
+    var cool = Math.round(100 * Math.pow(gas/100, 1.35));
+    coolValue.textContent = cool + "%";
+    coolBar.style.width = cool + "%";
+    coolBar.style.background = cool >= 70 ? "#0d6fb8" : (cool >= 35 ? "#d98a1f" : "#cf4a26");
+    wind.style.opacity = String(0.12 + 0.88 * (cool/100));
+
+    var state, risk, riskW, riskColor, note;
+    if(gas >= 90){
+      state = "規定量。よく冷える";
+      risk = "通常"; riskW = 12; riskColor = "#1d7a45";
+      note = "オイルも一緒に回り、圧縮機を潤滑している。";
+    }else if(gas >= 65){
+      state = "少し減った。冷えが弱くなる";
+      risk = "やや負担"; riskW = 38; riskColor = "#d98a1f";
+      note = "運べる熱が減り、長く回し続けるようになる。漏れを疑う段階。";
+    }else if(gas >= 35){
+      state = "かなり減った。風は出ても冷えない";
+      risk = "負担大"; riskW = 68; riskColor = "#cf4a26";
+      note = "オイルも一緒に逃げ、潤滑不足が進む。回し続けるのは危険。";
+    }else if(gas > 0){
+      state = "ほとんど抜けた。止めるべき状態";
+      risk = "故障の危険"; riskW = 92; riskColor = "#b3261e";
+      note = "潤滑不足で圧縮機を傷める。まず止めて、漏れ修理を考える。";
+    }else{
+      state = "抜け切った。運転してはならん";
+      risk = "故障の危険"; riskW = 100; riskColor = "#b3261e";
+      note = "熱を運ぶバケツが無い。回しても冷えず、機械だけが傷む。";
+    }
+    gasState.textContent = state;
+    riskValue.textContent = risk;
+    riskBar.style.width = riskW + "%";
+    riskBar.style.background = riskColor;
+    riskNote.textContent = note;
+  }
+  slider.addEventListener("input", renderGas);
+  renderGas();
+
+  /* ============ クイズ ============ */
+  var score = 0, answered = 0;
+  var scoreEl = document.getElementById("score");
+  document.querySelectorAll(".quiz-q").forEach(function(q){
+    var answer = Number(q.getAttribute("data-answer"));
+    var opts = Array.prototype.slice.call(q.querySelectorAll(".quiz-opt"));
+    var exp = q.querySelector(".quiz-exp");
+    opts.forEach(function(opt, idx){
+      opt.addEventListener("click", function(){
+        opts.forEach(function(o){ o.disabled = true; });
+        opts[answer].classList.add("correct");
+        if(idx === answer){ score++; }
+        else{ opt.classList.add("wrong"); }
+        answered++;
+        exp.classList.add("show");
+        scoreEl.textContent = "正解 " + score + " / 4" +
+          (answered === 4 ? (score === 4 ? " ― 免許皆伝じゃ" : " ― もう一度、門をくぐり直すがよい") : "");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
