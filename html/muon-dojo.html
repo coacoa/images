@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>無音道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tb:34%;
+  --ink:#e6e9f5; --dim:#93a0c9; --blue:#3355ff; --panel:#0a0e24;
+  --win:#101736; --accent:#ffd94a; --moon:#f4ecd8; --good:#7ee787;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0;background:#05060f;color:var(--ink);
+  font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",monospace,sans-serif;
+  -webkit-font-smoothing:none;
+  display:flex;justify-content:center;
+  padding:14px 10px max(40px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+.cab{width:100%;max-width:760px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:#fff;
+  text-shadow:2px 2px 0 var(--blue),4px 4px 0 #101736}
+.logo small{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;text-shadow:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;min-height:36px}
+.sbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+  padding:4px 12px;font-size:13px;border-radius:4px}
+.sbtn:hover,.sbtn:active{border-color:#fff;color:#fff}
+.params{display:flex;gap:16px;background:var(--panel);border:2px solid var(--dim);
+  padding:6px 12px;font-size:13px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.params b{color:var(--accent)}
+.bar{display:inline-block;width:74px;height:10px;background:#1a2148;vertical-align:middle;margin-left:4px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--good);display:block;transition:width .5s}
+.screen{position:relative;border:6px solid var(--dim);border-radius:6px;overflow:hidden;
+  aspect-ratio:16/10;background:#000;cursor:pointer;user-select:none}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 3px, transparent 3px 6px)}
+.bg{position:absolute;inset:0;transition:opacity .4s}
+.bg-night{background:linear-gradient(#070b26 0%,#101a44 62%,#0a1030 100%)}
+.bg-hut{background:linear-gradient(#0d1440 0 55%,#182257 55% 100%)}
+.bg-hut::before{content:"";position:absolute;right:8%;top:8%;width:104px;height:124px;
+  background:linear-gradient(#1b2a63,#0d1440);border:6px solid #05081a;
+  box-shadow:0 0 0 4px #26398a, inset 0 0 0 3px #26398a}
+.bg-dawn{background:linear-gradient(#141038 0%,#3a2a6e 52%,#8a5a8f 80%,#d9a06b 100%)}
+.bg-room{background:linear-gradient(#101736 0 58%,#1a2148 58% 100%)}
+.bg-room::before{content:"";position:absolute;left:9%;top:12%;width:120px;height:92px;
+  background:linear-gradient(#0a1030,#141c4a);border:6px solid #05081a;
+  box-shadow:0 0 0 4px #26398a}
+.moon{position:absolute;top:9%;left:10%;width:52px;height:52px;border-radius:50%;
+  background:var(--moon);box-shadow:0 0 26px 6px rgba(244,236,216,.35);z-index:1}
+.stars{position:absolute;inset:0;z-index:1;
+  background-image:radial-gradient(2px 2px at 22% 14%,#fff 50%,transparent 51%),
+  radial-gradient(2px 2px at 38% 26%,#cdd8ff 50%,transparent 51%),
+  radial-gradient(2px 2px at 58% 10%,#fff 50%,transparent 51%),
+  radial-gradient(2px 2px at 74% 22%,#cdd8ff 50%,transparent 51%),
+  radial-gradient(2px 2px at 88% 12%,#fff 50%,transparent 51%),
+  radial-gradient(2px 2px at 46% 34%,#9fb4ff 50%,transparent 51%)}
+.mountains{position:absolute;left:0;right:0;bottom:var(--tb);height:26%;z-index:1;
+  background:linear-gradient(160deg,transparent 62%,#0a1030 62.5%),
+             linear-gradient(20deg,transparent 58%,#0d1440 58.5%)}
+.char{position:absolute;bottom:var(--tb);z-index:2;filter:drop-shadow(0 0 10px rgba(60,100,255,.6))}
+.char.sennin{left:50%;transform:translateX(-50%)}
+.char.deshi{right:12%}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:1;
+  background:linear-gradient(transparent,rgba(3,5,16,.92) 30%)}
+.namebox{position:absolute;left:14px;bottom:calc(var(--tb) + 8px);z-index:8;color:#fff;
+  background:var(--win);border:3px solid var(--dim);padding:2px 14px;font-weight:700;
+  font-size:16px;letter-spacing:.06em;text-shadow:2px 2px 0 #000;display:none}
+.textbox{position:absolute;left:0;right:0;bottom:0;height:var(--tb);z-index:7;color:#fff;
+  background:rgba(4,6,20,.97);border-top:4px solid var(--dim);
+  padding:14px 18px 26px;font-size:18px;line-height:1.6;letter-spacing:.05em;
+  text-shadow:2px 2px 0 #000;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden}
+.next{position:absolute;right:14px;bottom:8px;color:var(--accent);z-index:8;
+  font-size:16px;animation:blink 1s steps(2) infinite;pointer-events:none}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.next{animation:none}}
+.gatecard{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(20,32,94,.88) 0%,rgba(5,6,15,.94) 78%)}
+.gatecard.show{display:flex}
+.gatecard .g1{font-size:15px;color:var(--dim);letter-spacing:.4em}
+.gatecard .g2{font-size:clamp(24px,6vw,38px);color:#fff;letter-spacing:.08em;
+  text-shadow:3px 3px 0 var(--blue)}
+.gatecard .g3{font-size:13px;color:var(--dim)}
+.title{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;text-align:center;padding:16px;
+  background:radial-gradient(ellipse at 50% 35%,#14205e 0%,#05060f 78%)}
+.title h1{margin:0;font-size:clamp(30px,7vw,52px);letter-spacing:.14em;color:#fff;
+  text-shadow:3px 3px 0 var(--blue),6px 6px 0 #101736}
+.title p{margin:0;font-size:15px;line-height:1.8;color:var(--ink)}
+.bigbtn{background:#05081f;color:#fff;font-weight:700;border:3px solid #d5ddff;
+  padding:12px 34px;font-size:18px;letter-spacing:.1em;border-radius:4px;min-height:52px}
+.bigbtn:hover,.bigbtn:active{border-color:var(--accent);background:#1b2a6e}
+.bigbtn.sub{font-size:15px;padding:10px 26px;border-color:var(--dim);color:var(--ink)}
+.title .note{font-size:12px;color:var(--dim)}
+.log{position:absolute;inset:0;z-index:11;display:none;flex-direction:column;
+  background:rgba(4,6,20,.98);padding:16px}
+.log.show{display:flex}
+.log h2{margin:0 0 10px;font-size:16px;color:var(--accent);letter-spacing:.1em}
+.log .items{flex:1;overflow-y:auto;font-size:15px;line-height:1.7;padding-right:4px}
+.log .items p{margin:0 0 10px}
+.log .who{color:var(--dim)}
+.log .gate-line{color:var(--accent)}
+.hint{font-size:13px;color:var(--dim);line-height:1.8;margin:12px 2px 0}
+.timer{margin-top:18px;background:var(--panel);border:2px solid var(--dim);
+  border-radius:6px;padding:16px;text-align:center}
+.timer h2{margin:0 0 4px;font-size:18px;letter-spacing:.12em;color:#fff;
+  text-shadow:2px 2px 0 var(--blue)}
+.timer .sub{font-size:13px;color:var(--dim);line-height:1.7;margin:0 0 12px}
+.moonwrap{position:relative;width:120px;height:120px;margin:6px auto 10px}
+.moonwrap svg{transform:rotate(-90deg)}
+.moonwrap .remain{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:26px;color:var(--moon);letter-spacing:.05em}
+.tbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tbtn{background:var(--win);color:var(--ink);border:2px solid var(--dim);
+  padding:8px 18px;font-size:16px;border-radius:4px;min-height:44px;min-width:76px}
+.tbtn:hover,.tbtn:active{border-color:var(--accent);color:#fff}
+.tbtn:disabled{opacity:.4;cursor:default}
+.tmsg{min-height:1.6em;font-size:15px;color:var(--good);margin:10px 0 0;line-height:1.7}
+.eww{margin-top:34px;border-top:2px solid var(--dim);padding-top:18px;
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-size:16px;line-height:1.9;color:var(--ink)}
+.eww h2{font-size:20px}
+.eww h3{font-size:17px;color:var(--accent);margin:26px 0 6px}
+.eww p{margin:0 0 10px}
+@media (max-width:560px){
+  :root{--tb:38%}
+  .screen{aspect-ratio:auto;height:min(74vh,560px)}
+  .textbox{font-size:17px;padding:12px 14px 26px}
+  .char.deshi{display:none}
+  .bar{width:52px}
+}
+</style>
+</head>
+<body>
+<div class="cab">
+  <header>
+    <div class="logo">無音道場<small>― 音は道具、無音も道具 ―</small></div>
+    <div class="btns">
+      <button class="sbtn" id="btnLog" type="button">ログ</button>
+      <button class="sbtn" id="btnTitle" type="button">タイトル</button>
+    </div>
+  </header>
+  <div class="params">
+    <span>静けさ <b id="pShizuka">0</b><span class="bar"><i id="barShizuka" style="width:0%"></i></span></span>
+    <span>落ち着き <b id="pOchitsuki">0</b><span class="bar"><i id="barOchitsuki" style="width:0%"></i></span></span>
+    <span>無音 <b id="pMuon">0</b> 分</span>
+  </div>
+
+  <div class="screen" id="screen" role="button" aria-label="クリックで進む" tabindex="0">
+    <div class="bg bg-night" id="bg"></div>
+    <div class="stars" id="stars"></div>
+    <div class="moon" id="moon"></div>
+    <div class="mountains" id="mountains"></div>
+    <div class="char sennin" id="charSennin" aria-hidden="true">
+      <svg width="110" height="150" viewBox="0 0 110 150">
+        <rect x="38" y="6" width="34" height="10" fill="#d5ddff"/>
+        <rect x="46" y="0" width="18" height="8" fill="#d5ddff"/>
+        <rect x="40" y="16" width="30" height="26" fill="#e8c39a"/>
+        <rect x="46" y="26" width="5" height="5" fill="#101736"/>
+        <rect x="59" y="26" width="5" height="5" fill="#101736"/>
+        <rect x="38" y="38" width="34" height="46" fill="#f4ecd8"/>
+        <rect x="48" y="38" width="14" height="52" fill="#e6dcc2"/>
+        <path d="M28 150 L38 62 L72 62 L82 150 Z" fill="#2a3a8f"/>
+        <path d="M38 62 L55 92 L72 62 L64 62 L55 78 L46 62 Z" fill="#d5ddff"/>
+        <rect x="24" y="96" width="62" height="8" fill="#ffd94a"/>
+      </svg>
+    </div>
+    <div class="char deshi" id="charDeshi" aria-hidden="true">
+      <svg width="76" height="116" viewBox="0 0 76 116">
+        <rect x="26" y="4" width="24" height="24" fill="#e8c39a"/>
+        <rect x="24" y="0" width="28" height="10" fill="#26398a"/>
+        <path d="M16 116 L24 34 L52 34 L60 116 Z" fill="#3a4a7a"/>
+        <rect x="20" y="74" width="36" height="7" fill="#93a0c9"/>
+      </svg>
+    </div>
+    <div class="ground"></div>
+    <div class="namebox" id="namebox"></div>
+    <div class="textbox" id="textbox"></div>
+    <div class="next" id="nextMark">▼</div>
+    <div class="gatecard" id="gatecard">
+      <div class="g1" id="gateTitle"></div>
+      <div class="g2" id="gateSub"></div>
+      <div class="g3">クリックで進む</div>
+    </div>
+    <div class="title" id="title">
+      <h1>無音道場</h1>
+      <p>画面を見ずに聞く流れの、その先へ。<br>無音だと落ち着かない弟子と、仙人の夜話。</p>
+      <button class="bigbtn" id="btnStart" type="button">▶ はじめから</button>
+      <button class="bigbtn sub" id="btnTimerOnly" type="button">無音タイマーだけ使う</button>
+      <div class="note">所要時間：約4分 ／ クイズなし、クリックで進むだけ</div>
+    </div>
+    <div class="log" id="log">
+      <h2>ログ</h2>
+      <div class="items" id="logItems"></div>
+      <button class="sbtn" id="btnLogClose" type="button" style="align-self:center;margin-top:10px">閉じる</button>
+    </div>
+  </div>
+
+  <p class="hint">遊び方：画面をクリック（タップ）すると進みます。文字送りの途中でクリックすると一気に表示されます。スペースキー・Enterキーでも進めます。選択肢もクイズもありません。</p>
+
+  <section class="timer" id="timer">
+    <h2>無音タイマー</h2>
+    <p class="sub">音は鳴りません。月が満ちたら終わりです。<br>部屋の音を数えながらどうぞ。落ち着かなくなったら、それも数に入れて。</p>
+    <div class="moonwrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#1a2148" stroke-width="8"/>
+        <circle id="moonRing" cx="60" cy="60" r="52" fill="none" stroke="#f4ecd8" stroke-width="8"
+          stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+      </svg>
+      <div class="remain" id="remain">--:--</div>
+    </div>
+    <div class="tbtns">
+      <button class="tbtn" type="button" data-min="1">1分</button>
+      <button class="tbtn" type="button" data-min="3">3分</button>
+      <button class="tbtn" type="button" data-min="5">5分</button>
+      <button class="tbtn" type="button" data-min="10">10分</button>
+      <button class="tbtn" type="button" id="btnStop" disabled>やめる</button>
+    </div>
+    <p class="tmsg" id="tmsg"></p>
+  </section>
+
+  <!-- eww-text-start -->
+  <section class="eww">
+    <h2>読み上げ用テキスト（eww + Piper 用）</h2>
+    <p>このページの本文を、ふつうのテキストとして置いたものです。Doom Emacs の eww で開いて、Piper 読み上げで聞くためのものです。</p>
+<h2>無音道場</h2>
+<p>TTSでRSSを聞き、YouTubeをラジオのように聞く流れから、無音の時間を増やすための道場。仙人と弟子の対話形式で、クイズはなく、クリックで進む。</p>
+<p>夜の山道。音を減らしてきた弟子が、最後の坂を登ってくる。</p>
+<p>弟子「仙人。相談がある。TTSでRSSを聞くようになって、YouTubeの時間は減った。画面を見ずにラジオみたいに聞く方が、ストレスも溜まらないと気づいた。」</p>
+<p>仙人「うむ。音の階段を一段降りたな。」</p>
+<p>弟子「この流れで、無音の時間も増やしたい。ただ、無音だとどうしても落ち着かない。手が勝手に再生ボタンを探してしまう。」</p>
+<p>仙人「よかろう。無音は「我慢」では増えぬ。増やし方に作法がある。今夜は関門を歩くぞ。クイズはない。クリックで進むだけじゃ。」</p>
+<h3>第一関門　無音は、空白ではない</h3>
+<p>仙人「まず目を閉じて、部屋の音を数えてみよ。」</p>
+<p>弟子「……冷蔵庫の唸り。時計の針。遠くの車。自分の呼吸。あれ、無音じゃない。」</p>
+<p>仙人「そう。無音とは音ゼロではない。「誰かの声・誰かの意図」が止んだ状態じゃ。部屋の音は、誰もお前を操ろうとしていない。」</p>
+<p>仙人「落ち着かなさの半分は「空白が怖い」から来る。だが実際は空白ではない。音はある。ただ、要求してこないだけじゃ。」</p>
+<p>弟子「要求してこない音か。それなら聞いていられる気がする。」</p>
+<h3>第二関門　落ち着かなさの正体</h3>
+<p>弟子「でも、静かになると頭の中で独り言が増える。昔の失敗とか、明日の心配とか。」</p>
+<p>仙人「音が止むと、脳は暇つぶしに過去と未来を持ち出す。故障ではない。仕事熱心なだけじゃ。」</p>
+<p>仙人「それに長年、音は「安心の合図」だった。声が流れている＝世界は通常運転。無音はその合図が消えるから、体が警戒する。」</p>
+<p>弟子「つまり落ち着かなさは、慣れの問題？」</p>
+<p>仙人「そう。筋肉と同じで、少しずつ負荷をかければ育つ。いきなり無音三時間は、初心者が百キロを持ち上げるようなものじゃ。」</p>
+<h3>第三関門　音の階段</h3>
+<p>仙人「お前はもう階段を降りておる。画面＋音 → 声だけ（ラジオ）→ 次は環境の音 → そして無音。」</p>
+<p>弟子「YouTubeを声だけで聞くのが楽だったのは、一段降りたからか。」</p>
+<p>仙人「刺激は「目＋耳＋意図」の三点セットが一番重い。一つずつ外すのが作法じゃ。無音もいきなりではなく、雨や風や部屋の音を経由してよい。」</p>
+<p>仙人「階段は降りるだけではない。疲れた日は一段上がってよい。階段があること自体が大事なのじゃ。」</p>
+<h3>第四関門　終わりを決める</h3>
+<p>弟子「無音が続くと「いつまでこれが続くんだ」と不安になる。」</p>
+<p>仙人「そこでタイマーじゃ。「三分だけ無音」と終わりを決めると、脳は警戒を解く。無限の静寂は怖いが、三分の静寂はただの休憩じゃ。」</p>
+<p>仙人「この道場の下に無音タイマーがある。音は鳴らぬ。月が満ちたら終わりじゃ。あとで一分から試すがよい。」</p>
+<p>弟子「終わりが見えれば、落ち着かなさも「三分の客」だと思える。」</p>
+<h3>第五関門　体の錨</h3>
+<p>仙人「無音の中で頭が騒いだら、体に戻る錨を持て。呼吸、足の裏、手の温度。三つのうち一つでよい。」</p>
+<p>弟子「考えを止めるんじゃなくて、置き場所を変える感じか。」</p>
+<p>仙人「うむ。落ち着かなさは波じゃ。押し返さず、錨につかまって通り過ぎるのを待つ。波は大抵、数十秒で引く。」</p>
+<p>仙人「「あ、今落ち着かない」と実況するのも効く。名前を付けると、波は少し小さくなる。」</p>
+<h3>第六関門　無音の置き場所</h3>
+<p>仙人「無音は、ただ座って耐えるものではない。手の仕事と組にせよ。食事の最初の三分、風呂、洗い物、散歩。」</p>
+<p>弟子「洗い物は今まで動画を流してた。無音だと水の音が主役になるな。」</p>
+<p>仙人「そう。作業が「今ここ」に体を繋ぎ止めるから、頭の独り言が減る。無音＋手仕事は、無音単体よりずっと楽じゃ。」</p>
+<p>仙人「逆に、無音でSNSを開くのは最悪の組じゃ。音は止んでも、意図の洪水は止まらぬ。」</p>
+<h3>第七関門　増やし方</h3>
+<p>弟子「毎日続けなきゃ、と思うと重い。」</p>
+<p>仙人「連続日数は数えるな。累計分を数えよ。一分でも積もれば山になる。途切れても山は消えぬ。」</p>
+<p>仙人「そして逃げ道を残せ。「つらくなったら音に戻ってよい」と決めておく方が、実際は長く続く。禁止は反動を呼ぶ。」</p>
+<p>弟子「増やすコツは、増やそうとしないことか。」</p>
+<p>仙人「よく分かったな。無音は奪うものではなく、置き場所を増やすものじゃ。」</p>
+<h3>第八関門　眠りの音は別腹</h3>
+<p>弟子「寝る時は声がないと眠れない。それも直すべき？」</p>
+<p>仙人「直すな。眠りの声は道具じゃ。無音修行は昼のもの、眠りの音は夜のもの。混ぜると両方壊れる。」</p>
+<p>仙人「目指すのは「音に支配されない」ことであって、「音を一切使わない」ことではない。使う・使わないを自分で選べるのが自由じゃ。」</p>
+<p>弟子「ラジオ聞きも、TTSも、眠りの声も、全部「選んで使ってる」ならOKか。」</p>
+<p>仙人「その通り。押し付けではなく、自分で引く。音も同じじゃ。」</p>
+<h3>終幕　月が満ちるまで</h3>
+<p>庵の戸が開く。山の夜は、思ったより音に満ちていた。</p>
+<p>弟子「無音って、静まり返ることじゃなかったんだな。要求してこない音に囲まれることだった。」</p>
+<p>仙人「今日の修行は一分でよい。下のタイマーで、月が満ちるまで部屋の音を数えてみよ。」</p>
+<p>仙人「落ち着かなくなったら、それも数に入れよ。「落ち着かなさ、一つ」。それで修行は成立しておる。」</p>
+<p>― 無音道場、修了。音は道具、無音も道具。選ぶのはお前じゃ。</p>
+<h3>無音タイマー</h3>
+<p>一分、三分、五分、十分から選ぶ。音は鳴らない。月が満ちたら終わり。終わりを決めると、脳は警戒を解く。落ち着かなくなったら、それも数に入れる。「落ち着かなさ、一つ」。それで修行は成立している。連続日数は数えず、累計分を数える。つらくなったら音に戻ってよい。逃げ道を残す方が、実際は長く続く。</p>
+  </section>
+  <!-- eww-text-end -->
+</div>
+
+<script>
+var SCENES = [{"t": "line", "who": "", "bg": "night", "text": "夜の山道。音を減らしてきた弟子が、最後の坂を登ってくる。"}, {"t": "line", "who": "弟子", "bg": "hut", "text": "仙人。相談がある。TTSでRSSを聞くようになって、YouTubeの時間は減った。画面を見ずにラジオみたいに聞く方が、ストレスも溜まらないと気づいた。"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "うむ。音の階段を一段降りたな。"}, {"t": "line", "who": "弟子", "bg": "hut", "text": "この流れで、無音の時間も増やしたい。ただ、無音だとどうしても落ち着かない。手が勝手に再生ボタンを探してしまう。"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "よかろう。無音は「我慢」では増えぬ。増やし方に作法がある。今夜は関門を歩くぞ。クイズはない。クリックで進むだけじゃ。"}, {"t": "gate", "who": "", "bg": "night", "text": "第一関門|無音は、空白ではない"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "まず目を閉じて、部屋の音を数えてみよ。"}, {"t": "line", "who": "弟子", "bg": "hut", "text": "……冷蔵庫の唸り。時計の針。遠くの車。自分の呼吸。あれ、無音じゃない。"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "そう。無音とは音ゼロではない。「誰かの声・誰かの意図」が止んだ状態じゃ。部屋の音は、誰もお前を操ろうとしていない。"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "落ち着かなさの半分は「空白が怖い」から来る。だが実際は空白ではない。音はある。ただ、要求してこないだけじゃ。"}, {"t": "line", "who": "弟子", "bg": "hut", "text": "要求してこない音か。それなら聞いていられる気がする。"}, {"t": "gate", "who": "", "bg": "night", "text": "第二関門|落ち着かなさの正体"}, {"t": "line", "who": "弟子", "bg": "hut", "text": "でも、静かになると頭の中で独り言が増える。昔の失敗とか、明日の心配とか。"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "音が止むと、脳は暇つぶしに過去と未来を持ち出す。故障ではない。仕事熱心なだけじゃ。"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "それに長年、音は「安心の合図」だった。声が流れている＝世界は通常運転。無音はその合図が消えるから、体が警戒する。"}, {"t": "line", "who": "弟子", "bg": "hut", "text": "つまり落ち着かなさは、慣れの問題？"}, {"t": "line", "who": "仙人", "bg": "hut", "text": "そう。筋肉と同じで、少しずつ負荷をかければ育つ。いきなり無音三時間は、初心者が百キロを持ち上げるようなものじゃ。"}, {"t": "gate", "who": "", "bg": "dawn", "text": "第三関門|音の階段"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "お前はもう階段を降りておる。画面＋音 → 声だけ（ラジオ）→ 次は環境の音 → そして無音。"}, {"t": "line", "who": "弟子", "bg": "dawn", "text": "YouTubeを声だけで聞くのが楽だったのは、一段降りたからか。"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "刺激は「目＋耳＋意図」の三点セットが一番重い。一つずつ外すのが作法じゃ。無音もいきなりではなく、雨や風や部屋の音を経由してよい。"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "階段は降りるだけではない。疲れた日は一段上がってよい。階段があること自体が大事なのじゃ。"}, {"t": "gate", "who": "", "bg": "dawn", "text": "第四関門|終わりを決める"}, {"t": "line", "who": "弟子", "bg": "dawn", "text": "無音が続くと「いつまでこれが続くんだ」と不安になる。"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "そこでタイマーじゃ。「三分だけ無音」と終わりを決めると、脳は警戒を解く。無限の静寂は怖いが、三分の静寂はただの休憩じゃ。"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "この道場の下に無音タイマーがある。音は鳴らぬ。月が満ちたら終わりじゃ。あとで一分から試すがよい。"}, {"t": "line", "who": "弟子", "bg": "dawn", "text": "終わりが見えれば、落ち着かなさも「三分の客」だと思える。"}, {"t": "gate", "who": "", "bg": "room", "text": "第五関門|体の錨"}, {"t": "line", "who": "仙人", "bg": "room", "text": "無音の中で頭が騒いだら、体に戻る錨を持て。呼吸、足の裏、手の温度。三つのうち一つでよい。"}, {"t": "line", "who": "弟子", "bg": "room", "text": "考えを止めるんじゃなくて、置き場所を変える感じか。"}, {"t": "line", "who": "仙人", "bg": "room", "text": "うむ。落ち着かなさは波じゃ。押し返さず、錨につかまって通り過ぎるのを待つ。波は大抵、数十秒で引く。"}, {"t": "line", "who": "仙人", "bg": "room", "text": "「あ、今落ち着かない」と実況するのも効く。名前を付けると、波は少し小さくなる。"}, {"t": "gate", "who": "", "bg": "room", "text": "第六関門|無音の置き場所"}, {"t": "line", "who": "仙人", "bg": "room", "text": "無音は、ただ座って耐えるものではない。手の仕事と組にせよ。食事の最初の三分、風呂、洗い物、散歩。"}, {"t": "line", "who": "弟子", "bg": "room", "text": "洗い物は今まで動画を流してた。無音だと水の音が主役になるな。"}, {"t": "line", "who": "仙人", "bg": "room", "text": "そう。作業が「今ここ」に体を繋ぎ止めるから、頭の独り言が減る。無音＋手仕事は、無音単体よりずっと楽じゃ。"}, {"t": "line", "who": "仙人", "bg": "room", "text": "逆に、無音でSNSを開くのは最悪の組じゃ。音は止んでも、意図の洪水は止まらぬ。"}, {"t": "gate", "who": "", "bg": "dawn", "text": "第七関門|増やし方"}, {"t": "line", "who": "弟子", "bg": "dawn", "text": "毎日続けなきゃ、と思うと重い。"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "連続日数は数えるな。累計分を数えよ。一分でも積もれば山になる。途切れても山は消えぬ。"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "そして逃げ道を残せ。「つらくなったら音に戻ってよい」と決めておく方が、実際は長く続く。禁止は反動を呼ぶ。"}, {"t": "line", "who": "弟子", "bg": "dawn", "text": "増やすコツは、増やそうとしないことか。"}, {"t": "line", "who": "仙人", "bg": "dawn", "text": "よく分かったな。無音は奪うものではなく、置き場所を増やすものじゃ。"}, {"t": "gate", "who": "", "bg": "night", "text": "第八関門|眠りの音は別腹"}, {"t": "line", "who": "弟子", "bg": "night", "text": "寝る時は声がないと眠れない。それも直すべき？"}, {"t": "line", "who": "仙人", "bg": "night", "text": "直すな。眠りの声は道具じゃ。無音修行は昼のもの、眠りの音は夜のもの。混ぜると両方壊れる。"}, {"t": "line", "who": "仙人", "bg": "night", "text": "目指すのは「音に支配されない」ことであって、「音を一切使わない」ことではない。使う・使わないを自分で選べるのが自由じゃ。"}, {"t": "line", "who": "弟子", "bg": "night", "text": "ラジオ聞きも、TTSも、眠りの声も、全部「選んで使ってる」ならOKか。"}, {"t": "line", "who": "仙人", "bg": "night", "text": "その通り。押し付けではなく、自分で引く。音も同じじゃ。"}, {"t": "gate", "who": "", "bg": "night", "text": "終幕|月が満ちるまで"}, {"t": "line", "who": "", "bg": "night", "text": "庵の戸が開く。山の夜は、思ったより音に満ちていた。"}, {"t": "line", "who": "弟子", "bg": "night", "text": "無音って、静まり返ることじゃなかったんだな。要求してこない音に囲まれることだった。"}, {"t": "line", "who": "仙人", "bg": "night", "text": "今日の修行は一分でよい。下のタイマーで、月が満ちるまで部屋の音を数えてみよ。"}, {"t": "line", "who": "仙人", "bg": "night", "text": "落ち着かなくなったら、それも数に入れよ。「落ち着かなさ、一つ」。それで修行は成立しておる。"}, {"t": "line", "who": "", "bg": "night", "text": "― 無音道場、修了。音は道具、無音も道具。選ぶのはお前じゃ。"}];
+var idx = -1, typing = false, fullText = "", typeTimer = null, started = false;
+var shizuka = 0, ochitsuki = 0, muonMin = 0, gatesSeen = 0;
+var logData = [];
+
+var el = function(id){ return document.getElementById(id); };
+var screen = el("screen"), textbox = el("textbox"), namebox = el("namebox"),
+    bg = el("bg"), gatecard = el("gatecard"), title = el("title"),
+    nextMark = el("nextMark");
+
+function setParams(){
+  el("pShizuka").textContent = shizuka;
+  el("pOchitsuki").textContent = ochitsuki;
+  el("pMuon").textContent = muonMin;
+  el("barShizuka").style.width = Math.min(100, shizuka * 10) + "%";
+  el("barOchitsuki").style.width = Math.min(100, ochitsuki * 10) + "%";
+}
+function setBg(name){
+  bg.className = "bg bg-" + name;
+  var night = (name === "night" || name === "dawn");
+  el("stars").style.display = night ? "" : "none";
+  el("moon").style.display = night ? "" : "none";
+  el("mountains").style.display = (name === "night") ? "" : "none";
+  el("charSennin").style.display = (name === "night" && idx < 1) ? "none" : "";
+}
+function showLine(scene){
+  gatecard.classList.remove("show");
+  setBg(scene.bg);
+  if (scene.who){
+    namebox.textContent = scene.who;
+    namebox.style.display = "block";
+  } else {
+    namebox.style.display = "none";
+  }
+  fullText = scene.text;
+  textbox.textContent = "";
+  textbox.scrollTop = 0;
+  nextMark.style.display = "none";
+  typing = true;
+  var i = 0;
+  clearInterval(typeTimer);
+  typeTimer = setInterval(function(){
+    i += 2;
+    textbox.textContent = fullText.slice(0, i);
+    if (i >= fullText.length){
+      clearInterval(typeTimer);
+      typing = false;
+      nextMark.style.display = "";
+    }
+  }, 24);
+  logData.push(scene);
+}
+function showGate(scene){
+  setBg(scene.bg);
+  namebox.style.display = "none";
+  textbox.textContent = "";
+  nextMark.style.display = "none";
+  var parts = scene.text.split("|");
+  el("gateTitle").textContent = parts[0];
+  el("gateSub").textContent = parts[1] || "";
+  gatecard.classList.add("show");
+  gatesSeen += 1;
+  shizuka += 1;
+  if (gatesSeen % 2 === 0) ochitsuki += 1;
+  setParams();
+  logData.push(scene);
+}
+function advance(){
+  if (!started) return;
+  if (el("log").classList.contains("show")) return;
+  if (typing){
+    clearInterval(typeTimer);
+    typing = false;
+    textbox.textContent = fullText;
+    nextMark.style.display = "";
+    return;
+  }
+  if (idx >= SCENES.length) return;
+  if (idx === SCENES.length - 1){
+    gatecard.classList.remove("show");
+    textbox.textContent = "― おわり。下の無音タイマーで一分、部屋の音を数えてみてください。";
+    namebox.style.display = "none";
+    nextMark.style.display = "none";
+    ochitsuki += 2; shizuka += 1; setParams();
+    idx = SCENES.length; /* 終了状態 */
+    return;
+  }
+  idx += 1;
+  var scene = SCENES[idx];
+  if (scene.t === "gate") showGate(scene); else showLine(scene);
+}
+function start(){
+  started = true;
+  idx = -1; logData = [];
+  shizuka = 0; ochitsuki = 0; gatesSeen = 0;
+  setParams();
+  title.style.display = "none";
+  advance();
+}
+screen.addEventListener("click", function(e){
+  if (e.target.closest("button")) return;
+  if (el("log").classList.contains("show")) return;
+  advance();
+});
+document.addEventListener("keydown", function(e){
+  if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowRight"){
+    if (document.activeElement && document.activeElement.tagName === "BUTTON" && started) {
+      /* ボタン操作を邪魔しない。ただし画面にフォーカスがある時は進める */
+      if (document.activeElement !== screen) return;
+    }
+    e.preventDefault();
+    advance();
+  }
+});
+el("btnStart").addEventListener("click", start);
+el("btnTimerOnly").addEventListener("click", function(){
+  el("timer").scrollIntoView({behavior:"smooth"});
+});
+el("btnTitle").addEventListener("click", function(){
+  started = false;
+  title.style.display = "flex";
+  gatecard.classList.remove("show");
+  el("log").classList.remove("show");
+});
+el("btnLog").addEventListener("click", function(){
+  var box = el("logItems");
+  box.innerHTML = "";
+  if (!logData.length){
+    box.innerHTML = "<p>まだ何もありません。「はじめから」で始めてください。</p>";
+  }
+  logData.forEach(function(s){
+    var p = document.createElement("p");
+    if (s.t === "gate"){
+      p.className = "gate-line";
+      p.textContent = s.text.replace("|", "　");
+    } else if (s.who){
+      var w = document.createElement("span");
+      w.className = "who"; w.textContent = s.who + "「";
+      p.appendChild(w);
+      p.appendChild(document.createTextNode(s.text + "」"));
+    } else {
+      p.textContent = s.text;
+    }
+    box.appendChild(p);
+  });
+  el("log").classList.add("show");
+  box.scrollTop = box.scrollHeight;
+});
+el("btnLogClose").addEventListener("click", function(){
+  el("log").classList.remove("show");
+});
+
+/* ---- 無音タイマー ---- */
+var CIRC = 326.7, tEnd = 0, tTotal = 0, tTick = null, tRunning = false;
+function fmt(sec){
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function timerUI(left){
+  el("remain").textContent = fmt(Math.max(0, Math.ceil(left)));
+  var done = tTotal ? (1 - left / tTotal) : 0;
+  el("moonRing").style.strokeDashoffset = String(CIRC * (1 - done));
+}
+function stopTimer(finished, mins){
+  clearInterval(tTick);
+  tRunning = false;
+  el("btnStop").disabled = true;
+  document.querySelectorAll(".tbtn[data-min]").forEach(function(b){ b.disabled = false; });
+  if (finished){
+    muonMin += mins;
+    ochitsuki += 1;
+    setParams();
+    el("remain").textContent = "満ちた";
+    el("tmsg").textContent = mins + "分の無音、おつかれさまでした。累計 " + muonMin + " 分。音に戻っても、もう少し静けさにいても、どちらでも。";
+    if (navigator.vibrate) navigator.vibrate(120);
+  } else {
+    el("remain").textContent = "--:--";
+    el("moonRing").style.strokeDashoffset = String(CIRC);
+    el("tmsg").textContent = "やめました。逃げ道を使うのも作法のうちです。";
+  }
+}
+document.querySelectorAll(".tbtn[data-min]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var mins = parseInt(b.getAttribute("data-min"), 10);
+    tTotal = mins * 60;
+    tEnd = Date.now() + tTotal * 1000;
+    tRunning = true;
+    el("tmsg").textContent = "無音 " + mins + " 分。部屋の音を数えてみてください。";
+    el("btnStop").disabled = false;
+    document.querySelectorAll(".tbtn[data-min]").forEach(function(x){ x.disabled = true; });
+    timerUI(tTotal);
+    clearInterval(tTick);
+    tTick = setInterval(function(){
+      var left = (tEnd - Date.now()) / 1000;
+      if (left <= 0){ timerUI(0); stopTimer(true, mins); }
+      else timerUI(left);
+    }, 200);
+  });
+});
+el("btnStop").addEventListener("click", function(){
+  if (tRunning) stopTimer(false, 0);
+});
+setParams();
+</script>
+</body>
+</html>
