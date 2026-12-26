@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v52</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v53</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:nowrap;white-space:nowrap}.hud2{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:wrap}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;white-space:nowrap}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v52</h2>
+<h2>タイトル仕分けシューティング v53</h2>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">g <b id="g">0</b></span><span class="bad">b <b id="b">0</b></span><span class="none">none <b id="n">0</b></span></div><div class="hud2"><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
 <canvas id="c" width="900" height="540"></canvas><p>タイトルは5件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでb（その単語のbが最低5点、gが3点以上ある語はgを3点上回るまで増えます。bの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでg。NEXT／PREVを撃つと5件単位で移動します（残った単語はnoneへ）。（リセット=Pages状態に戻す／スコア全消し=空にする）</p>
 <div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div></div>
@@ -33,8 +33,8 @@ function analyze(){const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);retur
  const gg=cnt(piles.good.map(o=>o.text)),bb=cnt(piles.bad.map(o=>o.text)),nn=cnt([...piles.none.map(o=>o.text),...items.filter(i=>i.kind==='word').map(i=>i.text)]);
  const words=new Set([...Object.keys(gg),...Object.keys(bb),...Object.keys(nn)]);const rows=[];
  words.forEach(w=>rows.push({w,g:gg[w]||0,b:bb[w]||0,n:nn[w]||0,score:(gg[w]||0)-(bb[w]||0)}));
- rows.sort((a,b)=>b.score-a.score);
- const el=document.getElementById('analysis');if(el)el.innerHTML='<h3>リアルタイム解析（score=g-b）</h3>'+rows.map(r=>`<div>${r.w}: g ${r.g} / b ${r.b} / none ${r.n} / score ${r.score}${r.g&&r.b?' <b>both</b>':''}</div>`).join('')}
+ rows.sort((a,b)=>b.score-a.score||b.g-a.g||a.b-b.b);
+ const el=document.getElementById('analysis');if(el)el.innerHTML='<h3>リアルタイム解析（上ほどgが多い／下ほどbが多い）</h3>'+rows.map(r=>`<div>${r.w}: g ${r.g} / b ${r.b} / none ${r.n} / score ${r.score}${r.g&&r.b?' <b>both</b>':''}</div>`).join('')}
 function upd(){analyze();g.textContent=counts.good;b.textContent=counts.bad;n.textContent=counts.none;document.getElementById('score').textContent=score;document.getElementById('combo').textContent=combo;document.getElementById('pos').textContent=(idx+1)+'-'+Math.min(idx+PAGE,TITLES.length)+' / '+TITLES.length;document.getElementById('log').textContent=log.slice(-6).join(' / ');save()}
 function boom(x,y,col){for(let i=0;i<16;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:26,col})}
 cv.onwheel=e=>{e.preventDefault();const k=(mx>390&&mx<510)?'none':(mx<450?'bad':'good');pileScroll[k]=Math.max(0,pileScroll[k]+(e.deltaY>0?34:-34))};
