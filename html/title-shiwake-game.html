@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v56</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v59 隠れキャラ（鳥／UFOが語を運ぶ）</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:nowrap;white-space:nowrap}.hud2{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:wrap}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;white-space:nowrap}</style></head><body><div id="wrap">
 <h2>タイトル仕分けシューティング v56</h2>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">g <b id="g">0</b></span><span class="bad">b <b id="b">0</b></span><span class="none">none <b id="n">0</b></span></div><div class="hud2"><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
@@ -7,7 +7,7 @@
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const TITLES=["不正アクセス対策を強化する新技術","芸能人の熱愛報道に衝撃","NixOSの新しいリリースが公開","絶対に失敗しない完全な方法","F1ドライバーの契約更改が発表","自宅サーバーの電気代を下げる工夫","YouTuberの炎上と謝罪会見","ThinkPadの中古相場が下落","今すぐ買うなと警告する記事","AIモデルの新しいベンチマーク結果","ChromebookにLinuxを入れる手順","必見の衝撃映像が話題に"];
-let pendingWords=[],idx=0,doneTitles=new Set(),pageStack=[],curPage=[],pileScroll={good:0,bad:0,none:0},piles={good:[],bad:[],none:[]},items=[],parts=[],floats=[],counts={good:0,bad:0,none:0},score=0,combo=0,log=[],mx=450,my=270,shake=0,split=false;
+let carrier=null,carrierTimer=600;let pendingWords=[],idx=0,doneTitles=new Set(),pageStack=[],curPage=[],pileScroll={good:0,bad:0,none:0},piles={good:[],bad:[],none:[]},items=[],parts=[],floats=[],counts={good:0,bad:0,none:0},score=0,combo=0,log=[],mx=450,my=270,shake=0,split=false;
 let stars=Array.from({length:70},()=>({x:Math.random()*900,y:Math.random()*540,s:Math.random()*1.2+.3}));
 function splitWords(t){return t.match(/[一-龠々]+|[ぁ-ん]+|[ァ-ヶー]+|[A-Za-z0-9]+/g)||[t]}
 const PAGE=5;function availTitles(){return TITLES.filter(t=>!doneTitles.has(t))}
@@ -30,6 +30,7 @@ function restore(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'
  score=d.score||0;idx=d.idx||0;doneTitles=new Set(d.done||[]);
  // v36以前の保存にはbaseAppliedが無い。その保存はPages分を含んだ合計として扱い、二度足さない
  BASE_APPLIED=d.baseApplied!==false;BASE_HASH=d.baseHash||null;SAVED_BASE_HASH=d.baseHash||null}catch(e){}}
+function scrollTopPile(k){if(!piles[k].length)return;const latest=piles[k][piles[k].length-1];pileScroll[k]=Math.max(0,90-latest.y)}
 function repack(k){piles[k].forEach((o,i)=>{const p=pilePos(k,i);o.x=p.x;o.y=p.y})}
 function removeBadBatch(text){let removed=0;for(let j=piles.bad.length-1;j>=0&&removed<5;j--){if(piles.bad[j].text===text){piles.bad.splice(j,1);removed++}}counts.bad-=removed;repack('bad');return removed}
 function stashRemaining(){pendingWords.forEach(w=>{piles.none.push({text:w,...pilePos('none',piles.none.length)});counts.none++;log.push(w+'=none')});pendingWords=[];items.filter(i=>i.kind==='word').forEach(it=>{piles.none.push({text:it.text,...pilePos('none',piles.none.length)});counts.none++;log.push(it.text+'=none')});items=items.filter(i=>i.kind!=='word')}
@@ -72,7 +73,7 @@ function placeWord(wd){const ww=wd.length*22+30;const rows=[252,292,332,372,412,
 function spawnPending(){let moved=true;while(moved){moved=false;for(let i=0;i<pendingWords.length;i++){const p=placeWord(pendingWords[i]);if(p){items.push({kind:'word',text:pendingWords.splice(i,1)[0],x:p.x,y:p.y,vy:0,vx:0,rot:0,flying:false});moved=true;break}}}}
 function judge(it,kind){beep(kind==='good'?1320:330,0.18,'square',0.14);const add=kind==='bad'?Math.max(1,Math.max(5,piles.good.filter(o=>o.text===it.text).length+3)-piles.bad.filter(o=>o.text===it.text).length):1;for(let i=0;i<add;i++){piles[kind].push({text:it.text,x:kind==='good'?cv.width-70:70,y:cv.height-150-piles[kind].length*34});counts[kind]++}log.push(it.text+'='+(kind==='good'?'g':'b')+(kind==='bad'?'(b'+piles.bad.filter(o=>o.text===it.text).length+'点)':''));combo++;const pts=10*Math.min(combo,8);score+=pts;
  floats.push({x:it.x,y:it.y-14,t:'+'+pts,life:40,col:kind==='good'?'#6effb0':'#ff9a5c'});
- boom(it.x,it.y,kind==='good'?'#6effb0':'#ff9a5c');upd()}
+ boom(it.x,it.y,kind==='good'?'#6effb0':'#ff9a5c');scrollTopPile(kind);upd()}
 function frame(){spawnPending();ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=0.85;if(shake<0.4)shake=0}
  ctx.clearRect(-10,-10,cv.width+20,cv.height+20);
  ctx.fillStyle='#2a1a3a';ctx.fillRect(-10,-10,cv.width+20,300);
@@ -84,15 +85,22 @@ function frame(){spawnPending();ctx.save();if(shake>0){ctx.translate((Math.rando
  ctx.fillStyle='#3a2410';ctx.fillRect(96,238,8,62);ctx.fillRect(70,226,60,10);
  ctx.fillStyle='rgba(255,120,60,.14)';ctx.fillRect(0,0,64,cv.height);ctx.fillStyle='rgba(80,255,160,.14)';ctx.fillRect(cv.width-64,0,64,cv.height);
  ctx.font='bold 17px sans-serif';ctx.fillStyle='#ff9a5c';ctx.fillText('◀ b',10,26);ctx.fillStyle='#6effb0';ctx.fillText('g ▶',cv.width-40,26);
+ // 隠れキャラ: 鳥かUFOがランダムな語を運ぶ
+ if(!carrier&&--carrierTimer<=0){const pool=[...piles.good,...piles.bad,...piles.none].map(o=>o.text);const w=pool.length?pool[Math.floor(Math.random()*pool.length)]:'ミニネット';const ufo=Math.random()<0.5;carrier={x:-80,y:60+Math.random()*90,vx:1.6+Math.random(),word:w,ufo};carrierTimer=1800+Math.random()*2400}
+ if(carrier){carrier.x+=carrier.vx;const bob=Math.sin(carrier.x/28)*6;ctx.save();ctx.translate(carrier.x,carrier.y+bob);ctx.textAlign='center';
+  if(carrier.ufo){ctx.fillStyle='#9fb2c8';ctx.beginPath();ctx.ellipse(0,0,34,11,0,0,7);ctx.fill();ctx.fillStyle='#cfe6ff';ctx.beginPath();ctx.arc(0,-8,15,Math.PI,0);ctx.fill();ctx.fillStyle='#ffe27a';[-20,0,20].forEach(dx=>{ctx.beginPath();ctx.arc(dx,5,3,0,7);ctx.fill()});ctx.strokeStyle='rgba(255,226,122,.7)';ctx.beginPath();ctx.moveTo(-8,10);ctx.lineTo(-14,34);ctx.moveTo(8,10);ctx.lineTo(14,34);ctx.stroke()}
+  else{const flap=Math.sin(carrier.x/9)*8;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,0,17,8,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-24,-12-flap);ctx.lineTo(-8,4);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(-14,-16-flap);ctx.lineTo(6,3);ctx.closePath();ctx.fill();ctx.fillStyle='#ff9a3c';ctx.beginPath();ctx.moveTo(17,-2);ctx.lineTo(26,0);ctx.lineTo(17,3);ctx.closePath();ctx.fill();ctx.strokeStyle='#c8d2e0';ctx.beginPath();ctx.moveTo(0,7);ctx.lineTo(0,30);ctx.stroke()}
+  ctx.font='bold 14px monospace';const cw=ctx.measureText(carrier.word).width;ctx.fillStyle='#001040';ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.rect(-cw/2-7,30,cw+14,24);ctx.fill();ctx.stroke();ctx.fillStyle='#ffe9a8';ctx.fillText(carrier.word,0,47);ctx.restore();
+  if(carrier.x>cv.width+90)carrier=null}
+ ctx.fillStyle='#54331a';ctx.beginPath();ctx.ellipse(450,368,300,26,0,0,7);ctx.fill();
  ['bad','good','none'].forEach(k=>{piles[k].forEach(o=>{ctx.font='bold 15px monospace';ctx.textAlign='center';const w=ctx.measureText(o.text).width;
   ctx.fillStyle='#001040';ctx.strokeStyle=k==='good'?'#6effb0':k==='bad'?'#ff9a5c':'#9fb2c8';ctx.lineWidth=2;
   ctx.beginPath();ctx.rect(o.x-w/2-8,o.y+pileScroll[k]-14,w+16,28);ctx.fill();ctx.stroke();
   ctx.fillStyle=k==='good'?'#6effb0':k==='bad'?'#ff9a5c':'#c8d2e0';ctx.fillText(o.text,o.x,o.y+pileScroll[k]+5)});});
- ctx.fillStyle='#54331a';ctx.beginPath();ctx.ellipse(450,368,300,26,0,0,7);ctx.fill();
  ctx.fillStyle='rgba(160,170,190,.18)';ctx.fillRect(418,0,64,cv.height);ctx.strokeStyle='#9fb2c8';ctx.strokeRect(418,0,64,cv.height);
  ctx.font='bold 16px monospace';ctx.fillStyle='#c8d2e0';ctx.textAlign='center';ctx.fillText('none',450,26);
  items=items.filter(it=>{if(it.flying){it.y+=it.vy;it.x+=it.vx;if(!it.toNone)it.vy+=0.08;if(it.drift){it.vx*=0.94;if(Math.abs(it.vx)<0.25&&it.y>300){it.flying=false;it.drift=false;it.vx=0;it.vy=0;it.rot=0}}}
-  if(it.kind==='word'&&it.toNone&&Math.abs(it.x-450)<24&&Math.abs(it.y-470)<24){piles.none.push({text:it.text,...pilePos('none',piles.none.length)});counts.none++;log.push(it.text+'=none');beep(660,0.15);upd();return false}
+  if(it.kind==='word'&&it.toNone&&Math.abs(it.x-450)<24&&Math.abs(it.y-470)<24){piles.none.push({text:it.text,...pilePos('none',piles.none.length)});counts.none++;log.push(it.text+'=none');beep(660,0.15);scrollTopPile('none');upd();return false}
   if(it.kind==='word'&&it.flying&&!it.drift&&!it.toNone&&it.x<44){judge(it,'bad');return false}
   if(it.kind==='word'&&it.flying&&!it.drift&&!it.toNone&&it.x>cv.width-44){judge(it,'good');return false}
   ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot||0);ctx.textAlign='center';
