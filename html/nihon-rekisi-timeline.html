@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本の歴史 タイムライン</title><style>body{font-family:sans-serif;background:#10141c;color:#e8ecf4;margin:16px}h1{font-size:22px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bar input{width:320px}
+#wrap{overflow-x:auto;border:1px solid #334;background:#161c28;margin-top:10px}
+#tl{position:relative;height:430px}
+.lane{position:absolute;left:0;right:0;border-top:1px dashed #2a3348}
+.lane span{position:sticky;left:6px;color:#8fa3c0;font-size:12px}
+.ev{position:absolute;transform:translateX(-50%);cursor:pointer;text-align:center;width:110px}
+.ev i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto;border:2px solid #fff}
+.ev b{display:block;font-size:11px;font-weight:normal;margin-top:2px;line-height:1.25}
+.axis{position:absolute;bottom:26px;left:0;right:0;height:2px;background:#5a6b8a}
+.tick{position:absolute;bottom:6px;transform:translateX(-50%);font-size:11px;color:#8fa3c0}
+#detail{background:#1c2434;border:1px solid #334;padding:12px;margin-top:10px;min-height:64px;line-height:1.7}
+.eww{margin-top:24px;color:#aab;font-size:13px;line-height:1.8;white-space:pre-wrap}</style></head><body>
+<h1>日本の歴史 タイムライン</h1><p>横軸は年代（左が古い）。政治・技術と生活・文化の3レーンです。ズームすると近現代が広がります。</p>
+<div class="bar"><label>ズーム <input id="zoom" type="range" min="1" max="8" step="0.2" value="1"></label><span>横スクロールできます。点をクリックすると詳細が出ます。</span></div>
+<div id="wrap"><div id="tl"></div></div><div id="detail">点をクリックしてください。</div>
+<div class="eww"><!-- eww-text-start -->
+読み上げ用テキスト（eww + Piper 用）
+日本の歴史タイムライン。縄文の土器から弥生の稲作、卑弥呼、聖徳太子、大化の改新、平城京、平安京、源氏物語、鎌倉幕府、元寇、応仁の乱、鉄砲伝来、江戸幕府、鎖国、ペリー来航、明治維新、鉄道開業、終戦、日本国憲法、新幹線と東京オリンピック、バブル、東日本大震災、令和までを、政治・技術と生活・文化の3レーンで並べた。
+<!-- eww-text-end --></div>
+<script>const DATA={"min": -10000, "max": 2030, "lanes": ["政治", "技術・生活", "文化"], "ticks": [{"v": -10000, "label": "10000BCE"}, {"v": -5000, "label": "5000BCE"}, {"v": -1000, "label": "1000BCE"}, {"v": 0, "label": "0"}, {"v": 500, "label": "500"}, {"v": 1000, "label": "1000"}, {"v": 1500, "label": "1500"}, {"v": 1800, "label": "1800"}, {"v": 1900, "label": "1900"}, {"v": 2000, "label": "2000"}], "events": [{"v": -10000, "lane": 1, "c": "#6effb0", "t": "縄文 土器", "when": "約1万年前〜", "d": "世界最古級の土器。狩猟採集と定住が始まる。"}, {"v": -300, "lane": 1, "c": "#6effb0", "t": "弥生 稲作", "when": "紀元前3世紀頃", "d": "水田稲作と金属器が伝わり、ムラからクニへ。"}, {"v": 239, "lane": 0, "c": "#4da3ff", "t": "卑弥呼 魏へ使者", "when": "239年", "d": "邪馬台国の卑弥呼が魏に朝貢。"}, {"v": 593, "lane": 0, "c": "#4da3ff", "t": "聖徳太子 摂政", "when": "593年", "d": "推古天皇の摂政に。冠位十二階・十七条憲法。"}, {"v": 645, "lane": 0, "c": "#4da3ff", "t": "大化の改新", "when": "645年", "d": "蘇我氏滅亡、中央集権化へ。"}, {"v": 710, "lane": 0, "c": "#4da3ff", "t": "平城京", "when": "710年", "d": "奈良時代のはじまり。"}, {"v": 794, "lane": 0, "c": "#4da3ff", "t": "平安京", "when": "794年", "d": "平安時代。約400年続く。"}, {"v": 1000, "lane": 2, "c": "#ff9a3c", "t": "源氏物語", "when": "11世紀初め", "d": "紫式部。かな文学の頂点。"}, {"v": 1192, "lane": 0, "c": "#4da3ff", "t": "鎌倉幕府", "when": "1185/1192年", "d": "源頼朝。武士の政権が始まる。"}, {"v": 1274, "lane": 0, "c": "#ff5544", "t": "元寇", "when": "1274・1281年", "d": "モンゴル軍襲来。幕府財政が苦しくなる。"}, {"v": 1467, "lane": 0, "c": "#ff5544", "t": "応仁の乱", "when": "1467年", "d": "戦国時代へ。"}, {"v": 1543, "lane": 1, "c": "#6effb0", "t": "鉄砲伝来", "when": "1543年", "d": "種子島に鉄砲。戦い方が変わる。"}, {"v": 1603, "lane": 0, "c": "#4da3ff", "t": "江戸幕府", "when": "1603年", "d": "徳川家康。約260年の平和。"}, {"v": 1639, "lane": 0, "c": "#4da3ff", "t": "鎖国完成", "when": "1639年", "d": "出島のオランダ・中国のみ交易。"}, {"v": 1853, "lane": 0, "c": "#ff5544", "t": "ペリー来航", "when": "1853年", "d": "開国圧力。幕末へ。"}, {"v": 1868, "lane": 0, "c": "#ffd23c", "t": "明治維新", "when": "1868年", "d": "近代国家づくりが始まる。"}, {"v": 1872, "lane": 1, "c": "#6effb0", "t": "鉄道開業", "when": "1872年", "d": "新橋〜横浜。"}, {"v": 1945, "lane": 0, "c": "#ff5544", "t": "終戦", "when": "1945年", "d": "太平洋戦争終わる。"}, {"v": 1947, "lane": 0, "c": "#ffd23c", "t": "日本国憲法", "when": "1947年", "d": "主権在民・基本的人権・平和主義。"}, {"v": 1964, "lane": 1, "c": "#6effb0", "t": "新幹線・東京五輪", "when": "1964年", "d": "高度経済成長の象徴。"}, {"v": 1989, "lane": 1, "c": "#6effb0", "t": "バブル頂点", "when": "1989年", "d": "日経平均38915円。平成のはじまり。"}, {"v": 2011, "lane": 0, "c": "#ff5544", "t": "東日本大震災", "when": "2011年", "d": "地震・津波・原発事故。"}, {"v": 2019, "lane": 0, "c": "#ffd23c", "t": "令和", "when": "2019年", "d": "改元。"}]};const D=DATA;let zoom=1;
+const tl=document.getElementById('tl'),det=document.getElementById('detail');
+function render(){const W=Math.max(900,900*zoom);tl.style.width=W+'px';tl.innerHTML='';
+ D.lanes.forEach((L,i)=>{const d=document.createElement('div');d.className='lane';d.style.top=(30+i*105)+'px';d.style.height='105px';d.innerHTML='<span>'+L+'</span>';tl.appendChild(d)});
+ const ax=document.createElement('div');ax.className='axis';tl.appendChild(ax);
+ D.ticks.forEach(t=>{const x=(t.v-D.min)/(D.max-D.min)*W;const d=document.createElement('div');d.className='tick';d.style.left=x+'px';d.textContent=t.label;tl.appendChild(d)});
+ D.events.forEach(e=>{const x=(e.v-D.min)/(D.max-D.min)*W;const d=document.createElement('div');d.className='ev';
+  d.style.left=x+'px';d.style.top=(44+e.lane*105+(e.off||0))+'px';
+  d.innerHTML='<i style="background:'+e.c+'"></i><b>'+e.t+'</b>';
+  d.onclick=()=>{det.innerHTML='<b>'+e.t+'</b>（'+e.when+'）<br>'+e.d};tl.appendChild(d)});}
+document.getElementById('zoom').oninput=e=>{zoom=+e.target.value;render()};
+render();</script></body></html>

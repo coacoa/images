@@ -3,7 +3,7 @@ set -euo pipefail
 shopt -s nullglob
 
 # ============================================================
-# make_index.sh v3.2
+# make_index.sh v3.3
 # カレントディレクトリの *.html から index.html を生成する。
 # v1 からの変更点：
 # - リンク文字はファイル名でなく、各ページの <title> を使う（一番の変更点）
@@ -153,8 +153,8 @@ cat > "$TMPFILE" << EOF
   <p>全 ${TOTAL} 件（自動生成： $(date +%Y-%m-%d)）</p>
   <input id="q" type="search" placeholder="タイトル・ファイル名で検索">
   <p class="sortbar">並び替え：
-    <button type="button" data-sort="cat" class="on">カテゴリ順</button>
-    <button type="button" data-sort="new">作った順（新しい順）</button>
+    <button type="button" data-sort="cat">カテゴリ順</button>
+    <button type="button" data-sort="new" class="on">作った順（新しい順）</button>
     <button type="button" data-sort="old">作った順（古い順）</button>
   </p>
   <section id="flat" style="display:none"><h2>作った順</h2><ul id="flatlist"></ul></section>
@@ -231,6 +231,7 @@ cat >> "$TMPFILE" << 'EOF'
       b.addEventListener('click', function () { setSort(b.getAttribute('data-sort')); });
     });
     document.getElementById('q').addEventListener('input', applySearch);
+    setSort('new'); // デフォルトは新しい順
   </script>
 </body>
 </html>
