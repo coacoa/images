@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v53</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v54</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:nowrap;white-space:nowrap}.hud2{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:wrap}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;white-space:nowrap}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v53</h2>
+<h2>タイトル仕分けシューティング v54</h2>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">g <b id="g">0</b></span><span class="bad">b <b id="b">0</b></span><span class="none">none <b id="n">0</b></span></div><div class="hud2"><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
 <canvas id="c" width="900" height="540"></canvas><p>タイトルは5件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでb（その単語のbが最低5点、gが3点以上ある語はgを3点上回るまで増えます。bの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでg。NEXT／PREVを撃つと5件単位で移動します（残った単語はnoneへ）。（リセット=Pages状態に戻す／スコア全消し=空にする）</p>
 <div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div></div>
@@ -30,7 +30,7 @@ function repack(k){piles[k].forEach((o,i)=>{const p=pilePos(k,i);o.x=p.x;o.y=p.y
 function removeBadBatch(text){let removed=0;for(let j=piles.bad.length-1;j>=0&&removed<5;j--){if(piles.bad[j].text===text){piles.bad.splice(j,1);removed++}}counts.bad-=removed;repack('bad');return removed}
 function stashRemaining(){pendingWords.forEach(w=>{piles.none.push({text:w,...pilePos('none',piles.none.length)});counts.none++;log.push(w+'=none')});pendingWords=[];items.filter(i=>i.kind==='word').forEach(it=>{piles.none.push({text:it.text,...pilePos('none',piles.none.length)});counts.none++;log.push(it.text+'=none')});items=items.filter(i=>i.kind!=='word')}
 function analyze(){const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);return m};
- const gg=cnt(piles.good.map(o=>o.text)),bb=cnt(piles.bad.map(o=>o.text)),nn=cnt([...piles.none.map(o=>o.text),...items.filter(i=>i.kind==='word').map(i=>i.text)]);
+ const gg=cnt(piles.good.map(o=>o.text)),bb=cnt(piles.bad.map(o=>o.text)),nn=cnt([...piles.none.map(o=>o.text),...items.filter(i=>i.kind==='word').map(i=>i.text),...pendingWords]);
  const words=new Set([...Object.keys(gg),...Object.keys(bb),...Object.keys(nn)]);const rows=[];
  words.forEach(w=>rows.push({w,g:gg[w]||0,b:bb[w]||0,n:nn[w]||0,score:(gg[w]||0)-(bb[w]||0)}));
  rows.sort((a,b)=>b.score-a.score||b.g-a.g||a.b-b.b);
@@ -54,7 +54,7 @@ function fire(){shot();boom(mx,my,'#ffe27a');shake=3;
  if(Math.abs(mx-650)<70&&Math.abs(my-518)<22){stashRemaining();idx=idx+PAGE>=TITLES.length?0:idx+PAGE;load();return}
  for(const k of ['bad','good','none']){for(let j=piles[k].length-1;j>=0;j--){const o=piles[k][j];ctx.font='bold 15px monospace';const w=ctx.measureText(o.text).width;
   if(Math.abs(mx-o.x)<w/2+8&&Math.abs(my-(o.y+pileScroll[k]))<15){const other=k==='none'?(mx>o.x?'bad':'good'):(k==='good'?'bad':'good');if(k==='bad'){const rm=removeBadBatch(o.text);log.push(o.text+'=b'+rm+'点分を取消')}else{piles[k].splice(j,1);counts[k]--;repack(k)}
-   items.push({kind:'word',text:o.text,x:o.x,y:o.y,vy:-1.2,vx:other==='good'?12:-12,flying:true,rot:other==='good'?0.25:-0.25});upd();return}}}
+   items.push({kind:'word',text:o.text,x:o.x,y:o.y+pileScroll[k],vy:-1.2,vx:other==='good'?12:-12,flying:true,rot:other==='good'?0.25:-0.25});upd();return}}}
  for(let i=items.length-1;i>=0;i--){const it=items[i];ctx.font=it.kind==='title'?'bold 18px sans-serif':'bold 20px sans-serif';const w=Math.min(ctx.measureText(it.text).width,560);
   if(Math.abs(mx-it.x)<w/2+8&&Math.abs(my-it.y)<19){
    if(it.kind==='title'){const ws=splitWords(it.text);items=items.filter(o=>o!==it);split=true;boom(it.x,it.y,'#8ec5ff');
@@ -62,8 +62,10 @@ function fire(){shot();boom(mx,my,'#ffe27a');shake=3;
     if(p)items.push({kind:'word',text:wd,x:p.x,y:p.y,vy:0,vx:0,rot:0,flying:false});else pendingWords.push(wd)});upd()}
    else if(!it.flying){it.vx=(mx>it.x)?-12:12;it.vy=-1.2;it.flying=true;it.rot=(mx>it.x)?-0.25:0.25}
    break}}}
-function placeWord(wd){const ww=wd.length*22+30;for(const y of [252,292,332,372,412,452]){for(let x=150+ww/2;x<=750-ww/2;x+=12){const hit=(x-ww/2<492&&x+ww/2>408)||items.some(o=>o.kind==='word'&&Math.abs(x-o.x)<(ww+o.text.length*22+30)/2+6&&Math.abs(y-o.y)<38);if(!hit)return{x,y}}}return null}
-function spawnPending(){while(pendingWords.length){const p=placeWord(pendingWords[0]);if(!p)break;items.push({kind:'word',text:pendingWords.shift(),x:p.x,y:p.y,vy:0,vx:0,rot:0,flying:false})}}
+function placeWord(wd){const ww=wd.length*22+30;const rows=[252,292,332,372,412,452];
+ if(ww>258){for(const y of rows){if(!items.some(o=>o.kind==='word'&&Math.abs(y-o.y)<38))return{x:450,y}}return null}
+ for(const y of rows){for(let x=150+ww/2;x<=750-ww/2;x+=12){const hit=(x-ww/2<492&&x+ww/2>408)||items.some(o=>o.kind==='word'&&Math.abs(x-o.x)<(ww+o.text.length*22+30)/2+6&&Math.abs(y-o.y)<38);if(!hit)return{x,y}}}return null}
+function spawnPending(){let moved=true;while(moved){moved=false;for(let i=0;i<pendingWords.length;i++){const p=placeWord(pendingWords[i]);if(p){items.push({kind:'word',text:pendingWords.splice(i,1)[0],x:p.x,y:p.y,vy:0,vx:0,rot:0,flying:false});moved=true;break}}}}
 function judge(it,kind){beep(kind==='good'?1320:330,0.18,'square',0.14);const add=kind==='bad'?Math.max(1,Math.max(5,piles.good.filter(o=>o.text===it.text).length+3)-piles.bad.filter(o=>o.text===it.text).length):1;for(let i=0;i<add;i++){piles[kind].push({text:it.text,x:kind==='good'?cv.width-70:70,y:cv.height-150-piles[kind].length*34});counts[kind]++}log.push(it.text+'='+(kind==='good'?'g':'b')+(kind==='bad'?'(b'+piles.bad.filter(o=>o.text===it.text).length+'点)':''));combo++;const pts=10*Math.min(combo,8);score+=pts;
  floats.push({x:it.x,y:it.y-14,t:'+'+pts,life:40,col:kind==='good'?'#6effb0':'#ff9a5c'});
  boom(it.x,it.y,kind==='good'?'#6effb0':'#ff9a5c');upd()}
