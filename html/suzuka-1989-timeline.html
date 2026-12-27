@@ -1,26 +1,49 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1989年 鈴鹿GP タイムライン再現</title><style>body{font-family:sans-serif;background:#10141c;color:#e8ecf4;margin:14px;max-width:900px}
-h1{font-size:21px}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar input{width:220px}
-#tl{position:relative;margin:18px 0 10px 8px}
-#tl:before{content:'';position:absolute;left:86px;top:0;bottom:0;width:3px;background:#5a6b8a}
-.ev{position:relative;display:flex;gap:14px;align-items:flex-start;cursor:pointer}
-.when{width:74px;flex:none;text-align:right;color:#8fa3c0;font-size:12px;padding-top:2px}
-.dot{flex:none;width:15px;height:15px;border-radius:50%;border:2px solid #fff;margin-top:1px;z-index:1}
-.body{flex:1;min-width:0}.body b{font-size:15px}.tag{font-size:11px;color:#10141c;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px}
-.det{display:none;color:#c4cede;line-height:1.7;font-size:14px;margin-top:4px}
-.ev.open .det{display:block}
-@media(max-width:560px){#tl:before{left:64px}.when{width:52px;font-size:11px}.body b{font-size:14px}}
+h1{font-size:21px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{padding:6px 14px;font-size:15px;border-radius:6px;border:1px solid #556;background:#1c2434;color:#e8ecf4;cursor:pointer}
+#viewwrap{position:relative}#view{position:relative;height:62vh;overflow-y:auto;border:1px solid #334;background:#161c28;margin-top:10px;-webkit-overflow-scrolling:touch}
+#tl{position:relative}
+#center{position:absolute;left:0;right:0;top:50%;height:2px;background:#fff;opacity:.85;pointer-events:none;z-index:5}
+.lane{position:absolute;top:0;bottom:0;border-left:1px dashed #2a3348}
+.lane span{position:sticky;top:4px;display:block;text-align:center;color:#8fa3c0;font-size:12px}
+.ev{position:absolute;transform:translate(-50%,-50%);cursor:pointer;text-align:center;width:30%;z-index:2}
+.ev i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto;border:2px solid #fff}
+.ev b{display:block;font-size:12px;font-weight:normal;line-height:1.3;margin-top:2px;text-shadow:0 1px 3px #000}
+.ev.now b{font-weight:bold;color:#ffe27a}
+.tick{position:absolute;left:4px;transform:translateY(-50%);font-size:11px;color:#8fa3c0}
+#detail{background:#1c2434;border:1px solid #334;padding:12px;margin-top:10px;min-height:70px;line-height:1.7}
 .eww{margin-top:24px;color:#aab;font-size:13px;line-height:1.8;white-space:pre-wrap}</style></head><body>
-<h1>1989年 鈴鹿GP タイムライン再現</h1><p>上から下へ周回が進みます。色がレーン（理想／実際／裁定）です。</p>
-<div class="bar"><label>間隔 <input id="zoom" type="range" min="6" max="90" step="2" value="26"></label><span>縦スクロール。項目をタップすると詳細が開きます。</span></div>
-<div id="tl"></div>
+<h1>1989年 鈴鹿GP タイムライン再現</h1>
+<p>タイムラインは縦スクロールです。上＝過去、下＝未来で、スクロール（スマホは指でスワイプ）すると時間が流れ、中央の白い線が今見ている時点です。その時点の出来事が下に出ます。▶で自動スクロール、＋／−で表示幅を変えられます。出来事を押すとそこへ移動します。</p>
+<div class="bar"><button id="play">▶ 自動スクロール</button><button id="zin">＋ ズームイン</button><button id="zout">− ズームアウト</button></div>
+<div id="viewwrap"><div id="view"><div id="tl"></div></div><div id="center"></div></div>
+<div id="detail"></div>
 <div class="eww"><!-- eww-text-start -->
 読み上げ用テキスト（eww + Piper 用）
 1989年F1日本グランプリ、鈴鹿。セナは残り2戦連勝が王座の条件だった。予選はセナがポール、プロストが2番手。スタートでプロストが前に出た。中盤のピット後、セナが急接近し、47周目の最終シケインで接触。プロストはリタイアし、セナは押しがけで再スタートしたがシケインをショートカットした。ノーズを交換してナニーニを抜き、コース上では優勝した。しかし審議で失格となり、ナニーニが繰り上げ優勝、プロストの王座が確定した。
 <!-- eww-text-end --></div>
-<script>const DATA={"min": 0, "max": 54, "lanes": ["セナの理想", "実際の展開", "裁定・結果"], "ticks": [{"v": 0, "label": "0周"}, {"v": 5, "label": "5周"}, {"v": 10, "label": "10周"}, {"v": 15, "label": "15周"}, {"v": 20, "label": "20周"}, {"v": 25, "label": "25周"}, {"v": 30, "label": "30周"}, {"v": 35, "label": "35周"}, {"v": 40, "label": "40周"}, {"v": 45, "label": "45周"}, {"v": 50, "label": "50周"}], "events": [{"v": 0, "lane": 1, "c": "#ffd23c", "t": "予選 セナPP", "when": "1989-10-21", "d": "セナがポールポジション、プロスト2番手。セナは残り2戦連勝が王座の条件。プロストはセナより前で終わるか、セナが勝てなければ王座確定。"}, {"v": 1, "lane": 1, "c": "#4da3ff", "t": "スタート プロスト先行", "when": "1周目", "d": "プロストがスタートで前に出て先行。セナは2位で追う。"}, {"v": 1, "lane": 0, "c": "#6effb0", "t": "理想: 先行して逃げる", "when": "序盤", "d": "セナ側の理想はPPから逃げ切ること。実際は逆になった。", "off": 40}, {"v": 25, "lane": 1, "c": "#4da3ff", "t": "ピット後 差が縮む", "when": "中盤", "d": "タイヤ交換を終えたセナがプロストに急接近。周回ごとに差が詰まっていく。"}, {"v": 40, "lane": 0, "c": "#6effb0", "t": "理想: 抜いて優勝", "when": "終盤", "d": "抜いて勝てば最終戦オーストラリアへ王座の望みがつながる。"}, {"v": 47, "lane": 1, "c": "#ff5544", "t": "47周目 シケイン接触", "when": "47周目", "d": "最終シケインでセナがインに飛び込み、プロストと接触。プロストはリタイア。セナはマーシャルに押されて再スタートしたが、シケインをショートカットしてコース復帰した。"}, {"v": 48, "lane": 1, "c": "#ffd23c", "t": "ノーズ交換し追撃", "when": "48周目", "d": "セナはピットで壊れたノーズを交換し、3位で復帰。ナニーニを追う。"}, {"v": 50, "lane": 1, "c": "#ffd23c", "t": "ナニーニを抜き先頭", "when": "50周目前後", "d": "セナがナニーニを抜いてトップへ。コース上では優勝でゴールした。"}, {"v": 53, "lane": 2, "c": "#ff9a3c", "t": "審議 セナ失格", "when": "レース後", "d": "シケイン不通過などを理由にセナは失格。ナニーニが繰り上げ優勝。"}, {"v": 54, "lane": 2, "c": "#c8d2e0", "t": "プロスト王座確定", "when": "1989年", "d": "セナの失格でプロストのワールドチャンピオンが確定。翌1990年鈴鹿でも両者は1コーナーで接触し、今度はセナが王座を決めた。"}]};const D=DATA;let gap=26;const tl=document.getElementById('tl');
-function render(){tl.innerHTML='';D.events.slice().sort((a,b)=>a.v-b.v).forEach(e=>{
- const d=document.createElement('div');d.className='ev';d.style.marginBottom=gap+'px';
- d.innerHTML='<div class="when">'+e.when+'</div><div class="dot" style="background:'+e.c+'"></div><div class="body"><b>'+e.t+'</b><span class="tag" style="background:'+e.c+'">'+D.lanes[e.lane]+'</span><div class="det">'+e.d+'</div></div>';
- d.onclick=()=>d.classList.toggle('open');tl.appendChild(d)});}
-document.getElementById('zoom').oninput=e=>{gap=+e.target.value;render()};render();</script></body></html>
+<script>const DATA={"min": 0, "max": 54, "lanes": ["セナの理想", "実際の展開", "裁定・結果"], "ticks": [{"v": 0, "label": "0周"}, {"v": 5, "label": "5周"}, {"v": 10, "label": "10周"}, {"v": 15, "label": "15周"}, {"v": 20, "label": "20周"}, {"v": 25, "label": "25周"}, {"v": 30, "label": "30周"}, {"v": 35, "label": "35周"}, {"v": 40, "label": "40周"}, {"v": 45, "label": "45周"}, {"v": 50, "label": "50周"}], "events": [{"v": 0, "lane": 1, "c": "#ffd23c", "t": "予選 セナPP", "when": "1989-10-21", "d": "セナがポールポジション、プロスト2番手。セナは残り2戦連勝が王座の条件。プロストはセナより前で終わるか、セナが勝てなければ王座確定。"}, {"v": 1, "lane": 1, "c": "#4da3ff", "t": "スタート プロスト先行", "when": "1周目", "d": "プロストがスタートで前に出て先行。セナは2位で追う。"}, {"v": 1, "lane": 0, "c": "#6effb0", "t": "理想: 先行して逃げる", "when": "序盤", "d": "セナ側の理想はPPから逃げ切ること。実際は逆になった。", "off": 40}, {"v": 25, "lane": 1, "c": "#4da3ff", "t": "ピット後 差が縮む", "when": "中盤", "d": "タイヤ交換を終えたセナがプロストに急接近。周回ごとに差が詰まっていく。"}, {"v": 40, "lane": 0, "c": "#6effb0", "t": "理想: 抜いて優勝", "when": "終盤", "d": "抜いて勝てば最終戦オーストラリアへ王座の望みがつながる。"}, {"v": 47, "lane": 1, "c": "#ff5544", "t": "47周目 シケイン接触", "when": "47周目", "d": "最終シケインでセナがインに飛び込み、プロストと接触。プロストはリタイア。セナはマーシャルに押されて再スタートしたが、シケインをショートカットしてコース復帰した。"}, {"v": 48, "lane": 1, "c": "#ffd23c", "t": "ノーズ交換し追撃", "when": "48周目", "d": "セナはピットで壊れたノーズを交換し、3位で復帰。ナニーニを追う。"}, {"v": 50, "lane": 1, "c": "#ffd23c", "t": "ナニーニを抜き先頭", "when": "50周目前後", "d": "セナがナニーニを抜いてトップへ。コース上では優勝でゴールした。"}, {"v": 53, "lane": 2, "c": "#ff9a3c", "t": "審議 セナ失格", "when": "レース後", "d": "シケイン不通過などを理由にセナは失格。ナニーニが繰り上げ優勝。"}, {"v": 54, "lane": 2, "c": "#c8d2e0", "t": "プロスト王座確定", "when": "1989年", "d": "セナの失格でプロストのワールドチャンピオンが確定。翌1990年鈴鹿でも両者は1コーナーで接触し、今度はセナが王座を決めた。"}], "scale": 26};const D=DATA;let scale=D.scale,playing=null;
+const view=document.getElementById('view'),tl=document.getElementById('tl'),det=document.getElementById('detail');
+const H=()=> (D.max-D.min)*scale;
+function y(v){return (v-D.min)*scale+view.clientHeight/2}
+function render(keep){const ratio=keep!=null?keep:(view.scrollTop+view.clientHeight/2)/Math.max(1,tl.offsetHeight);
+ tl.style.height=(H()+view.clientHeight)+'px';tl.innerHTML='';
+ D.lanes.forEach((L,i)=>{const d=document.createElement('div');d.className='lane';
+  d.style.left=(12+i*29.3)+'%';d.style.width='29.3%';d.innerHTML='<span>'+L+'</span>';tl.appendChild(d)});
+ D.ticks.forEach(t=>{const d=document.createElement('div');d.className='tick';d.style.top=y(t.v)+'px';d.textContent=t.label;tl.appendChild(d)});
+ D.events.forEach(e=>{const d=document.createElement('div');d.className='ev';e.el=d;
+  d.style.left=(12+e.lane*29.3+14.6)+'%';d.style.top=y(e.v)+'px';
+  d.innerHTML='<i style="background:'+e.c+'"></i><b>'+e.t+'</b>';
+  d.onclick=()=>{view.scrollTo({top:y(e.v)-view.clientHeight/2,behavior:'smooth'})};tl.appendChild(d)});
+ view.scrollTop=ratio*tl.offsetHeight-view.clientHeight/2;update();}
+function update(){const cy=view.scrollTop+view.clientHeight/2;let best=null,bd=1e18;
+ D.events.forEach(e=>{const dd=Math.abs(y(e.v)-cy);e.el.classList.toggle('now',false);if(dd<bd){bd=dd;best=e}});
+ if(best){best.el.classList.add('now');det.innerHTML='<b>'+best.t+'</b>（'+best.when+'／'+D.lanes[best.lane]+'）<br>'+best.d}}
+view.onscroll=update;
+document.getElementById('zin').onclick=()=>{scale*=1.5;render()};
+document.getElementById('zout').onclick=()=>{scale/=1.5;render()};
+document.getElementById('play').onclick=function(){if(playing){clearInterval(playing);playing=null;this.textContent='▶ 自動スクロール'}
+ else{this.textContent='⏸ 停止';playing=setInterval(()=>{view.scrollTop+=2;
+  if(view.scrollTop+view.clientHeight>=tl.offsetHeight-2){clearInterval(playing);playing=null;document.getElementById('play').textContent='▶ 自動スクロール'}},30)}};
+render(0);</script></body></html>

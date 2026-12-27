@@ -1,26 +1,49 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日本の歴史 タイムライン</title><style>body{font-family:sans-serif;background:#10141c;color:#e8ecf4;margin:14px;max-width:900px}
-h1{font-size:21px}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar input{width:220px}
-#tl{position:relative;margin:18px 0 10px 8px}
-#tl:before{content:'';position:absolute;left:86px;top:0;bottom:0;width:3px;background:#5a6b8a}
-.ev{position:relative;display:flex;gap:14px;align-items:flex-start;cursor:pointer}
-.when{width:74px;flex:none;text-align:right;color:#8fa3c0;font-size:12px;padding-top:2px}
-.dot{flex:none;width:15px;height:15px;border-radius:50%;border:2px solid #fff;margin-top:1px;z-index:1}
-.body{flex:1;min-width:0}.body b{font-size:15px}.tag{font-size:11px;color:#10141c;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px}
-.det{display:none;color:#c4cede;line-height:1.7;font-size:14px;margin-top:4px}
-.ev.open .det{display:block}
-@media(max-width:560px){#tl:before{left:64px}.when{width:52px;font-size:11px}.body b{font-size:14px}}
+h1{font-size:21px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{padding:6px 14px;font-size:15px;border-radius:6px;border:1px solid #556;background:#1c2434;color:#e8ecf4;cursor:pointer}
+#viewwrap{position:relative}#view{position:relative;height:62vh;overflow-y:auto;border:1px solid #334;background:#161c28;margin-top:10px;-webkit-overflow-scrolling:touch}
+#tl{position:relative}
+#center{position:absolute;left:0;right:0;top:50%;height:2px;background:#fff;opacity:.85;pointer-events:none;z-index:5}
+.lane{position:absolute;top:0;bottom:0;border-left:1px dashed #2a3348}
+.lane span{position:sticky;top:4px;display:block;text-align:center;color:#8fa3c0;font-size:12px}
+.ev{position:absolute;transform:translate(-50%,-50%);cursor:pointer;text-align:center;width:30%;z-index:2}
+.ev i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto;border:2px solid #fff}
+.ev b{display:block;font-size:12px;font-weight:normal;line-height:1.3;margin-top:2px;text-shadow:0 1px 3px #000}
+.ev.now b{font-weight:bold;color:#ffe27a}
+.tick{position:absolute;left:4px;transform:translateY(-50%);font-size:11px;color:#8fa3c0}
+#detail{background:#1c2434;border:1px solid #334;padding:12px;margin-top:10px;min-height:70px;line-height:1.7}
 .eww{margin-top:24px;color:#aab;font-size:13px;line-height:1.8;white-space:pre-wrap}</style></head><body>
-<h1>日本の歴史 タイムライン</h1><p>上から下へ年代が進みます。色がレーン（政治／技術・生活／文化）です。</p>
-<div class="bar"><label>間隔 <input id="zoom" type="range" min="6" max="90" step="2" value="26"></label><span>縦スクロール。項目をタップすると詳細が開きます。</span></div>
-<div id="tl"></div>
+<h1>日本の歴史 タイムライン</h1>
+<p>タイムラインは縦スクロールです。上＝過去、下＝未来で、スクロール（スマホは指でスワイプ）すると時間が流れ、中央の白い線が今見ている時点です。その時点の出来事が下に出ます。▶で自動スクロール、＋／−で表示幅を変えられます。出来事を押すとそこへ移動します。</p>
+<div class="bar"><button id="play">▶ 自動スクロール</button><button id="zin">＋ ズームイン</button><button id="zout">− ズームアウト</button></div>
+<div id="viewwrap"><div id="view"><div id="tl"></div></div><div id="center"></div></div>
+<div id="detail"></div>
 <div class="eww"><!-- eww-text-start -->
 読み上げ用テキスト（eww + Piper 用）
 日本の歴史タイムライン。縄文の土器から弥生の稲作、卑弥呼、聖徳太子、大化の改新、平城京、平安京、源氏物語、鎌倉幕府、元寇、応仁の乱、鉄砲伝来、江戸幕府、鎖国、ペリー来航、明治維新、鉄道開業、終戦、日本国憲法、新幹線と東京オリンピック、バブル、東日本大震災、令和までを、政治・技術と生活・文化の3レーンで並べた。
 <!-- eww-text-end --></div>
-<script>const DATA={"min": -10000, "max": 2030, "lanes": ["政治", "技術・生活", "文化"], "ticks": [{"v": -10000, "label": "10000BCE"}, {"v": -5000, "label": "5000BCE"}, {"v": -1000, "label": "1000BCE"}, {"v": 0, "label": "0"}, {"v": 500, "label": "500"}, {"v": 1000, "label": "1000"}, {"v": 1500, "label": "1500"}, {"v": 1800, "label": "1800"}, {"v": 1900, "label": "1900"}, {"v": 2000, "label": "2000"}], "events": [{"v": -10000, "lane": 1, "c": "#6effb0", "t": "縄文 土器", "when": "約1万年前〜", "d": "世界最古級の土器。狩猟採集と定住が始まる。"}, {"v": -300, "lane": 1, "c": "#6effb0", "t": "弥生 稲作", "when": "紀元前3世紀頃", "d": "水田稲作と金属器が伝わり、ムラからクニへ。"}, {"v": 239, "lane": 0, "c": "#4da3ff", "t": "卑弥呼 魏へ使者", "when": "239年", "d": "邪馬台国の卑弥呼が魏に朝貢。"}, {"v": 593, "lane": 0, "c": "#4da3ff", "t": "聖徳太子 摂政", "when": "593年", "d": "推古天皇の摂政に。冠位十二階・十七条憲法。"}, {"v": 645, "lane": 0, "c": "#4da3ff", "t": "大化の改新", "when": "645年", "d": "蘇我氏滅亡、中央集権化へ。"}, {"v": 710, "lane": 0, "c": "#4da3ff", "t": "平城京", "when": "710年", "d": "奈良時代のはじまり。"}, {"v": 794, "lane": 0, "c": "#4da3ff", "t": "平安京", "when": "794年", "d": "平安時代。約400年続く。"}, {"v": 1000, "lane": 2, "c": "#ff9a3c", "t": "源氏物語", "when": "11世紀初め", "d": "紫式部。かな文学の頂点。"}, {"v": 1192, "lane": 0, "c": "#4da3ff", "t": "鎌倉幕府", "when": "1185/1192年", "d": "源頼朝。武士の政権が始まる。"}, {"v": 1274, "lane": 0, "c": "#ff5544", "t": "元寇", "when": "1274・1281年", "d": "モンゴル軍襲来。幕府財政が苦しくなる。"}, {"v": 1467, "lane": 0, "c": "#ff5544", "t": "応仁の乱", "when": "1467年", "d": "戦国時代へ。"}, {"v": 1543, "lane": 1, "c": "#6effb0", "t": "鉄砲伝来", "when": "1543年", "d": "種子島に鉄砲。戦い方が変わる。"}, {"v": 1603, "lane": 0, "c": "#4da3ff", "t": "江戸幕府", "when": "1603年", "d": "徳川家康。約260年の平和。"}, {"v": 1639, "lane": 0, "c": "#4da3ff", "t": "鎖国完成", "when": "1639年", "d": "出島のオランダ・中国のみ交易。"}, {"v": 1853, "lane": 0, "c": "#ff5544", "t": "ペリー来航", "when": "1853年", "d": "開国圧力。幕末へ。"}, {"v": 1868, "lane": 0, "c": "#ffd23c", "t": "明治維新", "when": "1868年", "d": "近代国家づくりが始まる。"}, {"v": 1872, "lane": 1, "c": "#6effb0", "t": "鉄道開業", "when": "1872年", "d": "新橋〜横浜。"}, {"v": 1945, "lane": 0, "c": "#ff5544", "t": "終戦", "when": "1945年", "d": "太平洋戦争終わる。"}, {"v": 1947, "lane": 0, "c": "#ffd23c", "t": "日本国憲法", "when": "1947年", "d": "主権在民・基本的人権・平和主義。"}, {"v": 1964, "lane": 1, "c": "#6effb0", "t": "新幹線・東京五輪", "when": "1964年", "d": "高度経済成長の象徴。"}, {"v": 1989, "lane": 1, "c": "#6effb0", "t": "バブル頂点", "when": "1989年", "d": "日経平均38915円。平成のはじまり。"}, {"v": 2011, "lane": 0, "c": "#ff5544", "t": "東日本大震災", "when": "2011年", "d": "地震・津波・原発事故。"}, {"v": 2019, "lane": 0, "c": "#ffd23c", "t": "令和", "when": "2019年", "d": "改元。"}]};const D=DATA;let gap=26;const tl=document.getElementById('tl');
-function render(){tl.innerHTML='';D.events.slice().sort((a,b)=>a.v-b.v).forEach(e=>{
- const d=document.createElement('div');d.className='ev';d.style.marginBottom=gap+'px';
- d.innerHTML='<div class="when">'+e.when+'</div><div class="dot" style="background:'+e.c+'"></div><div class="body"><b>'+e.t+'</b><span class="tag" style="background:'+e.c+'">'+D.lanes[e.lane]+'</span><div class="det">'+e.d+'</div></div>';
- d.onclick=()=>d.classList.toggle('open');tl.appendChild(d)});}
-document.getElementById('zoom').oninput=e=>{gap=+e.target.value;render()};render();</script></body></html>
+<script>const DATA={"min": -10000, "max": 2030, "lanes": ["政治", "技術・生活", "文化"], "ticks": [{"v": -10000, "label": "10000BCE"}, {"v": -5000, "label": "5000BCE"}, {"v": -1000, "label": "1000BCE"}, {"v": 0, "label": "0"}, {"v": 500, "label": "500"}, {"v": 1000, "label": "1000"}, {"v": 1500, "label": "1500"}, {"v": 1800, "label": "1800"}, {"v": 1900, "label": "1900"}, {"v": 2000, "label": "2000"}], "events": [{"v": -10000, "lane": 1, "c": "#6effb0", "t": "縄文 土器", "when": "約1万年前〜", "d": "世界最古級の土器。狩猟採集と定住が始まる。"}, {"v": -300, "lane": 1, "c": "#6effb0", "t": "弥生 稲作", "when": "紀元前3世紀頃", "d": "水田稲作と金属器が伝わり、ムラからクニへ。"}, {"v": 239, "lane": 0, "c": "#4da3ff", "t": "卑弥呼 魏へ使者", "when": "239年", "d": "邪馬台国の卑弥呼が魏に朝貢。"}, {"v": 593, "lane": 0, "c": "#4da3ff", "t": "聖徳太子 摂政", "when": "593年", "d": "推古天皇の摂政に。冠位十二階・十七条憲法。"}, {"v": 645, "lane": 0, "c": "#4da3ff", "t": "大化の改新", "when": "645年", "d": "蘇我氏滅亡、中央集権化へ。"}, {"v": 710, "lane": 0, "c": "#4da3ff", "t": "平城京", "when": "710年", "d": "奈良時代のはじまり。"}, {"v": 794, "lane": 0, "c": "#4da3ff", "t": "平安京", "when": "794年", "d": "平安時代。約400年続く。"}, {"v": 1000, "lane": 2, "c": "#ff9a3c", "t": "源氏物語", "when": "11世紀初め", "d": "紫式部。かな文学の頂点。"}, {"v": 1192, "lane": 0, "c": "#4da3ff", "t": "鎌倉幕府", "when": "1185/1192年", "d": "源頼朝。武士の政権が始まる。"}, {"v": 1274, "lane": 0, "c": "#ff5544", "t": "元寇", "when": "1274・1281年", "d": "モンゴル軍襲来。幕府財政が苦しくなる。"}, {"v": 1467, "lane": 0, "c": "#ff5544", "t": "応仁の乱", "when": "1467年", "d": "戦国時代へ。"}, {"v": 1543, "lane": 1, "c": "#6effb0", "t": "鉄砲伝来", "when": "1543年", "d": "種子島に鉄砲。戦い方が変わる。"}, {"v": 1603, "lane": 0, "c": "#4da3ff", "t": "江戸幕府", "when": "1603年", "d": "徳川家康。約260年の平和。"}, {"v": 1639, "lane": 0, "c": "#4da3ff", "t": "鎖国完成", "when": "1639年", "d": "出島のオランダ・中国のみ交易。"}, {"v": 1853, "lane": 0, "c": "#ff5544", "t": "ペリー来航", "when": "1853年", "d": "開国圧力。幕末へ。"}, {"v": 1868, "lane": 0, "c": "#ffd23c", "t": "明治維新", "when": "1868年", "d": "近代国家づくりが始まる。"}, {"v": 1872, "lane": 1, "c": "#6effb0", "t": "鉄道開業", "when": "1872年", "d": "新橋〜横浜。"}, {"v": 1945, "lane": 0, "c": "#ff5544", "t": "終戦", "when": "1945年", "d": "太平洋戦争終わる。"}, {"v": 1947, "lane": 0, "c": "#ffd23c", "t": "日本国憲法", "when": "1947年", "d": "主権在民・基本的人権・平和主義。"}, {"v": 1964, "lane": 1, "c": "#6effb0", "t": "新幹線・東京五輪", "when": "1964年", "d": "高度経済成長の象徴。"}, {"v": 1989, "lane": 1, "c": "#6effb0", "t": "バブル頂点", "when": "1989年", "d": "日経平均38915円。平成のはじまり。"}, {"v": 2011, "lane": 0, "c": "#ff5544", "t": "東日本大震災", "when": "2011年", "d": "地震・津波・原発事故。"}, {"v": 2019, "lane": 0, "c": "#ffd23c", "t": "令和", "when": "2019年", "d": "改元。"}], "scale": 0.55};const D=DATA;let scale=D.scale,playing=null;
+const view=document.getElementById('view'),tl=document.getElementById('tl'),det=document.getElementById('detail');
+const H=()=> (D.max-D.min)*scale;
+function y(v){return (v-D.min)*scale+view.clientHeight/2}
+function render(keep){const ratio=keep!=null?keep:(view.scrollTop+view.clientHeight/2)/Math.max(1,tl.offsetHeight);
+ tl.style.height=(H()+view.clientHeight)+'px';tl.innerHTML='';
+ D.lanes.forEach((L,i)=>{const d=document.createElement('div');d.className='lane';
+  d.style.left=(12+i*29.3)+'%';d.style.width='29.3%';d.innerHTML='<span>'+L+'</span>';tl.appendChild(d)});
+ D.ticks.forEach(t=>{const d=document.createElement('div');d.className='tick';d.style.top=y(t.v)+'px';d.textContent=t.label;tl.appendChild(d)});
+ D.events.forEach(e=>{const d=document.createElement('div');d.className='ev';e.el=d;
+  d.style.left=(12+e.lane*29.3+14.6)+'%';d.style.top=y(e.v)+'px';
+  d.innerHTML='<i style="background:'+e.c+'"></i><b>'+e.t+'</b>';
+  d.onclick=()=>{view.scrollTo({top:y(e.v)-view.clientHeight/2,behavior:'smooth'})};tl.appendChild(d)});
+ view.scrollTop=ratio*tl.offsetHeight-view.clientHeight/2;update();}
+function update(){const cy=view.scrollTop+view.clientHeight/2;let best=null,bd=1e18;
+ D.events.forEach(e=>{const dd=Math.abs(y(e.v)-cy);e.el.classList.toggle('now',false);if(dd<bd){bd=dd;best=e}});
+ if(best){best.el.classList.add('now');det.innerHTML='<b>'+best.t+'</b>（'+best.when+'／'+D.lanes[best.lane]+'）<br>'+best.d}}
+view.onscroll=update;
+document.getElementById('zin').onclick=()=>{scale*=1.5;render()};
+document.getElementById('zout').onclick=()=>{scale/=1.5;render()};
+document.getElementById('play').onclick=function(){if(playing){clearInterval(playing);playing=null;this.textContent='▶ 自動スクロール'}
+ else{this.textContent='⏸ 停止';playing=setInterval(()=>{view.scrollTop+=2;
+  if(view.scrollTop+view.clientHeight>=tl.offsetHeight-2){clearInterval(playing);playing=null;document.getElementById('play').textContent='▶ 自動スクロール'}},30)}};
+render(0);</script></body></html>
