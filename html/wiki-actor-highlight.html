@@ -186,7 +186,15 @@
   .memo li{margin:4px 0}
   code{background:var(--panel2);border-radius:4px;padding:0 5px;font-size:.88em}
 
-  .eww-text{margin-top:36px;border:1px dashed var(--line);border-radius:12px;padding:16px;background:var(--panel);font-size:.92rem;white-space:pre-wrap}
+  .eww-box{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+  .eww-box h2{font-size:1rem;margin:0 0 6px}
+  .eww-note{font-size:.88rem;color:var(--muted);margin:0 0 10px}
+  .eww-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .eww-tools .btn{padding:7px 14px;font-size:.88rem}
+  #ewwStatus{font-size:.86rem;color:var(--muted)}
+  .eww-text{border:1px dashed var(--line);border-radius:12px;padding:16px;background:var(--panel);font-size:.95rem;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+  #cueUrl{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:4px 8px;font-size:.86rem;width:11em;max-width:60vw}
+  #cueStatus{color:var(--muted)}
 
   @media (max-width: 900px){
     /* スマホでも横並び維持。カードとスポットライトは小さめに */
@@ -293,6 +301,11 @@
     <label><input type="checkbox" id="optScroll" checked>自動スクロール</label>
     <span class="voice-status" id="voiceStatus" role="status"></span>
   </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="optCue">mininet voice連携（cue.jsonを監視）</label>
+    <input type="text" id="cueUrl" value="cue.json" aria-label="cue.jsonの場所" autocomplete="off" spellcheck="false">
+    <span id="cueStatus" role="status"></span>
+  </div>
 
   <div class="message hidden" id="message" role="status"></div>
 
@@ -315,28 +328,45 @@
       <div id="articleBody"></div>
 
       <section class="memo">
-        <h2>mininet voice へ繋ぐときの置き換え点</h2>
+        <h2>eww / Piper / mininet voice 連携メモ</h2>
         <ul>
-          <li>読み上げはブラウザ音声（speechSynthesis、度数道場と同じ方式）で文単位に行い、読み終わり（onend）で次の文へ進みます。音声が使えない環境ではタイマー再生に切り替わり、その旨が表示されます。本番では Piper の読み上げ側が文番号（cue）を送り、画面は <code>setCurrent(文番号)</code> を呼ぶだけに置き換えます。</li>
-          <li>俳優の判定は文ごとの事前計算です。読み上げ開始前に、文と俳優の対応表を JSON で渡せます。</li>
-          <li>画像は Wikipedia の代表画像（Wikimedia Commons）。画像のない俳優は名前だけのカードになります。</li>
+          <li><b>eww + Piper:</b> ページ下部の「eww / Piper用 全文テキスト」欄が、ハイライトなしの素の文字列です。<code>eww-text-start</code> と <code>eww-text-end</code> のマーカーで挟んであり、最初から同梱サンプル記事（七人の侍）の全文がHTMLに埋め込まれています。JavaScriptが動かないewwでも、Pagesに上げた単体HTMLを開いて <code>SPC r</code> でそのままPiper読み上げできます。文番号や件数のような数字だけの行は、この欄には入れていません。</li>
+          <li><b>記事を替えたとき:</b> ブラウザで記事を読み込むと、全文テキスト欄も取得した本文全文に書き換わります。その状態で「この記事入りHTMLを書き出す」を押して保存し、Pagesへ上書きすれば、eww側も新しい記事を読めます（eww単体ではWikipedia API取得ができないため、この書き出しが橋渡しです）。</li>
+          <li><b>mininet voice（cue.json）:</b> 上の「mininet voice連携」を入れると、同じ場所の <code>cue.json</code> を監視します。Piper側が文を読み始めるたびに <code>{"sentence": 文番号}</code>（0始まり）を書き換えれば、画面のハイライトと俳優点灯が追随します。<code>index</code> / <code>n</code> / <code>current</code> というキー名でも受け付け、<code>title</code> が入っていれば記事も切り替えます。連携中はブラウザ音声は止まります。URLに <code>?cue=cue.json</code> を付けて開くと最初から連携ONです。</li>
+          <li><b>mininet voice（直接呼び出し）:</b> 外部からは <code>window.setCurrent(文番号)</code> でも同じことができます。ほかに <code>window.mininetCue({sentence: 文番号, title: 記事名})</code>、<code>window.mininetVoice.getSentences()</code>（文と俳優対応表）、<code>window.mininetVoice.loadArticle(記事名)</code>、postMessage の <code>{type: "mininet-cue", sentence: 文番号}</code> も受け付けます。</li>
+          <li>俳優の判定は文ごとの事前計算です。読み上げ開始前に、文と俳優の対応表をJSONで渡せます。画像はWikipediaの代表画像（Wikimedia Commons）で、画像のない俳優は名前だけのカードになります。</li>
           <li>操作: ▶再生／一時停止（再開はその文の頭から）、⏹停止。文をタップでその文へ、俳優カードをタップでその俳優が次に出る文へ。スペースキーで再生／一時停止、←→で文移動。</li>
         </ul>
       </section>
     </main>
   </div>
 
+  <section class="eww-box">
+    <h2>eww / Piper用 全文テキスト（ハイライトなし）</h2>
+    <p class="eww-note">下の枠の中が、ewwで開いて <code>SPC r</code> でPiperに読ませる素の文字列です。マーカーで挟まれた範囲だけが読み上げ対象で、文番号や件数のような数字だけの行は入っていません。記事を読み込むとこの枠も本文全文に書き換わるので、Pages用には「この記事入りHTMLを書き出す」で保存して上書きしてください。</p>
+    <div class="eww-tools">
+      <button type="button" class="btn" id="copyEwwBtn">全文をコピー</button>
+      <button type="button" class="btn primary" id="downloadHtmlBtn">この記事入りHTMLを書き出す（Pages用）</button>
+      <button type="button" class="btn" id="downloadTxtBtn">テキストで保存</button>
+      <span id="ewwStatus" role="status"></span>
+    </div>
   <!-- eww-text-start -->
-  <section class="eww-text">Wikipedia俳優ハイライト試作
+  <div class="eww-text" id="ewwText">七人の侍
 
-Wikipediaの映画記事を読み込み、出演者の顔写真カードを上部に横並びで常時表示しながら、その下の本文を文ごとにハイライトして読み進める試作です。俳優カードは横スクロールでき、光ったカードは自動で見える位置に寄ります。カード列の下には横長の説明枠があり、いま登場している俳優が大きく表示されます。読み上げはブラウザ音声で文単位に行い、読み終わるたびに次の文へ進みます。音声が使えない環境ではタイマーで文を進め、その旨を表示します。
+出演者は三船敏郎（菊千代役）、志村喬（島田勘兵衛役）、津島恵子（志乃役）、木村功（岡本勝四郎役）、加東大介（七郎次役）、宮口精二（久蔵役）、稲葉義男（片山五郎兵衛役）、千秋実（林田平八役）、土屋嘉男（利吉役）、藤原釜足（万造役）です。
 
-使い方。記事名を入力して読み込むボタンを押します。初期値は七人の侍です。再生ボタンを押すと、本文が一文ずつ読み上げられ、その文がハイライトされ、出てくる俳優のカードが光ります。一時停止して再開すると、その文の頭から読み直します。停止ボタンでいまの文で止まります。俳優名だけでなく、姓だけの言及や役名でも光らせる設定があります。文をタップするとその文へ移動し、俳優カードをタップするとその俳優が次に出る文へ移動します。
+冒頭
+『七人の侍』（しちにんのさむらい）は、1954年に公開された日本の時代劇映画である。監督は黒澤明、主演は三船敏郎と志村喬。日本の戦国時代の天正年間を舞台とし、野武士の略奪に悩む百姓に雇われた7人の侍が、身分差による軋轢を乗り越えながら協力して野武士の襲撃から村を守るという物語である。
 
-仕組み。出演者は記事のインフォボックスの出演者欄から取り、最大12人まで表示します。顔写真はWikipediaの代表画像で、多くはWikimedia Commonsのフリー画像です。画像のない俳優は名前だけ表示します。本文は段落を文に分割し、ブラウザの音声合成で日本語ボイスを優先して読み上げます。
+あらすじ
+戦国時代末期のとある山間の農村。村人たちは、野武士たちに収穫を奪われる生活を余儀なくされていた。若い百姓の利吉が野武士と戦うことを主張する。長老の儀作は、「食い詰めて腹を空かせた侍」を雇って戦うことを提案する。
 
-mininet voiceへ繋ぐときは、ブラウザ音声の代わりにPiperの読み上げ側から文番号を受け取り、その文をハイライトする形に置き換えます。</section>
+宿場町に出た利吉・茂助・万造・与平の四人は、侍らに声をかけるが、ことごとく断られる。そんな中、四人は盗人が子供を人質にとって立てこもる事件と遭遇する。通りかかった初老の侍が僧に扮して近づき、隙を見て斬り殺して人質を救う。その場には若侍の勝四郎と浪人風の男も居合わせた。侍は勘兵衛と名乗る浪人だった。勘兵衛に惚れ込んだ勝四郎が弟子入りを志願する。
+
+登場人物
+島田勘兵衛は、百姓に雇われることになった侍を率いる浪人である。菊千代は、勘兵衛の強さに惹かれ勝手についてきた「天ぷら侍」である。岡本勝四郎は、育ちがいい裕福な郷士の末子で半人前の浪人である。片山五郎兵衛は、勘兵衛が腕試しのために仕掛けた待ち伏せを事前に一目で見抜いた。七郎次は、勘兵衛の最も忠実な股肱である。林田平八は、苦境の中でも深刻にならない、愛想の良い明るい浪人である。久蔵は、修行の旅を続ける凄腕の剣客である。志乃は、森の中で勝四郎と出会う百姓の娘である。</div>
   <!-- eww-text-end -->
+  </section>
 
 </div>
 
@@ -351,8 +381,9 @@ mininet voiceへ繋ぐときは、ブラウザ音声の代わりにPiperの読�
      文単位に読み上げ、utterance.onend で次の文へ進めてハイライトと同期
    - 音声が使えない環境ではタイマー再生にフォールバックし、その旨を表示
    - 文中に俳優名／姓／役名があれば、その俳優カードを光らせる
-   本番（mininet voice）では読み上げの代わりに
-   Piper側の cue（文番号）を受けて setCurrent(n) を呼ぶ。
+   eww/Piper用に、ハイライトなし全文テキストをマーカー付きで静的に埋め込み、
+   記事取得時に書き換える。mininet voice とは cue.json ポーリング、または
+   window.setCurrent(文番号) の直接呼び出しで連携する。
    ============================================================ */
 
 var API = "https://ja.wikipedia.org/w/api.php";
@@ -378,7 +409,10 @@ var state = {
   speechSeq: 0,      // cancel した古い utterance の onend を無視するための世代番号
   speechRetried: false,
   voicesChecked: false, // getVoices() の空リストを「音声なし」と確定してよいか
-  lastMatches: []    // 直近に登場した俳優（文に誰もいないとき薄く残す）
+  lastMatches: [],   // 直近に登場した俳優（文に誰もいないとき薄く残す）
+  cueTimer: null,    // cue.json ポーリング用
+  lastCueKey: "",    // 同じ cue で何度もスクロールしないため
+  pendingCue: null   // 記事切替直後に当てる文番号
 };
 
 var $ = function (id) { return document.getElementById(id); };
@@ -421,6 +455,7 @@ function loadArticle(title) {
         $("loadBtn").disabled = false;
         hideMessage();
         setCurrent(0, false);
+        applyPendingCue();
       });
     })
     .catch(function (err) {
@@ -480,6 +515,7 @@ function loadFallbackSample() {
   renderAll();
   showMessage("Wikipedia APIに繋がらなかったため、同梱の抜粋サンプルを表示しています。通常はAPIから記事全文を取得します。", false);
   setCurrent(0, false);
+  applyPendingCue();
 }
 
 function showMessage(text, isError) {
@@ -704,6 +740,7 @@ function renderAll() {
     state.sentences.length + " 文" + (state.isSample ? "（同梱抜粋サンプル）" : "");
   renderCards();
   renderBody();
+  updateEwwText();
 }
 
 function actorFigure(actor, big) {
@@ -788,6 +825,192 @@ function markSentence(sentence) {
   }
   return out;
 }
+
+
+/* ---------- eww / Piper 用 全文テキスト（ハイライトなしの素の文字列） ----------
+   マーカー eww-text-start / eww-text-end で挟まれた #ewwText が読み上げ対象。
+   初期状態では同梱サンプル記事の全文がHTMLに静的に埋め込まれているので、
+   JavaScriptが動かないewwでも Pages の単体HTMLを開いて SPC r で読める。
+   記事をAPIで読み込んだら、ここで取得した本文全文に書き換える。
+   文番号・件数のような数字だけの行は入れない。 */
+function buildPlainText() {
+  var lines = [state.title, ""];
+  if (state.cast.length) {
+    lines.push("出演者は" + state.cast.map(function (c) {
+      return c.name + (c.role ? "（" + c.role + "役）" : "");
+    }).join("、") + "です。");
+    lines.push("");
+  }
+  state.blocks.forEach(function (block) {
+    if (block.type === "h2" || block.type === "h3") {
+      lines.push(block.text);
+    } else if (block.sentences.length) {
+      lines.push(block.sentences.map(function (i) { return state.sentences[i].text; }).join(""));
+      lines.push("");
+    }
+  });
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+function updateEwwText() {
+  var el = $("ewwText");
+  if (el && state.sentences.length) el.textContent = buildPlainText().trim();
+}
+
+function setEwwStatus(text) { $("ewwStatus").textContent = text; }
+
+function downloadBlob(blob, filename) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* いま表示中の記事入り単体HTMLを書き出す。
+   全文テキスト欄に記事全文が静的に入った状態で保存されるので、
+   Pagesへ上書きすれば eww で開いて SPC r → Piper 読み上げができる。
+   ブラウザで開き直した場合は記事名からAPIで最新本文を取り直す。 */
+function downloadStandaloneHtml() {
+  updateEwwText();
+  var clone = document.documentElement.cloneNode(true);
+  var input = clone.querySelector("#titleInput");
+  if (input) input.setAttribute("value", state.title);
+  var cueInput = clone.querySelector("#cueUrl");
+  if (cueInput) cueInput.setAttribute("value", $("cueUrl").value);
+  var cueBox = clone.querySelector("#optCue");
+  if (cueBox) {
+    if ($("optCue").checked) cueBox.setAttribute("checked", "");
+    else cueBox.removeAttribute("checked");
+  }
+  clone.querySelectorAll(".sentence.current").forEach(function (el) { el.classList.remove("current"); });
+  var playBtn = clone.querySelector("#playBtn");
+  if (playBtn) playBtn.textContent = "▶";
+  var html = "<!doctype html>\n" + clone.outerHTML + "\n";
+  downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), "wiki-haiyu-highlight.html");
+  setEwwStatus("「" + state.title + "」入りHTMLを書き出しました。Pagesへ上書きするとewwで読めます。");
+}
+
+function copyEwwText() {
+  var text = $("ewwText").textContent;
+  function done() { setEwwStatus("全文テキストをコピーしました。"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); }
+  catch (e) { setEwwStatus("コピーできませんでした。枠内を長押し／選択してコピーしてください。"); }
+  ta.remove();
+}
+
+/* ---------- mininet voice 連携 ----------
+   Piper側が読み上げ中の文番号を cue.json に書く形と、
+   window.setCurrent(文番号) の直接呼び出しの両方を受ける。
+   cue の形: {"sentence": 12}（0始まり）。index / n / current でも可。
+   {"title": "記事名", "sentence": 12} なら記事切替もする。 */
+function cueSentenceIndex(cue) {
+  if (!cue || typeof cue !== "object") return null;
+  var keys = ["sentence", "index", "n", "current"];
+  for (var i = 0; i < keys.length; i++) {
+    if (typeof cue[keys[i]] === "number" && isFinite(cue[keys[i]])) return Math.floor(cue[keys[i]]);
+  }
+  return null;
+}
+
+function applyCue(cue) {
+  var n = cueSentenceIndex(cue);
+  if (cue && cue.title && cue.title !== state.title) {
+    state.pendingCue = n;
+    state.lastCueKey = "";
+    $("titleInput").value = cue.title;
+    loadArticle(cue.title);
+    return true;
+  }
+  if (n === null || !state.sentences.length) return false;
+  var key = state.title + "/" + n;
+  if (key === state.lastCueKey) return true;
+  state.lastCueKey = key;
+  if (state.playing) stopPlayback(); // 読み上げはPiper側。ブラウザ音声は止める
+  setCurrent(n, true);
+  return true;
+}
+
+function applyPendingCue() {
+  if (state.pendingCue === null) return;
+  var n = state.pendingCue;
+  state.pendingCue = null;
+  state.lastCueKey = "";
+  applyCue({ sentence: n });
+}
+
+function setCueStatus(text) { $("cueStatus").textContent = text; }
+
+function pollCue() {
+  var url = $("cueUrl").value.trim() || "cue.json";
+  if (/^(javascript|data):/i.test(url)) { setCueStatus("cueの場所が不正です"); return; }
+  var sep = url.indexOf("?") >= 0 ? "&" : "?";
+  fetch(url + sep + "t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (cue) {
+      if (applyCue(cue)) setCueStatus("cue受信中（Piperの文に追随しています）");
+      else setCueStatus("cue.jsonは読めましたが文番号がありません");
+    })
+    .catch(function () { setCueStatus("cue.json待ち…（Piper側が書き出すと追随します）"); });
+}
+
+function setCuePolling(on) {
+  clearInterval(state.cueTimer);
+  state.cueTimer = null;
+  state.lastCueKey = "";
+  if (on) {
+    if (state.playing) stopPlayback();
+    setCueStatus("cue.json待ち…");
+    pollCue();
+    state.cueTimer = setInterval(pollCue, 600);
+  } else {
+    setCueStatus("");
+  }
+}
+
+/* 外部（mininet voice）から呼べるAPI */
+window.setCurrent = function (n) { applyCue({ sentence: n }); };
+window.mininetCue = function (cue) { applyCue(cue); };
+window.mininetVoice = {
+  setCurrent: window.setCurrent,
+  cue: window.mininetCue,
+  loadArticle: function (title) { $("titleInput").value = title; loadArticle(title); },
+  getTitle: function () { return state.title; },
+  getCurrent: function () { return state.current; },
+  getCast: function () {
+    return state.cast.map(function (c) {
+      return { name: c.name, role: c.role, pageTitle: c.pageTitle, img: c.img };
+    });
+  },
+  getSentences: function () {
+    return state.sentences.map(function (s, i) {
+      return {
+        index: i, text: s.text, section: s.section,
+        actors: s.matches.map(function (m) { return state.cast[m.actor].name; })
+      };
+    });
+  },
+  getPlainText: function () { return $("ewwText").textContent; }
+};
+window.addEventListener("message", function (e) {
+  var d = e.data;
+  if (d && d.type === "mininet-cue") applyCue(d);
+});
+document.addEventListener("mininet-cue", function (e) { applyCue(e.detail || {}); });
 
 /* ---------- 現在文の表示（本番では cue 受信でここを呼ぶ） ---------- */
 function setCurrent(index, scroll) {
@@ -1151,6 +1374,17 @@ $("nextBtn").addEventListener("click", function () {
   setCurrent(state.current + 1, true);
   if (state.playing) startCurrent();
 });
+$("copyEwwBtn").addEventListener("click", copyEwwText);
+$("downloadHtmlBtn").addEventListener("click", downloadStandaloneHtml);
+$("downloadTxtBtn").addEventListener("click", function () {
+  downloadBlob(new Blob([$("ewwText").textContent + "\n"], { type: "text/plain;charset=utf-8" }), "wiki-haiyu.txt");
+  setEwwStatus("テキストで保存しました。");
+});
+$("optCue").addEventListener("change", function () { setCuePolling($("optCue").checked); });
+$("cueUrl").addEventListener("change", function () {
+  state.lastCueKey = "";
+  if ($("optCue").checked) pollCue();
+});
 $("speedSel").addEventListener("change", function () {
   state.remaining = 0;
   if (state.playing) startCurrent();
@@ -1203,7 +1437,16 @@ if (speechSupported()) {
 window.addEventListener("beforeunload", function () {
   if (speechSupported()) { try { speechSynthesis.cancel(); } catch (e) {} }
 });
+var params = new URLSearchParams(location.search);
+if (params.get("title")) $("titleInput").value = params.get("title");
+if (params.get("cue")) {
+  $("cueUrl").value = params.get("cue");
+  $("optCue").checked = true;
+} else if ($("optCue").checked) {
+  /* 書き出したHTMLで連携ONのまま保存されていた場合 */
+}
 loadArticle($("titleInput").value.trim() || "七人の侍");
+if ($("optCue").checked) setCuePolling(true);
 </script>
 </body>
 </html>
