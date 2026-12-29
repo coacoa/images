@@ -1,8 +1,8 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v73 右shot=none・中shot=★</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v74 マトリクスもshotで移動</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:nowrap;white-space:nowrap}.hud2{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:wrap}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;white-space:nowrap}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v73</h2>
+<h2>タイトル仕分けシューティング v74</h2>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">g <b id="g">0</b></span><span class="bad">b <b id="b">0</b></span><span class="none">none <b id="n">0</b></span></div><div class="hud2"><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
-<canvas id="c" width="900" height="540"></canvas><h3>マトリクス（上=g／下=b、右=興味あり／左=興味なし、ドラッグで移動）</h3><canvas id="mx" width="900" height="500" style="background:#0d1420;border:2px solid #2b3a4d;width:100%"></canvas><div id="linkBar" style="min-height:34px;margin:6px 0"></div><p>タイトルは10件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでb（その単語のbが最低5点、gが3点以上ある語はgを3点上回るまで増えます。bの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでg。NEXT／PREVを撃つと10件単位で移動します（残った単語はnoneへ）。（リセット=Pages状態に戻す／スコア全消し=空にする）</p>
+<canvas id="c" width="900" height="540"></canvas><h3>マトリクス（上=g／下=b、右=興味あり／左=興味なし、ドラッグで移動）</h3><canvas id="mx" width="900" height="500" style="background:#0d1420;border:2px solid #2b3a4d;width:100%;cursor:crosshair"></canvas><div id="linkBar" style="min-height:34px;margin:6px 0"></div><p>タイトルは10件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでb（その単語のbが最低5点、gが3点以上ある語はgを3点上回るまで増えます。bの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでg。NEXT／PREVを撃つと10件単位で移動します（残った単語はnoneへ）。（リセット=Pages状態に戻す／スコア全消し=空にする）</p>
 <div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div><div id="specialList" style="margin-top:16px;color:#ffe27a"></div><div id="doneList" style="margin-top:16px;color:#8a97a8"></div></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -177,7 +177,9 @@ function drawMatrix(){mctx.clearRect(0,0,900,500);mctx.strokeStyle='#2b3a4d';for
   mctx.fillStyle='#e8edf4';mctx.fillText((specialWords.has(o.w)?'★':'')+o.w,px,py+5)});mctx.lineWidth=1}
 setInterval(drawMatrix,800);
 mc.onmousedown=e=>{const r=mc.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width,y=(e.clientY-r.top)*500/r.height;
- dragW=matrixWords().find(o=>Math.abs(x-o.x*82)<60&&Math.abs(y-(506-o.y*46))<16)?.w||null};
+ const hit=matrixWords().find(o=>Math.abs(x-o.x*82)<60&&Math.abs(y-(506-o.y*46))<16);
+ if(hit){matrixPos[hit.w]=Math.max(1,Math.min(10,(matrixPos[hit.w]??5)+(x>hit.x*82?1:-1)));log.push(hit.w+' 興味度 '+matrixPos[hit.w]);drawMatrix();upd()}
+ dragW=hit?.w||null};
 mc.onmousemove=e=>{if(!dragW)return;const r=mc.getBoundingClientRect(),x=(e.clientX-r.left)*900/r.width;
  matrixPos[dragW]=Math.max(1,Math.min(10,Math.round(x/82)));drawMatrix()};
 mc.onmouseup=()=>{if(dragW){log.push(dragW+' 興味度 '+(matrixPos[dragW]>0?'+':'')+matrixPos[dragW]);upd()}dragW=null};
