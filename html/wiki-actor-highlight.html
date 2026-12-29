@@ -388,6 +388,7 @@
           <li><b>記事を替えたとき:</b> ブラウザで記事を読み込むと、全文テキスト欄も取得した本文全文に書き換わります。その状態で「この記事入りHTMLを書き出す」を押して保存し、Pagesへ上書きすれば、eww側も新しい記事を読めます（eww単体ではWikipedia API取得ができないため、この書き出しが橋渡しです）。</li>
           <li><b>mininet voice（cue.json）:</b> 上の「mininet voice連携」を入れると、同じ場所の <code>cue.json</code> を監視します。Piper側が文を読み始めるたびに <code>{"sentence": 文番号}</code>（0始まり）を書き換えれば、画面のハイライトと俳優点灯が追随します。<code>index</code> / <code>n</code> / <code>current</code> というキー名でも受け付け、<code>title</code> が入っていれば記事も切り替えます。連携中はブラウザ音声は止まります。URLに <code>?cue=cue.json</code> を付けて開くと最初から連携ONです。</li>
           <li><b>mininet voice（直接呼び出し）:</b> 外部からは <code>window.setCurrent(文番号)</code> でも同じことができます。ほかに <code>window.mininetCue({sentence: 文番号, title: 記事名})</code>、<code>window.mininetVoice.getSentences()</code>（文と俳優対応表）、<code>window.mininetVoice.loadArticle(記事名)</code>、postMessage の <code>{type: "mininet-cue", sentence: 文番号}</code> も受け付けます。</li>
+          <li><b>どの音声で読んでいるか:</b> 再生バーの下に「音声: ボイス名 / 文番号」を表示します。表示名がブラウザが実際に使っている音声です。ThinkPadとEndeで名前が違えば別々のTTS（片方はPiper経由、もう片方はブラウザ既定など）、同じ名前なら同じ音声です。最初の1文で止まる／同じ文がループする環境向けに、長い文は読点で短く割って読み、終了通知（onend）が来なければ文の長さからの推定時間＋余裕で強制的に次へ進みます（その回数は「強制進行○回」と表示）。</li>
           <li>俳優の判定は文ごとの事前計算です。読み上げ開始前に、文と俳優の対応表をJSONで渡せます。画像はWikipediaの代表画像（Wikimedia Commons）で、画像のない俳優は名前だけのカードになります。</li>
           <li>操作: ▶再生／一時停止（再開はその文の頭から）、⏹停止。文をタップでその文へ、俳優カードをタップでその俳優が次に出る文へ。スペースキーで再生／一時停止、←→で文移動。</li>
         </ul>
@@ -430,6 +431,10 @@ var state = {
   mode: null,        // "speech" | "timer"（再生中のみ）
   timerId: null,
   watchdogId: null,
+  speechPollId: null, // onendが来なくても speaking 終了を検知するポーリング
+  chunkIndex: 0,      // いま読んでいる文の何チャンク目か（表示用）
+  chunkCount: 1,
+  watchdogCount: 0,   // 終了通知が来ず強制進行した回数（表示用）
   rafId: null,
   startedAt: 0,
   duration: 0,
@@ -1204,6 +1209,18 @@ function setVoiceStatus(text, warn) {
   el.className = "voice-status" + (warn ? " warn" : "");
 }
 
+/* 「音声: ボイス名 / 文番号」表示。ThinkPadとEndeで名前を比べれば、
+   Piper経由かブラウザ既定（Read Aloud等と同じ系統）かがその場で分かる。 */
+function voiceLabel(voice) {
+  var name = voice ? voice.name + (voice.lang ? "（" + voice.lang + "）" : "") : "ブラウザ既定の音声";
+  var where = state.sentences.length
+    ? " / " + (state.current + 1) + "文目（全" + state.sentences.length + "文）" +
+      (state.chunkCount > 1 ? "・" + (state.chunkIndex + 1) + "/" + state.chunkCount + "分割" : "") +
+      (state.watchdogCount ? "・強制進行" + state.watchdogCount + "回" : "")
+    : "";
+  return "音声: " + name + where;
+}
+
 function updateVoiceStatus() {
   if (!$("optVoice").checked) { setVoiceStatus("音声OFF：タイマーで進みます", false); return; }
   if (!speechSupported()) {
@@ -1217,8 +1234,8 @@ function updateVoiceStatus() {
     return;
   }
   var ja = pickVoice();
-  if (ja) setVoiceStatus("ブラウザ音声：" + ja.name, false);
-  else setVoiceStatus("日本語ボイスがありません：既定の音声で読み上げます", true);
+  if (ja) setVoiceStatus(voiceLabel(ja), false);
+  else setVoiceStatus("日本語ボイスがありません：" + voiceLabel(null) + "で読み上げます", true);
 }
 
 /* getVoices() は初回だけ空のことがあるので、少し待ってから「音声なし」と確定する */
@@ -1238,16 +1255,20 @@ function ensureVoices(cb) {
 function clearTimers() {
   clearTimeout(state.timerId);
   clearTimeout(state.watchdogId);
+  clearInterval(state.speechPollId);
   cancelAnimationFrame(state.rafId);
 }
 
 function cancelSpeech() {
   state.speechSeq++; // cancel で飛ぶ古い onend / onerror を無視させる
   clearTimeout(state.watchdogId);
+  clearInterval(state.speechPollId);
   if (speechSupported()) { try { speechSynthesis.cancel(); } catch (e) {} }
 }
 
-function advance() {
+/* cancelFirst: watchdog強制進行など「まだ鳴っているかもしれない」遷移では
+   次文の前に cancel する。自然終了（onend）では cancel しない（飲まれ防止）。 */
+function advance(cancelFirst) {
   if (!state.playing) return;
   if (state.current >= state.sentences.length - 1) {
     stopPlayback();
@@ -1256,7 +1277,7 @@ function advance() {
     return;
   }
   setCurrent(state.current + 1, true);
-  startCurrent();
+  startCurrent(cancelFirst === true);
 }
 
 function startTimer() {
@@ -1264,6 +1285,8 @@ function startTimer() {
   clearTimers();
   var sentence = state.sentences[state.current];
   if (!sentence) return;
+  state.chunkIndex = 0;
+  state.chunkCount = 1;
   state.duration = state.remaining > 0 ? state.remaining : sentenceDuration(sentence.text);
   state.remaining = 0;
   state.startedAt = performance.now();
@@ -1272,6 +1295,7 @@ function startTimer() {
 }
 
 function fallbackToTimer(reason) {
+  state.speechSeq++; // 残っている utterance のコールバックを無効化
   setVoiceStatus(reason + "：タイマー再生に切り替えました", true);
   startTimer();
 }
@@ -1280,72 +1304,156 @@ function speechText(text) {
   return text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").replace(/[―—]/g, "、").trim();
 }
 
-function speakCurrent(useVoice) {
+/* 長い文は読点などで短いチャンクに割って順に読む。
+   長い utterance ほど onend が来ない／途中で止まる環境（Linuxの
+   speech-dispatcher経由Piper、Chromeの長文バグ等）で詰まるため。 */
+function splitSpeechChunks(text) {
+  var clean = speechText(text);
+  var tokens = clean.match(/[^、。！？；;：:]+[、。！？；;：:]*/g) || [clean];
+  var chunks = [];
+  var buf = "";
+  tokens.forEach(function (tok) {
+    while (tok.length > 48) {           // 読点のない長大トークンは強制分割
+      if (buf) { chunks.push(buf); buf = ""; }
+      chunks.push(tok.slice(0, 40));
+      tok = tok.slice(40);
+    }
+    if (buf && (buf + tok).length > 36) { chunks.push(buf); buf = tok; }
+    else buf += tok;
+  });
+  if (buf) chunks.push(buf);
+  chunks = chunks.filter(function (c) { return c.trim().length > 0; });
+  // 「。」だけのような短い尻尾は前のチャンクにくっつける（無駄な待ち防止）
+  if (chunks.length > 1 && chunks[chunks.length - 1].length <= 3) {
+    chunks[chunks.length - 2] += chunks.pop();
+  }
+  return chunks;
+}
+
+function speakCurrent(useVoice, cancelFirst) {
   var sentence = state.sentences[state.current];
   if (!sentence) return;
   state.mode = "speech";
-  var seq = ++state.speechSeq;
   clearTimers();
   state.duration = sentenceDuration(sentence.text);
   state.remaining = 0;
   state.startedAt = performance.now();
   tickProgress();
 
-  var launch = function () {
-    if (seq !== state.speechSeq || !state.playing) return;
-    try { speechSynthesis.resume(); } catch (e) {}
-    var u = new SpeechSynthesisUtterance(speechText(sentence.text));
+  var chunks = splitSpeechChunks(sentence.text);
+  var voice = useVoice ? pickVoice() : null;
+  var rate = Math.max(0.5, Math.min(1.9, parseFloat($("speedSel").value) / 6.5));
+  var cps = parseFloat($("speedSel").value); // 推定文字/秒
+  state.chunkCount = chunks.length;
+
+  function speakChunk(idx) {
+    if (!state.playing) return;
+    if (idx >= chunks.length) { advance(false); return; }
+    state.chunkIndex = idx;
+    setVoiceStatus(voiceLabel(voice), !voice);
+    var seq = ++state.speechSeq;   // このチャンクの世代。古いコールバックは全て無視
+    var chunk = chunks[idx];
+    var estMs = chunk.length / cps * 1000;
+    var started = false;
+    var quietChecks = 0;
+
+    /* 終了処理はここだけ。世代を進めてから次へ行くので、
+       onend / watchdog / ポーリングが競合しても二重進行しない。 */
+    function finish(reason) {
+      if (seq !== state.speechSeq || !state.playing) return;
+      state.speechSeq++;
+      clearTimeout(state.watchdogId);
+      clearInterval(state.speechPollId);
+      if (reason === "watchdog") {
+        // まだ鳴っている／ループしている可能性があるので止めてから次へ
+        state.watchdogCount++;
+        try { speechSynthesis.cancel(); } catch (e) {}
+        setVoiceStatus(voiceLabel(voice) + "（終了通知が来ないため強制進行）", true);
+        if (idx + 1 < chunks.length) setTimeout(function () { speakChunk(idx + 1); }, 60);
+        else setTimeout(function () { advance(true); }, 60);
+        return;
+      }
+      speakChunk(idx + 1);
+    }
+
+    function armWatchdog(ms) {
+      clearTimeout(state.watchdogId);
+      state.watchdogId = setTimeout(function () { finish("watchdog"); }, ms);
+    }
+    // 推定時間+余裕で強制進行（従来の最大60秒待ちをやめ、詰まりを早く抜ける）
+    armWatchdog(Math.max(4000, Math.min(25000, estMs * 1.7 + 2800)));
+
+    /* onendが来なくても、読み終わって speaking が落ちていれば進む。
+       開始直後の speaking=false を誤検知しないよう onstart 後・推定の9割経過後だけ見る。 */
+    var chunkStartedAt = performance.now();
+    clearInterval(state.speechPollId);
+    state.speechPollId = setInterval(function () {
+      if (seq !== state.speechSeq || !state.playing) { clearInterval(state.speechPollId); return; }
+      if (!started) return;
+      if (performance.now() - chunkStartedAt < Math.max(1200, estMs * 0.9)) return;
+      if (!speechSynthesis.speaking && !speechSynthesis.pending) {
+        if (++quietChecks >= 2) finish("poll");
+      } else {
+        quietChecks = 0;
+      }
+    }, 500);
+
+    var u = new SpeechSynthesisUtterance(chunk);
     u.lang = "ja-JP";
-    u.rate = Math.max(0.5, Math.min(1.9, parseFloat($("speedSel").value) / 6.5));
-    var voice = useVoice ? pickVoice() : null;
+    u.rate = rate;
     if (voice) u.voice = voice;
-    u.onend = function () {
-      if (seq === state.speechSeq && state.playing) advance();
+    u.onstart = function () { if (seq === state.speechSeq) started = true; };
+    u.onboundary = function () {
+      // 進んでいる証拠。watchdogを少し先へ延ばす（途中で切らない）
+      if (seq === state.speechSeq) armWatchdog(Math.max(5000, Math.min(12000, estMs * 0.8 + 3000)));
     };
+    u.onend = function () { finish("end"); };
     u.onerror = function (ev) {
       if (seq !== state.speechSeq || !state.playing) return;
-      if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
+      if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return; // watchdogが拾う
+      state.speechSeq++;
+      clearTimeout(state.watchdogId);
+      clearInterval(state.speechPollId);
       if (!speechSynthesis.getVoices().length) { fallbackToTimer("音声が見つかりません"); return; }
       if (voice && !state.speechRetried) {
         state.speechRetried = true;
-        speakCurrent(false); // ボイス指定を外して一度だけ再試行
+        speakCurrent(false, true); // ボイス指定を外して一度だけ再試行
         return;
       }
       fallbackToTimer("音声エラー");
     };
-    // onend が来ないブラウザ向けの保険（度数道場と同じ watchdog）
-    var est = Math.max(8000, Math.min(60000, sentence.text.length * 340 / u.rate + 5000));
-    state.watchdogId = setTimeout(function () {
-      if (seq !== state.speechSeq || !state.playing) return;
-      cancelSpeech();
-      advance();
-    }, est);
     try {
+      speechSynthesis.resume(); // pause状態のまま固まる環境対策
       speechSynthesis.speak(u);
     } catch (e) {
       if (seq === state.speechSeq && state.playing) fallbackToTimer("音声を開始できません");
     }
-  };
+  }
 
-  // 前の文が鳴っている最中なら止めてから。cancel 直後の speak が
-  // 飲まれるブラウザがあるので少し間を置く。
-  if (speechSynthesis.speaking || speechSynthesis.pending) {
+  /* 再生開始・手動ジャンプ時は cancel してから開始する（前の文の残り・
+     ループを断つ）。cancel直後のspeakが飲まれるブラウザがあるので少し間を置く。
+     自然な文送り（onend経由）では cancel しない。 */
+  var gen = ++state.speechSeq;
+  if (cancelFirst) {
     try { speechSynthesis.cancel(); } catch (e) {}
-    setTimeout(launch, 70);
+    setTimeout(function () {
+      if (gen === state.speechSeq && state.playing) speakChunk(0);
+    }, 60);
   } else {
-    launch();
+    speakChunk(0);
   }
 }
 
-function startCurrent() {
+function startCurrent(cancelFirst) {
   if (!state.playing || !state.sentences.length) return;
+  if (cancelFirst === undefined) cancelFirst = true; // 手動操作はcancelしてから
   if (!$("optVoice").checked) { cancelSpeech(); updateVoiceStatus(); startTimer(); return; }
   if (!speechSupported()) { fallbackToTimer("このブラウザは音声読み上げに未対応です"); return; }
   ensureVoices(function () {
     if (!state.playing) return;
     if (!speechSynthesis.getVoices().length) { fallbackToTimer("音声が見つかりません"); return; }
     state.speechRetried = false;
-    speakCurrent(true);
+    speakCurrent(true, cancelFirst);
   });
 }
 
@@ -1367,9 +1475,11 @@ function play() {
   if (state.finished) { state.finished = false; setCurrent(0, true); }
   state.playing = true;
   state.paused = false;
+  state.watchdogCount = 0;
   $("playIcon").textContent = "⏸";
+  cancelSpeech(); // 前の再生の残り・ループを断ってから開始する
   updateVoiceStatus();
-  startCurrent();
+  startCurrent(true);
 }
 
 function pause() {
