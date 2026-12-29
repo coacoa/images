@@ -1,8 +1,8 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v61 済みタイトルをfilterlist.jsonで共有</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v62 撃ったタイトルの記事リンクボタン</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:nowrap;white-space:nowrap}.hud2{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:wrap}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;white-space:nowrap}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v61</h2>
+<h2>タイトル仕分けシューティング v62</h2>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">g <b id="g">0</b></span><span class="bad">b <b id="b">0</b></span><span class="none">none <b id="n">0</b></span></div><div class="hud2"><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
-<canvas id="c" width="900" height="540"></canvas><p>タイトルは5件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでb（その単語のbが最低5点、gが3点以上ある語はgを3点上回るまで増えます。bの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでg。NEXT／PREVを撃つと5件単位で移動します（残った単語はnoneへ）。（リセット=Pages状態に戻す／スコア全消し=空にする）</p>
+<canvas id="c" width="900" height="540"></canvas><div id="linkBar" style="min-height:34px;margin:6px 0"></div><p>タイトルは5件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでb（その単語のbが最低5点、gが3点以上ある語はgを3点上回るまで増えます。bの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでg。NEXT／PREVを撃つと5件単位で移動します（残った単語はnoneへ）。（リセット=Pages状態に戻す／スコア全消し=空にする）</p>
 <div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div><div id="doneList" style="margin-top:16px;color:#8a97a8"></div></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -11,7 +11,7 @@ let carrier=null,carrierTimer=600;let pendingWords=[],idx=0,doneTitles=new Set()
 let stars=Array.from({length:70},()=>({x:Math.random()*900,y:Math.random()*540,s:Math.random()*1.2+.3}));
 function splitWords(t){return t.match(/[一-龠々]+|[ぁ-ん]+|[ァ-ヶー]+|[A-Za-z0-9]+/g)||[t]}
 function titleHash(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
-const PAGE=5;function isDone(t){return doneTitles.has(t)||doneHashes.has(titleHash(t))}function availTitles(){return TITLES.filter(t=>!isDone(t))}
+const TITLE_LINKS={};const PAGE=5;function isDone(t){return doneTitles.has(t)||doneHashes.has(titleHash(t))}function availTitles(){return TITLES.filter(t=>!isDone(t))}
 function showPage(ts){curPage=ts;split=false;items=ts.map((t,i)=>({kind:'title',text:t,x:450,y:54+i*40,vy:0,vx:0,rot:0}));upd()}
 function load(){showPage(availTitles().slice(0,PAGE))}
 function nextPage(){stashRemaining();pageStack.push(curPage);const rest=availTitles().filter(t=>!curPage.includes(t));showPage(rest.length?rest.slice(0,PAGE):availTitles().slice(0,PAGE))}
@@ -65,7 +65,7 @@ function fire(){shot();boom(mx,my,'#ffe27a');shake=3;
    items.push({kind:'word',text:o.text,x:o.x,y:o.y+pileScroll[k],vy:-1.2,vx:other==='good'?12:-12,flying:true,rot:other==='good'?0.25:-0.25});upd();return}}}
  for(let i=items.length-1;i>=0;i--){const it=items[i];ctx.font=it.kind==='title'?'bold 18px sans-serif':'bold 20px sans-serif';const w=Math.min(ctx.measureText(it.text).width,560);
   if(Math.abs(mx-it.x)<w/2+8&&Math.abs(my-it.y)<19){
-   if(it.kind==='title'){doneTitles.add(it.text);const ws=splitWords(it.text);items=items.filter(o=>o!==it);split=true;boom(it.x,it.y,'#8ec5ff');
+   if(it.kind==='title'){doneTitles.add(it.text);const lb=document.getElementById('linkBar');const lk=TITLE_LINKS[it.text];lb.innerHTML=lk?'<a href="'+lk.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="display:inline-block;background:#24344a;color:#8ec5ff;border-radius:8px;padding:6px 12px;text-decoration:none">記事を開く: '+it.text.replace(/</g,'&lt;')+'</a>':'<span style="color:#9fb2c8">リンクなし: '+it.text.replace(/</g,'&lt;')+'</span>';const ws=splitWords(it.text);items=items.filter(o=>o!==it);split=true;boom(it.x,it.y,'#8ec5ff');
     ws.forEach(wd=>{const p=placeWord(wd);
     if(p)items.push({kind:'word',text:wd,x:p.x,y:p.y,vy:0,vx:0,rot:0,flying:false});else pendingWords.push(wd)});upd()}
    else if(!it.flying){it.vx=(mx>it.x)?-12:12;it.vy=-1.2;it.flying=true;it.rot=(mx>it.x)?-0.25:0.25}
@@ -124,7 +124,7 @@ function frame(){spawnPending();ctx.save();if(shake>0){ctx.translate((Math.rando
  if(pendingWords.length){ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe27a';ctx.fillText('待機中 '+pendingWords.length+'語（撃ち終わると出てきます）',450,492)}
  ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mx,my,15,0,7);ctx.stroke();
  ctx.beginPath();ctx.moveTo(mx-23,my);ctx.lineTo(mx-7,my);ctx.moveTo(mx+7,my);ctx.lineTo(mx+23,my);ctx.moveTo(mx,my-23);ctx.lineTo(mx,my-7);ctx.moveTo(mx,my+7);ctx.lineTo(mx,my+23);ctx.stroke();
- ctx.restore();requestAnimationFrame(frame)}fetch('https://coacoa.github.io/images/html/feed.xml').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/xml');const ts=[...d.querySelectorAll('item>title')].map(e=>e.textContent.trim()).filter(Boolean);if(ts.length){TITLES.length=0;TITLES.push(...ts);idx=Math.min(idx,TITLES.length-1);load()}}).catch(()=>{});
+ ctx.restore();requestAnimationFrame(frame)}fetch('https://coacoa.github.io/images/html/feed.xml').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/xml');const ts=[];d.querySelectorAll('item').forEach(it=>{const t=it.querySelector('title')?.textContent.trim();const l=it.querySelector('link')?.textContent.trim();if(t){ts.push(t);if(l)TITLE_LINKS[t]=l}});if(ts.length){TITLES.length=0;TITLES.push(...ts);idx=Math.min(idx,TITLES.length-1);load()}}).catch(()=>{});
 restore();idx=Math.min(idx,TITLES.length-1);let FILTER=null;
 document.getElementById('exportFilterBtn').disabled=true;
 fetch('https://coacoa.github.io/images/html/filterlist.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{FILTER=d;(d.done_titles||[]).forEach(h=>doneHashes.add(h));
