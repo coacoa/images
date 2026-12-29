@@ -35,7 +35,11 @@
   button{cursor:pointer}
   :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
-  .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 48px;display:flex;flex-direction:column}
+  /* DOM順は読み上げ対象の全文テキストが先頭。画面表示の順序は order で従来どおりにする。
+     ewwはorderを無視するので、開いてすぐ本文からPiper読み上げになる。 */
+  .loader{order:1}.chips{order:2}.player{order:3}.toggles{order:4}
+  #message{order:5}.stage{order:6}.eww-box{order:7}
 
   /* ---- 記事指定 ---- */
   .loader{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -186,13 +190,35 @@
   .memo li{margin:4px 0}
   code{background:var(--panel2);border-radius:4px;padding:0 5px;font-size:.88em}
 
-  .eww-box{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
-  .eww-box h2{font-size:1rem;margin:0 0 6px}
-  .eww-note{font-size:.88rem;color:var(--muted);margin:0 0 10px}
-  .eww-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .eww-box{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column}
+  /* 枠内もDOM順は本文が先、見出し・説明・ボタンは後（画面では order で上に見せる） */
+  .eww-head{order:1;font-size:1rem;margin:0 0 6px}
+  .eww-note{order:2;font-size:.88rem;color:var(--muted);margin:0 0 10px}
+  .eww-tools{order:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
   .eww-tools .btn{padding:7px 14px;font-size:.88rem}
   #ewwStatus{font-size:.86rem;color:var(--muted)}
-  .eww-text{border:1px dashed var(--line);border-radius:12px;padding:16px;background:var(--panel);font-size:.95rem;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+  .eww-text{order:4;border:1px dashed var(--line);border-radius:12px;padding:16px;background:var(--panel);font-size:.95rem;line-height:1.9;word-break:break-word}
+  .eww-text h1{font-family:var(--serif);font-size:1.7rem;line-height:1.35;margin:0 0 12px}
+  .eww-text h2{font-family:var(--serif);font-size:1.18rem;margin:24px 0 8px}
+  .eww-text h3{font-family:var(--serif);font-size:1.05rem;margin:18px 0 6px}
+  .eww-text p{margin:0 0 12px}
+
+  /* ---- 読み上げモード: UI・数字・カードを全部隠し、本文全文だけを素の段落で ----
+     Firefox/ChromiumのPiper読み上げ（ページ文字列を読む方式）が
+     ボタンや数字（年号・文番号・件数）だけ拾う問題の対策。 */
+  #readExitBtn{display:none}
+  body.read-mode .loader,body.read-mode .chips,body.read-mode .player,
+  body.read-mode .toggles,body.read-mode #message,body.read-mode .stage,
+  body.read-mode .eww-head,body.read-mode .eww-note,body.read-mode .eww-tools{display:none!important}
+  body.read-mode .eww-box{order:1;margin-top:8px;border-top:none;padding-top:0}
+  body.read-mode .eww-text{
+    border:none;background:transparent;padding:0;max-width:44em;margin:0 auto;width:100%;
+    font-family:var(--serif);font-size:1.12rem;line-height:2.1;
+  }
+  body.read-mode #readExitBtn{
+    display:block;position:fixed;right:14px;z-index:60;box-shadow:var(--shadow);
+    bottom:calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
   #cueUrl{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:4px 8px;font-size:.86rem;width:11em;max-width:60vw}
   #cueStatus{color:var(--muted)}
 
@@ -257,25 +283,52 @@
 <body>
 <div class="wrap">
 
+  <section class="eww-box" id="ewwBox">
+  <!-- eww-text-start -->
+  <article class="eww-text" id="ewwText">
+    <h1>七人の侍</h1>
+    <p>出演者は三船敏郎（菊千代役）、志村喬（島田勘兵衛役）、津島恵子（志乃役）、木村功（岡本勝四郎役）、加東大介（七郎次役）、宮口精二（久蔵役）、稲葉義男（片山五郎兵衛役）、千秋実（林田平八役）、土屋嘉男（利吉役）、藤原釜足（万造役）です。</p>
+    <h2>冒頭</h2>
+    <p>『七人の侍』（しちにんのさむらい）は、1954年に公開された日本の時代劇映画である。監督は黒澤明、主演は三船敏郎と志村喬。日本の戦国時代の天正年間を舞台とし、野武士の略奪に悩む百姓に雇われた7人の侍が、身分差による軋轢を乗り越えながら協力して野武士の襲撃から村を守るという物語である。</p>
+    <h2>あらすじ</h2>
+    <p>戦国時代末期のとある山間の農村。村人たちは、野武士たちに収穫を奪われる生活を余儀なくされていた。若い百姓の利吉が野武士と戦うことを主張する。長老の儀作は、「食い詰めて腹を空かせた侍」を雇って戦うことを提案する。</p>
+    <p>宿場町に出た利吉・茂助・万造・与平の四人は、侍らに声をかけるが、ことごとく断られる。そんな中、四人は盗人が子供を人質にとって立てこもる事件と遭遇する。通りかかった初老の侍が僧に扮して近づき、隙を見て斬り殺して人質を救う。その場には若侍の勝四郎と浪人風の男も居合わせた。侍は勘兵衛と名乗る浪人だった。勘兵衛に惚れ込んだ勝四郎が弟子入りを志願する。</p>
+    <h2>登場人物</h2>
+    <p>島田勘兵衛は、百姓に雇われることになった侍を率いる浪人である。菊千代は、勘兵衛の強さに惹かれ勝手についてきた「天ぷら侍」である。岡本勝四郎は、育ちがいい裕福な郷士の末子で半人前の浪人である。片山五郎兵衛は、勘兵衛が腕試しのために仕掛けた待ち伏せを事前に一目で見抜いた。七郎次は、勘兵衛の最も忠実な股肱である。林田平八は、苦境の中でも深刻にならない、愛想の良い明るい浪人である。久蔵は、修行の旅を続ける凄腕の剣客である。志乃は、森の中で勝四郎と出会う百姓の娘である。</p>
+  </article>
+  <!-- eww-text-end -->
+    <h2 class="eww-head">eww / Piper用 全文テキスト（ハイライトなし）</h2>
+    <p class="eww-note">下の枠の中が、ewwで開いて <code>SPC r</code> でPiperに読ませる素の文字列です。本文は文書の先頭に置いてあるので（画面表示では下部）、ewwでもブラウザの読み上げでも最初から本文を拾えます。Firefox / ChromiumのPiper読み上げでは、上部の「読み上げモード」でUIと数字を消してから開始してください。記事を読み込むとこの枠も本文全文に書き換わるので、Pages用には「この記事入りHTMLを書き出す」で保存して上書きしてください。</p>
+    <div class="eww-tools">
+      <button type="button" class="btn" id="copyEwwBtn">全文をコピー</button>
+      <button type="button" class="btn primary" id="downloadHtmlBtn">この記事入りHTMLを書き出す（Pages用）</button>
+      <button type="button" class="btn" id="downloadTxtBtn">テキストで保存</button>
+      <span id="ewwStatus" role="status"></span>
+    </div>
+  </section>
+  <button type="button" class="btn" id="readExitBtn">通常表示に戻る</button>
+
+
   <form class="loader" id="loaderForm">
     <label for="titleInput">Wikipedia記事名</label>
     <input type="text" id="titleInput" value="七人の侍" autocomplete="off" enterkeyhint="go">
     <button class="btn primary" type="submit" id="loadBtn">読み込む</button>
+    <button type="button" class="btn" id="readModeBtn" title="UIと数字を隠して本文だけ表示します。Firefox / ChromiumのPiper読み上げはこの状態で開始してください">読み上げモード</button>
   </form>
   <div class="chips" aria-label="試し読みの例">
     <span>例:</span>
     <button type="button" class="chip" data-title="七人の侍">七人の侍</button>
     <button type="button" class="chip" data-title="東京物語">東京物語</button>
     <button type="button" class="chip" data-title="用心棒">用心棒</button>
-    <button type="button" class="chip" data-title="ゴジラ (1954年の映画)">ゴジラ（1954年）</button>
+    <button type="button" class="chip" data-title="ゴジラ (1954年の映画)">ゴジラ</button>
   </div>
 
   <div class="player" id="player">
     <div class="player-row">
-      <button type="button" class="play" id="playBtn" aria-label="再生／一時停止">▶</button>
-      <button type="button" class="nav-btn" id="prevBtn" aria-label="前の文へ">⏮</button>
-      <button type="button" class="nav-btn" id="nextBtn" aria-label="次の文へ">⏭</button>
-      <button type="button" class="nav-btn" id="stopBtn" aria-label="停止" title="停止（いまの文で止まります）">⏹</button>
+      <button type="button" class="play" id="playBtn" aria-label="再生／一時停止"><span id="playIcon" aria-hidden="true">▶</span></button>
+      <button type="button" class="nav-btn" id="prevBtn" aria-label="前の文へ"><span aria-hidden="true">⏮</span></button>
+      <button type="button" class="nav-btn" id="nextBtn" aria-label="次の文へ"><span aria-hidden="true">⏭</span></button>
+      <button type="button" class="nav-btn" id="stopBtn" aria-label="停止" title="停止（いまの文で止まります）"><span aria-hidden="true">⏹</span></button>
       <div class="status">
         <div class="where" id="statusWhere">記事を読み込み中…</div>
         <div class="who" id="statusWho"></div>
@@ -312,7 +365,7 @@
   <div class="stage hidden" id="stage">
     <aside class="cast">
       <div class="cast-head">
-        <h2>出演者<small id="castCount"></small></h2>
+        <h2>出演者<small id="castCount" aria-hidden="true"></small></h2>
         <p class="cast-note" id="castNote"></p>
       </div>
       <div class="cards" id="cards"></div>
@@ -330,7 +383,8 @@
       <section class="memo">
         <h2>eww / Piper / mininet voice 連携メモ</h2>
         <ul>
-          <li><b>eww + Piper:</b> ページ下部の「eww / Piper用 全文テキスト」欄が、ハイライトなしの素の文字列です。<code>eww-text-start</code> と <code>eww-text-end</code> のマーカーで挟んであり、最初から同梱サンプル記事（七人の侍）の全文がHTMLに埋め込まれています。JavaScriptが動かないewwでも、Pagesに上げた単体HTMLを開いて <code>SPC r</code> でそのままPiper読み上げできます。文番号や件数のような数字だけの行は、この欄には入れていません。</li>
+          <li><b>Firefox / Chromium の Piper 読み上げ:</b> 上部の「読み上げモード」を押すと、ボタン・数字・俳優カード・ステータスが全部消えて、本文全文だけが素の段落で残ります。その状態でブラウザ側の読み上げを開始してください（年号や文番号のような数字だけ拾う問題の対策です）。「通常表示に戻る」ボタン／Escキーで戻れます。URLに <code>?read=1</code> を付けると最初からこの表示で開きます。</li>
+          <li><b>eww + Piper:</b> 文書先頭（画面表示では下部）の「eww / Piper用 全文テキスト」欄が、ハイライトなしの素の文字列です。文書順で本文が最初に来るので、ewwでも開いてすぐ本文から読めます。<code>eww-text-start</code> と <code>eww-text-end</code> のマーカーで挟んであり、最初から同梱サンプル記事（七人の侍）の全文がHTMLに埋め込まれています。JavaScriptが動かないewwでも、Pagesに上げた単体HTMLを開いて <code>SPC r</code> でそのままPiper読み上げできます。文番号や件数のような数字だけの行は、この欄には入れていません。</li>
           <li><b>記事を替えたとき:</b> ブラウザで記事を読み込むと、全文テキスト欄も取得した本文全文に書き換わります。その状態で「この記事入りHTMLを書き出す」を押して保存し、Pagesへ上書きすれば、eww側も新しい記事を読めます（eww単体ではWikipedia API取得ができないため、この書き出しが橋渡しです）。</li>
           <li><b>mininet voice（cue.json）:</b> 上の「mininet voice連携」を入れると、同じ場所の <code>cue.json</code> を監視します。Piper側が文を読み始めるたびに <code>{"sentence": 文番号}</code>（0始まり）を書き換えれば、画面のハイライトと俳優点灯が追随します。<code>index</code> / <code>n</code> / <code>current</code> というキー名でも受け付け、<code>title</code> が入っていれば記事も切り替えます。連携中はブラウザ音声は止まります。URLに <code>?cue=cue.json</code> を付けて開くと最初から連携ONです。</li>
           <li><b>mininet voice（直接呼び出し）:</b> 外部からは <code>window.setCurrent(文番号)</code> でも同じことができます。ほかに <code>window.mininetCue({sentence: 文番号, title: 記事名})</code>、<code>window.mininetVoice.getSentences()</code>（文と俳優対応表）、<code>window.mininetVoice.loadArticle(記事名)</code>、postMessage の <code>{type: "mininet-cue", sentence: 文番号}</code> も受け付けます。</li>
@@ -341,32 +395,6 @@
     </main>
   </div>
 
-  <section class="eww-box">
-    <h2>eww / Piper用 全文テキスト（ハイライトなし）</h2>
-    <p class="eww-note">下の枠の中が、ewwで開いて <code>SPC r</code> でPiperに読ませる素の文字列です。マーカーで挟まれた範囲だけが読み上げ対象で、文番号や件数のような数字だけの行は入っていません。記事を読み込むとこの枠も本文全文に書き換わるので、Pages用には「この記事入りHTMLを書き出す」で保存して上書きしてください。</p>
-    <div class="eww-tools">
-      <button type="button" class="btn" id="copyEwwBtn">全文をコピー</button>
-      <button type="button" class="btn primary" id="downloadHtmlBtn">この記事入りHTMLを書き出す（Pages用）</button>
-      <button type="button" class="btn" id="downloadTxtBtn">テキストで保存</button>
-      <span id="ewwStatus" role="status"></span>
-    </div>
-  <!-- eww-text-start -->
-  <div class="eww-text" id="ewwText">七人の侍
-
-出演者は三船敏郎（菊千代役）、志村喬（島田勘兵衛役）、津島恵子（志乃役）、木村功（岡本勝四郎役）、加東大介（七郎次役）、宮口精二（久蔵役）、稲葉義男（片山五郎兵衛役）、千秋実（林田平八役）、土屋嘉男（利吉役）、藤原釜足（万造役）です。
-
-冒頭
-『七人の侍』（しちにんのさむらい）は、1954年に公開された日本の時代劇映画である。監督は黒澤明、主演は三船敏郎と志村喬。日本の戦国時代の天正年間を舞台とし、野武士の略奪に悩む百姓に雇われた7人の侍が、身分差による軋轢を乗り越えながら協力して野武士の襲撃から村を守るという物語である。
-
-あらすじ
-戦国時代末期のとある山間の農村。村人たちは、野武士たちに収穫を奪われる生活を余儀なくされていた。若い百姓の利吉が野武士と戦うことを主張する。長老の儀作は、「食い詰めて腹を空かせた侍」を雇って戦うことを提案する。
-
-宿場町に出た利吉・茂助・万造・与平の四人は、侍らに声をかけるが、ことごとく断られる。そんな中、四人は盗人が子供を人質にとって立てこもる事件と遭遇する。通りかかった初老の侍が僧に扮して近づき、隙を見て斬り殺して人質を救う。その場には若侍の勝四郎と浪人風の男も居合わせた。侍は勘兵衛と名乗る浪人だった。勘兵衛に惚れ込んだ勝四郎が弟子入りを志願する。
-
-登場人物
-島田勘兵衛は、百姓に雇われることになった侍を率いる浪人である。菊千代は、勘兵衛の強さに惹かれ勝手についてきた「天ぷら侍」である。岡本勝四郎は、育ちがいい裕福な郷士の末子で半人前の浪人である。片山五郎兵衛は、勘兵衛が腕試しのために仕掛けた待ち伏せを事前に一目で見抜いた。七郎次は、勘兵衛の最も忠実な股肱である。林田平八は、苦境の中でも深刻にならない、愛想の良い明るい浪人である。久蔵は、修行の旅を続ける凄腕の剣客である。志乃は、森の中で勝四郎と出会う百姓の娘である。</div>
-  <!-- eww-text-end -->
-  </section>
 
 </div>
 
@@ -736,8 +764,9 @@ function renderAll() {
   $("articleTitle").textContent = state.title;
   $("articleSource").innerHTML =
     "出典: <a href=\"https://ja.wikipedia.org/wiki/" + encodeURIComponent(state.title.replace(/ /g, "_")) +
-    "\" target=\"_blank\" rel=\"noopener\">Wikipedia「" + esc(state.title) + "」</a>（CC BY-SA）／全 " +
-    state.sentences.length + " 文" + (state.isSample ? "（同梱抜粋サンプル）" : "");
+    "\" target=\"_blank\" rel=\"noopener\">Wikipedia「" + esc(state.title) + "」</a>（CC BY-SA）" +
+    "<span aria-hidden=\"true\">／全 " + state.sentences.length + " 文</span>" +
+    (state.isSample ? "（同梱抜粋サンプル）" : "");
   renderCards();
   renderBody();
   updateEwwText();
@@ -768,7 +797,7 @@ function renderCards() {
       "<span class=\"badge\">いま登場</span>" + actorFigure(actor, false) +
       "<div class=\"meta\"><div class=\"name\">" + esc(actor.name) + "</div>" +
       "<div class=\"role\">" + (actor.role ? esc(actor.role) + " 役" : "") + "</div>" +
-      "<div class=\"count\">" + actor.count + "文に登場</div></div>";
+      "<div class=\"count\" aria-hidden=\"true\">" + actor.count + "文に登場</div></div>";
     btn.addEventListener("click", function () { jumpToActor(i); });
     cards.appendChild(btn);
   });
@@ -854,7 +883,34 @@ function buildPlainText() {
 
 function updateEwwText() {
   var el = $("ewwText");
-  if (el && state.sentences.length) el.textContent = buildPlainText().trim();
+  if (!el || !state.sentences.length) return;
+  el.innerHTML = "";
+  function add(tag, text) {
+    var node = document.createElement(tag);
+    node.textContent = text;
+    el.appendChild(node);
+  }
+  add("h1", state.title);
+  if (state.cast.length) {
+    add("p", "出演者は" + state.cast.map(function (c) {
+      return c.name + (c.role ? "（" + c.role + "役）" : "");
+    }).join("、") + "です。");
+  }
+  state.blocks.forEach(function (block) {
+    if (block.type === "h2" || block.type === "h3") {
+      add(block.type, block.text);
+    } else if (block.sentences.length) {
+      add("p", block.sentences.map(function (i) { return state.sentences[i].text; }).join(""));
+    }
+  });
+}
+
+/* コピー／保存用の素の文字列（段落DOMからでも取れる） */
+function plainText() {
+  if (state.sentences.length) return buildPlainText().trim();
+  var el = $("ewwText");
+  if (!el) return "";
+  return Array.prototype.map.call(el.children, function (n) { return n.textContent; }).join("\n\n");
 }
 
 function setEwwStatus(text) { $("ewwStatus").textContent = text; }
@@ -885,15 +941,17 @@ function downloadStandaloneHtml() {
     else cueBox.removeAttribute("checked");
   }
   clone.querySelectorAll(".sentence.current").forEach(function (el) { el.classList.remove("current"); });
-  var playBtn = clone.querySelector("#playBtn");
-  if (playBtn) playBtn.textContent = "▶";
+  var cloneBody = clone.querySelector("body");
+  if (cloneBody) cloneBody.classList.remove("read-mode");
+  var playIcon = clone.querySelector("#playIcon");
+  if (playIcon) playIcon.textContent = "▶";
   var html = "<!doctype html>\n" + clone.outerHTML + "\n";
   downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), "wiki-haiyu-highlight.html");
   setEwwStatus("「" + state.title + "」入りHTMLを書き出しました。Pagesへ上書きするとewwで読めます。");
 }
 
 function copyEwwText() {
-  var text = $("ewwText").textContent;
+  var text = plainText();
   function done() { setEwwStatus("全文テキストをコピーしました。"); }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
@@ -1004,7 +1062,8 @@ window.mininetVoice = {
       };
     });
   },
-  getPlainText: function () { return $("ewwText").textContent; }
+  getPlainText: function () { return plainText(); },
+  setReadMode: function (on) { setReadMode(!!on); }
 };
 window.addEventListener("message", function (e) {
   var d = e.data;
@@ -1035,8 +1094,9 @@ function setCurrent(index, scroll) {
   renderSpotlight(sentence);
   renderCardStates(sentence);
 
-  $("statusWhere").textContent =
-    state.title + " ― " + sentence.section + "（" + (index + 1) + " / " + state.sentences.length + "文）";
+  $("statusWhere").innerHTML =
+    esc(state.title) + " ― " + esc(sentence.section) +
+    "<span aria-hidden=\"true\">（" + (index + 1) + " / " + state.sentences.length + "文）</span>";
   $("statusWho").innerHTML = sentence.matches.length
     ? "登場: " + sentence.matches.map(function (m) {
         return "<b>" + esc(state.cast[m.actor].name) + "</b>（「" + esc(m.term) + "」）";
@@ -1307,7 +1367,7 @@ function play() {
   if (state.finished) { state.finished = false; setCurrent(0, true); }
   state.playing = true;
   state.paused = false;
-  $("playBtn").textContent = "⏸";
+  $("playIcon").textContent = "⏸";
   updateVoiceStatus();
   startCurrent();
 }
@@ -1317,7 +1377,7 @@ function pause() {
   state.playing = false;
   state.paused = true;
   state.mode = null;
-  $("playBtn").textContent = "▶";
+  $("playIcon").textContent = "▶";
   clearTimers();
   if (wasSpeech) {
     cancelSpeech();
@@ -1336,7 +1396,7 @@ function stopPlayback() {
   state.remaining = 0;
   clearTimers();
   cancelSpeech();
-  $("playBtn").textContent = "▶";
+  $("playIcon").textContent = "▶";
   $("progressSentence").style.width = "0";
 }
 
@@ -1374,10 +1434,20 @@ $("nextBtn").addEventListener("click", function () {
   setCurrent(state.current + 1, true);
   if (state.playing) startCurrent();
 });
+/* 読み上げモード: UIを全部隠して本文だけにする（Piperが数字だけ拾う問題の対策） */
+function setReadMode(on) {
+  document.body.classList.toggle("read-mode", on);
+  if (on) {
+    stopPlayback(); // ページ側の音声とブラウザ側Piperが重ならないように
+    window.scrollTo(0, 0);
+  }
+}
+$("readModeBtn").addEventListener("click", function () { setReadMode(true); });
+$("readExitBtn").addEventListener("click", function () { setReadMode(false); });
 $("copyEwwBtn").addEventListener("click", copyEwwText);
 $("downloadHtmlBtn").addEventListener("click", downloadStandaloneHtml);
 $("downloadTxtBtn").addEventListener("click", function () {
-  downloadBlob(new Blob([$("ewwText").textContent + "\n"], { type: "text/plain;charset=utf-8" }), "wiki-haiyu.txt");
+  downloadBlob(new Blob([plainText() + "\n"], { type: "text/plain;charset=utf-8" }), "wiki-haiyu.txt");
   setEwwStatus("テキストで保存しました。");
 });
 $("optCue").addEventListener("change", function () { setCuePolling($("optCue").checked); });
@@ -1400,6 +1470,10 @@ $("speedSel").addEventListener("change", function () {
   });
 });
 document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && document.body.classList.contains("read-mode")) {
+    setReadMode(false);
+    return;
+  }
   var tag = (e.target.tagName || "").toLowerCase();
   if (tag === "input" || tag === "select" || tag === "textarea") return;
   if (e.code === "Space") { e.preventDefault(); state.playing ? pause() : play(); }
@@ -1439,6 +1513,7 @@ window.addEventListener("beforeunload", function () {
 });
 var params = new URLSearchParams(location.search);
 if (params.get("title")) $("titleInput").value = params.get("title");
+if (params.get("read") || params.get("mode") === "read") setReadMode(true);
 if (params.get("cue")) {
   $("cueUrl").value = params.get("cue");
   $("optCue").checked = true;
