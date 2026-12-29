@@ -19,6 +19,118 @@
   {
    "name": "47news",
    "url": "https://assets.wor.jp/rss/rdf/ynnews/news.rdf"
+  },
+  {
+   "name": "AI Watch",
+   "url": "https://ai.watch.impress.co.jp/data/rss/1.0/aiw/feed.rdf"
+  },
+  {
+   "name": "AKIBA PC Hotline!",
+   "url": "https://akiba-pc.watch.impress.co.jp/data/rss/1.0/ah/feed.rdf"
+  },
+  {
+   "name": "ASCII.jp",
+   "url": "https://ascii.jp/rss.xml"
+  },
+  {
+   "name": "AUTOMATON",
+   "url": "https://automaton-media.com/feed/"
+  },
+  {
+   "name": "Car Watch",
+   "url": "https://car.watch.impress.co.jp/data/rss/1.0/car/feed.rdf"
+  },
+  {
+   "name": "CodeZine",
+   "url": "https://codezine.jp/rss/new/20/index.xml"
+  },
+  {
+   "name": "GAME Watch",
+   "url": "https://game.watch.impress.co.jp/data/rss/1.0/gmw/feed.rdf"
+  },
+  {
+   "name": "GIGAZINE",
+   "url": "https://gigazine.net/news/rss_2.0/"
+  },
+  {
+   "name": "INTERNET Watch",
+   "url": "https://internet.watch.impress.co.jp/data/rss/1.0/iw/feed.rdf"
+  },
+  {
+   "name": "JAXA プレスリリース",
+   "url": "https://www.jaxa.jp/rss/press_j.rdf"
+  },
+  {
+   "name": "PC Watch",
+   "url": "https://pc.watch.impress.co.jp/data/rss/1.0/pcw/feed.rdf"
+  },
+  {
+   "name": "Sorae",
+   "url": "https://sorae.info/feed"
+  },
+  {
+   "name": "Think IT",
+   "url": "https://thinkit.co.jp/rss.xml"
+  },
+  {
+   "name": "WIRED Japan",
+   "url": "https://wired.jp/feed/rss"
+  },
+  {
+   "name": "Zenn",
+   "url": "https://zenn.dev/feed"
+  },
+  {
+   "name": "カラパイア",
+   "url": "https://karapaia.com/index.rdf"
+  },
+  {
+   "name": "ギズモード・ジャパン",
+   "url": "https://www.gizmodo.jp/feed/index.xml"
+  },
+  {
+   "name": "クラウド Watch",
+   "url": "https://cloud.watch.impress.co.jp/data/rss/1.0/clw/feed.rdf"
+  },
+  {
+   "name": "くるまのニュース",
+   "url": "https://kuruma-news.jp/feed"
+  },
+  {
+   "name": "ケータイ Watch",
+   "url": "https://k-tai.watch.impress.co.jp/data/rss/1.0/ktw/feed.rdf"
+  },
+  {
+   "name": "サイエンスポータル",
+   "url": "https://scienceportal.jst.go.jp/feed/rss.xml"
+  },
+  {
+   "name": "サイクルガジェット",
+   "url": "https://www.cycle-gadget.com/index.rdf"
+  },
+  {
+   "name": "デジカメ Watch",
+   "url": "https://dc.watch.impress.co.jp/data/rss/1.0/dcw/feed.rdf"
+  },
+  {
+   "name": "ナゾロジー",
+   "url": "https://nazology.net/feed"
+  },
+  {
+   "name": "はてなブックマーク 人気エントリー",
+   "url": "https://b.hatena.ne.jp/hotentry.rss"
+  },
+  {
+   "name": "家電 Watch",
+   "url": "https://kaden.watch.impress.co.jp/data/rss/1.0/kdw/feed.rdf"
+  },
+  {
+   "name": "乗りものニュース",
+   "url": "https://assets.wor.jp/rss/rdf/trafficnews/top.rdf"
+  },
+  {
+   "name": "窓の杜",
+   "url": "https://forest.watch.impress.co.jp/data/rss/1.0/wf/feed.rdf"
   }
  ],
  "refusal": [
