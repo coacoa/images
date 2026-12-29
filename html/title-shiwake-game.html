@@ -1,20 +1,21 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v60 隠れキャラを撃つとランク表示（鳥は落ちる／UFOは爆発）</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>タイトル仕分けシューティング v61 済みタイトルをfilterlist.jsonで共有</title>
 <style>body{background:#0b0f16;color:#e8edf4;font-family:'Courier New',monospace;font-weight:bold;margin:0;padding:16px}#wrap{max-width:900px;margin:0 auto}canvas{background:#000;border:2px solid #2b3a4d;border-radius:0;image-rendering:pixelated;box-shadow:6px 6px 0 #222;width:100%;cursor:none}.hud{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:nowrap;white-space:nowrap}.hud2{display:flex;gap:10px;font-size:14px;margin:8px 0;align-items:center;flex-wrap:wrap}.good{color:#6effb0}.bad{color:#ff9a5c}.none{color:#9fb2c8}button{background:#24344a;color:#e8edf4;border:0;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;white-space:nowrap}</style></head><body><div id="wrap">
-<h2>タイトル仕分けシューティング v56</h2>
+<h2>タイトル仕分けシューティング v61</h2>
 <div class="hud"><span id="pos"></span><span>スコア <b id="score">0</b></span><span>コンボ <b id="combo">0</b></span><span class="good">g <b id="g">0</b></span><span class="bad">b <b id="b">0</b></span><span class="none">none <b id="n">0</b></span></div><div class="hud2"><span id="saveState" style="color:#9fb2c8;font-size:14px"></span><span id="filterState" style="color:#ffe27a;font-size:14px">filterlist読込中…</span><button id="reset">リセット</button><button id="clearAll">スコア全消し</button><button id="exportFilterBtn" disabled>filterlist.json 書き出し</button></div>
 <canvas id="c" width="900" height="540"></canvas><p>タイトルは5件ずつ並んでいます。好きなタイトルを撃つと単語に分裂します。単語の<b>右側</b>を撃つと左へ飛んでb（その単語のbが最低5点、gが3点以上ある語はgを3点上回るまで増えます。bの山を撃って戻すときは5点分まとめて消えます）、<b>左側</b>を撃つと右へ飛んでg。NEXT／PREVを撃つと5件単位で移動します（残った単語はnoneへ）。（リセット=Pages状態に戻す／スコア全消し=空にする）</p>
 <div id="log" style="margin-top:10px;color:#9fb2c8"></div><div id="analysis" style="margin-top:10px"></div><div id="doneList" style="margin-top:16px;color:#8a97a8"></div></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const TITLES=["不正アクセス対策を強化する新技術","芸能人の熱愛報道に衝撃","NixOSの新しいリリースが公開","絶対に失敗しない完全な方法","F1ドライバーの契約更改が発表","自宅サーバーの電気代を下げる工夫","YouTuberの炎上と謝罪会見","ThinkPadの中古相場が下落","今すぐ買うなと警告する記事","AIモデルの新しいベンチマーク結果","ChromebookにLinuxを入れる手順","必見の衝撃映像が話題に"];
-let carrier=null,carrierTimer=600;let pendingWords=[],idx=0,doneTitles=new Set(),pageStack=[],curPage=[],pileScroll={good:0,bad:0,none:0},piles={good:[],bad:[],none:[]},items=[],parts=[],floats=[],counts={good:0,bad:0,none:0},score=0,combo=0,log=[],mx=450,my=270,shake=0,split=false;
+let carrier=null,carrierTimer=600;let pendingWords=[],idx=0,doneTitles=new Set(),doneHashes=new Set(),pageStack=[],curPage=[],pileScroll={good:0,bad:0,none:0},piles={good:[],bad:[],none:[]},items=[],parts=[],floats=[],counts={good:0,bad:0,none:0},score=0,combo=0,log=[],mx=450,my=270,shake=0,split=false;
 let stars=Array.from({length:70},()=>({x:Math.random()*900,y:Math.random()*540,s:Math.random()*1.2+.3}));
 function splitWords(t){return t.match(/[一-龠々]+|[ぁ-ん]+|[ァ-ヶー]+|[A-Za-z0-9]+/g)||[t]}
-const PAGE=5;function availTitles(){return TITLES.filter(t=>!doneTitles.has(t))}
+function titleHash(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
+const PAGE=5;function isDone(t){return doneTitles.has(t)||doneHashes.has(titleHash(t))}function availTitles(){return TITLES.filter(t=>!isDone(t))}
 function showPage(ts){curPage=ts;split=false;items=ts.map((t,i)=>({kind:'title',text:t,x:450,y:54+i*40,vy:0,vx:0,rot:0}));upd()}
 function load(){showPage(availTitles().slice(0,PAGE))}
 function nextPage(){stashRemaining();pageStack.push(curPage);const rest=availTitles().filter(t=>!curPage.includes(t));showPage(rest.length?rest.slice(0,PAGE):availTitles().slice(0,PAGE))}
-function prevPage(){stashRemaining();const prev=pageStack.pop();if(prev)showPage(prev.filter(t=>!doneTitles.has(t)));else load()}
+function prevPage(){stashRemaining();const prev=pageStack.pop();if(prev)showPage(prev.filter(t=>!isDone(t)));else load()}
 const SAVE_KEY='title-shiwake-v1';
 function pilePos(kind,len){return kind==='none'?{x:450,y:455-len*30}:{x:kind==='good'?cv.width-70:70,y:cv.height-150-len*34}}
 let BASE_APPLIED=false,BASE_HASH=null,SAVED_BASE_HASH=null,FILTER_STALE=false;
@@ -39,7 +40,7 @@ function analyze(){const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);retur
  const words=new Set([...Object.keys(gg),...Object.keys(bb),...Object.keys(nn)]);const rows=[];
  words.forEach(w=>rows.push({w,g:gg[w]||0,b:bb[w]||0,n:nn[w]||0,score:(gg[w]||0)-(bb[w]||0)}));
  rows.sort((a,b)=>b.score-a.score||b.g-a.g||a.b-b.b);
- const dl=document.getElementById('doneList');if(dl)dl.innerHTML='<h3>シューティング済み（'+doneTitles.size+'件）</h3>'+[...doneTitles].map(t=>'<div>'+t.replace(/</g,'&lt;')+'</div>').join('');const el=document.getElementById('analysis');if(el)el.innerHTML='<h3>リアルタイム解析（上ほどgが多い／下ほどbが多い）</h3>'+rows.map(r=>`<div>${r.w}: g ${r.g} / b ${r.b} / none ${r.n} / score ${r.score}${r.g&&r.b?' <b>both</b>':''}</div>`).join('')}
+ const dl=document.getElementById('doneList');if(dl)dl.innerHTML='<h3>シューティング済み（このブラウザ'+doneTitles.size+'件／共有ハッシュ'+doneHashes.size+'件）</h3>'+[...doneTitles].map(t=>'<div>'+t.replace(/</g,'&lt;')+'</div>').join('');const el=document.getElementById('analysis');if(el)el.innerHTML='<h3>リアルタイム解析（上ほどgが多い／下ほどbが多い）</h3>'+rows.map(r=>`<div>${r.w}: g ${r.g} / b ${r.b} / none ${r.n} / score ${r.score}${r.g&&r.b?' <b>both</b>':''}</div>`).join('')}
 function upd(){analyze();g.textContent=counts.good;b.textContent=counts.bad;n.textContent=counts.none;document.getElementById('score').textContent=score;document.getElementById('combo').textContent=combo;document.getElementById('pos').textContent='未処理 '+availTitles().length+' / '+TITLES.length;document.getElementById('log').textContent=log.slice(-6).join(' / ');save()}
 function boom(x,y,col){for(let i=0;i<16;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:26,col})}
 cv.onwheel=e=>{e.preventDefault();const k=(mx>390&&mx<510)?'none':(mx<450?'bad':'good');pileScroll[k]=Math.max(0,pileScroll[k]+(e.deltaY>0?34:-34))};
@@ -126,11 +127,11 @@ function frame(){spawnPending();ctx.save();if(shake>0){ctx.translate((Math.rando
  ctx.restore();requestAnimationFrame(frame)}fetch('https://coacoa.github.io/images/html/feed.xml').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/xml');const ts=[...d.querySelectorAll('item>title')].map(e=>e.textContent.trim()).filter(Boolean);if(ts.length){TITLES.length=0;TITLES.push(...ts);idx=Math.min(idx,TITLES.length-1);load()}}).catch(()=>{});
 restore();idx=Math.min(idx,TITLES.length-1);let FILTER=null;
 document.getElementById('exportFilterBtn').disabled=true;
-fetch('https://coacoa.github.io/images/html/filterlist.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{FILTER=d;
+fetch('https://coacoa.github.io/images/html/filterlist.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{FILTER=d;(d.done_titles||[]).forEach(h=>doneHashes.add(h));
  const ws=d.word_scores||{},h=wsHash(ws),fs=document.getElementById('filterState');
  if(BASE_APPLIED&&SAVED_BASE_HASH&&SAVED_BASE_HASH!==h){FILTER_STALE=false;document.getElementById('exportFilterBtn').disabled=false;fs.textContent='Pages側filterlist更新済み。今のプレイ分を書き出せます'}
  else{if(!BASE_APPLIED){applyBase(ws);BASE_APPLIED=true}
-  BASE_HASH=h;SAVED_BASE_HASH=h;fs.textContent='filterlist読込OK（word_scores '+Object.keys(ws).length+'語）';
+  BASE_HASH=h;SAVED_BASE_HASH=h;fs.textContent='filterlist読込OK（word_scores '+Object.keys(ws).length+'語／済み'+doneHashes.size+'件）';load();
   document.getElementById('exportFilterBtn').disabled=false}
  upd()}).catch(e=>{document.getElementById('filterState').textContent='filterlist読込失敗（'+e.message+'）。上書き防止のため書き出し停止中'});
 document.getElementById('exportFilterBtn').onclick=()=>{if(!FILTER||FILTER_STALE){document.getElementById('filterState').textContent='filterlist未読込／Pages更新済みのため書き出しません（お断り枠の消失防止）';return}
@@ -138,7 +139,7 @@ document.getElementById('exportFilterBtn').onclick=()=>{if(!FILTER||FILTER_STALE
  const g=cnt(piles.good.map(o=>o.text)),b=cnt(piles.bad.map(o=>o.text)),n=cnt(piles.none.map(o=>o.text));
  const words=new Set([...Object.keys(g),...Object.keys(b),...Object.keys(n)]);const ws={};
  words.forEach(w=>ws[w]={good:g[w]||0,bad:b[w]||0,none:n[w]||0});
- const out=Object.assign({},FILTER,{word_scores:ws,updated:new Date().toISOString().slice(0,10)});
+ doneTitles.forEach(t=>doneHashes.add(titleHash(t)));const out=Object.assign({},FILTER,{word_scores:ws,done_titles:[...doneHashes].sort(),updated:new Date().toISOString().slice(0,10)});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='filterlist.json';a.click()};
 load();frame();
 (document.getElementById('exportBtn')||{}).onclick=()=>{const cnt=a=>{const m={};a.forEach(w=>m[w]=(m[w]||0)+1);return m};
@@ -148,7 +149,7 @@ load();frame();
  const noneMap=cnt(remaining);const data={good:g,bad:b,both,none:noneMap,score,counts:{...counts,none:Object.values(noneMap).reduce((a,c)=>a+c,0)},exported_at:new Date().toISOString()};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='goodbadresult.json';a.click()};
 (document.getElementById('importJson')||{}).onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);
- if(d.word_scores){FILTER=d;FILTER_STALE=false;applyBase(d.word_scores);BASE_APPLIED=true;BASE_HASH=wsHash(d.word_scores);SAVED_BASE_HASH=BASE_HASH;
+ if(d.word_scores){FILTER=d;FILTER_STALE=false;(d.done_titles||[]).forEach(h=>doneHashes.add(h));applyBase(d.word_scores);BASE_APPLIED=true;BASE_HASH=wsHash(d.word_scores);SAVED_BASE_HASH=BASE_HASH;
   document.getElementById('filterState').textContent='filterlist形式を読み込み合流（word_scores '+Object.keys(d.word_scores).length+'語）';
   document.getElementById('exportFilterBtn').disabled=false;log.push('filterlist読み込み合流');upd();return}
  if(!d.good&&!d.bad&&!d.none)throw new Error('good/bad/noneもword_scoresも無いJSONです');
@@ -161,7 +162,7 @@ document.getElementById('reset').onclick=()=>{idx=0;piles={good:[],bad:[],none:[
   document.getElementById('filterState').textContent='Pagesのfilterlist状態に戻しました';
   document.getElementById('exportFilterBtn').disabled=false}
  load()};
-document.getElementById('clearAll').onclick=()=>{idx=0;piles={good:[],bad:[],none:[]};pileScroll={good:0,bad:0,none:0};counts={good:0,bad:0,none:0};score=0;combo=0;log=['スコア全消し'];pendingWords=[];doneTitles=new Set();pageStack=[];
+document.getElementById('clearAll').onclick=()=>{idx=0;piles={good:[],bad:[],none:[]};pileScroll={good:0,bad:0,none:0};counts={good:0,bad:0,none:0};score=0;combo=0;log=['スコア全消し'];pendingWords=[];doneTitles=new Set();doneHashes=new Set();pageStack=[];
  BASE_APPLIED=true;if(FILTER){BASE_HASH=wsHash(FILTER.word_scores||{});SAVED_BASE_HASH=BASE_HASH;FILTER_STALE=false;
   document.getElementById('exportFilterBtn').disabled=false}load()};
 </script></body></html>
