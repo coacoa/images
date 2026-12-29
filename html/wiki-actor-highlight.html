@@ -82,6 +82,8 @@
   .toggles{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.86rem}
   .toggles label{display:inline-flex;gap:6px;align-items:center;padding:4px 2px;cursor:pointer;min-height:2rem}
   .toggles input{width:18px;height:18px;accent-color:var(--accent)}
+  .voice-status{color:var(--muted)}
+  .voice-status.warn{color:var(--accent);font-weight:700}
 
   .message{margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
   .message.error{border-color:var(--accent)}
@@ -100,54 +102,55 @@
   .cast h2{font-size:1.02rem;margin:0;white-space:nowrap}
   .cast h2 small{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:.78rem;margin-left:8px}
   .cast-note{font-size:.78rem;color:var(--muted);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cast-row{display:flex;gap:12px;align-items:stretch;margin-top:6px}
 
-  /* スポットライト（いま登場している俳優） */
+  /* 俳優カード一覧: 上部に横一列、はみ出したら横スクロール */
+  .cards{
+    display:flex;gap:10px;min-width:0;position:relative;margin-top:6px;
+    overflow-x:auto;overflow-y:hidden;padding:5px 2px 8px;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+  }
+
+  /* スポットライト（いま登場している俳優）: カード列の下に横長の説明枠 */
   .spotlight{
-    flex:0 0 300px;min-width:0;
+    display:flex;align-items:stretch;width:100%;min-width:0;margin-top:2px;
     border:1px solid var(--line);border-radius:14px;background:var(--panel);
     box-shadow:var(--shadow);overflow:hidden;
   }
   .spotlight .label{
-    display:flex;justify-content:space-between;gap:8px;align-items:center;
-    padding:5px 12px;font-size:.78rem;font-weight:700;letter-spacing:.04em;
-    border-bottom:1px solid var(--line);color:var(--muted);
+    flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:2px;
+    padding:8px 14px;font-size:.82rem;font-weight:700;letter-spacing:.04em;
+    border-right:1px solid var(--line);color:var(--muted);white-space:nowrap;
   }
   .spotlight.live .label{color:var(--accent)}
-  .spotlight .reason{font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .spot-figures{display:flex}
-  .spot-figures figure{margin:0;flex:1 1 0;min-width:0;position:relative}
+  .spotlight .reason{font-weight:400;font-size:.74rem;color:var(--muted);white-space:nowrap}
+  #spotBody{flex:1 1 auto;min-width:0;display:flex}
+  .spot-figures{display:flex;flex:1 1 auto;min-width:0}
+  .spot-figures figure{
+    margin:0;flex:1 1 0;min-width:0;
+    display:flex;align-items:center;gap:14px;padding:8px 16px;
+  }
+  .spot-figures figure + figure{border-left:1px solid var(--line)}
   .spot-figures img,.spot-figures .noimg{
-    display:block;width:100%;height:112px;object-fit:cover;object-position:center 18%;
-    background:var(--panel2);
+    display:block;flex:0 0 auto;width:64px;height:64px;border-radius:10px;
+    object-fit:cover;object-position:center 18%;background:var(--panel2);
   }
-  .spot-figures .noimg{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:2.6rem;color:var(--muted)}
-  .spot-figures figcaption{
-    position:absolute;left:0;right:0;bottom:0;padding:20px 12px 7px;color:#fff;
-    background:linear-gradient(transparent,rgba(0,0,0,.78));
-  }
-  .spot-figures .name{font-family:var(--serif);font-size:1.18rem;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .spot-figures .role{font-size:.8rem;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spot-figures .noimg{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:2rem;color:var(--muted)}
+  .spot-figures figcaption{min-width:0}
+  .spot-figures .name{font-family:var(--serif);font-size:1.3rem;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spot-figures .role{font-size:.86rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 複数人並ぶときは名前・役名を少し小さくして見切れを防ぐ */
-  .spot-figures:has(figure:nth-child(2)) .name{font-size:1rem}
-  .spot-figures:has(figure:nth-child(2)) .role{font-size:.72rem}
+  .spot-figures:has(figure:nth-child(2)) .name{font-size:1.12rem}
+  .spot-figures:has(figure:nth-child(3)) .name{font-size:1rem}
   .spotlight.dim .spot-figures{opacity:.55;filter:saturate(.6)}
-  .spot-empty{padding:12px 16px;color:var(--muted);min-height:112px;display:flex;flex-direction:column;justify-content:center;font-size:.86rem}
-  .spot-empty .t{font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin-bottom:4px}
-
-  /* 俳優カード一覧: 横一列、はみ出したら横スクロール */
-  .cards{
-    display:flex;gap:10px;flex:1 1 auto;min-width:0;position:relative;
-    overflow-x:auto;overflow-y:hidden;padding:5px 2px 8px;
-    scrollbar-width:thin;-webkit-overflow-scrolling:touch;
-  }
+  .spot-empty{padding:10px 16px;color:var(--muted);min-height:80px;display:flex;align-items:center;gap:14px;font-size:.88rem}
+  .spot-empty .t{font-family:var(--serif);font-size:1.2rem;color:var(--ink);white-space:nowrap}
   .card{
     flex:0 0 96px;
     border:2px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;
     padding:0;text-align:left;color:var(--ink);position:relative;
     transition:border-color .25s, box-shadow .25s, transform .25s, opacity .25s;
   }
-  .card img,.card .noimg{display:block;width:100%;height:86px;object-fit:cover;object-position:center 18%;background:var(--panel2)}
+  .card img,.card .noimg{display:block;width:100%;height:76px;object-fit:cover;object-position:center 18%;background:var(--panel2)}
   .card .noimg{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:2rem;color:var(--muted)}
   .card .meta{padding:5px 7px 6px}
   .card .name{font-weight:700;font-size:.86rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -191,22 +194,22 @@
     .cast-head{min-height:20px}
     .cast h2{font-size:.95rem}
     .cast-note{display:none}
-    .cast-row{gap:8px;margin-top:4px}
-    .spotlight{flex-basis:168px;border-radius:12px}
-    .spotlight .label{padding:4px 9px;font-size:.72rem}
-    .spotlight .reason{display:none}
-    .spot-figures img,.spot-figures .noimg{height:78px}
-    .spot-figures .noimg{font-size:1.9rem}
-    .spot-figures figcaption{padding:16px 9px 5px}
-    .spot-figures .name{font-size:1rem}
-    .spot-figures .role{font-size:.72rem}
-    .spot-figures:has(figure:nth-child(2)) .name{font-size:.84rem}
-    .spot-figures:has(figure:nth-child(2)) .role{font-size:.64rem}
-    .spot-empty{min-height:78px;padding:8px 12px;font-size:.78rem}
-    .spot-empty .t{font-size:1rem}
-    .cards{gap:8px;padding:4px 2px 6px}
+    .cards{gap:8px;margin-top:4px;padding:4px 2px 6px}
     .card{flex-basis:74px;border-radius:10px}
-    .card img,.card .noimg{height:66px}
+    .card img,.card .noimg{height:58px}
+    .spotlight{border-radius:12px}
+    .spotlight .label{padding:6px 10px;font-size:.72rem}
+    .spotlight .reason{display:none}
+    .spot-figures figure{gap:9px;padding:6px 10px}
+    .spot-figures img,.spot-figures .noimg{width:48px;height:48px;border-radius:8px}
+    .spot-figures .noimg{font-size:1.5rem}
+    .spot-figures .name{font-size:1.05rem}
+    .spot-figures .role{font-size:.74rem}
+    .spot-figures:has(figure:nth-child(2)) .name{font-size:.92rem}
+    .spot-figures:has(figure:nth-child(3)) .name{font-size:.82rem}
+    .spot-figures:has(figure:nth-child(3)) .role{font-size:.66rem}
+    .spot-empty{min-height:60px;padding:8px 12px;font-size:.78rem;gap:10px}
+    .spot-empty .t{font-size:1rem}
     .card .noimg{font-size:1.5rem}
     .card .meta{padding:4px 6px 5px}
     .card .name{font-size:.76rem}
@@ -214,12 +217,13 @@
     .card .count{display:none}
     .card .badge{font-size:.6rem;padding:1px 6px;top:4px;left:4px}
     .player-row{
-      display:grid;grid-template-columns:48px 40px 40px 1fr;gap:6px 8px;align-items:center;
-      grid-template-areas:"play prev next speed" "status status status status";
+      display:grid;grid-template-columns:48px 40px 40px 40px 1fr;gap:6px 8px;align-items:center;
+      grid-template-areas:"play prev next stop speed" "status status status status status";
     }
     #playBtn{grid-area:play}
     #prevBtn{grid-area:prev}
     #nextBtn{grid-area:next}
+    #stopBtn{grid-area:stop}
     .player-row label{grid-area:speed;justify-self:end}
     .status{grid-area:status}
     .status .where,.status .who{white-space:normal;overflow:visible;text-overflow:clip}
@@ -233,9 +237,11 @@
     .player{margin-left:-16px;margin-right:-16px}
   }
   @media (max-width: 480px){
-    .spotlight{flex-basis:148px}
     .card{flex-basis:68px}
-    .card img,.card .noimg{height:60px}
+    .card img,.card .noimg{height:54px}
+    .spotlight .label{padding:6px 8px}
+    .spot-figures figure{gap:7px;padding:6px 8px}
+    .spot-figures img,.spot-figures .noimg{width:42px;height:42px}
     .status{flex-basis:120px}
   }
 </style>
@@ -261,14 +267,15 @@
       <button type="button" class="play" id="playBtn" aria-label="再生／一時停止">▶</button>
       <button type="button" class="nav-btn" id="prevBtn" aria-label="前の文へ">⏮</button>
       <button type="button" class="nav-btn" id="nextBtn" aria-label="次の文へ">⏭</button>
+      <button type="button" class="nav-btn" id="stopBtn" aria-label="停止" title="停止（いまの文で止まります）">⏹</button>
       <div class="status">
         <div class="where" id="statusWhere">記事を読み込み中…</div>
         <div class="who" id="statusWho"></div>
       </div>
       <label style="font-size:.86rem;color:var(--muted)"><span class="speed-label">速さ</span>
-        <select id="speedSel" aria-label="読み進める速さ">
+        <select id="speedSel" aria-label="読み上げの速さ">
           <option value="4.5">ゆっくり</option>
-          <option value="6.5" selected>標準（Piper想定）</option>
+          <option value="6.5" selected>標準</option>
           <option value="9">速い</option>
           <option value="13">かなり速い</option>
         </select>
@@ -280,9 +287,11 @@
     </div>
   </div>
   <div class="toggles">
+    <label><input type="checkbox" id="optVoice" checked>ブラウザ音声で読み上げ</label>
     <label><input type="checkbox" id="optSurname" checked>姓だけの言及でも光らせる</label>
     <label><input type="checkbox" id="optRole" checked>役名でも光らせる</label>
     <label><input type="checkbox" id="optScroll" checked>自動スクロール</label>
+    <span class="voice-status" id="voiceStatus" role="status"></span>
   </div>
 
   <div class="message hidden" id="message" role="status"></div>
@@ -293,12 +302,10 @@
         <h2>出演者<small id="castCount"></small></h2>
         <p class="cast-note" id="castNote"></p>
       </div>
-      <div class="cast-row">
-        <div class="spotlight" id="spotlight">
-          <div class="label"><span id="spotLabel">いま登場</span><span class="reason" id="spotReason"></span></div>
-          <div id="spotBody"></div>
-        </div>
-        <div class="cards" id="cards"></div>
+      <div class="cards" id="cards"></div>
+      <div class="spotlight" id="spotlight">
+        <div class="label"><span id="spotLabel">いま登場</span><span class="reason" id="spotReason"></span></div>
+        <div id="spotBody"></div>
       </div>
     </aside>
 
@@ -310,10 +317,10 @@
       <section class="memo">
         <h2>mininet voice へ繋ぐときの置き換え点</h2>
         <ul>
-          <li>この試作ではタイマーが「いま何文目か」を進めています。本番では Piper の読み上げ側が文番号（cue）を送り、画面は <code>setCurrent(文番号)</code> を呼ぶだけに置き換えます。</li>
+          <li>読み上げはブラウザ音声（speechSynthesis、度数道場と同じ方式）で文単位に行い、読み終わり（onend）で次の文へ進みます。音声が使えない環境ではタイマー再生に切り替わり、その旨が表示されます。本番では Piper の読み上げ側が文番号（cue）を送り、画面は <code>setCurrent(文番号)</code> を呼ぶだけに置き換えます。</li>
           <li>俳優の判定は文ごとの事前計算です。読み上げ開始前に、文と俳優の対応表を JSON で渡せます。</li>
           <li>画像は Wikipedia の代表画像（Wikimedia Commons）。画像のない俳優は名前だけのカードになります。</li>
-          <li>操作: 文をタップでその文へ、俳優カードをタップでその俳優が次に出る文へ。スペースキーで再生／停止、←→で文移動。</li>
+          <li>操作: ▶再生／一時停止（再開はその文の頭から）、⏹停止。文をタップでその文へ、俳優カードをタップでその俳優が次に出る文へ。スペースキーで再生／一時停止、←→で文移動。</li>
         </ul>
       </section>
     </main>
@@ -322,13 +329,13 @@
   <!-- eww-text-start -->
   <section class="eww-text">Wikipedia俳優ハイライト試作
 
-Wikipediaの映画記事を読み込み、出演者の顔写真カードを上部に横並びで常時表示しながら、その下の本文を文ごとにハイライトして読み進める試作です。俳優カードは横スクロールでき、光ったカードは自動で見える位置に寄ります。音声は出ません。タイマーが読み上げの代わりに文を進めます。
+Wikipediaの映画記事を読み込み、出演者の顔写真カードを上部に横並びで常時表示しながら、その下の本文を文ごとにハイライトして読み進める試作です。俳優カードは横スクロールでき、光ったカードは自動で見える位置に寄ります。カード列の下には横長の説明枠があり、いま登場している俳優が大きく表示されます。読み上げはブラウザ音声で文単位に行い、読み終わるたびに次の文へ進みます。音声が使えない環境ではタイマーで文を進め、その旨を表示します。
 
-使い方。記事名を入力して読み込むボタンを押します。初期値は七人の侍です。再生ボタンを押すと、本文の文が順にハイライトされ、その文に出てくる俳優のカードが光ります。俳優名だけでなく、姓だけの言及や役名でも光らせる設定があります。文をタップするとその文へ移動し、俳優カードをタップするとその俳優が次に出る文へ移動します。
+使い方。記事名を入力して読み込むボタンを押します。初期値は七人の侍です。再生ボタンを押すと、本文が一文ずつ読み上げられ、その文がハイライトされ、出てくる俳優のカードが光ります。一時停止して再開すると、その文の頭から読み直します。停止ボタンでいまの文で止まります。俳優名だけでなく、姓だけの言及や役名でも光らせる設定があります。文をタップするとその文へ移動し、俳優カードをタップするとその俳優が次に出る文へ移動します。
 
-仕組み。出演者は記事のインフォボックスの出演者欄から取り、最大12人まで表示します。顔写真はWikipediaの代表画像で、多くはWikimedia Commonsのフリー画像です。画像のない俳優は名前だけ表示します。本文は段落を文に分割し、文字数に応じた時間で一文ずつ進みます。
+仕組み。出演者は記事のインフォボックスの出演者欄から取り、最大12人まで表示します。顔写真はWikipediaの代表画像で、多くはWikimedia Commonsのフリー画像です。画像のない俳優は名前だけ表示します。本文は段落を文に分割し、ブラウザの音声合成で日本語ボイスを優先して読み上げます。
 
-mininet voiceへ繋ぐときは、タイマーの代わりにPiperの読み上げ側から文番号を受け取り、その文をハイライトする形に置き換えます。</section>
+mininet voiceへ繋ぐときは、ブラウザ音声の代わりにPiperの読み上げ側から文番号を受け取り、その文をハイライトする形に置き換えます。</section>
   <!-- eww-text-end -->
 
 </div>
@@ -340,9 +347,11 @@ mininet voiceへ繋ぐときは、タイマーの代わりにPiperの読み上�
    - ja.wikipedia.org API (origin=*) で記事HTMLを取得
    - infobox「出演者」欄のリンクから俳優を抽出（最大12人）
    - pageimages で代表画像（Commons）を取得
-   - 本文を文分割し、タイマーで文ハイライトを進める
+   - 本文を文分割し、ブラウザ音声（speechSynthesis、度数道場と同じ方式）で
+     文単位に読み上げ、utterance.onend で次の文へ進めてハイライトと同期
+   - 音声が使えない環境ではタイマー再生にフォールバックし、その旨を表示
    - 文中に俳優名／姓／役名があれば、その俳優カードを光らせる
-   本番（mininet voice）では startTimer の代わりに
+   本番（mininet voice）では読み上げの代わりに
    Piper側の cue（文番号）を受けて setCurrent(n) を呼ぶ。
    ============================================================ */
 
@@ -357,11 +366,18 @@ var state = {
   sentences: [],     // {text, section, matches:[{actor, term, kind}]}
   current: 0,
   playing: false,
+  paused: false,
+  finished: false,
+  mode: null,        // "speech" | "timer"（再生中のみ）
   timerId: null,
+  watchdogId: null,
   rafId: null,
   startedAt: 0,
   duration: 0,
   remaining: 0,
+  speechSeq: 0,      // cancel した古い utterance の onend を無視するための世代番号
+  speechRetried: false,
+  voicesChecked: false, // getVoices() の空リストを「音声なし」と確定してよいか
   lastMatches: []    // 直近に登場した俳優（文に誰もいないとき薄く残す）
 };
 
@@ -745,7 +761,7 @@ function renderBody() {
       span.innerHTML = markSentence(state.sentences[idx]);
       span.addEventListener("click", function () {
         setCurrent(idx, false);
-        if (state.playing) startTimer();
+        if (state.playing) startCurrent();
       });
       p.appendChild(span);
       p.appendChild(document.createTextNode(" "));
@@ -781,6 +797,7 @@ function setCurrent(index, scroll) {
   if (prev) prev.classList.remove("current");
   state.current = index;
   state.remaining = 0;
+  state.finished = false;
 
   var sentence = state.sentences[index];
   var el = $("sentence-" + index);
@@ -870,33 +887,183 @@ function jumpToActor(actorIdx) {
     var hit = state.sentences[idx].matches.some(function (m) { return m.actor === actorIdx; });
     if (hit) {
       setCurrent(idx, true);
-      if (state.playing) startTimer();
+      if (state.playing) startCurrent();
       return;
     }
   }
   $("statusWho").textContent = state.cast[actorIdx].name + " は本文中に登場しません（設定を変えると出る場合があります）";
 }
 
-/* ---------- タイマー再生（Piper cue の代わり） ---------- */
+/* ---------- 再生: ブラウザ音声（speechSynthesis）／タイマー ----------
+   度数道場（dosu-dojo.html）と同じ方式:
+   日本語ボイス優先、文単位の utterance、onend で次へ、
+   一時停止は cancel して再開時にその文の頭から、onend が来ない場合の watchdog 付き。
+   音声が使えない環境ではタイマー再生にフォールバックして表示する。 */
 function sentenceDuration(text) {
-  var cps = parseFloat($("speedSel").value); // 文字/秒
-  return Math.max(1400, Math.min(14000, text.length / cps * 1000));
+  var cps = parseFloat($("speedSel").value); // 文字/秒（標準6.5 ≒ 音声 rate 1.0）
+  return Math.max(1400, Math.min(20000, text.length / cps * 1000));
+}
+
+function speechSupported() {
+  return "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+}
+
+function pickVoice() {
+  var vs = speechSynthesis.getVoices();
+  var ja = vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf("ja") === 0; });
+  if (!ja.length) return null;
+  return ja.filter(function (v) { return v.default; })[0] || ja[0];
+}
+
+function setVoiceStatus(text, warn) {
+  var el = $("voiceStatus");
+  el.textContent = text;
+  el.className = "voice-status" + (warn ? " warn" : "");
+}
+
+function updateVoiceStatus() {
+  if (!$("optVoice").checked) { setVoiceStatus("音声OFF：タイマーで進みます", false); return; }
+  if (!speechSupported()) {
+    setVoiceStatus("このブラウザは音声読み上げに未対応です：タイマーで進みます", true);
+    return;
+  }
+  var vs = speechSynthesis.getVoices();
+  if (!vs.length) {
+    if (state.voicesChecked) setVoiceStatus("音声が見つかりません：タイマーで進みます", true);
+    else setVoiceStatus("ブラウザ音声を確認中…", false);
+    return;
+  }
+  var ja = pickVoice();
+  if (ja) setVoiceStatus("ブラウザ音声：" + ja.name, false);
+  else setVoiceStatus("日本語ボイスがありません：既定の音声で読み上げます", true);
+}
+
+/* getVoices() は初回だけ空のことがあるので、少し待ってから「音声なし」と確定する */
+function ensureVoices(cb) {
+  if (!speechSupported() || speechSynthesis.getVoices().length || state.voicesChecked) { cb(); return; }
+  var done = false;
+  var finish = function () {
+    if (done) return;
+    done = true;
+    state.voicesChecked = true;
+    cb();
+  };
+  speechSynthesis.addEventListener("voiceschanged", finish, { once: true });
+  setTimeout(finish, 900);
+}
+
+function clearTimers() {
+  clearTimeout(state.timerId);
+  clearTimeout(state.watchdogId);
+  cancelAnimationFrame(state.rafId);
+}
+
+function cancelSpeech() {
+  state.speechSeq++; // cancel で飛ぶ古い onend / onerror を無視させる
+  clearTimeout(state.watchdogId);
+  if (speechSupported()) { try { speechSynthesis.cancel(); } catch (e) {} }
+}
+
+function advance() {
+  if (!state.playing) return;
+  if (state.current >= state.sentences.length - 1) {
+    stopPlayback();
+    state.finished = true;
+    setVoiceStatus("読み上げ終了（全" + state.sentences.length + "文）", false);
+    return;
+  }
+  setCurrent(state.current + 1, true);
+  startCurrent();
 }
 
 function startTimer() {
-  clearTimeout(state.timerId);
-  cancelAnimationFrame(state.rafId);
+  state.mode = "timer";
+  clearTimers();
   var sentence = state.sentences[state.current];
   if (!sentence) return;
   state.duration = state.remaining > 0 ? state.remaining : sentenceDuration(sentence.text);
   state.remaining = 0;
   state.startedAt = performance.now();
-  state.timerId = setTimeout(function () {
-    if (state.current >= state.sentences.length - 1) { stopPlayback(); return; }
-    setCurrent(state.current + 1, true);
-    if (state.playing) startTimer();
-  }, state.duration);
+  state.timerId = setTimeout(advance, state.duration);
   tickProgress();
+}
+
+function fallbackToTimer(reason) {
+  setVoiceStatus(reason + "：タイマー再生に切り替えました", true);
+  startTimer();
+}
+
+function speechText(text) {
+  return text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").replace(/[―—]/g, "、").trim();
+}
+
+function speakCurrent(useVoice) {
+  var sentence = state.sentences[state.current];
+  if (!sentence) return;
+  state.mode = "speech";
+  var seq = ++state.speechSeq;
+  clearTimers();
+  state.duration = sentenceDuration(sentence.text);
+  state.remaining = 0;
+  state.startedAt = performance.now();
+  tickProgress();
+
+  var launch = function () {
+    if (seq !== state.speechSeq || !state.playing) return;
+    try { speechSynthesis.resume(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(speechText(sentence.text));
+    u.lang = "ja-JP";
+    u.rate = Math.max(0.5, Math.min(1.9, parseFloat($("speedSel").value) / 6.5));
+    var voice = useVoice ? pickVoice() : null;
+    if (voice) u.voice = voice;
+    u.onend = function () {
+      if (seq === state.speechSeq && state.playing) advance();
+    };
+    u.onerror = function (ev) {
+      if (seq !== state.speechSeq || !state.playing) return;
+      if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
+      if (!speechSynthesis.getVoices().length) { fallbackToTimer("音声が見つかりません"); return; }
+      if (voice && !state.speechRetried) {
+        state.speechRetried = true;
+        speakCurrent(false); // ボイス指定を外して一度だけ再試行
+        return;
+      }
+      fallbackToTimer("音声エラー");
+    };
+    // onend が来ないブラウザ向けの保険（度数道場と同じ watchdog）
+    var est = Math.max(8000, Math.min(60000, sentence.text.length * 340 / u.rate + 5000));
+    state.watchdogId = setTimeout(function () {
+      if (seq !== state.speechSeq || !state.playing) return;
+      cancelSpeech();
+      advance();
+    }, est);
+    try {
+      speechSynthesis.speak(u);
+    } catch (e) {
+      if (seq === state.speechSeq && state.playing) fallbackToTimer("音声を開始できません");
+    }
+  };
+
+  // 前の文が鳴っている最中なら止めてから。cancel 直後の speak が
+  // 飲まれるブラウザがあるので少し間を置く。
+  if (speechSynthesis.speaking || speechSynthesis.pending) {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    setTimeout(launch, 70);
+  } else {
+    launch();
+  }
+}
+
+function startCurrent() {
+  if (!state.playing || !state.sentences.length) return;
+  if (!$("optVoice").checked) { cancelSpeech(); updateVoiceStatus(); startTimer(); return; }
+  if (!speechSupported()) { fallbackToTimer("このブラウザは音声読み上げに未対応です"); return; }
+  ensureVoices(function () {
+    if (!state.playing) return;
+    if (!speechSynthesis.getVoices().length) { fallbackToTimer("音声が見つかりません"); return; }
+    state.speechRetried = false;
+    speakCurrent(true);
+  });
 }
 
 function tickProgress() {
@@ -914,27 +1081,40 @@ function tickProgress() {
 
 function play() {
   if (!state.sentences.length) return;
-  if (state.current >= state.sentences.length - 1) setCurrent(0, true);
+  if (state.finished) { state.finished = false; setCurrent(0, true); }
   state.playing = true;
+  state.paused = false;
   $("playBtn").textContent = "⏸";
-  startTimer();
+  updateVoiceStatus();
+  startCurrent();
 }
 
 function pause() {
+  var wasSpeech = state.mode === "speech";
   state.playing = false;
+  state.paused = true;
+  state.mode = null;
   $("playBtn").textContent = "▶";
-  clearTimeout(state.timerId);
-  cancelAnimationFrame(state.rafId);
-  var elapsed = performance.now() - state.startedAt;
-  state.remaining = Math.max(200, state.duration - elapsed);
+  clearTimers();
+  if (wasSpeech) {
+    cancelSpeech();
+    state.remaining = 0;
+    setVoiceStatus("一時停止中（再開はこの文の頭から）", false);
+  } else {
+    var elapsed = performance.now() - state.startedAt;
+    state.remaining = Math.max(200, state.duration - elapsed);
+  }
 }
 
 function stopPlayback() {
   state.playing = false;
+  state.paused = false;
+  state.mode = null;
   state.remaining = 0;
-  clearTimeout(state.timerId);
-  cancelAnimationFrame(state.rafId);
+  clearTimers();
+  cancelSpeech();
   $("playBtn").textContent = "▶";
+  $("progressSentence").style.width = "0";
 }
 
 /* ---------- 操作 ---------- */
@@ -950,17 +1130,30 @@ document.querySelectorAll(".chip").forEach(function (chip) {
   });
 });
 $("playBtn").addEventListener("click", function () { state.playing ? pause() : play(); });
+$("stopBtn").addEventListener("click", function () {
+  stopPlayback();
+  if ($("optVoice").checked && speechSupported() && speechSynthesis.getVoices().length) {
+    setVoiceStatus("停止しました（▶でいまの文から再開）", false);
+  } else {
+    updateVoiceStatus();
+  }
+});
+$("optVoice").addEventListener("change", function () {
+  state.remaining = 0;
+  updateVoiceStatus();
+  if (state.playing) startCurrent();
+});
 $("prevBtn").addEventListener("click", function () {
   setCurrent(state.current - 1, true);
-  if (state.playing) startTimer();
+  if (state.playing) startCurrent();
 });
 $("nextBtn").addEventListener("click", function () {
   setCurrent(state.current + 1, true);
-  if (state.playing) startTimer();
+  if (state.playing) startCurrent();
 });
 $("speedSel").addEventListener("change", function () {
   state.remaining = 0;
-  if (state.playing) startTimer();
+  if (state.playing) startCurrent();
 });
 ["optSurname", "optRole"].forEach(function (id) {
   $(id).addEventListener("change", function () {
@@ -976,8 +1169,8 @@ document.addEventListener("keydown", function (e) {
   var tag = (e.target.tagName || "").toLowerCase();
   if (tag === "input" || tag === "select" || tag === "textarea") return;
   if (e.code === "Space") { e.preventDefault(); state.playing ? pause() : play(); }
-  if (e.key === "ArrowRight") { setCurrent(state.current + 1, true); if (state.playing) startTimer(); }
-  if (e.key === "ArrowLeft") { setCurrent(state.current - 1, true); if (state.playing) startTimer(); }
+  if (e.key === "ArrowRight") { setCurrent(state.current + 1, true); if (state.playing) startCurrent(); }
+  if (e.key === "ArrowLeft") { setCurrent(state.current - 1, true); if (state.playing) startCurrent(); }
 });
 
 /* 画像が読めない環境では頭文字プレースホルダに差し替える */
@@ -993,6 +1186,23 @@ document.addEventListener("error", function (e) {
 
 /* 初期表示 */
 syncPlayerHeight();
+updateVoiceStatus();
+if (speechSupported()) {
+  speechSynthesis.addEventListener("voiceschanged", function () {
+    if (speechSynthesis.getVoices().length) state.voicesChecked = true;
+    if (!state.playing && !state.paused) updateVoiceStatus();
+  });
+  // voiceschanged が来ないまま空なら「音声なし」と確定して表示する
+  setTimeout(function () {
+    if (!speechSynthesis.getVoices().length) {
+      state.voicesChecked = true;
+      if (!state.playing && !state.paused) updateVoiceStatus();
+    }
+  }, 1500);
+}
+window.addEventListener("beforeunload", function () {
+  if (speechSupported()) { try { speechSynthesis.cancel(); } catch (e) {} }
+});
 loadArticle($("titleInput").value.trim() || "七人の侍");
 </script>
 </body>
