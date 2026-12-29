@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Wikipedia俳優ハイライト試作</title>
+<style>
+  /* layout-fix: eww / 狭い画面でも崩れないための最低限 */
+  * { box-sizing: border-box; }
+  img { max-width: 100%; height: auto; }
+  button, select, input { min-height: 2.25rem; font: inherit; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg:#f4f2ec; --panel:#fffdf8; --panel2:#ece7db; --ink:#1d1b16; --muted:#6f6a5e;
+    --line:#ddd5c4; --accent:#b63a26; --accent-ink:#fff7f0; --gold:#a87b12;
+    --hl:#ffe9a8; --hl-ink:#241d05; --mark:#ffd25e; --shadow:0 10px 30px rgba(60,45,20,.12);
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","Noto Serif JP",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121116; --panel:#1b1a20; --panel2:#26242c; --ink:#ece7db; --muted:#a49d8f;
+      --line:#37343f; --accent:#ff6b4a; --accent-ink:#221008; --gold:#e0b34c;
+      --hl:#5a4a12; --hl-ink:#fff3cf; --mark:#8a6d1a; --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
+  a{color:var(--accent)}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 48px}
+
+  /* ---- 記事指定 ---- */
+  .loader{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .loader label{font-weight:700;font-size:.9rem}
+  .loader input[type="text"]{
+    flex:1 1 220px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--panel);color:var(--ink);font-size:1rem;
+  }
+  .btn{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:10px;padding:8px 16px;font-weight:700;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;align-items:center}
+  .chips span{font-size:.82rem;color:var(--muted)}
+  .chip{
+    border:1px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:999px;padding:4px 12px;font-size:.86rem;min-height:2rem;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ---- 再生バー ---- */
+  .player{
+    position:sticky;top:0;z-index:30;margin:12px -16px 0;padding:10px 16px 8px;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .player-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .play{
+    width:52px;height:52px;border-radius:50%;border:none;flex:0 0 auto;
+    background:var(--accent);color:var(--accent-ink);font-size:1.25rem;line-height:1;
+    box-shadow:var(--shadow);
+  }
+  .nav-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1rem;flex:0 0 auto}
+  .status{min-width:0;flex:1 1 180px}
+  .status .where{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status .who{font-size:.86rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status .who b{color:var(--accent)}
+  select{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:6px 8px}
+  .progress{height:6px;border-radius:3px;background:var(--panel2);margin-top:8px;overflow:hidden;position:relative}
+  .progress .done{position:absolute;inset:0 auto 0 0;width:0;background:var(--gold)}
+  .progress .sentence{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);opacity:.55}
+  .toggles{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.86rem}
+  .toggles label{display:inline-flex;gap:6px;align-items:center;padding:4px 2px;cursor:pointer;min-height:2rem}
+  .toggles input{width:18px;height:18px;accent-color:var(--accent)}
+
+  .message{margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .message.error{border-color:var(--accent)}
+  .hidden{display:none!important}
+
+  /* ---- 本体レイアウト: 俳優は上部に横並び（sticky）、本文はその下に全幅 ---- */
+  .stage{margin-top:14px}
+  aside.cast{
+    position:sticky;top:var(--player-h,92px);z-index:25;
+    margin:0 -16px;padding:8px 16px 10px;
+    background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .cast-head{display:flex;align-items:baseline;gap:12px;min-height:22px}
+  .cast h2,.article h1{font-family:var(--serif)}
+  .cast h2{font-size:1.02rem;margin:0;white-space:nowrap}
+  .cast h2 small{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:.78rem;margin-left:8px}
+  .cast-note{font-size:.78rem;color:var(--muted);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cast-row{display:flex;gap:12px;align-items:stretch;margin-top:6px}
+
+  /* スポットライト（いま登場している俳優） */
+  .spotlight{
+    flex:0 0 300px;min-width:0;
+    border:1px solid var(--line);border-radius:14px;background:var(--panel);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .spotlight .label{
+    display:flex;justify-content:space-between;gap:8px;align-items:center;
+    padding:5px 12px;font-size:.78rem;font-weight:700;letter-spacing:.04em;
+    border-bottom:1px solid var(--line);color:var(--muted);
+  }
+  .spotlight.live .label{color:var(--accent)}
+  .spotlight .reason{font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spot-figures{display:flex}
+  .spot-figures figure{margin:0;flex:1 1 0;min-width:0;position:relative}
+  .spot-figures img,.spot-figures .noimg{
+    display:block;width:100%;height:112px;object-fit:cover;object-position:center 18%;
+    background:var(--panel2);
+  }
+  .spot-figures .noimg{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:2.6rem;color:var(--muted)}
+  .spot-figures figcaption{
+    position:absolute;left:0;right:0;bottom:0;padding:20px 12px 7px;color:#fff;
+    background:linear-gradient(transparent,rgba(0,0,0,.78));
+  }
+  .spot-figures .name{font-family:var(--serif);font-size:1.18rem;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spot-figures .role{font-size:.8rem;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 複数人並ぶときは名前・役名を少し小さくして見切れを防ぐ */
+  .spot-figures:has(figure:nth-child(2)) .name{font-size:1rem}
+  .spot-figures:has(figure:nth-child(2)) .role{font-size:.72rem}
+  .spotlight.dim .spot-figures{opacity:.55;filter:saturate(.6)}
+  .spot-empty{padding:12px 16px;color:var(--muted);min-height:112px;display:flex;flex-direction:column;justify-content:center;font-size:.86rem}
+  .spot-empty .t{font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin-bottom:4px}
+
+  /* 俳優カード一覧: 横一列、はみ出したら横スクロール */
+  .cards{
+    display:flex;gap:10px;flex:1 1 auto;min-width:0;position:relative;
+    overflow-x:auto;overflow-y:hidden;padding:5px 2px 8px;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+  }
+  .card{
+    flex:0 0 96px;
+    border:2px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;
+    padding:0;text-align:left;color:var(--ink);position:relative;
+    transition:border-color .25s, box-shadow .25s, transform .25s, opacity .25s;
+  }
+  .card img,.card .noimg{display:block;width:100%;height:86px;object-fit:cover;object-position:center 18%;background:var(--panel2)}
+  .card .noimg{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:2rem;color:var(--muted)}
+  .card .meta{padding:5px 7px 6px}
+  .card .name{font-weight:700;font-size:.86rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .role{font-size:.7rem;color:var(--muted);line-height:1.35;min-height:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .count{font-size:.66rem;color:var(--muted)}
+  .card.active{
+    border-color:var(--accent);transform:translateY(-3px);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), var(--shadow);
+  }
+  .card.active .badge{display:block}
+  .card.recent{border-color:var(--gold)}
+  .card .badge{
+    display:none;position:absolute;top:6px;left:6px;z-index:2;
+    background:var(--accent);color:var(--accent-ink);font-size:.68rem;font-weight:700;
+    padding:2px 8px;border-radius:999px;
+  }
+  /* ---- 本文（横並びの下に全幅） ---- */
+  .article{min-width:0;margin-top:20px}
+  .article h1{font-size:2rem;line-height:1.3;margin:2px 0 4px}
+  .article .source{font-size:.85rem;color:var(--muted);margin-bottom:14px}
+  .article h2.sec{font-family:var(--serif);font-size:1.25rem;margin:30px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .article h3.sec{font-family:var(--serif);font-size:1.08rem;margin:22px 0 6px}
+  .article p{font-family:var(--serif);font-size:1.06rem;line-height:2.05;margin:0 0 14px}
+  .sentence{border-radius:6px;padding:1px 2px;cursor:pointer;transition:background .2s}
+  .sentence:hover{background:var(--panel2)}
+  .sentence.current{background:var(--hl);color:var(--hl-ink);box-shadow:0 0 0 2px var(--hl)}
+  .sentence mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px;font-weight:700}
+  .sentence.current mark{background:var(--accent);color:var(--accent-ink)}
+
+  .memo{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:.92rem}
+  .memo h2{font-size:1rem;margin:0 0 8px}
+  .memo ul{margin:0;padding-left:1.2em}
+  .memo li{margin:4px 0}
+  code{background:var(--panel2);border-radius:4px;padding:0 5px;font-size:.88em}
+
+  .eww-text{margin-top:36px;border:1px dashed var(--line);border-radius:12px;padding:16px;background:var(--panel);font-size:.92rem;white-space:pre-wrap}
+
+  @media (max-width: 900px){
+    /* スマホでも横並び維持。カードとスポットライトは小さめに */
+    aside.cast{top:var(--player-h,150px);padding:6px 16px 8px}
+    .cast-head{min-height:20px}
+    .cast h2{font-size:.95rem}
+    .cast-note{display:none}
+    .cast-row{gap:8px;margin-top:4px}
+    .spotlight{flex-basis:168px;border-radius:12px}
+    .spotlight .label{padding:4px 9px;font-size:.72rem}
+    .spotlight .reason{display:none}
+    .spot-figures img,.spot-figures .noimg{height:78px}
+    .spot-figures .noimg{font-size:1.9rem}
+    .spot-figures figcaption{padding:16px 9px 5px}
+    .spot-figures .name{font-size:1rem}
+    .spot-figures .role{font-size:.72rem}
+    .spot-figures:has(figure:nth-child(2)) .name{font-size:.84rem}
+    .spot-figures:has(figure:nth-child(2)) .role{font-size:.64rem}
+    .spot-empty{min-height:78px;padding:8px 12px;font-size:.78rem}
+    .spot-empty .t{font-size:1rem}
+    .cards{gap:8px;padding:4px 2px 6px}
+    .card{flex-basis:74px;border-radius:10px}
+    .card img,.card .noimg{height:66px}
+    .card .noimg{font-size:1.5rem}
+    .card .meta{padding:4px 6px 5px}
+    .card .name{font-size:.76rem}
+    .card .role{font-size:.62rem}
+    .card .count{display:none}
+    .card .badge{font-size:.6rem;padding:1px 6px;top:4px;left:4px}
+    .player-row{
+      display:grid;grid-template-columns:48px 40px 40px 1fr;gap:6px 8px;align-items:center;
+      grid-template-areas:"play prev next speed" "status status status status";
+    }
+    #playBtn{grid-area:play}
+    #prevBtn{grid-area:prev}
+    #nextBtn{grid-area:next}
+    .player-row label{grid-area:speed;justify-self:end}
+    .status{grid-area:status}
+    .status .where,.status .who{white-space:normal;overflow:visible;text-overflow:clip}
+    .play{width:48px;height:48px}
+    .nav-btn{width:40px;height:40px}
+    #speedSel{font-size:.88rem}
+    .status .where{font-size:.94rem}
+    .article{margin-top:16px}
+    .article h1{font-size:1.55rem}
+    .article p{font-size:1rem;line-height:1.95}
+    .player{margin-left:-16px;margin-right:-16px}
+  }
+  @media (max-width: 480px){
+    .spotlight{flex-basis:148px}
+    .card{flex-basis:68px}
+    .card img,.card .noimg{height:60px}
+    .status{flex-basis:120px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <form class="loader" id="loaderForm">
+    <label for="titleInput">Wikipedia記事名</label>
+    <input type="text" id="titleInput" value="七人の侍" autocomplete="off" enterkeyhint="go">
+    <button class="btn primary" type="submit" id="loadBtn">読み込む</button>
+  </form>
+  <div class="chips" aria-label="試し読みの例">
+    <span>例:</span>
+    <button type="button" class="chip" data-title="七人の侍">七人の侍</button>
+    <button type="button" class="chip" data-title="東京物語">東京物語</button>
+    <button type="button" class="chip" data-title="用心棒">用心棒</button>
+    <button type="button" class="chip" data-title="ゴジラ (1954年の映画)">ゴジラ（1954年）</button>
+  </div>
+
+  <div class="player" id="player">
+    <div class="player-row">
+      <button type="button" class="play" id="playBtn" aria-label="再生／一時停止">▶</button>
+      <button type="button" class="nav-btn" id="prevBtn" aria-label="前の文へ">⏮</button>
+      <button type="button" class="nav-btn" id="nextBtn" aria-label="次の文へ">⏭</button>
+      <div class="status">
+        <div class="where" id="statusWhere">記事を読み込み中…</div>
+        <div class="who" id="statusWho"></div>
+      </div>
+      <label style="font-size:.86rem;color:var(--muted)"><span class="speed-label">速さ</span>
+        <select id="speedSel" aria-label="読み進める速さ">
+          <option value="4.5">ゆっくり</option>
+          <option value="6.5" selected>標準（Piper想定）</option>
+          <option value="9">速い</option>
+          <option value="13">かなり速い</option>
+        </select>
+      </label>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <div class="done" id="progressDone"></div>
+      <div class="sentence" id="progressSentence"></div>
+    </div>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="optSurname" checked>姓だけの言及でも光らせる</label>
+    <label><input type="checkbox" id="optRole" checked>役名でも光らせる</label>
+    <label><input type="checkbox" id="optScroll" checked>自動スクロール</label>
+  </div>
+
+  <div class="message hidden" id="message" role="status"></div>
+
+  <div class="stage hidden" id="stage">
+    <aside class="cast">
+      <div class="cast-head">
+        <h2>出演者<small id="castCount"></small></h2>
+        <p class="cast-note" id="castNote"></p>
+      </div>
+      <div class="cast-row">
+        <div class="spotlight" id="spotlight">
+          <div class="label"><span id="spotLabel">いま登場</span><span class="reason" id="spotReason"></span></div>
+          <div id="spotBody"></div>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <h1 id="articleTitle"></h1>
+      <div class="source" id="articleSource"></div>
+      <div id="articleBody"></div>
+
+      <section class="memo">
+        <h2>mininet voice へ繋ぐときの置き換え点</h2>
+        <ul>
+          <li>この試作ではタイマーが「いま何文目か」を進めています。本番では Piper の読み上げ側が文番号（cue）を送り、画面は <code>setCurrent(文番号)</code> を呼ぶだけに置き換えます。</li>
+          <li>俳優の判定は文ごとの事前計算です。読み上げ開始前に、文と俳優の対応表を JSON で渡せます。</li>
+          <li>画像は Wikipedia の代表画像（Wikimedia Commons）。画像のない俳優は名前だけのカードになります。</li>
+          <li>操作: 文をタップでその文へ、俳優カードをタップでその俳優が次に出る文へ。スペースキーで再生／停止、←→で文移動。</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- eww-text-start -->
+  <section class="eww-text">Wikipedia俳優ハイライト試作
+
+Wikipediaの映画記事を読み込み、出演者の顔写真カードを上部に横並びで常時表示しながら、その下の本文を文ごとにハイライトして読み進める試作です。俳優カードは横スクロールでき、光ったカードは自動で見える位置に寄ります。音声は出ません。タイマーが読み上げの代わりに文を進めます。
+
+使い方。記事名を入力して読み込むボタンを押します。初期値は七人の侍です。再生ボタンを押すと、本文の文が順にハイライトされ、その文に出てくる俳優のカードが光ります。俳優名だけでなく、姓だけの言及や役名でも光らせる設定があります。文をタップするとその文へ移動し、俳優カードをタップするとその俳優が次に出る文へ移動します。
+
+仕組み。出演者は記事のインフォボックスの出演者欄から取り、最大12人まで表示します。顔写真はWikipediaの代表画像で、多くはWikimedia Commonsのフリー画像です。画像のない俳優は名前だけ表示します。本文は段落を文に分割し、文字数に応じた時間で一文ずつ進みます。
+
+mininet voiceへ繋ぐときは、タイマーの代わりにPiperの読み上げ側から文番号を受け取り、その文をハイライトする形に置き換えます。</section>
+  <!-- eww-text-end -->
+
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Wikipedia俳優ハイライト試作
+   - ja.wikipedia.org API (origin=*) で記事HTMLを取得
+   - infobox「出演者」欄のリンクから俳優を抽出（最大12人）
+   - pageimages で代表画像（Commons）を取得
+   - 本文を文分割し、タイマーで文ハイライトを進める
+   - 文中に俳優名／姓／役名があれば、その俳優カードを光らせる
+   本番（mininet voice）では startTimer の代わりに
+   Piper側の cue（文番号）を受けて setCurrent(n) を呼ぶ。
+   ============================================================ */
+
+var API = "https://ja.wikipedia.org/w/api.php";
+var MAX_CAST = 12;
+var STOP_SECTIONS = ["脚注", "注釈", "参考文献", "出典", "外部リンク", "関連項目", "関連作品"];
+
+var state = {
+  title: "",
+  cast: [],          // {pageTitle, name, surname, role, roleAliases[], img, count}
+  blocks: [],        // {type:"h2"|"h3"|"p", text, sentences:[sentenceIndex]}
+  sentences: [],     // {text, section, matches:[{actor, term, kind}]}
+  current: 0,
+  playing: false,
+  timerId: null,
+  rafId: null,
+  startedAt: 0,
+  duration: 0,
+  remaining: 0,
+  lastMatches: []    // 直近に登場した俳優（文に誰もいないとき薄く残す）
+};
+
+var $ = function (id) { return document.getElementById(id); };
+
+function apiUrl(params) {
+  var q = new URLSearchParams(params);
+  q.set("format", "json");
+  q.set("formatversion", "2");
+  q.set("origin", "*");
+  return API + "?" + q.toString();
+}
+
+function cleanText(s) {
+  return (s || "").replace(/\s+/g, " ").replace(/\[\d+\]/g, "").trim();
+}
+
+/* ---------- 記事取得 ---------- */
+function loadArticle(title) {
+  stopPlayback();
+  state.title = title;
+  $("loadBtn").disabled = true;
+  showMessage("「" + title + "」を読み込み中…", false);
+  $("statusWhere").textContent = "読み込み中…";
+  $("statusWho").textContent = "";
+
+  var url = apiUrl({ action: "parse", page: title, prop: "text", redirects: "1", disabletoc: "1" });
+  fetch(url)
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data.error) throw new Error(data.error.info || "記事が見つかりませんでした");
+      var doc = new DOMParser().parseFromString(data.parse.text, "text/html");
+      state.title = data.parse.title;
+      state.isSample = false;
+      state.cast = extractCast(doc);
+      extractRoles(doc, state.cast);
+      extractBlocks(doc);
+      return fetchImages(state.cast).then(function () {
+        computeMatches();
+        renderAll();
+        $("loadBtn").disabled = false;
+        hideMessage();
+        setCurrent(0, false);
+      });
+    })
+    .catch(function (err) {
+      $("loadBtn").disabled = false;
+      if (title === "七人の侍") { loadFallbackSample(); return; }
+      showMessage("読み込めませんでした: " + err.message +
+        "（記事名を確認して、もう一度お試しください。「七人の侍」なら同梱サンプルでも試せます）", true);
+      $("statusWhere").textContent = "読み込み失敗";
+    });
+}
+
+/* APIに繋がらない環境向けの同梱サンプル（七人の侍の抜粋、CC BY-SA）。
+   通常は上のAPI取得が使われ、これは取得失敗時のみ表示される。 */
+function loadFallbackSample() {
+  state.title = "七人の侍";
+  state.isSample = true;
+  var castData = [
+    ["三船敏郎", "菊千代", ["菊千代"], "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Toshiro_Mifune_1954_Scan10003_160913.jpg/500px-Toshiro_Mifune_1954_Scan10003_160913.jpg"],
+    ["志村喬", "島田勘兵衛", ["島田勘兵衛", "勘兵衛"], "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Shin-Eiga-1947-June-1.jpg/500px-Shin-Eiga-1947-June-1.jpg"],
+    ["津島恵子", "志乃", ["志乃"], "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Tsushima_Keiko.jpg/500px-Tsushima_Keiko.jpg"],
+    ["木村功", "岡本勝四郎", ["岡本勝四郎", "勝四郎"], "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Isao_Kimura_1954_Scan10004_160913.jpg/500px-Isao_Kimura_1954_Scan10004_160913.jpg"],
+    ["加東大介", "七郎次", ["七郎次"], "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Kinema-Junpo-1961-November-early-1.jpg/500px-Kinema-Junpo-1961-November-early-1.jpg"],
+    ["宮口精二", "久蔵", ["久蔵"], "https://upload.wikimedia.org/wikipedia/commons/d/db/Seiji-Miyaguchi-1.jpg"],
+    ["稲葉義男", "片山五郎兵衛", ["片山五郎兵衛", "五郎兵衛"], ""],
+    ["千秋実", "林田平八", ["林田平八", "平八"], "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Minoru_Chiaki_%28crop%29_-_from_Rashomon_%281950%29_Press_Photo_of_Minoru_Chiaki%2C_Kichijiro_Ueda%2C_and_Takashi_Shimura.jpg/500px-Minoru_Chiaki_%28crop%29_-_from_Rashomon_%281950%29_Press_Photo_of_Minoru_Chiaki%2C_Kichijiro_Ueda%2C_and_Takashi_Shimura.jpg"],
+    ["土屋嘉男", "利吉", ["利吉"], "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Thirty-Years-of-Toho-3.jpg/500px-Thirty-Years-of-Toho-3.jpg"],
+    ["藤原釜足", "万造", ["万造"], ""]
+  ];
+  state.cast = castData.map(function (d) {
+    return {
+      pageTitle: d[0], name: d[0], role: d[1], roleAliases: d[2], img: d[3],
+      surname: d[0].length >= 3 ? d[0].slice(0, 2) : "", count: 0
+    };
+  });
+  var sampleBlocks = [
+    ["h2", "冒頭", "『七人の侍』（しちにんのさむらい）は、1954年に公開された日本の時代劇映画である。監督は黒澤明、主演は三船敏郎と志村喬。日本の戦国時代の天正年間を舞台とし、野武士の略奪に悩む百姓に雇われた7人の侍が、身分差による軋轢を乗り越えながら協力して野武士の襲撃から村を守るという物語である。"],
+    ["h2", "あらすじ", "戦国時代末期のとある山間の農村。村人たちは、野武士たちに収穫を奪われる生活を余儀なくされていた。若い百姓の利吉が野武士と戦うことを主張する。長老の儀作は、「食い詰めて腹を空かせた侍」を雇って戦うことを提案する。"],
+    ["p", "", "宿場町に出た利吉・茂助・万造・与平の四人は、侍らに声をかけるが、ことごとく断られる。そんな中、四人は盗人が子供を人質にとって立てこもる事件と遭遇する。通りかかった初老の侍が僧に扮して近づき、隙を見て斬り殺して人質を救う。その場には若侍の勝四郎と浪人風の男も居合わせた。侍は勘兵衛と名乗る浪人だった。勘兵衛に惚れ込んだ勝四郎が弟子入りを志願する。"],
+    ["h2", "登場人物", "島田勘兵衛は、百姓に雇われることになった侍を率いる浪人である。菊千代は、勘兵衛の強さに惹かれ勝手についてきた「天ぷら侍」である。岡本勝四郎は、育ちがいい裕福な郷士の末子で半人前の浪人である。片山五郎兵衛は、勘兵衛が腕試しのために仕掛けた待ち伏せを事前に一目で見抜いた。七郎次は、勘兵衛の最も忠実な股肱である。林田平八は、苦境の中でも深刻にならない、愛想の良い明るい浪人である。久蔵は、修行の旅を続ける凄腕の剣客である。志乃は、森の中で勝四郎と出会う百姓の娘である。"]
+  ];
+  state.blocks = [];
+  state.sentences = [];
+  var section = "冒頭";
+  sampleBlocks.forEach(function (b) {
+    if (b[0] === "h2") {
+      section = b[1];
+      state.blocks.push({ type: "h2", text: b[1], sentences: [] });
+    }
+    var idxs = [];
+    splitSentences(b[2]).forEach(function (s) {
+      idxs.push(state.sentences.length);
+      state.sentences.push({ text: s, section: section, matches: [] });
+    });
+    state.blocks.push({ type: "p", text: b[2], sentences: idxs });
+  });
+  computeMatches();
+  renderAll();
+  showMessage("Wikipedia APIに繋がらなかったため、同梱の抜粋サンプルを表示しています。通常はAPIから記事全文を取得します。", false);
+  setCurrent(0, false);
+}
+
+function showMessage(text, isError) {
+  var m = $("message");
+  m.textContent = text;
+  m.className = "message" + (isError ? " error" : "");
+}
+function hideMessage() { $("message").className = "message hidden"; }
+
+/* ---------- 出演者抽出 ---------- */
+function linkToActor(a) {
+  var href = a.getAttribute("href") || "";
+  if (href.indexOf("/wiki/") !== 0) return null;
+  if ((a.getAttribute("class") || "").indexOf("new") >= 0) return null; // 赤リンク
+  var pageTitle = a.getAttribute("title") || decodeURIComponent(href.slice(6)).replace(/_/g, " ");
+  if (!pageTitle || pageTitle.indexOf(":") >= 0) return null;           // 名前空間
+  if (pageTitle.indexOf("曖昧さ回避") >= 0) return null;
+  var name = pageTitle.replace(/\s*[（(][^）)]*[）)]\s*$/, "").trim(); // 「田中健 (俳優)」→「田中健」
+  if (!name) return null;
+  return { pageTitle: pageTitle, name: name };
+}
+
+function extractCast(doc) {
+  var actors = [];
+  var seen = {};
+  function push(a) {
+    var actor = linkToActor(a);
+    if (actor && !seen[actor.pageTitle] && actors.length < MAX_CAST) {
+      seen[actor.pageTitle] = true;
+      actors.push(actor);
+    }
+  }
+
+  // 1) infobox の「出演者／出演／主演／キャスト／声の出演」行
+  var rows = doc.querySelectorAll(".infobox tr");
+  rows.forEach(function (tr) {
+    var th = tr.querySelector("th");
+    var td = tr.querySelector("td");
+    if (!th || !td) return;
+    var label = cleanText(th.textContent);
+    if (/^(出演者|出演|主演|キャスト|声の出演|声優)$/.test(label)) {
+      td.querySelectorAll("a").forEach(push);
+    }
+  });
+
+  // 2) infobox に無ければ「出演者／キャスト」節の箇条書き先頭リンク
+  if (actors.length === 0) {
+    var inSection = false;
+    doc.querySelectorAll("h2, h3, li").forEach(function (el) {
+      if (el.tagName === "H2" || el.tagName === "H3") {
+        inSection = /出演者|キャスト|主な出演/.test(cleanText(el.textContent));
+        return;
+      }
+      if (inSection && el.parentElement && el.parentElement.tagName === "UL") {
+        var a = el.querySelector("a");
+        if (a) push(a);
+      }
+    });
+  }
+
+  actors.forEach(function (actor) {
+    // 姓の推定: 先頭2文字（「笠智衆」のような1文字姓は取りこぼすが誤爆しにくい）
+    actor.surname = actor.name.length >= 3 ? actor.name.slice(0, 2) : "";
+    actor.role = "";
+    actor.roleAliases = [];
+    actor.img = "";
+    actor.count = 0;
+  });
+  return actors;
+}
+
+/* ---------- 役名抽出（登場人物節の「役名 演：俳優」など） ---------- */
+function extractRoles(doc, cast) {
+  var byName = {};
+  cast.forEach(function (c) { byName[c.name] = c; byName[c.pageTitle] = c; });
+
+  function setRole(actor, role, aliases) {
+    if (!actor || actor.role) return;
+    role = cleanText(role).replace(/[（(][^）)]*[）)]/g, "").trim();
+    if (!role || role.length > 24) return;
+    actor.role = role;
+    var set = {};
+    [role].concat(aliases || []).forEach(function (t) {
+      t = cleanText(t);
+      if (t && t.length >= 2 && t !== actor.name) set[t] = true;
+    });
+    actor.roleAliases = Object.keys(set);
+  }
+
+  // dl: <dt>島田勘兵衛<span class="anchor" id="勘兵衛"></span>（よみ）</dt><dd>演：志村喬</dd>
+  doc.querySelectorAll("dt").forEach(function (dt) {
+    var dd = dt.nextElementSibling;
+    if (!dd || dd.tagName !== "DD") return;
+    var text = cleanText(dd.textContent);
+    var m = text.match(/^演[：:]\s*(.+?)(?:[、。\s]|$)/);
+    if (!m) return;
+    var a = dd.querySelector("a");
+    var actor = (a && byName[a.getAttribute("title")]) || byName[m[1]];
+    var aliases = [];
+    dt.querySelectorAll(".anchor[id]").forEach(function (s) { aliases.push(s.id); });
+    setRole(actor, dt.textContent, aliases);
+  });
+
+  // li: 「役名 - 俳優名」「役名（演：俳優名）」形式
+  doc.querySelectorAll("li").forEach(function (li) {
+    var text = cleanText(li.textContent);
+    cast.forEach(function (actor) {
+      if (actor.role) return;
+      var idx = text.indexOf(actor.name);
+      if (idx <= 0 || idx > 30) return;
+      var before = text.slice(0, idx).replace(/[（(]演[：:]?\s*$/, "").replace(/[-－—:：]\s*$/, "").trim();
+      if (before && before.length <= 20 && !/[。、]/.test(before)) setRole(actor, before, []);
+    });
+  });
+}
+
+/* ---------- 代表画像（pageimages） ---------- */
+function fetchImages(cast) {
+  if (cast.length === 0) return Promise.resolve();
+  var url = apiUrl({
+    action: "query",
+    titles: cast.map(function (c) { return c.pageTitle; }).join("|"),
+    prop: "pageimages", piprop: "thumbnail", pithumbsize: "600", redirects: "1"
+  });
+  return fetch(url)
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var q = data.query || {};
+      // 正規化・リダイレクトを辿って元の記事名へ対応付ける
+      var map = {};
+      (q.normalized || []).forEach(function (n) { map[n.from] = n.to; });
+      (q.redirects || []).forEach(function (n) { map[n.from] = n.to; });
+      function resolve(t) { var seen = {}; while (map[t] && !seen[t]) { seen[t] = true; t = map[t]; } return t; }
+      var thumbByTitle = {};
+      (q.pages || []).forEach(function (p) {
+        if (p.thumbnail && p.thumbnail.source) thumbByTitle[p.title] = p.thumbnail.source;
+      });
+      cast.forEach(function (c) { c.img = thumbByTitle[resolve(c.pageTitle)] || ""; });
+    })
+    .catch(function () { /* 画像が取れなくても名前カードで続行 */ });
+}
+
+/* ---------- 本文抽出と文分割 ---------- */
+function splitSentences(text) {
+  var parts = text.match(/[^。！？]+[。！？]+[」』）)]*|[^。！？]+$/g) || [];
+  return parts.map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 2; });
+}
+
+function extractBlocks(doc) {
+  state.blocks = [];
+  state.sentences = [];
+  var section = "冒頭";
+  var stopped = false;
+
+  doc.querySelectorAll("h2, h3, p").forEach(function (el) {
+    if (stopped) return;
+    if (el.closest("table, .infobox, .thumb, figure, .navbox, .hatnote, .ambox, .metadata, .toc")) return;
+
+    if (el.tagName === "H2" || el.tagName === "H3") {
+      var head = cleanText(el.textContent).replace(/\[編集.*?\]/g, "").replace(/編集$/, "").trim();
+      if (!head) return;
+      if (el.tagName === "H2" && STOP_SECTIONS.indexOf(head) >= 0) { stopped = true; return; }
+      section = head;
+      state.blocks.push({ type: el.tagName.toLowerCase(), text: head, sentences: [] });
+      return;
+    }
+
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll("sup, .reference, style, script").forEach(function (n) { n.remove(); });
+    var text = cleanText(clone.textContent);
+    if (text.length < 8) return;
+    var idxs = [];
+    splitSentences(text).forEach(function (s) {
+      idxs.push(state.sentences.length);
+      state.sentences.push({ text: s, section: section, matches: [] });
+    });
+    if (idxs.length) state.blocks.push({ type: "p", text: text, sentences: idxs });
+  });
+}
+
+/* ---------- 文 × 俳優 の対応付け ---------- */
+function computeMatches() {
+  var useSurname = $("optSurname").checked;
+  var useRole = $("optRole").checked;
+  state.cast.forEach(function (c) { c.count = 0; });
+
+  state.sentences.forEach(function (sentence) {
+    var matches = [];
+    state.cast.forEach(function (actor, i) {
+      var terms = [{ term: actor.name, kind: "俳優名" }];
+      if (useSurname && actor.surname && actor.surname !== actor.name) {
+        terms.push({ term: actor.surname, kind: "姓" });
+      }
+      if (useRole) {
+        actor.roleAliases.forEach(function (t) { terms.push({ term: t, kind: "役名" }); });
+      }
+      // 長い語を優先（「島田勘兵衛」があれば「勘兵衛」よりそちらで反応）
+      terms.sort(function (a, b) { return b.term.length - a.term.length; });
+      for (var k = 0; k < terms.length; k++) {
+        if (sentence.text.indexOf(terms[k].term) >= 0) {
+          matches.push({ actor: i, term: terms[k].term, kind: terms[k].kind });
+          actor.count++;
+          break;
+        }
+      }
+    });
+    sentence.matches = matches;
+  });
+}
+
+/* ---------- 描画 ---------- */
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function renderAll() {
+  $("stage").classList.remove("hidden");
+  $("articleTitle").textContent = state.title;
+  $("articleSource").innerHTML =
+    "出典: <a href=\"https://ja.wikipedia.org/wiki/" + encodeURIComponent(state.title.replace(/ /g, "_")) +
+    "\" target=\"_blank\" rel=\"noopener\">Wikipedia「" + esc(state.title) + "」</a>（CC BY-SA）／全 " +
+    state.sentences.length + " 文" + (state.isSample ? "（同梱抜粋サンプル）" : "");
+  renderCards();
+  renderBody();
+}
+
+function actorFigure(actor, big) {
+  var img = actor.img
+    ? "<img src=\"" + esc(actor.img) + "\" alt=\"" + esc(actor.name) + "の写真\" loading=\"lazy\">"
+    : "<div class=\"noimg\" aria-hidden=\"true\">" + esc(actor.name.charAt(0)) + "</div>";
+  if (big) {
+    return "<figure>" + img + "<figcaption><div class=\"name\">" + esc(actor.name) + "</div>" +
+      (actor.role ? "<div class=\"role\">" + esc(actor.role) + " 役</div>" : "") + "</figcaption></figure>";
+  }
+  return img;
+}
+
+function renderCards() {
+  $("castCount").textContent = state.cast.length ? state.cast.length + "人" : "";
+  var cards = $("cards");
+  cards.innerHTML = "";
+  state.cast.forEach(function (actor, i) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card";
+    btn.id = "card-" + i;
+    btn.title = actor.name + " が次に出る文へ";
+    btn.innerHTML =
+      "<span class=\"badge\">いま登場</span>" + actorFigure(actor, false) +
+      "<div class=\"meta\"><div class=\"name\">" + esc(actor.name) + "</div>" +
+      "<div class=\"role\">" + (actor.role ? esc(actor.role) + " 役" : "") + "</div>" +
+      "<div class=\"count\">" + actor.count + "文に登場</div></div>";
+    btn.addEventListener("click", function () { jumpToActor(i); });
+    cards.appendChild(btn);
+  });
+  var noImg = state.cast.filter(function (c) { return !c.img; }).length;
+  $("castNote").textContent = state.cast.length === 0
+    ? "この記事からは出演者を抽出できませんでした（infoboxに出演者欄がない記事）。本文ハイライトだけ動きます。"
+    : "カードをタップすると、その俳優が次に出る文へ移動します。画像はWikipedia代表画像（Wikimedia Commons）" +
+      (noImg ? "。うち" + noImg + "人は画像なしで名前のみ表示。" : "。");
+}
+
+function renderBody() {
+  var body = $("articleBody");
+  body.innerHTML = "";
+  state.blocks.forEach(function (block) {
+    if (block.type === "h2" || block.type === "h3") {
+      var h = document.createElement(block.type);
+      h.className = "sec";
+      h.textContent = block.text;
+      body.appendChild(h);
+      return;
+    }
+    var p = document.createElement("p");
+    block.sentences.forEach(function (idx) {
+      var span = document.createElement("span");
+      span.className = "sentence";
+      span.id = "sentence-" + idx;
+      span.innerHTML = markSentence(state.sentences[idx]);
+      span.addEventListener("click", function () {
+        setCurrent(idx, false);
+        if (state.playing) startTimer();
+      });
+      p.appendChild(span);
+      p.appendChild(document.createTextNode(" "));
+    });
+    body.appendChild(p);
+  });
+}
+
+/* 文中の俳優名・役名を <mark> で包む */
+function markSentence(sentence) {
+  var terms = sentence.matches.map(function (m) { return m.term; })
+    .sort(function (a, b) { return b.length - a.length; });
+  if (!terms.length) return esc(sentence.text);
+  var out = "", rest = sentence.text;
+  while (rest.length) {
+    var bestIdx = -1, bestTerm = "";
+    terms.forEach(function (t) {
+      var i = rest.indexOf(t);
+      if (i >= 0 && (bestIdx < 0 || i < bestIdx)) { bestIdx = i; bestTerm = t; }
+    });
+    if (bestIdx < 0) { out += esc(rest); break; }
+    out += esc(rest.slice(0, bestIdx)) + "<mark>" + esc(bestTerm) + "</mark>";
+    rest = rest.slice(bestIdx + bestTerm.length);
+  }
+  return out;
+}
+
+/* ---------- 現在文の表示（本番では cue 受信でここを呼ぶ） ---------- */
+function setCurrent(index, scroll) {
+  if (!state.sentences.length) return;
+  index = Math.max(0, Math.min(index, state.sentences.length - 1));
+  var prev = $("sentence-" + state.current);
+  if (prev) prev.classList.remove("current");
+  state.current = index;
+  state.remaining = 0;
+
+  var sentence = state.sentences[index];
+  var el = $("sentence-" + index);
+  if (el) {
+    el.classList.add("current");
+    if (scroll && $("optScroll").checked) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+
+  if (sentence.matches.length) state.lastMatches = sentence.matches;
+  renderSpotlight(sentence);
+  renderCardStates(sentence);
+
+  $("statusWhere").textContent =
+    state.title + " ― " + sentence.section + "（" + (index + 1) + " / " + state.sentences.length + "文）";
+  $("statusWho").innerHTML = sentence.matches.length
+    ? "登場: " + sentence.matches.map(function (m) {
+        return "<b>" + esc(state.cast[m.actor].name) + "</b>（「" + esc(m.term) + "」）";
+      }).join("、")
+    : "この文に俳優の言及なし";
+  $("progressDone").style.width = ((index + 1) / state.sentences.length * 100) + "%";
+  $("progressSentence").style.width = "0";
+  syncPlayerHeight(); // スマホではステータスの折り返しで再生バーの高さが変わる
+}
+
+/* 俳優ストリップを再生バーの直下に貼り付けるため、その高さをCSS変数へ渡す */
+function syncPlayerHeight() {
+  var player = $("player");
+  if (player) {
+    document.documentElement.style.setProperty("--player-h", player.offsetHeight + "px");
+  }
+}
+window.addEventListener("resize", syncPlayerHeight);
+
+function renderSpotlight(sentence) {
+  var spot = $("spotlight");
+  var live = sentence.matches.length > 0;
+  var matches = live ? sentence.matches : state.lastMatches;
+  spot.classList.toggle("live", live);
+  spot.classList.toggle("dim", !live && matches.length > 0);
+  $("spotLabel").textContent = live ? "いま登場" : (matches.length ? "直近の登場" : "出演者");
+  $("spotReason").textContent = live
+    ? sentence.matches.map(function (m) { return "「" + m.term + "」で反応"; }).join(" ")
+    : "";
+  if (!matches.length) {
+    $("spotBody").innerHTML = "<div class=\"spot-empty\"><div class=\"t\">" + esc(state.title) +
+      "</div>再生すると、文に出てきた俳優がここに大きく表示されます。</div>";
+    return;
+  }
+  $("spotBody").innerHTML = "<div class=\"spot-figures\">" +
+    matches.slice(0, 3).map(function (m) { return actorFigure(state.cast[m.actor], true); }).join("") +
+    "</div>";
+}
+
+function renderCardStates(sentence) {
+  var active = {}, recent = {};
+  sentence.matches.forEach(function (m) { active[m.actor] = true; });
+  state.lastMatches.forEach(function (m) { recent[m.actor] = true; });
+  state.cast.forEach(function (_, i) {
+    var card = $("card-" + i);
+    if (!card) return;
+    card.classList.toggle("active", !!active[i]);
+    card.classList.toggle("recent", !active[i] && !!recent[i]);
+  });
+  // 光ったカードが横スクロールの外にいたら、見える位置まで寄せる
+  if (sentence.matches.length) {
+    var cardsEl = $("cards");
+    var card = $("card-" + sentence.matches[0].actor);
+    if (cardsEl && card && cardsEl.scrollWidth > cardsEl.clientWidth) {
+      var left = card.offsetLeft, right = left + card.offsetWidth;
+      if (left < cardsEl.scrollLeft || right > cardsEl.scrollLeft + cardsEl.clientWidth) {
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        cardsEl.scrollTo({
+          left: left - (cardsEl.clientWidth - card.offsetWidth) / 2,
+          behavior: reduced ? "auto" : "smooth"
+        });
+      }
+    }
+  }
+}
+
+function jumpToActor(actorIdx) {
+  var n = state.sentences.length;
+  for (var step = 1; step <= n; step++) {
+    var idx = (state.current + step) % n;
+    var hit = state.sentences[idx].matches.some(function (m) { return m.actor === actorIdx; });
+    if (hit) {
+      setCurrent(idx, true);
+      if (state.playing) startTimer();
+      return;
+    }
+  }
+  $("statusWho").textContent = state.cast[actorIdx].name + " は本文中に登場しません（設定を変えると出る場合があります）";
+}
+
+/* ---------- タイマー再生（Piper cue の代わり） ---------- */
+function sentenceDuration(text) {
+  var cps = parseFloat($("speedSel").value); // 文字/秒
+  return Math.max(1400, Math.min(14000, text.length / cps * 1000));
+}
+
+function startTimer() {
+  clearTimeout(state.timerId);
+  cancelAnimationFrame(state.rafId);
+  var sentence = state.sentences[state.current];
+  if (!sentence) return;
+  state.duration = state.remaining > 0 ? state.remaining : sentenceDuration(sentence.text);
+  state.remaining = 0;
+  state.startedAt = performance.now();
+  state.timerId = setTimeout(function () {
+    if (state.current >= state.sentences.length - 1) { stopPlayback(); return; }
+    setCurrent(state.current + 1, true);
+    if (state.playing) startTimer();
+  }, state.duration);
+  tickProgress();
+}
+
+function tickProgress() {
+  cancelAnimationFrame(state.rafId);
+  var step = function () {
+    if (!state.playing) return;
+    var ratio = Math.min(1, (performance.now() - state.startedAt) / state.duration);
+    var base = state.current / state.sentences.length;
+    $("progressSentence").style.width =
+      ((base + ratio / state.sentences.length) * 100) + "%";
+    if (ratio < 1) state.rafId = requestAnimationFrame(step);
+  };
+  state.rafId = requestAnimationFrame(step);
+}
+
+function play() {
+  if (!state.sentences.length) return;
+  if (state.current >= state.sentences.length - 1) setCurrent(0, true);
+  state.playing = true;
+  $("playBtn").textContent = "⏸";
+  startTimer();
+}
+
+function pause() {
+  state.playing = false;
+  $("playBtn").textContent = "▶";
+  clearTimeout(state.timerId);
+  cancelAnimationFrame(state.rafId);
+  var elapsed = performance.now() - state.startedAt;
+  state.remaining = Math.max(200, state.duration - elapsed);
+}
+
+function stopPlayback() {
+  state.playing = false;
+  state.remaining = 0;
+  clearTimeout(state.timerId);
+  cancelAnimationFrame(state.rafId);
+  $("playBtn").textContent = "▶";
+}
+
+/* ---------- 操作 ---------- */
+$("loaderForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var title = $("titleInput").value.trim();
+  if (title) loadArticle(title);
+});
+document.querySelectorAll(".chip").forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    $("titleInput").value = chip.dataset.title;
+    loadArticle(chip.dataset.title);
+  });
+});
+$("playBtn").addEventListener("click", function () { state.playing ? pause() : play(); });
+$("prevBtn").addEventListener("click", function () {
+  setCurrent(state.current - 1, true);
+  if (state.playing) startTimer();
+});
+$("nextBtn").addEventListener("click", function () {
+  setCurrent(state.current + 1, true);
+  if (state.playing) startTimer();
+});
+$("speedSel").addEventListener("change", function () {
+  state.remaining = 0;
+  if (state.playing) startTimer();
+});
+["optSurname", "optRole"].forEach(function (id) {
+  $(id).addEventListener("change", function () {
+    if (!state.sentences.length) return;
+    computeMatches();
+    renderCards();
+    renderBody();
+    state.lastMatches = [];
+    setCurrent(state.current, false);
+  });
+});
+document.addEventListener("keydown", function (e) {
+  var tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "select" || tag === "textarea") return;
+  if (e.code === "Space") { e.preventDefault(); state.playing ? pause() : play(); }
+  if (e.key === "ArrowRight") { setCurrent(state.current + 1, true); if (state.playing) startTimer(); }
+  if (e.key === "ArrowLeft") { setCurrent(state.current - 1, true); if (state.playing) startTimer(); }
+});
+
+/* 画像が読めない環境では頭文字プレースホルダに差し替える */
+document.addEventListener("error", function (e) {
+  var img = e.target;
+  if (!img || img.tagName !== "IMG") return;
+  var div = document.createElement("div");
+  div.className = "noimg";
+  div.setAttribute("aria-hidden", "true");
+  div.textContent = (img.alt || "?").charAt(0);
+  img.replaceWith(div);
+}, true);
+
+/* 初期表示 */
+syncPlayerHeight();
+loadArticle($("titleInput").value.trim() || "七人の侍");
+</script>
+</body>
+</html>
