@@ -1,0 +1,58 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>g/b 登録ツール</title>
+<style>body{font-family:sans-serif;background:#101418;color:#e8eef4;margin:0;padding:16px}h1{font-size:20px}
+input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border-radius:8px;border:1px solid #445;background:#1a2129;color:#fff}
+button{padding:12px 20px;font-size:16px;border-radius:8px;border:0;cursor:pointer;margin:6px 6px 0 0}
+.g{background:#2e9e5b;color:#fff}.b{background:#d96c2c;color:#fff}.dl{background:#335;color:#fff}
+#log{white-space:pre-wrap;background:#161c23;padding:12px;border-radius:8px;margin-top:12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.note{color:#9ab;font-size:13px}</style></head><body>
+<h1>g / b 登録ツール（YouTube・RSS）</h1>
+<p class="note">URLを入れて g（良い）か b（悪い）を押すと登録。既存JSONをPagesから読み込んで合流し、ダウンロードで書き出します。書き出したJSONをPagesへ上書きしてください。</p>
+<input id="url" placeholder="YouTubeチャンネル/動画URL、またはRSSフィードURL">
+<div class="row"><button class="g" onclick="reg('g')">g 登録</button><button class="b" onclick="reg('b')">b 登録</button></div>
+<div class="row">
+<button class="dl" onclick="dl('whitelist')">whitelist_all.json</button>
+<button class="dl" onclick="dl('blocktube')">blocktube_backup.json</button>
+<button class="dl" onclick="dl('feeds')">feeds.json</button>
+<button class="dl" onclick="dl('filterlist')">filterlist.json</button></div>
+<div id="log">読み込み中…</div>
+<script>
+const BASE='https://coacoa.github.io/images/html/';
+let W=null,BT=null,F=null,FL=null;
+const logEl=document.getElementById('log');
+function log(m){logEl.textContent=m+'\n'+logEl.textContent}
+async function load(){
+ const get=async n=>{try{const r=await fetch(BASE+n+'?t='+Date.now());return await r.json()}catch(e){return null}};
+ [W,BT,F,FL]=await Promise.all([get('whitelist_all.json'),get('blocktube_backup.json'),get('feeds.json'),get('filterlist.json')]);
+ log('読み込み: whitelist '+(W?W.allow.length+'件':'失敗')+' / blocktube '+(BT?'OK':'失敗')+' / feeds '+(F?'OK':'失敗')+' / filterlist '+(FL?'OK':'失敗'));
+}
+function ytId(u){
+ let m=u.match(/youtube\.com\/channel\/(UC[\w-]+)/); if(m)return{type:'channel',id:m[1]};
+ m=u.match(/youtube\.com\/@([\w.-]+)/); if(m)return{type:'handle',id:'@'+m[1]};
+ m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/); if(m)return{type:'video',id:m[1]};
+ return null;
+}
+function reg(kind){
+ const u=document.getElementById('url').value.trim(); if(!u){log('URLが空です');return}
+ const yt=ytId(u);
+ if(yt){
+  if(kind==='g'){ if(W&&!W.allow.includes(yt.id)){W.allow.push(yt.id);log('g: whitelist allow に '+yt.id+' を追加')} else log('g: 既にあります/未読込') }
+  else{ if(BT&&BT.filterData){ if(yt.type==='channel'){ if(!BT.filterData.channelId.includes(yt.id)){BT.filterData.channelId.push(yt.id);log('b: blocktube channelId に追加')}else log('b: 既にあります') } else { BT.filterData.channelName=BT.filterData.channelName||[]; BT.filterData.channelName.push(yt.id); log('b: channelName に '+yt.id+' を追加（@ハンドル/動画）') } } else log('b: blocktube未読込') }
+ }else{
+  if(kind==='g'){ if(F){const arr=Array.isArray(F)?F:(F.feeds=F.feeds||[]); if(!arr.some(x=>(x.url||x)===u)){arr.push({url:u});log('g: feeds に追加')}else log('g: 既にあります')} }
+  else{ if(FL){FL.refusal=FL.refusal||{frames:{}};FL.refusal.frames=FL.refusal.frames||{};FL.refusal.frames['RSS除外']=FL.refusal.frames['RSS除外']||[];FL.refusal.frames['RSS除外'].push(u);log('b: filterlist refusal RSS除外 に追加')} }
+ }
+ document.getElementById('url').value='';
+}
+function dl(which){
+ const map={whitelist:['whitelist_all.json',W],blocktube:['blocktube_backup.json',BT],feeds:['feeds.json',F],filterlist:['filterlist.json',FL]};
+ const pair=map[which]; if(!pair[1]){log(pair[0]+' 未読込');return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pair[1],null,2)],{type:'application/json'}));a.download=pair[0];a.click();
+ log(pair[0]+' を書き出しました（Pagesへ上書き）');
+}
+load();
+</script>
+<!-- eww-text-start -->
+g/b登録ツール。YouTubeとRSSのURLを入れてgかbを押すと、既存JSON（whitelist_all、blocktube_backup、feeds、filterlist）に合流して書き出せる。
+<!-- eww-text-end -->
+</body></html>
