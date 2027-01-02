@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>whitelist編集</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1a1d21; --sub:#5a626c; --line:#d8dde3;
+    --accent:#177245; --accent-bg:#e7f4ec; --danger:#b3261e; --danger-bg:#fdecea;
+    --warn-bg:#fff4d6; --warn-fg:#6b5300; --input-bg:#ffffff; --bar-bg:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14171a; --fg:#e8ebee; --sub:#9aa4ae; --line:#333a41;
+      --accent:#4cc38a; --accent-bg:#173325; --danger:#ff8a80; --danger-bg:#3a1d1b;
+      --warn-bg:#3a3010; --warn-fg:#ffd97a; --input-bg:#1d2126; --bar-bg:#14171a;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    font-size:19px; line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:880px;margin:0 auto;padding:16px 16px 48px}
+  h1{font-size:28px;margin:8px 0 4px}
+  h2{font-size:22px;margin:36px 0 8px;padding-top:20px;border-top:2px solid var(--line)}
+  p{margin:8px 0}
+  .sub{color:var(--sub);font-size:16px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;word-break:break-all}
+  button,input{font:inherit;color:inherit}
+  button{
+    min-height:48px;padding:10px 20px;border-radius:10px;cursor:pointer;
+    border:2px solid var(--line);background:var(--bg);
+  }
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  @media (prefers-color-scheme: dark){button.primary{color:#0c1a12}}
+  button:disabled{opacity:.45;cursor:default}
+  input[type="text"],input[type="search"]{
+    min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;
+    background:var(--input-bg);width:100%;
+  }
+  input:focus{outline:3px solid var(--accent);outline-offset:1px}
+
+  /* 上部固定バー */
+  .bar{
+    position:sticky;top:0;z-index:10;background:var(--bar-bg);
+    border-bottom:2px solid var(--line);padding:10px 0;
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  }
+  .bar .count{font-weight:700;font-size:20px}
+  .badge{
+    display:none;padding:4px 12px;border-radius:999px;font-size:16px;font-weight:700;
+    background:var(--warn-bg);color:var(--warn-fg);
+  }
+  .badge.on{display:inline-block}
+  .bar .spacer{flex:1}
+
+  .notice{
+    border:2px solid var(--accent);background:var(--accent-bg);
+    border-radius:12px;padding:14px 18px;margin:16px 0;
+  }
+  .notice ol{margin:6px 0;padding-left:1.4em}
+  .msg{display:none;border-radius:12px;padding:12px 16px;margin:14px 0;font-weight:700}
+  .msg.ok{display:block;background:var(--accent-bg);border:2px solid var(--accent)}
+  .msg.err{display:block;background:var(--danger-bg);border:2px solid var(--danger)}
+  .msg.warn{display:block;background:var(--warn-bg);color:var(--warn-fg);border:2px solid var(--warn-fg)}
+
+  .row-form{display:flex;gap:10px;flex-wrap:wrap}
+  .row-form input{flex:1 1 260px}
+  .row-form button{flex:0 0 auto}
+
+  ul.list{list-style:none;margin:12px 0;padding:0}
+  ul.list li{
+    display:flex;align-items:center;gap:12px;
+    padding:8px 4px;border-bottom:1px solid var(--line);min-height:60px;
+  }
+  ul.list .num{color:var(--sub);font-size:15px;min-width:3em;text-align:right}
+  ul.list .name{flex:1;word-break:break-word}
+  ul.list .del{
+    min-height:44px;min-width:76px;padding:6px 14px;
+    color:var(--danger);border-color:var(--danger);font-size:17px;
+  }
+  .empty{color:var(--sub);padding:16px 4px}
+  .preview{
+    display:none;border:2px solid var(--warn-fg);background:var(--warn-bg);
+    border-radius:12px;padding:14px 18px;margin:14px 0;
+  }
+  .preview.on{display:block}
+  .preview ul{margin:8px 0;padding-left:1.3em}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  #log{margin:8px 0;padding-left:1.3em}
+  #log li{margin:4px 0}
+  .file-label{
+    display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;
+    border:2px solid var(--line);border-radius:10px;cursor:pointer;
+  }
+  .eww{margin-top:48px;border-top:2px solid var(--line);padding-top:16px}
+  .eww h2{border-top:none;padding-top:0;margin-top:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>whitelist_all.json 編集</h1>
+  <p class="sub">SmartTube と VM フィルタが読む Pages の whitelist を、見ながら直すためのページです。</p>
+
+  <div class="bar" id="bar">
+    <span class="count" id="countLabel">読み込み中…</span>
+    <span class="badge" id="dirtyBadge">変更あり・未保存</span>
+    <span class="spacer"></span>
+    <button id="undoBtn" disabled>1つ戻す</button>
+    <button id="downloadBtn" class="primary" disabled>JSONをダウンロード</button>
+  </div>
+
+  <div class="notice">
+    <strong>保存のしかた（大事）</strong>
+    <ol>
+      <li>このページで追加・削除・整理する</li>
+      <li>「JSONをダウンロード」で <code>whitelist_all.json</code> を保存する</li>
+      <li>ダウンロードしたファイルを <strong>GitHub Pages に上書き</strong>する（<code>images/html/whitelist_all.json</code>）</li>
+      <li>SmartTube は再起動すると新しい whitelist を読み直す</li>
+    </ol>
+    <p style="margin:4px 0">ダウンロードしただけでは反映されません。Pages への上書きまでが保存です。</p>
+  </div>
+
+  <div class="msg" id="msg" role="status"></div>
+
+  <p class="sub" id="sourceLabel"></p>
+  <div class="btn-row">
+    <button id="reloadBtn">Pagesから再読み込み</button>
+    <label class="file-label">ファイルから開く
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    </label>
+    <button id="copyBtn" disabled>JSONをコピー</button>
+  </div>
+  <p class="sub" id="keepLabel"></p>
+
+  <h2>チャンネルを追加</h2>
+  <form class="row-form" id="addForm">
+    <input type="text" id="addInput" placeholder="チャンネル名、または UC… のチャンネルID" autocomplete="off">
+    <button type="submit" class="primary" id="addBtn" disabled>追加</button>
+  </form>
+  <p class="sub">
+    チャンネル名は <code>allow</code> に、<code>UC</code> で始まる24文字のチャンネルIDは
+    <code>allow_channel_ids</code> に入ります。チャンネルページのURLを貼ってもIDだけ取り出します。
+    名前は改名に弱いので、IDが分かるならIDの方が確実です。
+  </p>
+
+  <h2>「名前 名前」の重複を整理</h2>
+  <p id="cleanupInfo">読み込み後に件数を出します。</p>
+  <div class="btn-row">
+    <button id="cleanupBtn" disabled>整理の内容を見る</button>
+  </div>
+  <div class="preview" id="cleanupPreview"></div>
+
+  <h2>一覧から探す</h2>
+  <input type="search" id="searchInput" placeholder="名前の一部で絞り込み（例: Linux）" autocomplete="off">
+  <p class="sub" id="searchInfo"></p>
+
+  <h2 id="allowHeading">allow（チャンネル名）</h2>
+  <ul class="list" id="allowList"></ul>
+  <p class="empty" id="allowEmpty" hidden>該当するチャンネルがありません。</p>
+
+  <h2 id="idsHeading">allow_channel_ids（チャンネルID）</h2>
+  <ul class="list" id="idsList"></ul>
+  <p class="empty" id="idsEmpty" hidden>まだID登録はありません。上の追加欄に UC… を入れるとここに入ります。</p>
+
+  <h2>この画面での変更</h2>
+  <ul id="log"></ul>
+  <p class="empty" id="logEmpty">まだ変更はありません。</p>
+
+  <!-- eww-text-start -->
+  <div class="eww">
+    <h2>テキスト版（eww・読み上げ用）</h2>
+    <p>whitelist_all.json 編集ページの説明です。</p>
+    <p>このページは、GitHub Pages に置いてある whitelist_all.json を読み込んで、許可チャンネルの一覧を表示します。SmartTube の whitelist only モードと、VM 側のフィルタが、このファイルを正本として読みます。</p>
+    <p>できることは四つです。一つ目は一覧の表示と、名前の一部による検索の絞り込み。二つ目はチャンネルの追加で、チャンネル名は allow に、UC で始まるチャンネルIDは allow_channel_ids に入ります。三つ目は各行の削除ボタンによる削除。四つ目は「名前 名前」と同じ名前が二回つながった項目を、一回分に直して重複を取り除く整理です。</p>
+    <p>保存の手順は次のとおりです。まずこのページで追加、削除、整理をします。次に「JSONをダウンロード」ボタンで whitelist_all.json を保存します。次に、ダウンロードしたファイルを GitHub Pages の images/html/whitelist_all.json に上書きします。最後に SmartTube を再起動すると、新しい whitelist が読み込まれます。ダウンロードしただけでは反映されません。Pages への上書きまでが保存です。</p>
+    <p>JSON の中の items、hide、hideOff は、このページでは変更せず、そのまま保持して書き出します。</p>
+    <p>チャンネル名による登録は、チャンネルが改名すると効かなくなります。チャンネルIDが分かる場合は、IDでの登録の方が確実です。</p>
+  </div>
+  <!-- eww-text-end -->
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var ABS_URL = "https://coacoa.github.io/images/html/whitelist_all.json";
+  var data = null;          // 読み込んだJSON全体（items/hide/hideOffはそのまま保持）
+  var baseline = "";        // 読み込み時点のJSON文字列（変更判定用）
+  var undoStack = [];       // {allow:[], ids:[]|null, label:""}
+  var loaded = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var msgEl=$("msg"), countLabel=$("countLabel"), dirtyBadge=$("dirtyBadge"),
+      sourceLabel=$("sourceLabel"), keepLabel=$("keepLabel"),
+      allowList=$("allowList"), idsList=$("idsList"),
+      searchInput=$("searchInput"), searchInfo=$("searchInfo"),
+      cleanupInfo=$("cleanupInfo"), cleanupBtn=$("cleanupBtn"),
+      cleanupPreview=$("cleanupPreview"), logEl=$("log"), logEmpty=$("logEmpty");
+
+  function allow(){ return data.allow; }
+  function ids(){ return Array.isArray(data.allow_channel_ids) ? data.allow_channel_ids : []; }
+  function snapshot(){ return JSON.stringify(data); }
+  function isDirty(){ return loaded && snapshot() !== baseline; }
+
+  function showMsg(text, kind){
+    msgEl.textContent = text;
+    msgEl.className = "msg " + kind;
+  }
+  function clearMsg(){ msgEl.className = "msg"; msgEl.textContent = ""; }
+
+  function addLog(text){
+    var li = document.createElement("li");
+    li.textContent = text;
+    logEl.insertBefore(li, logEl.firstChild);
+    logEmpty.hidden = true;
+  }
+
+  function pushUndo(label){
+    undoStack.push({
+      allow: allow().slice(),
+      ids: Array.isArray(data.allow_channel_ids) ? data.allow_channel_ids.slice() : null,
+      label: label
+    });
+    if (undoStack.length > 50) undoStack.shift();
+  }
+
+  // 「名前 名前」→「名前」。前半と後半が完全に同じときだけ。
+  function halve(s){
+    s = String(s).trim();
+    for (var i = 1; i < s.length; i++){
+      if (s[i] === " " && s.slice(0, i) === s.slice(i + 1)) return s.slice(0, i);
+    }
+    return s;
+  }
+  function cleanupPlan(){
+    var seen = {}, out = [], halved = 0, removed = 0, examples = [];
+    allow().forEach(function(name){
+      var h = halve(name);
+      if (h !== name){
+        halved++;
+        if (examples.length < 8) examples.push(name + "　→　" + h);
+      }
+      if (seen[h]){ removed++; return; }
+      seen[h] = true;
+      out.push(h);
+    });
+    return { out: out, halved: halved, removed: removed, examples: examples };
+  }
+
+  function renderList(ul, emptyEl, items, query, onDelete){
+    ul.textContent = "";
+    var shown = 0;
+    items.forEach(function(name, idx){
+      if (query && name.toLowerCase().indexOf(query) === -1) return;
+      shown++;
+      var li = document.createElement("li");
+      var num = document.createElement("span");
+      num.className = "num"; num.textContent = (idx + 1);
+      var nm = document.createElement("span");
+      nm.className = "name"; nm.textContent = name;
+      var del = document.createElement("button");
+      del.className = "del"; del.textContent = "削除";
+      del.setAttribute("aria-label", name + " を削除");
+      del.addEventListener("click", function(){ onDelete(idx, name); });
+      li.appendChild(num); li.appendChild(nm); li.appendChild(del);
+      ul.appendChild(li);
+    });
+    emptyEl.hidden = shown > 0;
+    return shown;
+  }
+
+  function render(){
+    if (!loaded) return;
+    var q = searchInput.value.trim().toLowerCase();
+    var shownA = renderList(allowList, $("allowEmpty"), allow(), q, deleteAllow);
+    var shownI = renderList(idsList, $("idsEmpty"), ids(), q, deleteId);
+    countLabel.textContent = "allow " + allow().length + "件" +
+      (ids().length ? " ／ ID " + ids().length + "件" : "");
+    $("allowHeading").textContent = "allow（チャンネル名）" + allow().length + "件";
+    $("idsHeading").textContent = "allow_channel_ids（チャンネルID）" + ids().length + "件";
+    searchInfo.textContent = q
+      ? "「" + searchInput.value.trim() + "」で絞り込み中：名前 " + shownA + "件、ID " + shownI + "件を表示"
+      : "";
+    var plan = cleanupPlan();
+    cleanupInfo.textContent = plan.halved > 0 || plan.removed > 0
+      ? "「名前 名前」形式が " + plan.halved + "件あります。整理すると allow は " +
+        allow().length + "件 → " + plan.out.length + "件になります" +
+        (plan.removed ? "（重複 " + plan.removed + "件を除去）" : "") + "。"
+      : "「名前 名前」形式も重複もありません。整理は不要です。";
+    cleanupBtn.disabled = !(plan.halved > 0 || plan.removed > 0);
+    dirtyBadge.className = "badge" + (isDirty() ? " on" : "");
+    $("undoBtn").disabled = undoStack.length === 0;
+    $("undoBtn").textContent = undoStack.length
+      ? "1つ戻す（" + undoStack[undoStack.length - 1].label + "）" : "1つ戻す";
+    $("downloadBtn").disabled = false;
+    $("copyBtn").disabled = false;
+    $("addBtn").disabled = false;
+  }
+
+  function deleteAllow(idx, name){
+    pushUndo("削除");
+    allow().splice(idx, 1);
+    addLog("削除（名前）：" + name);
+    showMsg("削除しました：" + name + "（まだPagesには反映されていません）", "ok");
+    render();
+  }
+  function deleteId(idx, id){
+    pushUndo("削除");
+    data.allow_channel_ids.splice(idx, 1);
+    addLog("削除（ID）：" + id);
+    showMsg("削除しました：" + id + "（まだPagesには反映されていません）", "ok");
+    render();
+  }
+
+  function setData(obj, sourceText){
+    if (!obj || !Array.isArray(obj.allow)){
+      showMsg("読み込んだJSONに allow 配列がありません。whitelist_all.json か確認してください。", "err");
+      return false;
+    }
+    data = obj;
+    baseline = snapshot();
+    undoStack = [];
+    loaded = true;
+    logEl.textContent = ""; logEmpty.hidden = false;
+    cleanupPreview.className = "preview"; cleanupPreview.textContent = "";
+    sourceLabel.textContent = "読み込み元：" + sourceText;
+    var keep = [];
+    ["items", "hide", "hideOff"].forEach(function(k){
+      if (Array.isArray(data[k])) keep.push(k + " " + data[k].length + "件");
+    });
+    keepLabel.textContent = keep.length
+      ? "そのまま保持して書き出すもの：" + keep.join("、") + "（このページでは変更しません）"
+      : "";
+    render();
+    return true;
+  }
+
+  function fetchJson(url){
+    return fetch(url, { cache: "no-store" }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+  function loadFromPages(){
+    clearMsg();
+    countLabel.textContent = "読み込み中…";
+    // Pagesに置いたときは相対パス、単体で開いたときは絶対URL
+    fetchJson("whitelist_all.json").then(function(obj){
+      if (setData(obj, "whitelist_all.json（同じ場所）"))
+        showMsg("読み込みました。allow " + allow().length + "件です。", "ok");
+    }).catch(function(){
+      fetchJson(ABS_URL).then(function(obj){
+        if (setData(obj, ABS_URL))
+          showMsg("読み込みました。allow " + allow().length + "件です。", "ok");
+      }).catch(function(e){
+        countLabel.textContent = "読み込み失敗";
+        showMsg("whitelist_all.json を読み込めませんでした（" + e.message +
+          "）。ネット接続を確認するか、「ファイルから開く」で手元のJSONを開いてください。", "err");
+      });
+    });
+  }
+
+  // 追加
+  $("addForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (!loaded) return;
+    var raw = $("addInput").value.trim();
+    if (!raw){ showMsg("チャンネル名かチャンネルIDを入れてください。", "warn"); return; }
+    var m = raw.match(/UC[0-9A-Za-z_-]{22}/);
+    if (m && (raw === m[0] || raw.indexOf("/channel/") !== -1)){
+      var id = m[0];
+      if (ids().indexOf(id) !== -1){
+        showMsg("そのIDはもう入っています：" + id, "warn");
+        searchInput.value = id; render(); return;
+      }
+      pushUndo("追加");
+      if (!Array.isArray(data.allow_channel_ids)) data.allow_channel_ids = [];
+      data.allow_channel_ids.push(id);
+      addLog("追加（ID）：" + id);
+      $("addInput").value = "";
+      showMsg("IDを追加しました：" + id + "（ダウンロード→Pages上書きで反映）", "ok");
+      render();
+      return;
+    }
+    if (raw.charAt(0) === "@"){
+      showMsg("@ハンドルはそのままでは登録できません。チャンネル名か、UC… のチャンネルIDを入れてください。", "warn");
+      return;
+    }
+    var dup = allow().some(function(n){ return n.toLowerCase() === raw.toLowerCase(); });
+    if (dup){
+      showMsg("その名前はもう入っています：" + raw, "warn");
+      searchInput.value = raw; render(); return;
+    }
+    pushUndo("追加");
+    allow().push(raw);
+    addLog("追加（名前）：" + raw);
+    $("addInput").value = "";
+    var inHide = Array.isArray(data.hide) && data.hide.indexOf(raw) !== -1;
+    showMsg("追加しました：" + raw +
+      (inHide ? "（hideリストにも同じ名前があります。allowが優先されます）" : "") +
+      "（ダウンロード→Pages上書きで反映）", inHide ? "warn" : "ok");
+    render();
+  });
+
+  // 整理（プレビュー→実行）
+  cleanupBtn.addEventListener("click", function(){
+    var plan = cleanupPlan();
+    cleanupPreview.textContent = "";
+    var p = document.createElement("p");
+    p.textContent = "「名前 名前」" + plan.halved + "件を「名前」に直し、重複" +
+      plan.removed + "件を取り除きます。allow は " + allow().length +
+      "件 → " + plan.out.length + "件になります。例：";
+    cleanupPreview.appendChild(p);
+    var ul = document.createElement("ul");
+    plan.examples.forEach(function(ex){
+      var li = document.createElement("li"); li.textContent = ex; ul.appendChild(li);
+    });
+    cleanupPreview.appendChild(ul);
+    var row = document.createElement("div"); row.className = "btn-row";
+    var go = document.createElement("button");
+    go.className = "primary"; go.textContent = "この内容で整理する";
+    go.addEventListener("click", function(){
+      pushUndo("整理");
+      data.allow = cleanupPlan().out;
+      cleanupPreview.className = "preview"; cleanupPreview.textContent = "";
+      addLog("整理：「名前 名前」を直して allow " + allow().length + "件に");
+      showMsg("整理しました。allow " + allow().length +
+        "件です（ダウンロード→Pages上書きで反映。「1つ戻す」で取り消せます）", "ok");
+      render();
+    });
+    var cancel = document.createElement("button");
+    cancel.textContent = "やめる";
+    cancel.addEventListener("click", function(){
+      cleanupPreview.className = "preview"; cleanupPreview.textContent = "";
+    });
+    row.appendChild(go); row.appendChild(cancel);
+    cleanupPreview.appendChild(row);
+    cleanupPreview.className = "preview on";
+  });
+
+  $("undoBtn").addEventListener("click", function(){
+    var u = undoStack.pop();
+    if (!u) return;
+    data.allow = u.allow;
+    if (u.ids === null) delete data.allow_channel_ids;
+    else data.allow_channel_ids = u.ids;
+    addLog("戻した：" + u.label);
+    showMsg(u.label + "を戻しました。", "ok");
+    render();
+  });
+
+  function outputJson(){ return JSON.stringify(data, null, 2) + "\n"; }
+
+  $("downloadBtn").addEventListener("click", function(){
+    if (!loaded) return;
+    var blob = new Blob([outputJson()], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "whitelist_all.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    addLog("ダウンロード：whitelist_all.json");
+    showMsg("whitelist_all.json をダウンロードしました。次に、このファイルを GitHub Pages の " +
+      "images/html/whitelist_all.json に上書きしてください。上書きするまで SmartTube には反映されません。", "warn");
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    if (!loaded) return;
+    var text = outputJson();
+    function done(){ showMsg("JSONをコピーしました（" + text.length + "文字）。", "ok"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){
+        showMsg("コピーできませんでした。ダウンロードを使ってください。", "err");
+      });
+    } else {
+      showMsg("このブラウザではコピーできません。ダウンロードを使ってください。", "err");
+    }
+  });
+
+  $("reloadBtn").addEventListener("click", function(){
+    if (isDirty()){
+      showMsg("変更がまだ保存されていません。再読み込みすると変更は消えます。先にダウンロードするか、もう一度「Pagesから再読み込み」を押してください。", "warn");
+      if ($("reloadBtn").dataset.armed === "1"){
+        $("reloadBtn").dataset.armed = "";
+        loadFromPages();
+      } else {
+        $("reloadBtn").dataset.armed = "1";
+        setTimeout(function(){ $("reloadBtn").dataset.armed = ""; }, 6000);
+      }
+      return;
+    }
+    loadFromPages();
+  });
+
+  $("fileInput").addEventListener("change", function(ev){
+    var f = ev.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var obj = JSON.parse(reader.result);
+        if (setData(obj, "ファイル：" + f.name))
+          showMsg("ファイルから読み込みました。allow " + allow().length + "件です。", "ok");
+      } catch (e){
+        showMsg("JSONとして読めませんでした：" + e.message, "err");
+      }
+    };
+    reader.readAsText(f);
+    ev.target.value = "";
+  });
+
+  searchInput.addEventListener("input", render);
+
+  window.addEventListener("beforeunload", function(ev){
+    if (isDirty()){ ev.preventDefault(); ev.returnValue = ""; }
+  });
+
+  loadFromPages();
+})();
+</script>
+</body>
+</html>
